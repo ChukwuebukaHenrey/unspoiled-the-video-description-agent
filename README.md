@@ -30,7 +30,8 @@ The model sees three frames, a human-supplied appearance, the available time and
 ## Diagnostics and tests
 
 - With the app running, run `node smoke.mjs` to mix 33 example previews and verify time checks, unique trace IDs, static routes and media ranges. Run `node audit.mjs` after the SDK flushes to check local trace relationships and selected content markers.
-- Local Sentry SDK spans go to .local/traces.jsonl. To opt into hosted delivery set SENTRY_DSN in the server environment and restart. Only new runs go to that project. Check transport status in the console and verify the run ID from Run details in Sentry. The UI indicates configuration only. No prompt, media or raw narration fields are deliberately attached to spans.
+- The Node SDK writes spans to `.local/traces.jsonl`. To enable hosted reporting, set `SENTRY_DSN` in the server environment or add `SENTRY_DSN=<project DSN>` to the ignored file `.env.sentry` and restart with `npm start`. Only new runs are sent. Check delivery status in `.local/transport.jsonl` and look up the trace ID from Run details in Sentry to verify indexing.
+- The backend reports sanitized visual review and narration errors. It omits prompts, model outputs and media from spans. Development uses `unspoiled-dev` and samples all traces. With `NODE_ENV=production` it uses `production` and samples 10%. Set `SENTRY_RELEASE` per build and upload source maps if you minify the server.
 - Previews and traces accumulate under .local. Delete generated previews when no longer needed. This prototype has no authentication, production retention or multiuser isolation. Keep it local.
 
 ## Material

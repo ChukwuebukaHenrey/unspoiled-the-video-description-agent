@@ -1,7 +1,7 @@
 import http from 'node:http'
 import fs from 'node:fs'
 import {cues} from './policy.mjs'
-import {evaluate,valid,hosted,verifyVisual} from './pipeline.mjs'
+import {reportFailure,evaluate,valid,hosted,verifyVisual} from './pipeline.mjs'
 const send=(res,code,data)=>{res.writeHead(code,{'Content-Type':'application/json'});res.end(JSON.stringify(data))}
 import {ingest,project,Invalid,maxBytes} from './uploads.mjs'
 let busy=0,importing=false
@@ -61,5 +61,8 @@ http.createServer(async(req,res)=>{
   if(!cue||(!valid(text)&&(live!==true||path==='/review')))return send(res,400,{})
   const result=path==='/review'?await verifyVisual(cue,text):await evaluate(cue,text,live===true)
   send(res,200,result)
- }catch(e){send(res,e instanceof SyntaxError?400:503,{})}finally{busy--}
+ }catch(e){
+  if(!(e instanceof SyntaxError))reportFailure(path==='/review'?'visual review':'narration',e)
+  send(res,e instanceof SyntaxError?400:503,{})
+ }finally{busy--}
 }).listen(Number(process.env.PORT||4317),process.env.HOST||'127.0.0.1',()=>console.log('Unspoiled ready'))

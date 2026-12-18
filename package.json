@@ -4,7 +4,7 @@
   "description": "",
   "scripts": {
     "test": "node --test",
-    "start": "node server.mjs"
+    "start": "node --env-file-if-exists=.env.sentry server.mjs"
   },
   "keywords": [],
   "author": "",

@@ -8,19 +8,30 @@ const run=promisify(execFile)
 const dir='.local'
 fs.mkdirSync(dir,{recursive:true})
 export const hosted=!!process.env.SENTRY_DSN
-S.init({dsn:process.env.SENTRY_DSN||'https://local@example.invalid/1',environment:'unspoiled-dev',
- tracesSampleRate:1,defaultIntegrations:false,sendDefaultPii:false,dataCollection:{genAI:{inputs:false,outputs:false}},
+const production=process.env.NODE_ENV==='production'
+S.init({dsn:process.env.SENTRY_DSN||'https://local@example.invalid/1',environment:production?'production':'unspoiled-dev',
+ release:process.env.SENTRY_RELEASE||'unspoiled@0.4.0',
+ integrations:[S.contextLinesIntegration({frameContextLines:3})],
+ tracesSampleRate:production?0.1:1,defaultIntegrations:false,sendDefaultPii:false,dataCollection:{genAI:{inputs:false,outputs:false}},
  transport:options=>{
   const upstream=hosted?S.makeNodeTransport(options):null
   return {async send([header,items]){
    const spans=items.filter(([m])=>m.type==='span')
-   if(!spans.length)return {statusCode:200}
-   const envelope=[header,spans]
-   fs.appendFileSync(dir+'/traces.jsonl',JSON.stringify(envelope)+'\n')
-   if(!upstream)return {statusCode:200}
-   const res=await upstream.send(envelope)
-   console.log('Sentry transport',res.statusCode)
-   return res
+   if(spans.length)fs.appendFileSync(dir+'/traces.jsonl',JSON.stringify([header,spans])+'\n')
+   const allowed=items.filter(([m])=>m.type==='span'||m.type==='event')
+   if(!upstream||!allowed.length)return {statusCode:200}
+   const record=status=>{
+    const trace=header.trace?.trace_id
+    fs.appendFileSync(dir+'/transport.jsonl',JSON.stringify({time:Date.now(),trace,status})+'\n')
+   }
+   try{
+    const res=await upstream.send([header,allowed])
+    record(res.statusCode??'no_status')
+    return res
+   }catch(err){
+    record(/^[A-Z_0-9]+$/.test(err.code)?err.code:'failed')
+    throw err
+   }
   },flush:ms=>upstream?.flush(ms)??Promise.resolve(true)}
  }})
 const tool=(name,fn)=>S.startSpan({op:'gen_ai.execute_tool',name:'execute_tool '+name,attributes:{'gen_ai.tool.name':name}},fn)
@@ -82,4 +93,13 @@ export async function verifyVisual(c,line){
   root.setAttributes({'visual.status':assessment.status,'visual.suggestion':!!assessment.suggestion})
   return {...assessment,trace:root.spanContext().traceId}
  }))
+}
+
+// Never report raw child-process messages: command arguments can contain dialogue.
+export function reportFailure(operation,error){
+ if(!hosted)return
+ const safe=new Error('Unspoiled '+operation+' failed')
+ const stack=error?.stack?.split('\n').filter(frame=>/^ +at /.test(frame))
+ if(stack?.length)safe.stack='Error: '+safe.message+'\n'+stack.join('\n')
+ return S.captureException(safe)
 }
