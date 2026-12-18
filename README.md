@@ -36,3 +36,21 @@ The model sees three frames, a human-supplied appearance, the available time and
 ## Material
 
 Eleven short excerpts from [Charade (1963), Internet Archive](https://archive.org/details/charade-1963-4k), matching film frames, editorial timestamps and recorded Qwen outputs from the December 18 experiment. The original film, model weights and installed dependencies are excluded. Check distribution rights before publishing. Use original or cleared footage for the public demo. The sample contains repeated identities and has not been evaluated by blind or low-vision listeners.
+
+## Custom uploads · 0.2
+
+The running Cloud preview has the detector installed. For a fresh checkout, run the commands below in addition to the basic setup before uploading. Use the Silero VAD ONNX model from [Silero VAD](https://github.com/snakers4/silero-vad). Check the hash before use.
+
+```sh
+python -m pip install --target .deps numpy==2.5.5 onnxruntime==1.32.0
+curl -fL https://raw.githubusercontent.com/snakers4/silero-vad/master/src/silero_vad/data/silero_vad.onnx -o .deps/vad.onnx
+echo 'f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31  .deps/vad.onnx' | sha256sum -c
+```
+
+Choose Upload video. The MP4 must have an audio track, last 1.5–60 seconds, be at most 40 MiB and contain at most 2,073,600 pixels per frame. Optional protection applies to one supplied name across the clip. The time is in seconds from the start of the uploaded video. Leave it blank to hide the name throughout. Without a name no registry check is possible. The agent is given the name after disclosure and may misattribute it, so review every description.
+
+The server normalizes video to 960×540 at 24 fps. A local detector finds runs of three or more consecutive 32 ms windows of probable speech. It reserves 200 ms margins around speech and selects up to twelve 1.5–6 second pauses. These are audio windows and may straddle cuts. Each audition clip includes up to three extra seconds. The model receives three frames from inside the pause. No qualifying pause means the upload is rejected. The app does not yet parse subtitles or offer manual boundary adjustments.
+
+The original upload and normalized working file are removed after a successful import. Derived clips, images, protected name metadata and renders remain in .local until you delete the project. Browser storage indexes projects by filename and keeps approvals. A private project URL contains a random access key. Treat it as sensitive. Use the owner-only preview or loopback, never an open public server. The editor can restart on Cloud wake, but the separate model server may require a manual restart.
+
+Run `node upload-errors.mjs` to verify invalid inputs. For browser testing install Playwright, point CHROMIUM to the local Chromium executable and set APP_URL to the running server. Run `LIVE=1 node upload-browser.cjs` with the model online or omit LIVE for manual editing only. The test creates and deletes its own upload.

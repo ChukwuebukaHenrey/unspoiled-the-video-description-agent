@@ -41,3 +41,19 @@ b{font-weight:500;color:#99dec4}
 details{overflow-wrap:anywhere}
 footer{margin:25px 0}
 @media(max-width:940px){.grid{grid-template-columns:1fr}.title{margin-bottom:16px}header span{display:none}main{padding-top:18px}h1{font-size:36px}.editor{padding:16px}.rail{padding:12px 0}.row{gap:6px}button{padding:10px;font-size:13px}.grid{gap:12px}}
+#upload{margin-left:auto;color:var(--accent)}
+#export{margin-left:0}
+dialog{color:var(--ink);background:#1b1c20;border:1px solid var(--edge);border-radius:16px;padding:24px;width:min(92vw,460px)}
+dialog::backdrop{background:#08090bc9}
+dialog p,nav{font-size:14px;color:var(--muted)}
+input{display:block;width:100%;background:#111214;border:1px solid #424349;border-radius:8px;padding:12px;font:inherit}
+input::file-selector-button{padding:8px 12px;margin-right:12px;cursor:pointer}
+#status,nav a{color:var(--accent)}
+#analyze{width:100%}
+nav{margin-bottom:20px;overflow-wrap:anywhere}
+nav a{display:inline-block;margin:5px 16px 5px 0}
+#remove{color:#ffab94}
+h1{overflow-wrap:anywhere}
+.title>div{min-width:0}
+#progress{flex:none}
+@media(max-width:560px){header{flex-wrap:wrap;gap:8px}header strong{width:100%}#upload{margin-left:0}h1{font-size:30px}}

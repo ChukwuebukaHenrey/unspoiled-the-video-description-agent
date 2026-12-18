@@ -1,8 +1,20 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Unspoiled · Charade</title><link rel="stylesheet" href="/style.css">
-<header><strong><svg width="34" height="30" viewBox="0 0 34 30" aria-hidden="true"><path d="M3 13v5m7-11v16M17 3v24m7-20v16m7-10v5" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>Unspoiled</strong><span>Audio description studio</span><button id="export" disabled>↓ &nbsp; Export VTT</button></header>
+<header><strong><svg width="34" height="30" viewBox="0 0 34 30" aria-hidden="true"><path d="M3 13v5m7-11v16M17 3v24m7-20v16m7-10v5" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>Unspoiled</strong><span>Audio description studio</span><button id="upload">↑ &nbsp; Upload video</button><button id="export" disabled>↓ &nbsp; Export VTT</button></header>
+<dialog aria-labelledby="import-title">
+<form id="import">
+<div class="row"><h2 id="import-title">Upload video</h2><button id="close" type="button" aria-label="Close">×</button></div>
+<p>Choose an MP4 with audio, 1.5–60 seconds, up to 40 MiB and 1080p. We'll look for pauses of at least 1.5 seconds.</p>
+<label for="file">Video file</label><input id="file" required type="file" accept="video/mp4,.mp4">
+<label for="protected">Protected name (optional)</label><input type="text" maxlength="60" id="protected" placeholder="Name to withhold">
+<label for="reveal">First safe time in seconds (optional)</label><input type="number" min="0" max="60" step="0.001" id="reveal" placeholder="Keep hidden throughout">
+<p>Clips and previews stay in your Cloud workspace until deleted. The original file is removed after processing.</p>
+<p id="status" role="status"></p>
+<button id="analyze" class="primary">Find narration windows</button>
+</form></dialog>
 <main>
+<nav id="projects" hidden><a href="/">Charade demo</a><span id="history"></span><button id="remove" hidden>Delete this upload</button></nav>
 <div class="title"><div><small>REVIEW WORKSPACE</small><h1>Charade <i>1963</i></h1></div><div id="progress"></div></div>
 <div class="grid">
 <section class="screen">

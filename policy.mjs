@@ -7,12 +7,12 @@ export const cues=windows.map(([start,end,appearance,name,reveal],i)=>({
  appearance,name,reveal,takes:examples['V'+i],speech:vad['V'+i].find(t=>t>=0)
 })).sort((a,b)=>a.start-b.start)
 export function context(c){
- return {appearance:c.appearance,gapSeconds:c.gap,...(c.start>=c.reveal?{name:c.name}:{})}
+ return {appearance:c.appearance,gapSeconds:c.gap,...(c.name&&c.start>=c.reveal?{name:c.name}:{})}
 }
 const tokens=text=>text.normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}]+/gu)||[]
 export function check(c,text,seconds){
  const words=tokens(text)
- const early=cues.some(x=>c.start<x.reveal && tokens(x.name).some(w=>words.includes(w)))
+ const early=(c.project?[c]:cues).some(x=>c.start<x.reveal && tokens(x.name).some(w=>words.includes(w)))
  return {
   identity:!early, timing:seconds>0 && seconds<=c.gap,
   dialogue:c.speech===undefined || seconds<=c.speech,

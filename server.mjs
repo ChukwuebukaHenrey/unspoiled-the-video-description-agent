@@ -3,14 +3,38 @@ import fs from 'node:fs'
 import {cues} from './policy.mjs'
 import {evaluate,valid,hosted} from './pipeline.mjs'
 const send=(res,code,data)=>{res.writeHead(code,{'Content-Type':'application/json'});res.end(JSON.stringify(data))}
-let busy=0
+import {ingest,project,Invalid,maxBytes} from './uploads.mjs'
+let busy=0,importing=false
+function manifest(list){
+ return {hosted,protectedName:!!list[0].name,cues:list.map(({name,reveal,appearance,project,...c})=>c)}
+}
 http.createServer(async(req,res)=>{
  res.setHeader('Content-Security-Policy',"default-src 'self'; frame-ancestors 'none'; base-uri 'none'")
  res.setHeader('X-Content-Type-Options','nosniff')
  const path=req.url
+ res.setHeader('Cache-Control','no-store')
+ if(path==='/upload'&&req.method==='POST'&&req.headers['content-type']==='video/mp4'){
+  if(importing)return send(res,429,{error:'Another video is processing. Try again shortly.'})
+  if(Number(req.headers['content-length'])>maxBytes)return send(res,413,{error:'Choose a file under 40 MiB.'})
+  importing=true
+  try{return send(res,201,{id:await ingest(req)})}
+  catch(e){return send(res,422,{error:e instanceof Invalid?e.message:'Cannot read this MP4. Try another video.'})}
+  finally{importing=false}
+ }
+ const match=/^\/projects\/([a-f0-9]{32})(?:\/(C\d{1,2}\.jpg|(?:C\d{1,2}|[a-f0-9]{32})\.mp4))?$/.exec(path)
+ if(match&&!match[2]){
+  const list=project(match[1])
+  if(!list)return send(res,404,{})
+  if(req.method==='GET')return send(res,200,manifest(list))
+  if(req.method==='DELETE'){
+   fs.rmSync('.local/'+match[1],{recursive:true,force:true})
+   return send(res,200,{})
+  }
+ }
  if(req.method==='GET'){
   if(path==='/cues')return send(res,200,{hosted,cues:cues.map(({name,reveal,appearance,...c})=>c)})
   let file
+  if(match&&match[2])file='.local/'+match[1]+'/'+match[2].replace('.jpg','-1.jpg')
   if(['/','/app.js','/export.js','/style.css'].includes(path))file=path==='/'?'public/index.html':'public'+path
   if(/^\/V\d{1,2}\.jpg$/.test(path))file='data/frames/'+path.slice(2,-4)+'-1.jpg'
   if(/^\/[a-f0-9]{32}\.mp4$/.test(path))file='.local'+path
@@ -30,10 +54,10 @@ http.createServer(async(req,res)=>{
   let body=''
   req.setEncoding('utf8')
   for await(const chunk of req){body+=chunk;if(body.length>3000)return send(res,413,{})}
-  const {id,text,live}=JSON.parse(body)
-  const cue=cues.find(c=>c.id===id)
+  const {id,text,live,project:pid}=JSON.parse(body)
+  const cue=(pid?project(pid)||[]:cues).find(c=>c.id===id)
   if(!cue||(!valid(text)&&live!==true))return send(res,400,{})
   const result=await evaluate(cue,text,live===true)
   send(res,200,result)
  }catch(e){send(res,e instanceof SyntaxError?400:503,{})}finally{busy--}
-}).listen(4317,'127.0.0.1',()=>console.log('Unspoiled at http://127.0.0.1:4317'))
+}).listen(Number(process.env.PORT||4317),process.env.HOST||'127.0.0.1',()=>console.log('Unspoiled ready'))
