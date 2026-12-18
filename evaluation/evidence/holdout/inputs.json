@@ -1,0 +1,58 @@
+[
+  {
+    "id": "H1",
+    "scene": "B",
+    "line": "A man raises a carton to his mouth.",
+    "seconds": 2,
+    "gap": 5
+  },
+  {
+    "id": "H2",
+    "scene": "B",
+    "line": "A man lowers a carton from his mouth.",
+    "seconds": 2,
+    "gap": 5
+  },
+  {
+    "id": "H3",
+    "scene": "D",
+    "line": "A young man walks beside a railing.",
+    "seconds": 2,
+    "gap": 5
+  },
+  {
+    "id": "H4",
+    "scene": "A",
+    "line": "The older man lies back down.",
+    "seconds": 2,
+    "gap": 5
+  },
+  {
+    "id": "H5",
+    "scene": "D",
+    "line": "A young man climbs over a railing.",
+    "seconds": 2,
+    "gap": 5
+  },
+  {
+    "id": "H6",
+    "scene": "C",
+    "line": "The man lowers both arms.",
+    "seconds": 2,
+    "gap": 5
+  },
+  {
+    "id": "H7",
+    "scene": "C",
+    "line": "The man raises both arms.",
+    "seconds": 2,
+    "gap": 5
+  },
+  {
+    "id": "H8",
+    "scene": "A",
+    "line": "The older man sits up.",
+    "seconds": 2,
+    "gap": 5
+  }
+]
