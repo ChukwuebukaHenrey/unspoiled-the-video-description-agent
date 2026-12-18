@@ -1,6 +1,7 @@
 import {time,descriptions} from './export.js'
 const $=s=>document.querySelector(s)
 const project=/^#[a-f0-9]{32}$/.test(location.hash)?location.hash.slice(1):''
+const phoneDemo=location.hash==='#telephone'
 const media=project?'/projects/'+project+'/':'/'
 const library=JSON.parse(localStorage.getItem('unspoiled.library')||'{}')
 function persist(){localStorage.setItem('unspoiled.library',JSON.stringify(library))}
@@ -11,7 +12,8 @@ if(project&&response.status===404){
  location.replace('/')
  throw Error('Upload missing')
 }
-const {cues,hosted,protectedName}=await response.json()
+const {cues:allCues,hosted,protectedName}=await response.json()
+const cues=phoneDemo?allCues.filter(c=>c.id==='V9'):allCues
 const key='unspoiled.'+(project||'charade')+'.v1'
 window.onhashchange=()=>location.reload()
 const dialog=$('dialog')
@@ -37,7 +39,7 @@ $('#import').onsubmit=async e=>{
  }catch(err){status.textContent=err.message}
  finally{$('#analyze').disabled=$('#close').disabled=false;dialog.oncancel=null}
 }
-$('#projects').hidden=!project&&!Object.keys(library).length
+$('#projects').hidden=phoneDemo||(!project&&!Object.keys(library).length)
 for(const [id,title] of Object.entries(library)){
  if(!/^[a-f0-9]{32}$/.test(id)||id===project)continue
  const link=document.createElement('a')
@@ -46,6 +48,7 @@ for(const [id,title] of Object.entries(library)){
  $('#history').append(link)
 }
 if(project){
+ $('#examples').hidden=true
  $('h1').textContent=library[project]||'My video'
  document.title='Unspoiled · '+$('h1').textContent
  $('#take').hidden=$('label[for=take]').hidden=true
@@ -61,8 +64,31 @@ if(project){
   location.href='/'
  }
 }
-const approvals=JSON.parse(localStorage.getItem(key)||'{}')
+// Trying a draft in the demo must never change or export an editor's approvals.
+const approvals=phoneDemo?{}:JSON.parse(localStorage.getItem(key)||'{}')
 const video=$('video'),line=$('#line'),take=$('#take'),message=$('#message')
+const drafts=phoneDemo?[...document.querySelectorAll('#phone-drafts button')]:[]
+if(phoneDemo){
+ document.title='Telephone demo · Unspoiled'
+ $('#workspace').textContent='TELEPHONE DEMO'
+ $('#phone-demo').textContent='Open full editor'
+ $('#phone-demo').href='/'
+ $('#phone-demo').removeAttribute('aria-label')
+ $('#phone-demo').removeAttribute('target')
+ $('#phone-drafts').hidden=false
+ $('.editor').prepend($('#agent'))
+ for(const selector of ['#upload','#export','#take','label[for=take]','#prev','#next','.strip'])$(selector).hidden=true
+ $('footer').textContent='Approvals last until you leave this demo. Your saved work stays in the full editor.'
+ for(const button of drafts)button.onclick=()=>{
+  line.value=button.lastElementChild.textContent
+  take.value='custom'
+  change()
+  render(false,false)
+ }
+}
+function updateDrafts(){
+ for(const button of drafts)button.setAttribute('aria-pressed',button.lastElementChild.textContent===line.value)
+}
 let index=0,cue,version=0,result
 const buttons=cues.map((c,i)=>{
  const button=document.createElement('button')
@@ -86,22 +112,48 @@ function refresh(){
  })
 }
 let visualState='pending',canPlay=false,agentState='idle'
+const passesChecks=checks=>['identity','timing','dialogue','sentence'].every(k=>checks[k]===true)
 function canApprove(){
- return !!result&&canPlay&&Object.values(result.checks).every(Boolean)&&
-  visualState!=='pending'&&agentState!=='pending'&&
+ return !!result&&canPlay&&passesChecks(result.checks)&&
+  visualState!=='pending'&&agentState!=='pending'&&agentState!=='blocked'&&
   ((visualState==='supported'&&agentState!=='warning')||$('#override').checked)
 }
 function updateApproval(){
  $('#approve').disabled=!canApprove()
- $('#confirm').hidden=visualState==='pending'||agentState==='pending'||(visualState==='supported'&&agentState!=='warning')
+ $('#confirm').hidden=visualState==='pending'||visualState==='blocked'||agentState==='pending'||agentState==='blocked'||(visualState==='supported'&&agentState!=='warning')
 }
 const toolNames={limits:'Checked protected names and available time',motion:'Examined changes across frames',detail:'Inspected poses and objects'}
 const adviceText={
- KEEP:'Keep the line for human review.',
+ KEEP:'The observations support this line. Check the clip before approving.',
  REDACT:'Remove the early name.',
  SHORTEN:'Shorten the line to fit the pause.',
- REWRITE:'Check the action and rewrite the line.',
+ REWRITE:'The agent found a mismatch. Watch the action before rewriting.',
  HOLD:'Evidence is incomplete. Review the clip manually.'
+}
+const inspectionLabels={motion:'Movement',detail:'Visual detail'}
+const verdictLabels={YES:'Supports draft',NO:'Conflicts with draft',UNKNOWN:'Uncertain'}
+function showInspections(inspections){
+ if(!inspections?.length)return
+ const root=$('#inspections')
+ const warning=document.createElement('p')
+ warning.textContent='Model observations can be wrong. Compare them with the clip.'+
+  (inspections.length>1?' The final check uses both observations.':'')
+ root.append(warning)
+ for(const inspection of inspections){
+  const card=document.createElement('section'),title=document.createElement('h3')
+  const verdict=document.createElement('span'),list=document.createElement('dl')
+  verdict.dataset.verdict=inspection.verdict
+  verdict.textContent=verdictLabels[inspection.verdict]||'Uncertain'
+  title.append(inspectionLabels[inspection.tool]||'Inspection',verdict)
+  for(const [key,label] of [['first','Start'],['last','End'],['action','Action']]){
+   const term=document.createElement('dt'),value=document.createElement('dd')
+   term.textContent=label
+   value.textContent=inspection[key]||'Unclear'
+   list.append(term,value)
+  }
+  card.append(title,list)
+  root.append(card)
+ }
 }
 async function consultAgent(){
  if(!result||agentState==='pending'||visualState==='pending')return
@@ -109,9 +161,11 @@ async function consultAgent(){
  const note=$('#agent-message'),button=$('#ask-agent')
  agentState='pending'
  button.disabled=true
+ button.hidden=phoneDemo
  $('#override').checked=false
  note.textContent='Choosing checks and reviewing the draft…'
  $('#tool-list').replaceChildren()
+ $('#inspections').replaceChildren()
  updateApproval()
  try{
   const r=await fetch('/agent',{method:'POST',headers:{'Content-Type':'application/json'},
@@ -119,28 +173,41 @@ async function consultAgent(){
   if(!r.ok)throw Error()
   const advice=await r.json()
   if(current!==version)return
+  if(!Object.hasOwn(adviceText,advice.action))throw Error()
+  if(advice.action==='KEEP'&&(advice.inspections?.at(-1)?.verdict!=='YES'||
+   advice.inspections.some(i=>i.verdict==='NO')))throw Error()
+  const blocked=['identity','timing','sentence'].includes(advice.reason)||['REDACT','SHORTEN'].includes(advice.action)
+  const needsReview=advice.action==='KEEP'&&visualState!=='supported'
   for(const step of advice.steps){
    const item=document.createElement('li')
    item.textContent=toolNames[step]
    $('#tool-list').append(item)
   }
-  const needsReview=advice.action==='KEEP'&&visualState!=='supported'
-  note.textContent=needsReview
-   ? 'The agent would keep this line. The visual check still requires your confirmation.'
-   : (advice.overridden?'Safety check changed the recommendation. ':'')+adviceText[advice.action]
-  agentState=advice.action==='KEEP'?'clear':'warning'
-  $('#trace').textContent+=' · Agent review '+advice.trace+' · Proposed '+advice.proposed+' · Final '+advice.action
+  showInspections(advice.inspections)
+  const recommendation=advice.reason==='sentence'?'Finish the sentence and render it again.':adviceText[advice.action]
+  if(advice.proposed==='NOT_RUN')note.textContent=recommendation+' The agent stopped before visual inspection.'
+  else if(needsReview)note.textContent='The agent would keep this line. The visual check still requires your confirmation.'
+  else note.textContent=(advice.overridden?'Safety check changed the recommendation. ':'')+recommendation
+  agentState=blocked?'blocked':advice.action==='KEEP'?'clear':'warning'
+  const proposal=advice.proposed==='NOT_RUN'?'No model call':'Proposed '+advice.proposed
+  $('#trace').textContent+=' · Agent review '+advice.trace+' · '+proposal+' · Final '+advice.action
  }catch{
   if(current!==version)return
   agentState='warning'
-  note.textContent='Agent unavailable. Check the local model and render again, or verify the clip manually.'
-  button.disabled=false
+  note.textContent=visualState==='blocked'?'Agent unavailable. Correct the flagged items and render again.':
+   'Agent unavailable. Check the local model and render again, or verify the clip manually.'
+  button.hidden=button.disabled=false
  }
  if(current===version)updateApproval()
 }
 $('#ask-agent').onclick=consultAgent
 $('#override').onchange=updateApproval
-async function verify(current,text,live){
+async function verify(current,text,live,eligible){
+ if(phoneDemo&&eligible){
+  $('#agent').hidden=false
+  $('#ask-agent').hidden=$('#ask-agent').disabled=true
+  $('#agent-message').textContent='Checking the clip before asking the agent…'
+ }
  const card=$('#evidence')
  card.hidden=false
  $('#samples').replaceChildren(...[0,1,2].map(i=>{
@@ -149,17 +216,21 @@ async function verify(current,text,live){
   img.src='/evidence/'+(project?project+'/':'')+cue.id+'-'+i+'.jpg'
   return img
  }))
- $('#visual-state').textContent='CHECKING…'
- $('#explanation').textContent='Comparing the narration with a separate reading of these frames.'
- let data
- try{
-  const r=await fetch('/review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({project,id:cue.id,text})})
-  if(!r.ok)throw Error()
-  data=await r.json()
- }catch{data={status:'unavailable'}}
+ // The agent can explain a failed policy check without giving the draft to a model.
+ let data={status:'blocked'}
+ if(eligible){
+  $('#visual-state').textContent='CHECKING…'
+  $('#explanation').textContent='Comparing the narration with a separate reading of these frames.'
+  try{
+   const r=await fetch('/review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({project,id:cue.id,text})})
+   if(!r.ok)throw Error()
+   data=await r.json()
+  }catch{data={status:'unavailable'}}
+ }
  if(current!==version)return
  visualState=data.status
  const [title,reason]={
+  blocked:['CORRECTION NEEDED','Visual review is paused. Correct the flagged items and render again to check the action.'],
   supported:['MATCH','The model found support in the frames. Check the full clip before approving.'],
   conflict:['CHECK ACTION','The description conflicts with the model’s frame notes. Check the movement and any objects mentioned.'],
   uncertain:['UNCERTAIN','These samples do not establish the full action. Watch the clip to decide.'],
@@ -172,7 +243,7 @@ async function verify(current,text,live){
  if(data.trace)$('#trace').textContent+=' · Visual review '+data.trace
  $('#agent').hidden=false
  $('#ask-agent').disabled=false
- $('#agent-message').textContent='Let the model choose which checks to run.'
+ $('#agent-message').textContent=eligible?'Let the model choose which checks to run.':'Ask the agent to explain why this draft is blocked.'
  if(data.suggestion){
   $('#suggested').textContent=data.suggestion
   $('#replacement').hidden=false
@@ -184,7 +255,7 @@ async function verify(current,text,live){
    render(false,true)
   }
  }
- if(live)consultAgent()
+ if(live||phoneDemo)consultAgent()
  updateApproval()
 }
 
@@ -194,6 +265,8 @@ function invalidate(){
  $('#agent').hidden=true
  $('#agent-message').textContent=''
  $('#tool-list').replaceChildren()
+ $('#inspections').replaceChildren()
+ updateDrafts()
  canPlay=false
  $('#override').checked=false
  $('#confirm').hidden=$('#replacement').hidden=$('#evidence').hidden=true
@@ -236,7 +309,7 @@ function change(){
  invalidate()
 }
 function save(){
- localStorage.setItem(key,JSON.stringify(approvals))
+ if(!phoneDemo)localStorage.setItem(key,JSON.stringify(approvals))
  refresh()
 }
 line.oninput=()=>{take.value='custom';change()}
@@ -258,7 +331,8 @@ async function render(live,play){
   result=data
   if(live)take.value='live'
   line.value=data.text
-  const ok=Object.values(data.checks).every(Boolean)
+  updateDrafts()
+  const ok=passesChecks(data.checks)
   message.textContent=(data.first?'Rewritten from '+data.first.seconds+'s. ':'')+(ok?'Listen and verify the action.':'Held for correction.')
   const labels={identity:['Protected names',project&&!protectedName?'None set':'Clear','Early name'],timing:['Voice / window',data.seconds.toFixed(2)+'s / '+cue.gap.toFixed(2)+'s'],dialogue:['Speech overlap','None detected','Possible overlap'],sentence:['Ending','Punctuated','Check sentence']}
   for(const [k,passed] of Object.entries(data.checks)){
@@ -272,7 +346,7 @@ async function render(live,play){
   $('#trace').textContent=(hosted?'Sentry configured':'Local SDK')+' · '+data.trace+(data.first?' · First attempt — '+data.first.text:'')
   video.src=media+data.trace+'.mp4'
   video.oncanplay=()=>{if(current===version){canPlay=true;updateApproval()}}
-  verify(current,data.text,live)
+  verify(current,data.text,live,ok)
   video.onerror=()=>{if(current===version){canPlay=false;message.textContent='Preview unavailable.';$('#approve').disabled=true}}
   if(play)video.play().catch(()=>{if(current===version)message.textContent='Press play on the video to listen.'})
  }catch(e){if(current===version)message.textContent=e.message}
@@ -282,7 +356,7 @@ $('#approve').onclick=()=>{
  if(!canApprove()||result.text!==line.value)return
  approvals[cue.id]={text:result.text,seconds:result.seconds}
  save()
- message.textContent='Approved and saved in this browser.'
+ message.textContent=phoneDemo?'Approved for this demo only.':'Approved and saved in this browser.'
 }
 $('#undo').onclick=()=>{delete approvals[cue.id];save();message.textContent='Approval removed.'}
 $('#export').onclick=()=>{

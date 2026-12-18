@@ -1,4 +1,5 @@
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 :root{color-scheme:dark;--ink:#f4f1e9;--accent:#eac182;--muted:#abaeb8;--edge:#34353b}
 body{background:#111214;color:var(--ink);font:15px/1.45 system-ui,sans-serif;margin:0}
 header,.title,.row,.rail,strong{display:flex;align-items:center;gap:16px}
@@ -70,3 +71,28 @@ h1{overflow-wrap:anywhere}
 #agent-message,#tool-list{font-size:14px;margin:8px 0;color:#d5d7de}
 #tool-list{padding-left:22px;color:var(--muted)}
 #tool-list:empty{display:none}
+.tools{text-align:right}
+#examples{margin:4px 0 0;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px 20px}
+#examples a{margin:0;text-underline-offset:4px;font-size:14px;padding:4px 0}
+#agent:first-child{border:0;border-bottom:1px solid var(--edge);margin:0 0 20px;padding:0 0 16px}
+#inspections p,#phone-drafts p{font-size:13px;color:var(--muted);margin:12px 0 8px}
+#phone-drafts{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:18px}
+#phone-drafts p{grid-column:1/-1;margin:0}
+#phone-drafts button{display:flex;align-items:baseline;gap:10px;width:100%;text-align:left}
+#phone-drafts button[aria-pressed=true]{background:#322c25;border-color:var(--accent)}
+#phone-drafts button span:first-child{font-size:12px;font-weight:650;color:var(--accent)}
+#inspections section{background:#141619;border:1px solid var(--edge);padding:14px;border-radius:9px;margin-top:10px}
+#inspections h3{font-weight:600;display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:4px;margin:0 0 10px;font-size:15px}
+#inspections span{color:var(--accent);font-size:13px}
+#inspections [data-verdict=YES]{color:#99dec4}
+#inspections [data-verdict=NO]{color:#ffab94}
+#inspections dl{display:grid;grid-template-columns:auto minmax(0,1fr);font-size:14px;gap:10px 14px;margin:0}
+#inspections dt{color:var(--muted)}
+#inspections dd{margin:0;overflow-wrap:anywhere}
+@media(max-width:600px){
+ .title{align-items:flex-start;flex-direction:column;gap:6px}
+ .tools{text-align:left}
+ #examples{justify-content:flex-start}
+ #phone-drafts{grid-template-columns:1fr}
+ #agent .row,.decision{flex-wrap:wrap}
+}

@@ -15,12 +15,22 @@
 </form></dialog>
 <main>
 <nav id="projects" hidden><a href="/">Charade demo</a><span id="history"></span><button id="remove" hidden>Delete this upload</button></nav>
-<div class="title"><div><small>REVIEW WORKSPACE</small><h1>Charade <i>1963</i></h1></div><div id="progress"></div></div>
+<div class="title"><div><small id="workspace">REVIEW WORKSPACE</small><h1>Charade <i>1963</i></h1></div><div class="tools">
+<div id="progress"></div>
+<nav id="examples" aria-label="Examples and evaluation">
+<a id="phone-demo" href="/#telephone" target="_blank" rel="noopener noreferrer" aria-label="Try telephone demo in a new tab">Try telephone demo <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><path d="M2 10L10 2M3 2h7v7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
+<a href="/comparison" target="_blank" rel="noopener noreferrer" aria-label="Compare models in a new tab">Compare models <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><path d="M2 10L10 2M3 2h7v7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
+</nav></div></div>
 <div class="grid">
 <section class="screen">
 <video playsinline controls aria-label="Film excerpt with narration"></video>
 <div class="rail"><button id="prev" aria-label="Previous scene">←</button><div><small id="position"></small><h2 id="scene"></h2></div><button id="next" aria-label="Next scene">→</button></div>
 <div class="strip" aria-label="Scene selector"></div>
+<section id="phone-drafts" hidden aria-labelledby="drafts-label">
+ <p id="drafts-label">Choose a draft for review. Press play to hear it. Approvals in this demo are temporary.</p>
+ <button aria-pressed="false"><span>A</span> <span>Regina Lampert answers the phone.</span></button>
+ <button aria-pressed="false"><span>B</span> <span>She puts down the telephone receiver.</span></button>
+</section>
 <section id="evidence" hidden>
 <div class="row"><h2>Visual check</h2><small id="visual-state" role="status"></small></div>
 <div id="samples"></div>
@@ -39,6 +49,7 @@
  <div class="row"><h2 id="agent-title">Agent review</h2><button id="ask-agent">Ask agent</button></div>
  <p id="agent-message" role="status"></p>
  <ol id="tool-list"></ol>
+ <div id="inspections"></div>
 </section>
 <div class="row decision"><button id="undo">Remove approval</button><button class="primary" id="approve" disabled>Approve cue</button></div>
 <details><summary>Run details</summary><p id="trace"></p></details></section>
