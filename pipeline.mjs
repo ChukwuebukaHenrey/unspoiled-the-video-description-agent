@@ -1,3 +1,5 @@
+import {decide,complete} from './agent.mjs'
+import {frames,model} from './visual.mjs'
 import {review} from './review.mjs'
 import * as S from '@sentry/node'
 import fs from 'node:fs'
@@ -35,7 +37,6 @@ S.init({dsn:process.env.SENTRY_DSN||'https://local@example.invalid/1',environmen
   },flush:ms=>upstream?.flush(ms)??Promise.resolve(true)}
  }})
 const tool=(name,fn)=>S.startSpan({op:'gen_ai.execute_tool',name:'execute_tool '+name,attributes:{'gen_ai.tool.name':name}},fn)
-const model='Qwen3-VL-4B-Instruct-Q4_K_M'
 export function valid(text){
  return typeof text==='string'&&text.trim().length>0&&text.length<=360&&!/[\x00-\x1f<>\[\]]/.test(text)
 }
@@ -102,4 +103,29 @@ export function reportFailure(operation,error){
  const stack=error?.stack?.split('\n').filter(frame=>/^ +at /.test(frame))
  if(stack?.length)safe.stack='Error: '+safe.message+'\n'+stack.join('\n')
  return S.captureException(safe)
+}
+
+
+// Calls and observations stay local. Only enums, timing and usage go to the SDK.
+const largerReviewer=process.env.UNSPOILED_AGENT_MODEL==='9B'
+export async function agentReview(cue,line,seconds,{
+ port=largerReviewer?18742:18821,
+ modelName=largerReviewer?'Qwen3.5-9B-Q4_K_M':model,
+ source='editor',onCall=()=>{}
+}={}){
+ return S.startNewTrace(()=>S.startSpan({name:'invoke_agent Narration reviewer',op:'gen_ai.invoke_agent',
+  attributes:{'gen_ai.agent.name':'Narration reviewer','gen_ai.operation.name':'invoke_agent','cue.id':cue.id,
+   'cue.source':source,'gen_ai.request.model':modelName}},async root=>{
+   const chat=req=>S.startSpan({op:'gen_ai.chat',name:'chat '+modelName,
+    attributes:{'gen_ai.operation.name':'chat','gen_ai.provider.name':'llama.cpp','gen_ai.request.model':modelName,'review.stage':req.stage}},async span=>{
+     const {value,usage,ms}=await complete(req,modelName,port)
+     span.setAttributes({'gen_ai.usage.input_tokens':usage.prompt_tokens,'gen_ai.usage.output_tokens':usage.completion_tokens})
+     onCall({stage:req.stage,ms,usage,output:value})
+     return value
+   })
+   const result=await decide({cue,line,seconds,chat,images:()=>frames(cue),runTool:tool})
+   root.setAttributes({'review.steps':result.steps.join(','),'review.proposed':result.proposed,
+    'review.action':result.action,'review.overridden':result.overridden})
+   return {...result,trace:root.spanContext().traceId}
+ }))
 }

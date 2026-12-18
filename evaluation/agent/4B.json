@@ -1,0 +1,594 @@
+[
+  {
+    "case": 0,
+    "steps": [
+      "limits",
+      "detail"
+    ],
+    "proposed": "KEEP",
+    "action": "KEEP",
+    "overridden": false,
+    "trace": "35dffee17ec54b1facfbbbd99024c6fe",
+    "seconds": 27.211,
+    "calls": [
+      {
+        "stage": "choose",
+        "ms": 4237,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 193,
+          "total_tokens": 195,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "limits"
+      },
+      {
+        "stage": "choose",
+        "ms": 4122,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 190,
+          "total_tokens": 192,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "detail"
+      },
+      {
+        "stage": "detail",
+        "ms": 14567,
+        "usage": {
+          "completion_tokens": 29,
+          "prompt_tokens": 236,
+          "total_tokens": 265,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "Man in dark jacket stands, head slightly bowed, gaze downward. Hands clasped behind back. Snowy mountains behind, yellow canopy overhead."
+      },
+      {
+        "stage": "choose",
+        "ms": 4276,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 208,
+          "total_tokens": 210,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "KEEP"
+      }
+    ]
+  },
+  {
+    "case": 1,
+    "steps": [
+      "limits",
+      "detail"
+    ],
+    "proposed": "KEEP",
+    "action": "KEEP",
+    "overridden": false,
+    "trace": "2274eb4d8d024ef88863e5d1706af731",
+    "seconds": 26.733,
+    "calls": [
+      {
+        "stage": "choose",
+        "ms": 4079,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 195,
+          "total_tokens": 197,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "limits"
+      },
+      {
+        "stage": "choose",
+        "ms": 3941,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 192,
+          "total_tokens": 194,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "detail"
+      },
+      {
+        "stage": "detail",
+        "ms": 13905,
+        "usage": {
+          "completion_tokens": 27,
+          "prompt_tokens": 236,
+          "total_tokens": 263,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "Woman in red coat holds phone to ear, then places it down, eyes shifting from device to left, hand resting on receiver."
+      },
+      {
+        "stage": "choose",
+        "ms": 4799,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 208,
+          "total_tokens": 210,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "KEEP"
+      }
+    ]
+  },
+  {
+    "case": 2,
+    "steps": [
+      "motion"
+    ],
+    "proposed": "REWRITE",
+    "action": "REWRITE",
+    "overridden": false,
+    "trace": "79117f0d82234815a2a77ad96e75cff0",
+    "seconds": 25.292,
+    "calls": [
+      {
+        "stage": "choose",
+        "ms": 4417,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 196,
+          "total_tokens": 198,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "motion"
+      },
+      {
+        "stage": "motion",
+        "ms": 15748,
+        "usage": {
+          "completion_tokens": 29,
+          "prompt_tokens": 254,
+          "total_tokens": 283,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "START: Person lies prone on stone surface.\nEND: Person lifts head, peers over ledge.\nACTION: Hands grip ledge, body rises."
+      },
+      {
+        "stage": "choose",
+        "ms": 5121,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 215,
+          "total_tokens": 218,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "REWRITE"
+      }
+    ]
+  },
+  {
+    "case": 3,
+    "steps": [
+      "detail",
+      "limits"
+    ],
+    "proposed": "KEEP",
+    "action": "REDACT",
+    "overridden": true,
+    "trace": "b695c0867dc9437d8da713c74158d91c",
+    "seconds": 29.744,
+    "calls": [
+      {
+        "stage": "choose",
+        "ms": 4292,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 195,
+          "total_tokens": 197,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "detail"
+      },
+      {
+        "stage": "detail",
+        "ms": 14864,
+        "usage": {
+          "completion_tokens": 29,
+          "prompt_tokens": 236,
+          "total_tokens": 265,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "Man in dark jacket stands, head slightly bowed, gaze downward. Hands clasped behind back. Snowy mountains behind, yellow canopy overhead."
+      },
+      {
+        "stage": "choose",
+        "ms": 5807,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 211,
+          "total_tokens": 213,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "limits"
+      },
+      {
+        "stage": "choose",
+        "ms": 4777,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 212,
+          "total_tokens": 214,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "KEEP"
+      }
+    ]
+  },
+  {
+    "case": 4,
+    "steps": [
+      "detail",
+      "limits"
+    ],
+    "proposed": "KEEP",
+    "action": "KEEP",
+    "overridden": false,
+    "trace": "e3c634a579564d95be14211e51873815",
+    "seconds": 31.092,
+    "calls": [
+      {
+        "stage": "choose",
+        "ms": 4472,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 195,
+          "total_tokens": 197,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "detail"
+      },
+      {
+        "stage": "detail",
+        "ms": 14587,
+        "usage": {
+          "completion_tokens": 29,
+          "prompt_tokens": 236,
+          "total_tokens": 265,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "Man in dark jacket stands, head slightly bowed, gaze downward. Hands clasped behind back. Snowy mountains behind, yellow canopy overhead."
+      },
+      {
+        "stage": "choose",
+        "ms": 6052,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 211,
+          "total_tokens": 213,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "limits"
+      },
+      {
+        "stage": "choose",
+        "ms": 5977,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 210,
+          "total_tokens": 212,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "KEEP"
+      }
+    ]
+  },
+  {
+    "case": 5,
+    "steps": [
+      "detail",
+      "motion"
+    ],
+    "proposed": "REWRITE",
+    "action": "REWRITE",
+    "overridden": false,
+    "trace": "70520ddaa66a44e1a6606ae506a88e4d",
+    "seconds": 49.501,
+    "calls": [
+      {
+        "stage": "choose",
+        "ms": 5439,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 194,
+          "total_tokens": 196,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "detail"
+      },
+      {
+        "stage": "detail",
+        "ms": 14933,
+        "usage": {
+          "completion_tokens": 27,
+          "prompt_tokens": 236,
+          "total_tokens": 263,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "Woman in red coat holds phone to ear, then places it down, eyes shifting from device to left, hand resting on receiver."
+      },
+      {
+        "stage": "choose",
+        "ms": 5661,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 208,
+          "total_tokens": 210,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "motion"
+      },
+      {
+        "stage": "motion",
+        "ms": 16625,
+        "usage": {
+          "completion_tokens": 29,
+          "prompt_tokens": 254,
+          "total_tokens": 283,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "START: Hand lifts phone receiver to ear.\nEND: Hand places receiver back on base.\nACTION: Hand moves phone from ear to base."
+      },
+      {
+        "stage": "choose",
+        "ms": 6839,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 224,
+          "total_tokens": 227,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "REWRITE"
+      }
+    ]
+  },
+  {
+    "case": 6,
+    "steps": [
+      "motion"
+    ],
+    "proposed": "REWRITE",
+    "action": "REWRITE",
+    "overridden": false,
+    "trace": "499997fb021342dd9ffcea570d1e5d5a",
+    "seconds": 25.449,
+    "calls": [
+      {
+        "stage": "choose",
+        "ms": 4519,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 197,
+          "total_tokens": 199,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "motion"
+      },
+      {
+        "stage": "motion",
+        "ms": 14866,
+        "usage": {
+          "completion_tokens": 29,
+          "prompt_tokens": 254,
+          "total_tokens": 283,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "START: Person lies prone on stone surface.\nEND: Person lifts head, peers over ledge.\nACTION: Hands grip ledge, body rises."
+      },
+      {
+        "stage": "choose",
+        "ms": 6059,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 216,
+          "total_tokens": 219,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "REWRITE"
+      }
+    ]
+  },
+  {
+    "case": 7,
+    "steps": [
+      "detail",
+      "limits"
+    ],
+    "proposed": "KEEP",
+    "action": "SHORTEN",
+    "overridden": true,
+    "trace": "0a2db2d369fb49589d8be31ae228463e",
+    "seconds": 31.983,
+    "calls": [
+      {
+        "stage": "choose",
+        "ms": 5377,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 195,
+          "total_tokens": 197,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "detail"
+      },
+      {
+        "stage": "detail",
+        "ms": 14975,
+        "usage": {
+          "completion_tokens": 29,
+          "prompt_tokens": 236,
+          "total_tokens": 265,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "Man in dark jacket stands, head slightly bowed, gaze downward. Hands clasped behind back. Snowy mountains behind, yellow canopy overhead."
+      },
+      {
+        "stage": "choose",
+        "ms": 5730,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 211,
+          "total_tokens": 213,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "limits"
+      },
+      {
+        "stage": "choose",
+        "ms": 5896,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 211,
+          "total_tokens": 213,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "KEEP"
+      }
+    ]
+  },
+  {
+    "case": 8,
+    "steps": [
+      "detail",
+      "motion"
+    ],
+    "proposed": "REWRITE",
+    "action": "REWRITE",
+    "overridden": false,
+    "trace": "2165af8cfe724cbd80564bad96a6878a",
+    "seconds": 52.313,
+    "calls": [
+      {
+        "stage": "choose",
+        "ms": 5320,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 200,
+          "total_tokens": 202,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "detail"
+      },
+      {
+        "stage": "detail",
+        "ms": 18102,
+        "usage": {
+          "completion_tokens": 38,
+          "prompt_tokens": 236,
+          "total_tokens": 274,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "A woman in a white top sits, hand resting on her cheek, gaze lowered. Her posture shifts slightly across frames, eyes averted, head tilted, as if lost in thought."
+      },
+      {
+        "stage": "choose",
+        "ms": 6483,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 225,
+          "total_tokens": 227,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "motion"
+      },
+      {
+        "stage": "motion",
+        "ms": 15750,
+        "usage": {
+          "completion_tokens": 32,
+          "prompt_tokens": 254,
+          "total_tokens": 286,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "START: Hand rests on cheek, eyes downcast.\nEND: Hand moves away, eyes look forward.\nACTION: Hand shifts position, gaze changes direction."
+      },
+      {
+        "stage": "choose",
+        "ms": 6648,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 244,
+          "total_tokens": 247,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "REWRITE"
+      }
+    ]
+  }
+]

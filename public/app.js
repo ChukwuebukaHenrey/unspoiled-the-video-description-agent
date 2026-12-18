@@ -85,14 +85,62 @@ function refresh(){
   button.lastChild.textContent=(approvals[cues[i].id]?'✓ ':'')+String(i+1).padStart(2,'0')
  })
 }
-let visualState='pending',canPlay=false
+let visualState='pending',canPlay=false,agentState='idle'
 function canApprove(){
  return !!result&&canPlay&&Object.values(result.checks).every(Boolean)&&
-  (visualState==='supported'||(visualState!=='pending'&&$('#override').checked))
+  visualState!=='pending'&&agentState!=='pending'&&
+  ((visualState==='supported'&&agentState!=='warning')||$('#override').checked)
 }
-function updateApproval(){ $('#approve').disabled=!canApprove() }
+function updateApproval(){
+ $('#approve').disabled=!canApprove()
+ $('#confirm').hidden=visualState==='pending'||agentState==='pending'||(visualState==='supported'&&agentState!=='warning')
+}
+const toolNames={limits:'Checked protected names and available time',motion:'Examined changes across frames',detail:'Inspected poses and objects'}
+const adviceText={
+ KEEP:'Keep the line for human review.',
+ REDACT:'Remove the early name.',
+ SHORTEN:'Shorten the line to fit the pause.',
+ REWRITE:'Check the action and rewrite the line.',
+ HOLD:'Evidence is incomplete. Review the clip manually.'
+}
+async function consultAgent(){
+ if(!result||agentState==='pending'||visualState==='pending')return
+ const current=version
+ const note=$('#agent-message'),button=$('#ask-agent')
+ agentState='pending'
+ button.disabled=true
+ $('#override').checked=false
+ note.textContent='Choosing checks and reviewing the draft…'
+ $('#tool-list').replaceChildren()
+ updateApproval()
+ try{
+  const r=await fetch('/agent',{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({project,id:cue.id,text:result.text,trace:result.trace})})
+  if(!r.ok)throw Error()
+  const advice=await r.json()
+  if(current!==version)return
+  for(const step of advice.steps){
+   const item=document.createElement('li')
+   item.textContent=toolNames[step]
+   $('#tool-list').append(item)
+  }
+  const needsReview=advice.action==='KEEP'&&visualState!=='supported'
+  note.textContent=needsReview
+   ? 'The agent would keep this line. The visual check still requires your confirmation.'
+   : (advice.overridden?'Safety check changed the recommendation. ':'')+adviceText[advice.action]
+  agentState=advice.action==='KEEP'?'clear':'warning'
+  $('#trace').textContent+=' · Agent review '+advice.trace+' · Proposed '+advice.proposed+' · Final '+advice.action
+ }catch{
+  if(current!==version)return
+  agentState='warning'
+  note.textContent='Agent unavailable. Check the local model and render again, or verify the clip manually.'
+  button.disabled=false
+ }
+ if(current===version)updateApproval()
+}
+$('#ask-agent').onclick=consultAgent
 $('#override').onchange=updateApproval
-async function verify(current,text){
+async function verify(current,text,live){
  const card=$('#evidence')
  card.hidden=false
  $('#samples').replaceChildren(...[0,1,2].map(i=>{
@@ -122,7 +170,9 @@ async function verify(current,text){
   ? 'The wider scene supports this line. The first check flagged it, so verify the full clip.'
   : reason+(data.contextUnavailable?' The second check was unavailable.':'')
  if(data.trace)$('#trace').textContent+=' · Visual review '+data.trace
- $('#confirm').hidden=visualState==='supported'
+ $('#agent').hidden=false
+ $('#ask-agent').disabled=false
+ $('#agent-message').textContent='Let the model choose which checks to run.'
  if(data.suggestion){
   $('#suggested').textContent=data.suggestion
   $('#replacement').hidden=false
@@ -134,11 +184,16 @@ async function verify(current,text){
    render(false,true)
   }
  }
+ if(live)consultAgent()
  updateApproval()
 }
 
 function invalidate(){
  visualState='pending'
+ agentState='idle'
+ $('#agent').hidden=true
+ $('#agent-message').textContent=''
+ $('#tool-list').replaceChildren()
  canPlay=false
  $('#override').checked=false
  $('#confirm').hidden=$('#replacement').hidden=$('#evidence').hidden=true
@@ -217,7 +272,7 @@ async function render(live,play){
   $('#trace').textContent=(hosted?'Sentry configured':'Local SDK')+' · '+data.trace+(data.first?' · First attempt — '+data.first.text:'')
   video.src=media+data.trace+'.mp4'
   video.oncanplay=()=>{if(current===version){canPlay=true;updateApproval()}}
-  verify(current,data.text)
+  verify(current,data.text,live)
   video.onerror=()=>{if(current===version){canPlay=false;message.textContent='Preview unavailable.';$('#approve').disabled=true}}
   if(play)video.play().catch(()=>{if(current===version)message.textContent='Press play on the video to listen.'})
  }catch(e){if(current===version)message.textContent=e.message}

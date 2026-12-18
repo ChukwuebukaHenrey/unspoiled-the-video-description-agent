@@ -1,10 +1,15 @@
 import http from 'node:http'
 import fs from 'node:fs'
 import {cues} from './policy.mjs'
-import {reportFailure,evaluate,valid,hosted,verifyVisual} from './pipeline.mjs'
+import {createHash} from 'node:crypto'
+import {agentReview,reportFailure,evaluate,valid,hosted,verifyVisual} from './pipeline.mjs'
 const send=(res,code,data)=>{res.writeHead(code,{'Content-Type':'application/json'});res.end(JSON.stringify(data))}
 import {ingest,project,Invalid,maxBytes} from './uploads.mjs'
 let busy=0,importing=false
+// Bind a recommendation to the actual measured render, never to a client duration.
+// Keep no narration text or user-supplied filenames in this bounded index.
+const renders=new Map()
+const fingerprint=(cue,line)=>createHash('sha256').update(JSON.stringify([cue.project,cue.id,line])).digest('hex')
 function manifest(list){
  return {hosted,protectedName:!!list[0].name,cues:list.map(({name,reveal,appearance,project,...c})=>c)}
 }
@@ -49,20 +54,30 @@ http.createServer(async(req,res)=>{
   res.writeHead(range?206:200,{'Content-Type':{js:'text/javascript',css:'text/css',html:'text/html',jpg:'image/jpeg',mp4:'video/mp4'}[file.split('.').pop()],'Accept-Ranges':'bytes','Content-Length':end-start+1})
   return res.end(bytes.subarray(start,end+1))
  }
- if(!['/evaluate','/review'].includes(path)||req.method!=='POST'||req.headers['content-type']!=='application/json')return send(res,400,{})
+ if(!['/evaluate','/review','/agent'].includes(path)||req.method!=='POST'||req.headers['content-type']!=='application/json')return send(res,400,{})
  if(busy>=3)return send(res,429,{})
  busy++
  try{
   let body=''
   req.setEncoding('utf8')
   for await(const chunk of req){body+=chunk;if(body.length>3000)return send(res,413,{})}
-  const {id,text,live,project:pid}=JSON.parse(body)
+  const {id,text,live,project:pid,trace}=JSON.parse(body)
   const cue=(pid?project(pid)||[]:cues).find(c=>c.id===id)
-  if(!cue||(!valid(text)&&(live!==true||path==='/review')))return send(res,400,{})
+  if(!cue||(!valid(text)&&(live!==true||path!=='/evaluate')))return send(res,400,{})
+  if(path==='/agent'){
+   const render=renders.get(trace)
+   if(!render||render.hash!==fingerprint(cue,text))return send(res,409,{})
+   const advice=await agentReview(cue,text,render.seconds)
+   return send(res,200,advice)
+  }
   const result=path==='/review'?await verifyVisual(cue,text):await evaluate(cue,text,live===true)
+  if(path==='/evaluate'){
+   renders.set(result.trace,{hash:fingerprint(cue,result.text),seconds:result.seconds})
+   if(renders.size>128)renders.delete(renders.keys().next().value)
+  }
   send(res,200,result)
  }catch(e){
-  if(!(e instanceof SyntaxError))reportFailure(path==='/review'?'visual review':'narration',e)
+  if(!(e instanceof SyntaxError))reportFailure(path==='/agent'?'agent review':path==='/review'?'visual review':'narration',e)
   send(res,e instanceof SyntaxError?400:503,{})
  }finally{busy--}
 }).listen(Number(process.env.PORT||4317),process.env.HOST||'127.0.0.1',()=>console.log('Unspoiled ready'))

@@ -22,10 +22,10 @@ Source selection and typing invalidate the selected approval. Decisions live in 
 Saved model examples work without a model server. Generate live calls a local OpenAI-compatible llama.cpp server. Use [llama.cpp b13435](https://github.com/ggml-org/llama.cpp/releases/tag/b13435) and [Qwen3-VL-4B-Instruct GGUF](https://huggingface.co/Qwen/Qwen3-VL-4B-Instruct-GGUF) with its vision encoder. Weights are separate. In a second shell from the model directory run
 
 ```sh
-llama-server -m Qwen3VL-4B-Instruct-Q4_K_M.gguf --mmproj mmproj-Qwen3VL-4B-Instruct-Q8_0.gguf --host 127.0.0.1 --port 18821 -ngl 0 -c 2048 -t 4 -np 1 --no-warmup --image-min-tokens 48 --image-max-tokens 96
+llama-server -m Qwen3VL-4B-Instruct-Q4_K_M.gguf --mmproj mmproj-Qwen3VL-4B-Instruct-Q8_0.gguf --host 127.0.0.1 --port 18821 -ngl 0 -c 4096 -t 4 -np 1 --reasoning off --no-cache-prompt --no-warmup --image-min-tokens 48 --image-max-tokens 96
 ```
 
-The model sees three frames, a human-supplied appearance, the available time and an eligible name. It receives no reference action. An overlong line without early names gets one text-only rewrite. The app synthesizes each attempt with eSpeak NG and checks the measured duration, first possible speech onset, name tokens and final punctuation. Speech data was precomputed with Silero VAD. Terminal punctuation cannot prove sentence completeness. No automatic visual fact checking is implemented. The telephone and ledge examples demonstrate why human review matters.
+The model sees three frames, a human-supplied appearance, the available time and an eligible name. It receives no reference action. An overlong line without early names gets one text-only rewrite. The app synthesizes each attempt with eSpeak NG and checks the measured duration, first possible speech onset, name tokens and final punctuation. Speech data was precomputed with Silero VAD. Terminal punctuation cannot prove sentence completeness. A separate visual check and an agent recommendation follow live generation. The telephone and ledge examples demonstrate why human review matters.
 
 ## Diagnostics and tests
 
@@ -98,3 +98,15 @@ node evaluation/accuracy/run.mjs .local/stress.jsonl --stress
 node evaluation/accuracy/run.mjs .local/fresh.jsonl --fresh
 APP_URL=http://127.0.0.1:4317 node evaluation/accuracy/browser.cjs comparison.html
 ```
+
+## Tool selection for narration review
+
+[Eight-case benchmark and reproduction steps](evaluation/agent/REPORT.md)
+
+After rendering a saved example or manual draft, select **Ask agent**. **Generate live** starts the agent automatically after the existing visual review. The editor lists the actual tools in order and shows the recommendation. Run details includes the model proposal, final action and the Sentry trace ID. The same workflow is available for uploaded clips.
+
+The reviewer chooses one step at a time. It can check name and speech limits, examine movement, inspect visual details or finish once it has enough evidence. Each tool is read-only and can run once. The reviewer can use both visual tools. Each sees the same three chronological frames without the proposed description. The model can propose removing a name or shortening a line after a limits check, requesting a rewrite after a visual inspection, or keeping a line after both kinds of checks. A mandatory policy check enforces identity, speech length and punctuation. The app never auto-approves a recommendation. A separate visual warning still requires human confirmation even when the agent proposes keeping the draft.
+
+The reviewer uses the same 4B server as generation by default. To compare with 9B, run Qwen3.5-9B-Q4_K_M with its F16 vision encoder on loopback port 18742 using the same llama.cpp flags, then start the app with `UNSPOILED_AGENT_MODEL=9B npm start`. Generation and the separate visual review still use the 4B server on port 18821. The benchmark loads only one server at a time.
+
+The agent reviews individual rendered lines. It cannot infer the director's intended reveal point, change the supplied name registry or publish narration. A 409 from the agent endpoint means the render needs refreshing. Restarting the app or creating 128 newer renders expires its measurement.

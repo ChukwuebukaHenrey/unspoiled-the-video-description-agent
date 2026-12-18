@@ -1,0 +1,53 @@
+// Exercise the editor against a local test server without uploading sample data.
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict')
+;(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',headless:true})
+ try{
+  const p=await browser.newPage()
+  const url=process.env.APP_URL||'http://127.0.0.1:4317/'
+  const errors=[]
+  p.on('pageerror',e=>errors.push(e.message))
+  p.setDefaultTimeout(30000)
+  await p.route('**/review',route=>route.fulfill({json:{status:'supported'}}))
+  await p.goto(url)
+  await p.waitForSelector('#ask-agent:enabled')
+  await p.waitForSelector('#approve:enabled')
+  let sent
+  await p.route('**/agent',async route=>{
+   sent=route.request().postDataJSON()
+   await route.fulfill({json:{trace:'browser-test',steps:['limits','motion'],action:'REWRITE',proposed:'REWRITE',overridden:false}})
+  })
+  await p.click('#ask-agent')
+  await p.waitForSelector('#tool-list li')
+  assert.deepEqual(await p.locator('#tool-list li').allTextContents(),['Checked protected names and available time','Examined changes across frames'])
+  assert(await p.isDisabled('#approve'))
+  await p.check('#override')
+  assert(await p.isEnabled('#approve'))
+  const post=data=>p.request.post(new URL('/agent',url).href,{data})
+  assert.equal((await post({...sent,text:'A different line.'})).status(),409)
+  assert.equal((await post({...sent,id:'V7'})).status(),409)
+  assert.equal((await post({...sent,trace:undefined})).status(),409)
+  await p.fill('#line','A man looks down.')
+  assert(await p.isHidden('#agent'))
+  assert(await p.isDisabled('#approve'))
+  await p.selectOption('#take','baseline')
+  await p.waitForSelector('#ask-agent:enabled')
+  await p.click('#ask-agent')
+  await p.check('#override')
+  assert(await p.isDisabled('#approve'))
+  // An independent conflict must survive the agent recommending KEEP.
+  await p.route('**/review',route=>route.fulfill({json:{status:'conflict'}}))
+  await p.route('**/agent',route=>route.fulfill({json:{trace:'disagreement',steps:['limits','detail'],action:'KEEP',proposed:'KEEP'}}))
+  await p.reload()
+  await p.waitForSelector('#ask-agent:enabled')
+  await p.click('#ask-agent')
+  await p.waitForSelector('#tool-list li')
+  assert.match(await p.textContent('#agent-message'),/still requires your confirmation/)
+  assert(await p.isDisabled('#approve'))
+  await p.check('#override')
+  await p.waitForSelector('#approve:enabled')
+  assert.deepEqual(errors,[])
+  console.log('Editor passed tool order, warnings, identity block, changed draft and stale request tests.')
+ }finally{await browser.close()}
+})()
