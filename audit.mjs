@@ -24,8 +24,14 @@ for(const [id,spans] of traces){
   const tools=spans.filter(s=>s.name.startsWith('execute_tool ')).map(s=>s.attributes['gen_ai.tool.name'].value)
   assert.deepEqual(tools.sort(),[...row.steps,'safety_check'].sort())
   const chats=spans.filter(s=>s.name.startsWith('chat '))
-  const counts=chats.map(({attributes:a})=>[a['review.stage'].value,a['gen_ai.usage.input_tokens'].value,a['gen_ai.usage.output_tokens'].value])
-  assert.deepEqual(counts.sort(),row.calls.map(c=>[c.stage,c.usage.prompt_tokens,c.usage.completion_tokens]).sort(),id)
+  const timedOut=chats.filter(s=>s.attributes['review.timeout']?.value)
+  assert.equal(timedOut.length,row.calls.filter(c=>c.timeout).length,id)
+  if(timedOut.length){
+   assert.equal(root.attributes['review.timeout'].value,true,id)
+   assert.equal(row.action,'HOLD',id)
+  }
+  const counts=chats.filter(s=>!timedOut.includes(s)).map(({attributes:a})=>[a['review.stage'].value,a['gen_ai.usage.input_tokens'].value,a['gen_ai.usage.output_tokens'].value])
+  assert.deepEqual(counts.sort(),row.calls.filter(c=>!c.timeout).map(c=>[c.stage,c.usage.prompt_tokens,c.usage.completion_tokens]).sort(),id)
  }
  const byId=new Map(spans.map(s=>[s.span_id,s]))
  assert.equal(byId.size,spans.length,id)

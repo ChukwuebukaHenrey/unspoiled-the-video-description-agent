@@ -2,6 +2,7 @@ import {decide,complete} from './agent.mjs'
 import {frames,model} from './visual.mjs'
 import {review} from './review.mjs'
 import * as S from '@sentry/node'
+import pkg from './package.json' with {type:'json'}
 import fs from 'node:fs'
 import {execFile} from 'node:child_process'
 import {promisify} from 'node:util'
@@ -12,7 +13,7 @@ fs.mkdirSync(dir,{recursive:true})
 export const hosted=!!process.env.SENTRY_DSN
 const production=process.env.NODE_ENV==='production'
 S.init({dsn:process.env.SENTRY_DSN||'https://local@example.invalid/1',environment:production?'production':'unspoiled-dev',
- release:process.env.SENTRY_RELEASE||'unspoiled@0.4.0',
+ release:process.env.SENTRY_RELEASE||'unspoiled@'+pkg.version,
  integrations:[S.contextLinesIntegration({frameContextLines:3})],
  tracesSampleRate:production?0.1:1,defaultIntegrations:false,sendDefaultPii:false,dataCollection:{genAI:{inputs:false,outputs:false}},
  transport:options=>{
@@ -118,7 +119,18 @@ export async function agentReview(cue,line,seconds,{
    'cue.source':source,'gen_ai.request.model':modelName}},async root=>{
    const chat=req=>S.startSpan({op:'gen_ai.chat',name:'chat '+modelName,
     attributes:{'gen_ai.operation.name':'chat','gen_ai.provider.name':'llama.cpp','gen_ai.request.model':modelName,'review.stage':req.stage}},async span=>{
-     const {value,usage,ms}=await complete(req,modelName,port)
+     const started=performance.now()
+     let reply
+     try{
+      reply=await complete(req,modelName,port)
+     }catch(err){
+      if(err.name==='TimeoutError'){
+       span.setAttribute('review.timeout',true)
+       onCall({stage:req.stage,ms:Math.round(performance.now()-started),usage:null,output:null,timeout:true})
+      }
+      throw err
+     }
+     const {value,usage,ms}=reply
      span.setAttributes({'gen_ai.usage.input_tokens':usage.prompt_tokens,'gen_ai.usage.output_tokens':usage.completion_tokens})
      onCall({stage:req.stage,ms,usage,output:value})
      if(!value)throw Error('Incomplete agent response')
@@ -133,7 +145,8 @@ export async function agentReview(cue,line,seconds,{
    try{
     result=await controller({cue,line,seconds,chat,images,runTool})
    }catch(err){
-    if(err.message!=='Incomplete agent response')throw err
+    if(err.name!=='TimeoutError'&&err.message!=='Incomplete agent response')throw err
+    if(err.name==='TimeoutError')root.setAttribute('review.timeout',true)
     root.setAttribute('review.incomplete',true)
     result={steps:invoked,inspections:[],proposed:'HOLD',reason:'incomplete',overridden:false,
      action:await tool('safety_check',()=> 'HOLD')}
