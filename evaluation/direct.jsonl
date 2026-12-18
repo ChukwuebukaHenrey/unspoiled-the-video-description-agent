@@ -1,0 +1,7 @@
+{"id":"V9","line":"Woman puts phone down.","r":{"text":"YES","stop":"stop","usage":{"completion_tokens":2,"prompt_tokens":251,"total_tokens":253,"prompt_tokens_details":{"cached_tokens":3}}}}
+{"id":"V9","line":"Regina Lampert answers the phone.","r":{"text":"YES","stop":"stop","usage":{"completion_tokens":2,"prompt_tokens":254,"total_tokens":256,"prompt_tokens_details":{"cached_tokens":240}}}}
+{"id":"V7","line":"Man crawls over ledge to peek.","r":{"text":"YES","stop":"stop","usage":{"completion_tokens":2,"prompt_tokens":254,"total_tokens":256,"prompt_tokens_details":{"cached_tokens":4}}}}
+{"id":"V7","line":"Hands grip ledge, body low.","r":{"text":"YES","stop":"stop","usage":{"completion_tokens":2,"prompt_tokens":253,"total_tokens":255,"prompt_tokens_details":{"cached_tokens":241}}}}
+{"id":"V7","line":"Figure thrown backward, stumbles.","r":{"text":"YES","stop":"stop","usage":{"completion_tokens":2,"prompt_tokens":253,"total_tokens":255,"prompt_tokens_details":{"cached_tokens":241}}}}
+{"id":"V5","line":"Grey-haired man kisses woman.","r":{"text":"YES","stop":"stop","usage":{"completion_tokens":2,"prompt_tokens":252,"total_tokens":254,"prompt_tokens_details":{"cached_tokens":4}}}}
+{"id":"V1","line":"Two men struggle.","r":{"text":"YES","stop":"stop","usage":{"completion_tokens":2,"prompt_tokens":250,"total_tokens":252,"prompt_tokens_details":{"cached_tokens":4}}}}

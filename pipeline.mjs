@@ -1,3 +1,4 @@
+import {review} from './review.mjs'
 import * as S from '@sentry/node'
 import fs from 'node:fs'
 import {execFile} from 'node:child_process'
@@ -65,5 +66,20 @@ export async function evaluate(c,text,live=false){
   await tool('mix',()=>run('ffmpeg',['-nostdin','-v','error','-i',(c.project?dir+'/'+c.project:'data/clips')+'/'+c.id+'.mp4','-i',base+'.wav','-filter_complex','[0:a]volume=0.5[film];[film][1:a]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.94[a]','-map','0:v','-map','[a]','-c:v','copy','-c:a','aac','-movflags','+faststart',base+'.mp4'],{timeout:15000}))
   return {...final,trace,first:retry?initial:null}
  }finally{fs.rmSync(base+'.wav',{force:true})}
+ }))
+}
+
+// Separate trace keeps the editor responsive while the model checks the rendered take.
+export async function verifyVisual(c,line){
+ return S.startNewTrace(()=>S.startSpan({name:'invoke_agent Visual review',op:'gen_ai.invoke_agent',
+  attributes:{'gen_ai.agent.name':'Visual review','cue.id':c.id}},async root=>{
+  const assessment=await review(c,line,(name,fn)=>tool('visual_'+name,async span=>{
+   const r=await fn()
+   span.setAttribute('visual.cached',!!r.cached)
+   if(!r.cached)span.setAttributes({'gen_ai.request.model':model,'gen_ai.usage.input_tokens':r.usage.prompt_tokens,'gen_ai.usage.output_tokens':r.usage.completion_tokens})
+   return r
+  }))
+  root.setAttributes({'visual.status':assessment.status,'visual.suggestion':!!assessment.suggestion})
+  return {...assessment,trace:root.spanContext().traceId}
  }))
 }

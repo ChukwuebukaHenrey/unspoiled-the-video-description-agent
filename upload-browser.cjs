@@ -29,6 +29,8 @@ const assert=require('node:assert/strict')
  }
  await page.fill('#line','He looks down.')
  await page.click('#render')
+ await page.waitForFunction(()=>!document.querySelector('#evidence').hidden&&document.querySelector('#visual-state').textContent!=='CHECKING…',null,{timeout:150000})
+ if(await page.isVisible('#override'))await page.check('#override')
  await page.waitForSelector('#approve:enabled')
  await page.waitForFunction(()=>document.querySelector('video').currentTime>0)
  await page.click('#approve')

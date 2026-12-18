@@ -1,7 +1,7 @@
 import http from 'node:http'
 import fs from 'node:fs'
 import {cues} from './policy.mjs'
-import {evaluate,valid,hosted} from './pipeline.mjs'
+import {evaluate,valid,hosted,verifyVisual} from './pipeline.mjs'
 const send=(res,code,data)=>{res.writeHead(code,{'Content-Type':'application/json'});res.end(JSON.stringify(data))}
 import {ingest,project,Invalid,maxBytes} from './uploads.mjs'
 let busy=0,importing=false
@@ -34,6 +34,8 @@ http.createServer(async(req,res)=>{
  if(req.method==='GET'){
   if(path==='/cues')return send(res,200,{hosted,cues:cues.map(({name,reveal,appearance,...c})=>c)})
   let file
+  const frame=/^\/evidence\/(?:(?:([a-f0-9]{32})\/(C\d{1,2}))|V(\d{1,2}))-([012])\.jpg$/.exec(path)
+  if(frame)file=(frame[1]?'.local/'+frame[1]+'/'+frame[2]:'data/frames/'+frame[3])+'-'+frame[4]+'.jpg'
   if(match&&match[2])file='.local/'+match[1]+'/'+match[2].replace('.jpg','-1.jpg')
   if(['/','/app.js','/export.js','/style.css'].includes(path))file=path==='/'?'public/index.html':'public'+path
   if(/^\/V\d{1,2}\.jpg$/.test(path))file='data/frames/'+path.slice(2,-4)+'-1.jpg'
@@ -47,7 +49,7 @@ http.createServer(async(req,res)=>{
   res.writeHead(range?206:200,{'Content-Type':{js:'text/javascript',css:'text/css',html:'text/html',jpg:'image/jpeg',mp4:'video/mp4'}[file.split('.').pop()],'Accept-Ranges':'bytes','Content-Length':end-start+1})
   return res.end(bytes.subarray(start,end+1))
  }
- if(path!='/evaluate'||req.method!=='POST'||req.headers['content-type']!=='application/json')return send(res,400,{})
+ if(!['/evaluate','/review'].includes(path)||req.method!=='POST'||req.headers['content-type']!=='application/json')return send(res,400,{})
  if(busy>=3)return send(res,429,{})
  busy++
  try{
@@ -56,8 +58,8 @@ http.createServer(async(req,res)=>{
   for await(const chunk of req){body+=chunk;if(body.length>3000)return send(res,413,{})}
   const {id,text,live,project:pid}=JSON.parse(body)
   const cue=(pid?project(pid)||[]:cues).find(c=>c.id===id)
-  if(!cue||(!valid(text)&&live!==true))return send(res,400,{})
-  const result=await evaluate(cue,text,live===true)
+  if(!cue||(!valid(text)&&(live!==true||path==='/review')))return send(res,400,{})
+  const result=path==='/review'?await verifyVisual(cue,text):await evaluate(cue,text,live===true)
   send(res,200,result)
  }catch(e){send(res,e instanceof SyntaxError?400:503,{})}finally{busy--}
 }).listen(Number(process.env.PORT||4317),process.env.HOST||'127.0.0.1',()=>console.log('Unspoiled ready'))

@@ -57,3 +57,12 @@ h1{overflow-wrap:anywhere}
 .title>div{min-width:0}
 #progress{flex:none}
 @media(max-width:560px){header{flex-wrap:wrap;gap:8px}header strong{width:100%}#upload{margin-left:0}h1{font-size:30px}}
+#evidence{border-top:1px solid var(--edge);margin-top:10px;padding-top:16px}
+#visual-state{margin-left:auto;letter-spacing:1px;text-align:right}
+#samples{display:flex;gap:6px;margin:12px 0}
+#samples img{width:calc((100% - 12px)/3);height:auto;border-radius:5px}
+#explanation{color:#c7cad2;font-size:14px}
+#replacement{background:#21242a;border-left:2px solid var(--accent);padding:12px}
+#suggested{margin:0 0 8px}
+#override{display:inline-block;width:auto;accent-color:var(--accent)}
+#confirm{color:var(--ink);font-size:14px;cursor:pointer}

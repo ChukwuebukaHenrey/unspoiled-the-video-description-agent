@@ -54,3 +54,20 @@ The server normalizes video to 960×540 at 24 fps. A local detector finds runs o
 The original upload and normalized working file are removed after a successful import. Derived clips, images, protected name metadata and renders remain in .local until you delete the project. Browser storage indexes projects by filename and keeps approvals. A private project URL contains a random access key. Treat it as sensitive. Use the owner-only preview or loopback, never an open public server. The editor can restart on Cloud wake, but the separate model server may require a manual restart.
 
 Run `node upload-errors.mjs` to verify invalid inputs. For browser testing install Playwright, point CHROMIUM to the local Chromium executable and set APP_URL to the running server. Run `LIVE=1 node upload-browser.cjs` with the model online or omit LIVE for manual editing only. The test creates and deletes its own upload.
+
+## Automatic visual review · 0.3
+
+Every newly rendered line receives a separate local visual check, including saved examples, uploaded clips and manual edits. The original video can play while the model works. The three image samples appear below the scene selector. Use **Try correction** to render a suggested line and repeat review. A model disagreement, missing evidence or offline model requires explicit human confirmation before approval. Hard timing and identity failures still block approval. An automated match is not an editorial sign-off. The checks rely on the same Qwen model in separate contexts. See [test findings](evaluation/REPORT.md).
+
+For the original mistakes, choose The telephone and On the ledge with Short rewrite selected. Choose The struggle with Identity restricted selected for the longer faulty line. The full-record samples contain spoilers.
+
+With the local model running, use new filenames for each benchmark run. The evaluation runner needs no Sentry credentials. Browser tests use Playwright with Chromium and an already running app.
+
+```sh
+npm test
+node evaluation/run.mjs .local/new-original.jsonl
+node evaluation/run.mjs .local/new-additional.jsonl --holdout
+APP_URL=http://127.0.0.1:4317 node evaluation/browser.cjs
+```
+
+The browser regression test checks for specific recorded behavior and can expose variation on a different model runtime. Generated cue results are cached per input and prompt code. Clear the vision cache when changing model weights. A cold review on CPU can take tens of seconds. This is a local single-editor prototype.

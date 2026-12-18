@@ -21,6 +21,13 @@
 <video playsinline controls aria-label="Film excerpt with narration"></video>
 <div class="rail"><button id="prev" aria-label="Previous scene">←</button><div><small id="position"></small><h2 id="scene"></h2></div><button id="next" aria-label="Next scene">→</button></div>
 <div class="strip" aria-label="Scene selector"></div>
+<section id="evidence" hidden>
+<div class="row"><h2>Visual check</h2><small id="visual-state" role="status"></small></div>
+<div id="samples"></div>
+<p id="explanation"></p>
+<div id="replacement" hidden><p id="suggested"></p><button id="apply">Try correction</button></div>
+<label id="confirm" hidden><input type="checkbox" id="override"> I checked the footage and confirm this line is accurate.</label>
+</section>
 </section>
 <section class="editor"><div class="row"><h2>Narration</h2><button id="generate">✧ Generate live</button></div>
 <label for="take">Source</label><select id="take"><option value="short">Short rewrite · saved</option><option value="scoped">Identity restricted · saved</option><option value="baseline">Full record · spoiler risk</option><option value="custom" disabled>Edited draft</option><option value="live" disabled>Live model</option></select>

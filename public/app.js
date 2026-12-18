@@ -85,7 +85,61 @@ function refresh(){
   button.lastChild.textContent=(approvals[cues[i].id]?'✓ ':'')+String(i+1).padStart(2,'0')
  })
 }
+let visualState='pending',canPlay=false
+function canApprove(){
+ return !!result&&canPlay&&Object.values(result.checks).every(Boolean)&&
+  (visualState==='supported'||(visualState!=='pending'&&$('#override').checked))
+}
+function updateApproval(){ $('#approve').disabled=!canApprove() }
+$('#override').onchange=updateApproval
+async function verify(current,text){
+ const card=$('#evidence')
+ card.hidden=false
+ $('#samples').replaceChildren(...[0,1,2].map(i=>{
+  const img=new Image()
+  img.alt=['Beginning','Middle','End'][i]+' of the selected cue'
+  img.src='/evidence/'+(project?project+'/':'')+cue.id+'-'+i+'.jpg'
+  return img
+ }))
+ $('#visual-state').textContent='CHECKING…'
+ $('#explanation').textContent='Comparing the narration with a separate reading of these frames.'
+ let data
+ try{
+  const r=await fetch('/review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({project,id:cue.id,text})})
+  if(!r.ok)throw Error()
+  data=await r.json()
+ }catch{data={status:'unavailable'}}
+ if(current!==version)return
+ visualState=data.status
+ const [title,reason]={
+  supported:['MATCH','The model found support in the frames. Check the full clip before approving.'],
+  conflict:['CHECK ACTION','The description conflicts with the model’s frame notes. Check the movement and any objects mentioned.'],
+  uncertain:['UNCERTAIN','These samples do not establish the full action. Watch the clip to decide.'],
+  unavailable:['OFFLINE','No visual result. Review the footage manually or render again to retry.']
+ }[visualState]
+ $('#visual-state').textContent=title
+ $('#explanation').textContent=reason
+ if(data.trace)$('#trace').textContent+=' · Visual review '+data.trace
+ $('#confirm').hidden=visualState==='supported'
+ if(data.suggestion){
+  $('#suggested').textContent=data.suggestion
+  $('#replacement').hidden=false
+  $('#apply').onclick=()=>{
+   if(current!==version)return
+   take.value='custom'
+   line.value=data.suggestion
+   change()
+   render(false,true)
+  }
+ }
+ updateApproval()
+}
+
 function invalidate(){
+ visualState='pending'
+ canPlay=false
+ $('#override').checked=false
+ $('#confirm').hidden=$('#replacement').hidden=$('#evidence').hidden=true
  version++
  result=null
  video.onerror=video.oncanplay=null
@@ -160,14 +214,15 @@ async function render(live,play){
   }
   $('#trace').textContent=(hosted?'Sentry configured':'Local SDK')+' · '+data.trace+(data.first?' · First attempt — '+data.first.text:'')
   video.src=media+data.trace+'.mp4'
-  video.oncanplay=()=>{if(current===version)$('#approve').disabled=!ok}
-  video.onerror=()=>{if(current===version){message.textContent='Preview unavailable.';$('#approve').disabled=true}}
+  video.oncanplay=()=>{if(current===version){canPlay=true;updateApproval()}}
+  verify(current,data.text)
+  video.onerror=()=>{if(current===version){canPlay=false;message.textContent='Preview unavailable.';$('#approve').disabled=true}}
   if(play)video.play().catch(()=>{if(current===version)message.textContent='Press play on the video to listen.'})
  }catch(e){if(current===version)message.textContent=e.message}
  finally{if(current===version)$('#generate').disabled=$('#render').disabled=false}
 }
 $('#approve').onclick=()=>{
- if(!result||!Object.values(result.checks).every(Boolean)||result.text!==line.value)return
+ if(!canApprove()||result.text!==line.value)return
  approvals[cue.id]={text:result.text,seconds:result.seconds}
  save()
  message.textContent='Approved and saved in this browser.'
