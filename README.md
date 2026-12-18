@@ -25,7 +25,7 @@ Saved model examples work without a model server. Generate live calls a local Op
 llama-server -m Qwen3VL-4B-Instruct-Q4_K_M.gguf --mmproj mmproj-Qwen3VL-4B-Instruct-Q8_0.gguf --host 127.0.0.1 --port 18821 -ngl 0 -c 4096 -t 4 -np 1 --reasoning off --no-cache-prompt --no-warmup --image-min-tokens 48 --image-max-tokens 96
 ```
 
-The model sees three frames, a human-supplied appearance, the available time and an eligible name. It receives no reference action. An overlong line without early names gets one text-only rewrite. The app synthesizes each attempt with eSpeak NG and checks the measured duration, first possible speech onset, name tokens and final punctuation. Speech data was precomputed with Silero VAD. Terminal punctuation cannot prove sentence completeness. A separate visual check and an agent recommendation follow live generation. The telephone and ledge examples demonstrate why human review matters.
+The model sees three frames, a human-supplied appearance, the available time and an eligible name. It receives no reference action. An overlong line without early names gets one text-only rewrite. The app synthesizes each attempt with eSpeak NG and checks the measured duration, first possible speech onset, name tokens and final punctuation. Speech data was precomputed with Silero VAD. Terminal punctuation cannot prove sentence completeness. When the measured draft passes policy, a separate visual check and an agent recommendation follow live generation. The telephone and ledge examples demonstrate why human review matters.
 
 ## Diagnostics and tests
 
@@ -52,13 +52,13 @@ Choose Upload video. The MP4 must have an audio track, last 1.5–60 seconds, be
 
 The server normalizes video to 960×540 at 24 fps. A local detector finds runs of three or more consecutive 32 ms windows of probable speech. It reserves 200 ms margins around speech and selects up to twelve 1.5–6 second pauses. These are audio windows and may straddle cuts. Each audition clip includes up to three extra seconds. The model receives three frames from inside the pause. No qualifying pause means the upload is rejected. The app does not yet parse subtitles or offer manual boundary adjustments.
 
-The original upload and normalized working file are removed after a successful import. Derived clips, images, protected name metadata and renders remain in .local until you delete the project. Browser storage indexes projects by filename and keeps approvals. A private project URL contains a random access key. Treat it as sensitive. Use the owner-only preview or loopback, never an open public server. The editor can restart on Cloud wake, but the separate model server may require a manual restart.
+The original upload and normalized working file are removed after a successful import. Derived clips, images, protected name metadata and renders remain in .local until you delete the project. Browser storage indexes projects by filename and keeps approvals. A private project URL contains a random access key. Treat it as sensitive. Use the owner-only preview or loopback, never an open public server. The private Cloud preview uses the optional demo launcher to bring back the local 4B server on wake.
 
 Run `node upload-errors.mjs` to verify invalid inputs. For browser testing install Playwright, point CHROMIUM to the local Chromium executable and set APP_URL to the running server. Run `LIVE=1 node upload-browser.cjs` with the model online or omit LIVE for manual editing only. The test creates and deletes its own upload.
 
 ## Automatic visual review · 0.3
 
-Every newly rendered line receives a separate local visual check, including saved examples, uploaded clips and manual edits. The original video can play while the model works. The three image samples appear below the scene selector. Use **Try correction** to render a suggested line and repeat review. A model disagreement, missing evidence or offline model requires explicit human confirmation before approval. Hard timing and identity failures still block approval. An automated match is not an editorial sign-off. The checks rely on the same Qwen model in separate contexts. See [test findings](evaluation/REPORT.md).
+Every eligible render receives a separate local visual check, including saved examples, uploaded clips and manual edits. A blocked line must first be corrected. The original video can play while the model works. The three image samples appear below the scene selector. Use **Try correction** to render a suggested line and repeat review. A model disagreement, missing evidence or offline model requires explicit human confirmation before approval. Hard timing and identity failures still block approval. An automated match is not an editorial sign-off. The checks rely on the same Qwen model in separate contexts. See [test findings](evaluation/REPORT.md).
 
 For the original mistakes, choose The telephone and On the ledge with Short rewrite selected. Choose The struggle with Identity restricted selected for the longer faulty line. The full-record samples contain spoilers.
 
@@ -99,14 +99,26 @@ node evaluation/accuracy/run.mjs .local/fresh.jsonl --fresh
 APP_URL=http://127.0.0.1:4317 node evaluation/accuracy/browser.cjs comparison.html
 ```
 
-## Tool selection for narration review
+## Visual evidence review · 0.5
 
-[Eight-case benchmark and reproduction steps](evaluation/agent/REPORT.md)
+[Two-film results](evaluation/evidence/REPORT.md) · [Test plan](evaluation/evidence/PROTOCOL.md) · [Previous eight-case benchmark](evaluation/agent/REPORT.md)
 
-After rendering a saved example or manual draft, select **Ask agent**. **Generate live** starts the agent automatically after the existing visual review. The editor lists the actual tools in order and shows the recommendation. Run details includes the model proposal, final action and the Sentry trace ID. The same workflow is available for uploaded clips.
+For a quick demonstration, open [the telephone exercise](http://127.0.0.1:4317/#telephone) with the local model running. Listen to draft A. Inspect the model's description of the first and last frames, then choose draft B. The agent runs again on the same clip. The exercise never writes to saved approvals. Open [the recorded comparison](http://127.0.0.1:4317/comparison) to see the two models on 16 drafts, play the phone and ledge examples, filter mistakes and follow the Sentry links. Recorded results work with no model server. Sentry links require project membership.
 
-The reviewer chooses one step at a time. It can check name and speech limits, examine movement, inspect visual details or finish once it has enough evidence. Each tool is read-only and can run once. The reviewer can use both visual tools. Each sees the same three chronological frames without the proposed description. The model can propose removing a name or shortening a line after a limits check, requesting a rewrite after a visual inspection, or keeping a line after both kinds of checks. A mandatory policy check enforces identity, speech length and punctuation. The app never auto-approves a recommendation. A separate visual warning still requires human confirmation even when the agent proposes keeping the draft.
+Use **Ask agent** in the full editor to review a rendered draft. **Generate live** starts this review automatically. A name, timing, speech or punctuation failure stops the agent before model inference and pauses the editor's independent visual review. Each recommendation is bound to the actual measured render. The server remembers 128 renders and needs a new render after restarting.
 
-The reviewer uses the same 4B server as generation by default. To compare with 9B, run Qwen3.5-9B-Q4_K_M with its F16 vision encoder on loopback port 18742 using the same llama.cpp flags, then start the app with `UNSPOILED_AGENT_MODEL=9B npm start`. Generation and the separate visual review still use the 4B server on port 18821. The benchmark loads only one server at a time.
+For eligible lines, the model chooses a motion or detail inspection. The observer receives three ordered images without the draft. The judge sees the draft alongside the observer's first state, last state and action. A contradiction requests a rewrite. If the evidence is insufficient, the model can defer to a person or request the other view once. A second judgment uses both sets of observations. Only a positive judgment can recommend keeping the line. Missing evidence never counts as a match. An independent visual warning survives an agent recommendation. A human editor must verify the footage and listen before approving. The reviewer cannot discover the director's reveal points, fix a supplied name registry or guarantee correct interpretation.
 
-The agent reviews individual rendered lines. It cannot infer the director's intended reveal point, change the supplied name registry or publish narration. A 409 from the agent endpoint means the render needs refreshing. Restarting the app or creating 128 newer renders expires its measurement.
+Use the normal 4B llama.cpp server with `npm start` as above. The optional `npm run demo` launcher starts that same service if it is offline and all three artifacts are installed locally. Place the llama.cpp distribution in `.local/demo-model/runtime/` and the 4B model and vision encoder under `.local/demo-model/` using their original names from [runner.py](evaluation/gpu/runner.py). Verify their SHA-256 values. This command does not download any weights. It falls back to the recorded demo if the files are absent.
+
+To test the larger model, start Qwen3.5-9B-Q4_K_M and its F16 vision encoder on port 18742 with the same flags, then run `UNSPOILED_AGENT_MODEL=9B npm start`. Generation and independent visual checks still use the 4B server on 18821. The 9B reviewer has no special approval privileges. The benchmark runs one server at a time.
+
+For regression tests, run `npm test` after installing dependencies. The browser tests use Playwright with Chromium, a running editor, and optional APP_URL and CHROMIUM environment variables. The first one mocks model responses. The second exercises recorded results. The third uses real inference on the default 4B configuration.
+
+```sh
+node evaluation/gpu/agent-browser.cjs
+node evaluation/evidence/browser.cjs
+node evaluation/evidence/phone.cjs
+```
+
+The paired clips are illustrative local renders of *Charade*. Their speech duration can differ from the supplied benchmark inputs. Rebuild them with `node evaluation/evidence/examples.mjs` with the speech engine and FFmpeg installed. The additional movie stills are resized and padded excerpts from [Tears of Steel](https://www.tearsofsteel.org/) (2012), © Blender Foundation, produced by the Blender Institute, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). See [extraction details](evaluation/evidence/holdout/README.md).

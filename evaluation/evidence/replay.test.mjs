@@ -119,3 +119,30 @@ test('Demo scores and actions agree with raw records and the independent keys',(
  }
  assert.equal(allTraces.size,64)
 })
+
+test('The follow-up uses the reserved pairs once per observer and reports reuse explicitly',()=>{
+ const runs=read(path.join(here,'diagnostic-results.json'))
+ const labels=read(path.join(here,'reserve/labels.json'))
+ const fixtures=read(path.join(here,'reserve/inputs.json'))
+ const seen=new Map()
+ assert.equal(runs.length,28)
+ for(const r of runs){
+  for(const call of r.calls){
+   assert.equal(seen.has(call.key),call.reused)
+   if(call.reused)assert.equal(seen.get(call.key),call.output)
+   seen.set(call.key,call.output)
+  }
+ }
+ assert.equal(seen.size,62)
+ for(const [version,correct] of [['wide',6],['motion',5]]){
+  const sample=runs.filter(r=>r.variant===version&&r.id.startsWith('R'))
+  assert.deepEqual(sample.map(r=>r.id),fixtures.map(r=>r.id))
+  assert.equal(sample.filter(r=>r.action===labels[r.id]).length,correct)
+  assert.equal(sample.filter(r=>r.action==='KEEP'&&labels[r.id]!=='KEEP').length,0)
+ }
+ for(const [prefix,correct] of [['C',6],['H',7]]){
+  const batch=runs.filter(r=>r.variant==='wide'&&r.id.startsWith(prefix))
+  assert.equal(batch.length,8)
+  assert.equal(batch.filter(r=>r.action===setup(r.id).expected).length,correct)
+ }
+})

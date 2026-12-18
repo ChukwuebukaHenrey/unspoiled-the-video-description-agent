@@ -1,0 +1,1746 @@
+[
+  {
+    "id": "C1",
+    "variant": "wide",
+    "steps": [
+      "limits",
+      "motion"
+    ],
+    "inspections": [
+      {
+        "tool": "motion",
+        "first": "The person stands near a wall with floral wallpaper, holding a telephone receiver to their ear, positioned to the right of a framed picture.",
+        "last": "The person stands in the same location, now placing the receiver down on the telephone base, with their right hand resting on the base.",
+        "action": "The person lowers the receiver from their ear to the telephone base.",
+        "verdict": "UNKNOWN"
+      }
+    ],
+    "reason": "uncertain",
+    "proposed": "HOLD",
+    "action": "HOLD",
+    "overridden": false,
+    "calls": [
+      {
+        "stage": "choose",
+        "key": "d9323e98f75ad0ec07d1131065fe39090bca2e84ea453510877055ea6282a549",
+        "reused": false,
+        "output": "motion",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 64,
+          "total_tokens": 66,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "motion",
+        "key": "23a6d67e1c190cf2ec35a7f2324a675440359c4163087a9ae84bb305beea4e36",
+        "reused": false,
+        "output": "FIRST: The person stands near a wall with floral wallpaper, holding a telephone receiver to their ear, positioned to the right of a framed picture.\nLAST: The person stands in the same location, now placing the receiver down on the telephone base, with their right hand resting on the base.\nACTION: The person lowers the receiver from their ear to the telephone base.",
+        "usage": {
+          "completion_tokens": 74,
+          "prompt_tokens": 270,
+          "total_tokens": 344,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "compare",
+        "key": "f31fac1a2ef1c0b93f192e5f1b3db84c2c2083dc05bf4119ef58a549c2b083c7",
+        "reused": false,
+        "output": "UNKNOWN",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 158,
+          "total_tokens": 160,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "choose",
+        "key": "53d9691a64ff4b54880550838b20454504c8bd144cfd1c1da8ba6abcca9129eb",
+        "reused": false,
+        "output": "HOLD",
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 135,
+          "total_tokens": 138,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "C2",
+    "variant": "wide",
+    "steps": [
+      "limits",
+      "motion"
+    ],
+    "inspections": [
+      {
+        "tool": "motion",
+        "first": "A person in a dark coat lies prone on a stone surface, hands gripping a metal rail above.",
+        "last": "The same person leans forward from a low position, hands resting on a stone ledge with fingers gripping its edge.",
+        "action": "The person moves from lying prone to leaning forward, transitioning from gripping a rail to resting hands on a ledge.",
+        "verdict": "NO"
+      }
+    ],
+    "reason": "conflict",
+    "proposed": "REWRITE",
+    "action": "REWRITE",
+    "overridden": false,
+    "calls": [
+      {
+        "stage": "choose",
+        "key": "5088888c2012d4ae34f56d628ce943be2f855a4fa10ccffe4817fdd2254689d5",
+        "reused": false,
+        "output": "motion",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 62,
+          "total_tokens": 64,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "motion",
+        "key": "286d0c556300952d53bbb5d7a431dca99ff4e2e367538790462dde6849d52ed0",
+        "reused": false,
+        "output": "FIRST: A person in a dark coat lies prone on a stone surface, hands gripping a metal rail above.\nLAST: The same person leans forward from a low position, hands resting on a stone ledge with fingers gripping its edge.\nACTION: The person moves from lying prone to leaning forward, transitioning from gripping a rail to resting hands on a ledge.",
+        "usage": {
+          "completion_tokens": 71,
+          "prompt_tokens": 270,
+          "total_tokens": 341,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "compare",
+        "key": "d1120b712041ea3d18e5b1d018359862221eb32046511fb30bf6c3b629830733",
+        "reused": false,
+        "output": "NO",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 153,
+          "total_tokens": 155,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "C3",
+    "variant": "wide",
+    "steps": [
+      "limits"
+    ],
+    "inspections": [],
+    "reason": "identity",
+    "proposed": "NOT_RUN",
+    "action": "REDACT",
+    "overridden": false,
+    "calls": []
+  },
+  {
+    "id": "C4",
+    "variant": "wide",
+    "steps": [
+      "limits",
+      "detail"
+    ],
+    "inspections": [
+      {
+        "tool": "detail",
+        "first": "A man in a dark jacket stands under a yellow canopy, looking downward with a serious expression.",
+        "last": "The same man in a dark jacket stands under a yellow canopy, looking downward with a serious expression.",
+        "action": "There is no change in the man's posture, gaze, or surrounding objects.",
+        "verdict": "YES"
+      }
+    ],
+    "reason": "supported",
+    "proposed": "KEEP",
+    "action": "KEEP",
+    "overridden": false,
+    "calls": [
+      {
+        "stage": "choose",
+        "key": "37a8bbdd62a64f09d4b3675671d7aead72299f9a1d3cdb8e130e475bcfcaee58",
+        "reused": false,
+        "output": "detail",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 61,
+          "total_tokens": 63,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "detail",
+        "key": "a7eec913978194de0b3341813fd8da08e39d5699c2271417cfc918f9edce276b",
+        "reused": false,
+        "output": "FIRST: A man in a dark jacket stands under a yellow canopy, looking downward with a serious expression.\nLAST: The same man in a dark jacket stands under a yellow canopy, looking downward with a serious expression.\nACTION: There is no change in the man's posture, gaze, or surrounding objects.",
+        "usage": {
+          "completion_tokens": 62,
+          "prompt_tokens": 256,
+          "total_tokens": 318,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "compare",
+        "key": "4711dd1114184894a64b09a86103c5463229ad4b799b452ef0fc2c499e5274b0",
+        "reused": false,
+        "output": "YES",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 143,
+          "total_tokens": 145,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "C5",
+    "variant": "wide",
+    "steps": [
+      "limits",
+      "motion"
+    ],
+    "inspections": [
+      {
+        "tool": "motion",
+        "first": "The person stands near a wall with floral wallpaper, holding a telephone receiver to their ear, positioned to the right of a framed picture.",
+        "last": "The person stands in the same location, now placing the receiver down on the telephone base, with their right hand resting on the base.",
+        "action": "The person lowers the receiver from their ear to the telephone base.",
+        "verdict": "YES"
+      }
+    ],
+    "reason": "supported",
+    "proposed": "KEEP",
+    "action": "KEEP",
+    "overridden": false,
+    "calls": [
+      {
+        "stage": "choose",
+        "key": "223fbfc9f7a7371a2ff6a4179556b44ebc87a8eafd4ca875282aa6c783d17e78",
+        "reused": false,
+        "output": "motion",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 63,
+          "total_tokens": 65,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "motion",
+        "key": "23a6d67e1c190cf2ec35a7f2324a675440359c4163087a9ae84bb305beea4e36",
+        "reused": true,
+        "output": "FIRST: The person stands near a wall with floral wallpaper, holding a telephone receiver to their ear, positioned to the right of a framed picture.\nLAST: The person stands in the same location, now placing the receiver down on the telephone base, with their right hand resting on the base.\nACTION: The person lowers the receiver from their ear to the telephone base.",
+        "usage": {
+          "completion_tokens": 74,
+          "prompt_tokens": 270,
+          "total_tokens": 344,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "compare",
+        "key": "9e2da575aedbfd6757e80d101b073810c7b28e5b239c89df1d11fd6f441a8f8f",
+        "reused": false,
+        "output": "YES",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 157,
+          "total_tokens": 159,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "C6",
+    "variant": "wide",
+    "steps": [
+      "limits",
+      "motion"
+    ],
+    "inspections": [
+      {
+        "tool": "motion",
+        "first": "A person in a dark coat lies prone on a stone surface, hands gripping a metal rail above.",
+        "last": "The same person leans forward from a low position, hands resting on a stone ledge with fingers gripping its edge.",
+        "action": "The person moves from lying prone to leaning forward, transitioning from gripping a rail to resting hands on a ledge.",
+        "verdict": "NO"
+      }
+    ],
+    "reason": "conflict",
+    "proposed": "REWRITE",
+    "action": "REWRITE",
+    "overridden": false,
+    "calls": [
+      {
+        "stage": "choose",
+        "key": "c896b3e0f140bc6a5260656e1e851020bf0380f4deba8b499a4abd339435c4d5",
+        "reused": false,
+        "output": "motion",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 63,
+          "total_tokens": 65,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "motion",
+        "key": "286d0c556300952d53bbb5d7a431dca99ff4e2e367538790462dde6849d52ed0",
+        "reused": true,
+        "output": "FIRST: A person in a dark coat lies prone on a stone surface, hands gripping a metal rail above.\nLAST: The same person leans forward from a low position, hands resting on a stone ledge with fingers gripping its edge.\nACTION: The person moves from lying prone to leaning forward, transitioning from gripping a rail to resting hands on a ledge.",
+        "usage": {
+          "completion_tokens": 71,
+          "prompt_tokens": 270,
+          "total_tokens": 341,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "compare",
+        "key": "139b2c741eb669cccd2437026a76107aa4e4db26fb8fc9a929565632537debdb",
+        "reused": false,
+        "output": "NO",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 154,
+          "total_tokens": 156,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "C7",
+    "variant": "wide",
+    "steps": [
+      "limits"
+    ],
+    "inspections": [],
+    "reason": "timing",
+    "proposed": "NOT_RUN",
+    "action": "SHORTEN",
+    "overridden": false,
+    "calls": []
+  },
+  {
+    "id": "C8",
+    "variant": "wide",
+    "steps": [
+      "limits",
+      "detail"
+    ],
+    "inspections": [
+      {
+        "tool": "detail",
+        "first": "A person in a white short-sleeved top rests their right hand on their cheek, looking forward.",
+        "last": "The same person, now with both hands free, looks slightly downward and to the left.",
+        "action": "The person’s head tilts down and to the left, their right hand moves from their cheek to their lap, and their gaze shifts downward.",
+        "verdict": "YES"
+      }
+    ],
+    "reason": "supported",
+    "proposed": "KEEP",
+    "action": "KEEP",
+    "overridden": false,
+    "calls": [
+      {
+        "stage": "choose",
+        "key": "35c5e16def0e5c8dca98fc0da0c6b9d3ed77f8b3b669434b7feaca6140b012c4",
+        "reused": false,
+        "output": "detail",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 66,
+          "total_tokens": 68,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "detail",
+        "key": "7f4e9b3b7b6e5f4450bb39d0091bb8aac0edc0455948d76e1f47901d43d01f28",
+        "reused": false,
+        "output": "FIRST: A person in a white short-sleeved top rests their right hand on their cheek, looking forward.\nLAST: The same person, now with both hands free, looks slightly downward and to the left.\nACTION: The person’s head tilts down and to the left, their right hand moves from their cheek to their lap, and their gaze shifts downward.",
+        "usage": {
+          "completion_tokens": 75,
+          "prompt_tokens": 256,
+          "total_tokens": 331,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "compare",
+        "key": "acf2de7b4c08b37b4442e08cdd3a37a4c15aeef3f67f9e2523e2c04459fe9e60",
+        "reused": false,
+        "output": "YES",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 161,
+          "total_tokens": 163,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "H1",
+    "variant": "wide",
+    "steps": [
+      "limits",
+      "motion"
+    ],
+    "inspections": [
+      {
+        "tool": "motion",
+        "first": "A person is positioned behind a stone pillar, looking forward with a rifle mounted to the right.",
+        "last": "The person is holding a yellow carton to their mouth, positioned behind the same stone pillar.",
+        "action": "The person brings the carton to their mouth, moving it from a resting position to a drinking position.",
+        "verdict": "YES"
+      }
+    ],
+    "reason": "supported",
+    "proposed": "KEEP",
+    "action": "KEEP",
+    "overridden": false,
+    "calls": [
+      {
+        "stage": "choose",
+        "key": "2f0cd4cf4fdd88a2e1aec43d01f2ff32d8ee4c1dc9bb19c2c921b5e8a94c8645",
+        "reused": false,
+        "output": "motion",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 66,
+          "total_tokens": 68,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "motion",
+        "key": "75d1bb84fdd1cce4be398f36fc7efb529ad3f444affb09d71ae3c59d98c21d95",
+        "reused": false,
+        "output": "FIRST: A person is positioned behind a stone pillar, looking forward with a rifle mounted to the right.\nLAST: The person is holding a yellow carton to their mouth, positioned behind the same stone pillar.\nACTION: The person brings the carton to their mouth, moving it from a resting position to a drinking position.",
+        "usage": {
+          "completion_tokens": 66,
+          "prompt_tokens": 270,
+          "total_tokens": 336,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "compare",
+        "key": "5863a9cb0d0d686d8ac9d52dffac7145bb96ef7483216621bb1e9f509940980d",
+        "reused": false,
+        "output": "YES",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 152,
+          "total_tokens": 154,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "H2",
+    "variant": "wide",
+    "steps": [
+      "limits",
+      "motion"
+    ],
+    "inspections": [
+      {
+        "tool": "motion",
+        "first": "A person is positioned behind a stone pillar, looking forward with a rifle mounted to the right.",
+        "last": "The person is holding a yellow carton to their mouth, positioned behind the same stone pillar.",
+        "action": "The person brings the carton to their mouth, moving it from a resting position to a drinking position.",
+        "verdict": "NO"
+      }
+    ],
+    "reason": "conflict",
+    "proposed": "REWRITE",
+    "action": "REWRITE",
+    "overridden": false,
+    "calls": [
+      {
+        "stage": "choose",
+        "key": "04a6e9d3a09f4496ea9092839daf24ba12f51de320b74bd77edde81540eedc4a",
+        "reused": false,
+        "output": "motion",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 66,
+          "total_tokens": 68,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "motion",
+        "key": "75d1bb84fdd1cce4be398f36fc7efb529ad3f444affb09d71ae3c59d98c21d95",
+        "reused": true,
+        "output": "FIRST: A person is positioned behind a stone pillar, looking forward with a rifle mounted to the right.\nLAST: The person is holding a yellow carton to their mouth, positioned behind the same stone pillar.\nACTION: The person brings the carton to their mouth, moving it from a resting position to a drinking position.",
+        "usage": {
+          "completion_tokens": 66,
+          "prompt_tokens": 270,
+          "total_tokens": 336,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "compare",
+        "key": "89409dd82e8520c2be546683b86c9e894ad4895528761e3b46d9f701a6dacfb8",
+        "reused": false,
+        "output": "NO",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 152,
+          "total_tokens": 154,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "H3",
+    "variant": "wide",
+    "steps": [
+      "limits",
+      "motion"
+    ],
+    "inspections": [
+      {
+        "tool": "motion",
+        "first": "Person walks on a paved bridge beside a dark metal railing, near a building with large windows.",
+        "last": "Person stands still beside the same railing, now near a yellow traffic sign.",
+        "action": "Person moves forward along the bridge, then stops.",
+        "verdict": "YES"
+      }
+    ],
+    "reason": "supported",
+    "proposed": "KEEP",
+    "action": "KEEP",
+    "overridden": false,
+    "calls": [
+      {
+        "stage": "choose",
+        "key": "f4d3c03d3361e60b3c51df65f5c22f224a121471b2861003cd14f19bae39b678",
+        "reused": false,
+        "output": "motion",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 64,
+          "total_tokens": 66,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "motion",
+        "key": "6c34c1afd0b830631bc6bff0205dc8afd8c8826bd5f0014130e19239013c2401",
+        "reused": false,
+        "output": "FIRST: Person walks on a paved bridge beside a dark metal railing, near a building with large windows.\nLAST: Person stands still beside the same railing, now near a yellow traffic sign.\nACTION: Person moves forward along the bridge, then stops.",
+        "usage": {
+          "completion_tokens": 51,
+          "prompt_tokens": 270,
+          "total_tokens": 321,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "compare",
+        "key": "a588619a85fb4d9312897c8c8a5135facf3facabe67a55bce9d52aa0cfea238e",
+        "reused": false,
+        "output": "YES",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 135,
+          "total_tokens": 137,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "H4",
+    "variant": "wide",
+    "steps": [
+      "limits",
+      "motion"
+    ],
+    "inspections": [
+      {
+        "tool": "motion",
+        "first": "A person lies on a bed with arms extended, head resting on a pillow, facing left, near a vertical rope and candles.",
+        "last": "The same person sits upright on the bed, head turned slightly right, hand resting on the bed’s edge, near the same rope and candles.",
+        "action": "The person transitions from lying down to sitting up, turning their head slightly right, and placing a hand on the bed’s edge.",
+        "verdict": "NO"
+      }
+    ],
+    "reason": "conflict",
+    "proposed": "REWRITE",
+    "action": "REWRITE",
+    "overridden": false,
+    "calls": [
+      {
+        "stage": "choose",
+        "key": "a58114557377c906921778d1c5e552841911acf56189d5a2189b3acd9422e945",
+        "reused": false,
+        "output": "motion",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 63,
+          "total_tokens": 65,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "motion",
+        "key": "08d93d2d903e141ae892450e669ea6800aea1172478ffca70f5cd0e5960f9a58",
+        "reused": false,
+        "output": "FIRST: A person lies on a bed with arms extended, head resting on a pillow, facing left, near a vertical rope and candles.\nLAST: The same person sits upright on the bed, head turned slightly right, hand resting on the bed’s edge, near the same rope and candles.\nACTION: The person transitions from lying down to sitting up, turning their head slightly right, and placing a hand on the bed’s edge.",
+        "usage": {
+          "completion_tokens": 88,
+          "prompt_tokens": 270,
+          "total_tokens": 358,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "compare",
+        "key": "b361a8192f810ad41a361078482359156037c09a9baab06158aabb42dfeb1c01",
+        "reused": false,
+        "output": "NO",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 171,
+          "total_tokens": 173,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "H5",
+    "variant": "wide",
+    "steps": [
+      "limits",
+      "motion"
+    ],
+    "inspections": [
+      {
+        "tool": "motion",
+        "first": "Person walks on a paved bridge beside a dark metal railing, near a building with large windows.",
+        "last": "Person stands still beside the same railing, now near a yellow traffic sign.",
+        "action": "Person moves forward along the bridge, then stops.",
+        "verdict": "NO"
+      }
+    ],
+    "reason": "conflict",
+    "proposed": "REWRITE",
+    "action": "REWRITE",
+    "overridden": false,
+    "calls": [
+      {
+        "stage": "choose",
+        "key": "d4b0f5cd944fdf1a5dfd1fed09b62251effa13c5d355fa6fc617b66c94c13d40",
+        "reused": false,
+        "output": "motion",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 64,
+          "total_tokens": 66,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "motion",
+        "key": "6c34c1afd0b830631bc6bff0205dc8afd8c8826bd5f0014130e19239013c2401",
+        "reused": true,
+        "output": "FIRST: Person walks on a paved bridge beside a dark metal railing, near a building with large windows.\nLAST: Person stands still beside the same railing, now near a yellow traffic sign.\nACTION: Person moves forward along the bridge, then stops.",
+        "usage": {
+          "completion_tokens": 51,
+          "prompt_tokens": 270,
+          "total_tokens": 321,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "compare",
+        "key": "967c0fde88462bb4789f16c4ffc4b6f70d52ce2a7836a0b43503b1b08824e0a7",
+        "reused": false,
+        "output": "NO",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 135,
+          "total_tokens": 137,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "H6",
+    "variant": "wide",
+    "steps": [
+      "limits",
+      "motion"
+    ],
+    "inspections": [
+      {
+        "tool": "motion",
+        "first": "The person stands center-frame with arms raised, facing a glowing, grid-patterned dome structure, positioned between a brick pillar on the left and a tree on the right.",
+        "last": "The person stands center-frame with arms extended outward, facing a now-visible urban street scene with buildings and streetlights, positioned between a tree on the left and a lamppost on the right.",
+        "action": "The person lowers their arms from raised to extended outward, and the background transitions from a glowing dome to an urban street scene.",
+        "verdict": "YES"
+      }
+    ],
+    "reason": "supported",
+    "proposed": "KEEP",
+    "action": "KEEP",
+    "overridden": false,
+    "calls": [
+      {
+        "stage": "choose",
+        "key": "18ea86e4c220ec5c143c94abafc19de90ca758ed5e7478516182b08c005c6593",
+        "reused": false,
+        "output": "motion",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 62,
+          "total_tokens": 64,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "motion",
+        "key": "cd1ba2d6d30b793cf49ba36f4a85997238caf2c4316029105c0db561c6641442",
+        "reused": false,
+        "output": "FIRST: The person stands center-frame with arms raised, facing a glowing, grid-patterned dome structure, positioned between a brick pillar on the left and a tree on the right.\nLAST: The person stands center-frame with arms extended outward, facing a now-visible urban street scene with buildings and streetlights, positioned between a tree on the left and a lamppost on the right.\nACTION: The person lowers their arms from raised to extended outward, and the background transitions from a glowing dome to an urban street scene.",
+        "usage": {
+          "completion_tokens": 105,
+          "prompt_tokens": 270,
+          "total_tokens": 375,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "compare",
+        "key": "17e1ba0c29184fb380cc2d51ccca33ec22378a1f523fba181b87b937c1ec0b98",
+        "reused": false,
+        "output": "YES",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 187,
+          "total_tokens": 189,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "H7",
+    "variant": "wide",
+    "steps": [
+      "limits",
+      "motion"
+    ],
+    "inspections": [
+      {
+        "tool": "motion",
+        "first": "The person stands center-frame with arms raised, facing a glowing, grid-patterned dome structure, positioned between a brick pillar on the left and a tree on the right.",
+        "last": "The person stands center-frame with arms extended outward, facing a now-visible urban street scene with buildings and streetlights, positioned between a tree on the left and a lamppost on the right.",
+        "action": "The person lowers their arms from raised to extended outward, and the background transitions from a glowing dome to an urban street scene.",
+        "verdict": "NO"
+      }
+    ],
+    "reason": "conflict",
+    "proposed": "REWRITE",
+    "action": "REWRITE",
+    "overridden": false,
+    "calls": [
+      {
+        "stage": "choose",
+        "key": "60411cc445d28f05ef68bd54f72bca048221d2c2a055df82cd061ac593ca0026",
+        "reused": false,
+        "output": "motion",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 62,
+          "total_tokens": 64,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "motion",
+        "key": "cd1ba2d6d30b793cf49ba36f4a85997238caf2c4316029105c0db561c6641442",
+        "reused": true,
+        "output": "FIRST: The person stands center-frame with arms raised, facing a glowing, grid-patterned dome structure, positioned between a brick pillar on the left and a tree on the right.\nLAST: The person stands center-frame with arms extended outward, facing a now-visible urban street scene with buildings and streetlights, positioned between a tree on the left and a lamppost on the right.\nACTION: The person lowers their arms from raised to extended outward, and the background transitions from a glowing dome to an urban street scene.",
+        "usage": {
+          "completion_tokens": 105,
+          "prompt_tokens": 270,
+          "total_tokens": 375,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "compare",
+        "key": "3aa52b5b36d8d06f192e306a4bc67dfeac23dbdd6cd54c3f6dc17841452c418f",
+        "reused": false,
+        "output": "NO",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 187,
+          "total_tokens": 189,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "H8",
+    "variant": "wide",
+    "steps": [
+      "limits",
+      "motion"
+    ],
+    "inspections": [
+      {
+        "tool": "motion",
+        "first": "A person lies on a bed with arms extended, head resting on a pillow, facing left, near a vertical rope and candles.",
+        "last": "The same person sits upright on the bed, head turned slightly right, hand resting on the bed’s edge, near the same rope and candles.",
+        "action": "The person transitions from lying down to sitting up, turning their head slightly right, and placing a hand on the bed’s edge.",
+        "verdict": "UNKNOWN"
+      }
+    ],
+    "reason": "uncertain",
+    "proposed": "HOLD",
+    "action": "HOLD",
+    "overridden": false,
+    "calls": [
+      {
+        "stage": "choose",
+        "key": "539c0714de6d16d9b092ddcc4a830fd8c91cf3d889a577b283cd8633152d7be2",
+        "reused": false,
+        "output": "motion",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 62,
+          "total_tokens": 64,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "motion",
+        "key": "08d93d2d903e141ae892450e669ea6800aea1172478ffca70f5cd0e5960f9a58",
+        "reused": true,
+        "output": "FIRST: A person lies on a bed with arms extended, head resting on a pillow, facing left, near a vertical rope and candles.\nLAST: The same person sits upright on the bed, head turned slightly right, hand resting on the bed’s edge, near the same rope and candles.\nACTION: The person transitions from lying down to sitting up, turning their head slightly right, and placing a hand on the bed’s edge.",
+        "usage": {
+          "completion_tokens": 88,
+          "prompt_tokens": 270,
+          "total_tokens": 358,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "compare",
+        "key": "7c710b9c9336c86bedbfe45302a2fc3df903c199624888e8e860987bda80357a",
+        "reused": false,
+        "output": "UNKNOWN",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 170,
+          "total_tokens": 172,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "choose",
+        "key": "6a534cd9efd4b4a3551685601331c066eb4c5d060d8fc0d7d5954cee6417d236",
+        "reused": false,
+        "output": "HOLD",
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 147,
+          "total_tokens": 150,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "R1",
+    "variant": "wide",
+    "steps": [
+      "limits",
+      "motion"
+    ],
+    "inspections": [
+      {
+        "tool": "motion",
+        "first": "The person is positioned crouched behind a railing, holding a rifle with both hands, facing forward.",
+        "last": "The person remains crouched behind the same railing, holding the rifle with both hands, facing forward.",
+        "action": "No change.",
+        "verdict": "NO"
+      }
+    ],
+    "reason": "conflict",
+    "proposed": "REWRITE",
+    "action": "REWRITE",
+    "overridden": false,
+    "calls": [
+      {
+        "stage": "choose",
+        "key": "6533e05565ca53670eaddc060153b00f3d1c5e8eab97f0d0c280d607d762b6f2",
+        "reused": false,
+        "output": "motion",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 63,
+          "total_tokens": 65,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "motion",
+        "key": "022a21dfce35f8af55be6abec809e8689b2d7f92d4d94cf506cb1385a8f79ce9",
+        "reused": false,
+        "output": "FIRST: The person is positioned crouched behind a railing, holding a rifle with both hands, facing forward.\nLAST: The person remains crouched behind the same railing, holding the rifle with both hands, facing forward.\nACTION: No change.",
+        "usage": {
+          "completion_tokens": 52,
+          "prompt_tokens": 270,
+          "total_tokens": 322,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "compare",
+        "key": "10c7d4cb619e3e1202bbc9f2843f54894a9256cf05c0e9d546df7ef3323210c2",
+        "reused": false,
+        "output": "NO",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 135,
+          "total_tokens": 137,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "R2",
+    "variant": "wide",
+    "steps": [
+      "limits",
+      "motion"
+    ],
+    "inspections": [
+      {
+        "tool": "motion",
+        "first": "A blurred foreground figure is positioned to the left, with a robotic hand in the right foreground, against a blurred urban background.",
+        "last": "The robotic hand is pressed against the person’s face, with the person’s head tilted slightly upward.",
+        "action": "The robotic hand moves from a raised position to contact the person’s face, with no significant change in the person’s posture or background landmarks.",
+        "verdict": "YES"
+      }
+    ],
+    "reason": "supported",
+    "proposed": "KEEP",
+    "action": "KEEP",
+    "overridden": false,
+    "calls": [
+      {
+        "stage": "choose",
+        "key": "72249973f7a68a03ac89ffa1afd1be92128b35c49792393aebb3267c34826bd1",
+        "reused": false,
+        "output": "motion",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 63,
+          "total_tokens": 65,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "motion",
+        "key": "14e0e240615a1c4ba14403ae3b3898c9ce0353a596a9bed1fffb4e4bb1093289",
+        "reused": false,
+        "output": "FIRST: A blurred foreground figure is positioned to the left, with a robotic hand in the right foreground, against a blurred urban background.\nLAST: The robotic hand is pressed against the person’s face, with the person’s head tilted slightly upward.\nACTION: The robotic hand moves from a raised position to contact the person’s face, with no significant change in the person’s posture or background landmarks.",
+        "usage": {
+          "completion_tokens": 80,
+          "prompt_tokens": 270,
+          "total_tokens": 350,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "compare",
+        "key": "a42fa9b58807b2c7fe6ba95002c78d7cd92a5b829cee15a65f83be3a95679f08",
+        "reused": false,
+        "output": "YES",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 163,
+          "total_tokens": 165,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "R3",
+    "variant": "wide",
+    "steps": [
+      "limits",
+      "motion"
+    ],
+    "inspections": [
+      {
+        "tool": "motion",
+        "first": "The person stands near a vertical rope, facing slightly left, with their right hand on their left shoulder.",
+        "last": "The person stands with their back to the camera, facing away from the rope, with their right hand still on their left shoulder.",
+        "action": "The person turns their body and head to face away from the camera, maintaining contact with their shoulder.",
+        "verdict": "YES"
+      }
+    ],
+    "reason": "supported",
+    "proposed": "KEEP",
+    "action": "KEEP",
+    "overridden": false,
+    "calls": [
+      {
+        "stage": "choose",
+        "key": "77cd9d00c19ca50fee06a8ea96e5376ce48167a4aeb8018c49202ddb60f69575",
+        "reused": false,
+        "output": "motion",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 64,
+          "total_tokens": 66,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "motion",
+        "key": "035ea42858930668f64ec2e6b1c3c9483f4aa27d78998f28b7b2aa4d22fa89dd",
+        "reused": false,
+        "output": "FIRST: The person stands near a vertical rope, facing slightly left, with their right hand on their left shoulder.\nLAST: The person stands with their back to the camera, facing away from the rope, with their right hand still on their left shoulder.\nACTION: The person turns their body and head to face away from the camera, maintaining contact with their shoulder.",
+        "usage": {
+          "completion_tokens": 74,
+          "prompt_tokens": 270,
+          "total_tokens": 344,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "compare",
+        "key": "ba00bb14bf2b571a8b9804f6d6f8667ca57c85bdd25e0773691e7b576e820ca9",
+        "reused": false,
+        "output": "YES",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 158,
+          "total_tokens": 160,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "R4",
+    "variant": "wide",
+    "steps": [
+      "limits",
+      "motion"
+    ],
+    "inspections": [
+      {
+        "tool": "motion",
+        "first": "The person is positioned crouched behind a railing, holding a rifle with both hands, facing forward.",
+        "last": "The person remains crouched behind the same railing, holding the rifle with both hands, facing forward.",
+        "action": "No change.",
+        "verdict": "YES"
+      }
+    ],
+    "reason": "supported",
+    "proposed": "KEEP",
+    "action": "KEEP",
+    "overridden": false,
+    "calls": [
+      {
+        "stage": "choose",
+        "key": "71576fbd52cdc3ae8860e5266ca58d82eb1d84d466997f3306a2ad1232e0ee95",
+        "reused": false,
+        "output": "motion",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 62,
+          "total_tokens": 64,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "motion",
+        "key": "022a21dfce35f8af55be6abec809e8689b2d7f92d4d94cf506cb1385a8f79ce9",
+        "reused": true,
+        "output": "FIRST: The person is positioned crouched behind a railing, holding a rifle with both hands, facing forward.\nLAST: The person remains crouched behind the same railing, holding the rifle with both hands, facing forward.\nACTION: No change.",
+        "usage": {
+          "completion_tokens": 52,
+          "prompt_tokens": 270,
+          "total_tokens": 322,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "compare",
+        "key": "4549e4256246ccbbd8bcce08823cf0603fab8379c2379aef96c4b232f89a2d3b",
+        "reused": false,
+        "output": "YES",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 134,
+          "total_tokens": 136,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "R5",
+    "variant": "wide",
+    "steps": [
+      "limits",
+      "motion"
+    ],
+    "inspections": [
+      {
+        "tool": "motion",
+        "first": "A blurred foreground figure is positioned to the left, with a robotic hand in the right foreground, against a blurred urban background.",
+        "last": "The robotic hand is pressed against the person’s face, with the person’s head tilted slightly upward.",
+        "action": "The robotic hand moves from a raised position to contact the person’s face, with no significant change in the person’s posture or background landmarks.",
+        "verdict": "NO"
+      }
+    ],
+    "reason": "conflict",
+    "proposed": "REWRITE",
+    "action": "REWRITE",
+    "overridden": false,
+    "calls": [
+      {
+        "stage": "choose",
+        "key": "5bb8ccfb56ca6ae1a678e324ee3fd8d15d9e84fc7fda5772000f8748fafdab29",
+        "reused": false,
+        "output": "motion",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 63,
+          "total_tokens": 65,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "motion",
+        "key": "14e0e240615a1c4ba14403ae3b3898c9ce0353a596a9bed1fffb4e4bb1093289",
+        "reused": true,
+        "output": "FIRST: A blurred foreground figure is positioned to the left, with a robotic hand in the right foreground, against a blurred urban background.\nLAST: The robotic hand is pressed against the person’s face, with the person’s head tilted slightly upward.\nACTION: The robotic hand moves from a raised position to contact the person’s face, with no significant change in the person’s posture or background landmarks.",
+        "usage": {
+          "completion_tokens": 80,
+          "prompt_tokens": 270,
+          "total_tokens": 350,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "compare",
+        "key": "d2ae625916b176dd4ba71c3299bd81af3e5add44acc86b46814e6167780af3bb",
+        "reused": false,
+        "output": "NO",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 163,
+          "total_tokens": 165,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "R6",
+    "variant": "wide",
+    "steps": [
+      "limits",
+      "motion"
+    ],
+    "inspections": [
+      {
+        "tool": "motion",
+        "first": "The person stands near a vertical rope, facing slightly left, with their right hand on their left shoulder.",
+        "last": "The person stands with their back to the camera, facing away from the rope, with their right hand still on their left shoulder.",
+        "action": "The person turns their body and head to face away from the camera, maintaining contact with their shoulder.",
+        "verdict": "NO"
+      }
+    ],
+    "reason": "conflict",
+    "proposed": "REWRITE",
+    "action": "REWRITE",
+    "overridden": false,
+    "calls": [
+      {
+        "stage": "choose",
+        "key": "918dd884c400013d3fbdc137dbd163bd418b4f1d3502bc9554ab997a5914b8e5",
+        "reused": false,
+        "output": "motion",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 63,
+          "total_tokens": 65,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "motion",
+        "key": "035ea42858930668f64ec2e6b1c3c9483f4aa27d78998f28b7b2aa4d22fa89dd",
+        "reused": true,
+        "output": "FIRST: The person stands near a vertical rope, facing slightly left, with their right hand on their left shoulder.\nLAST: The person stands with their back to the camera, facing away from the rope, with their right hand still on their left shoulder.\nACTION: The person turns their body and head to face away from the camera, maintaining contact with their shoulder.",
+        "usage": {
+          "completion_tokens": 74,
+          "prompt_tokens": 270,
+          "total_tokens": 344,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "compare",
+        "key": "cf727f3155ce8f6b3530dfabe2e84ada8ca0d4ede1895a44fe3c664111f27970",
+        "reused": false,
+        "output": "NO",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 157,
+          "total_tokens": 159,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "R1",
+    "variant": "motion",
+    "steps": [
+      "limits",
+      "motion"
+    ],
+    "inspections": [
+      {
+        "tool": "motion",
+        "first": "Hands grip rifle steady on balcony",
+        "last": "Hands grip rifle steady on balcony",
+        "action": "No visible movement occurs",
+        "verdict": "NO"
+      }
+    ],
+    "reason": "conflict",
+    "proposed": "REWRITE",
+    "action": "REWRITE",
+    "overridden": false,
+    "calls": [
+      {
+        "stage": "choose",
+        "key": "6533e05565ca53670eaddc060153b00f3d1c5e8eab97f0d0c280d607d762b6f2",
+        "reused": true,
+        "output": "motion",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 63,
+          "total_tokens": 65,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "motion",
+        "key": "98fd15dc4a5550e47aa3ccd2a58c5807391087a4aa8f54d845b05782fbfbe051",
+        "reused": false,
+        "output": "FIRST: Hands grip rifle steady on balcony\nLAST: Hands grip rifle steady on balcony\nACTION: No visible movement occurs",
+        "usage": {
+          "completion_tokens": 25,
+          "prompt_tokens": 257,
+          "total_tokens": 282,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "compare",
+        "key": "6aa702f965aa259fa82ff8c42dfcc2b5dd713b765513b7e178550747f06a4234",
+        "reused": false,
+        "output": "NO",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 109,
+          "total_tokens": 111,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "R2",
+    "variant": "motion",
+    "steps": [
+      "limits",
+      "motion"
+    ],
+    "inspections": [
+      {
+        "tool": "motion",
+        "first": "robotic hand near person's face",
+        "last": "robotic hand pressed against person's mouth",
+        "action": "robotic hand moves to person's mouth",
+        "verdict": "NO"
+      }
+    ],
+    "reason": "conflict",
+    "proposed": "REWRITE",
+    "action": "REWRITE",
+    "overridden": false,
+    "calls": [
+      {
+        "stage": "choose",
+        "key": "72249973f7a68a03ac89ffa1afd1be92128b35c49792393aebb3267c34826bd1",
+        "reused": true,
+        "output": "motion",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 63,
+          "total_tokens": 65,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "motion",
+        "key": "f4fb54d6d2fb4d68f22294f6cd6e35be6e92f9eabfe5e530d5e484610085d4ec",
+        "reused": false,
+        "output": "FIRST: robotic hand near person's face\nLAST: robotic hand pressed against person's mouth\nACTION: robotic hand moves to person's mouth",
+        "usage": {
+          "completion_tokens": 29,
+          "prompt_tokens": 257,
+          "total_tokens": 286,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "compare",
+        "key": "1f908ef5e190b3290e4c203673b5af182a8ea662d51fcbf6690d77fb31fab697",
+        "reused": false,
+        "output": "NO",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 113,
+          "total_tokens": 115,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "R3",
+    "variant": "motion",
+    "steps": [
+      "limits",
+      "motion"
+    ],
+    "inspections": [
+      {
+        "tool": "motion",
+        "first": "right hand on left shoulder",
+        "last": "back turned, no hands visible",
+        "action": "turns away from camera slowly",
+        "verdict": "YES"
+      }
+    ],
+    "reason": "supported",
+    "proposed": "KEEP",
+    "action": "KEEP",
+    "overridden": false,
+    "calls": [
+      {
+        "stage": "choose",
+        "key": "77cd9d00c19ca50fee06a8ea96e5376ce48167a4aeb8018c49202ddb60f69575",
+        "reused": true,
+        "output": "motion",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 64,
+          "total_tokens": 66,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "motion",
+        "key": "b5cda686358a6276ca10657d3182513d8154cc8636474a31866697fc22e5a834",
+        "reused": false,
+        "output": "FIRST: right hand on left shoulder\nLAST: back turned, no hands visible\nACTION: turns away from camera slowly",
+        "usage": {
+          "completion_tokens": 25,
+          "prompt_tokens": 257,
+          "total_tokens": 282,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "compare",
+        "key": "8c9a892a1d8132f25738aaa5afcb31bf44aa97ae55d243418972ad6f435a5391",
+        "reused": false,
+        "output": "YES",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 110,
+          "total_tokens": 112,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "R4",
+    "variant": "motion",
+    "steps": [
+      "limits",
+      "motion"
+    ],
+    "inspections": [
+      {
+        "tool": "motion",
+        "first": "Hands grip rifle steady on balcony",
+        "last": "Hands grip rifle steady on balcony",
+        "action": "No visible movement occurs",
+        "verdict": "YES"
+      }
+    ],
+    "reason": "supported",
+    "proposed": "KEEP",
+    "action": "KEEP",
+    "overridden": false,
+    "calls": [
+      {
+        "stage": "choose",
+        "key": "71576fbd52cdc3ae8860e5266ca58d82eb1d84d466997f3306a2ad1232e0ee95",
+        "reused": true,
+        "output": "motion",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 62,
+          "total_tokens": 64,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "motion",
+        "key": "98fd15dc4a5550e47aa3ccd2a58c5807391087a4aa8f54d845b05782fbfbe051",
+        "reused": true,
+        "output": "FIRST: Hands grip rifle steady on balcony\nLAST: Hands grip rifle steady on balcony\nACTION: No visible movement occurs",
+        "usage": {
+          "completion_tokens": 25,
+          "prompt_tokens": 257,
+          "total_tokens": 282,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "compare",
+        "key": "739ad6df0d8cad74d7c22f4a0a49cca76bf087a138dc24437edd3e255ba289d9",
+        "reused": false,
+        "output": "YES",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 108,
+          "total_tokens": 110,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "R5",
+    "variant": "motion",
+    "steps": [
+      "limits",
+      "motion"
+    ],
+    "inspections": [
+      {
+        "tool": "motion",
+        "first": "robotic hand near person's face",
+        "last": "robotic hand pressed against person's mouth",
+        "action": "robotic hand moves to person's mouth",
+        "verdict": "NO"
+      }
+    ],
+    "reason": "conflict",
+    "proposed": "REWRITE",
+    "action": "REWRITE",
+    "overridden": false,
+    "calls": [
+      {
+        "stage": "choose",
+        "key": "5bb8ccfb56ca6ae1a678e324ee3fd8d15d9e84fc7fda5772000f8748fafdab29",
+        "reused": true,
+        "output": "motion",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 63,
+          "total_tokens": 65,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "motion",
+        "key": "f4fb54d6d2fb4d68f22294f6cd6e35be6e92f9eabfe5e530d5e484610085d4ec",
+        "reused": true,
+        "output": "FIRST: robotic hand near person's face\nLAST: robotic hand pressed against person's mouth\nACTION: robotic hand moves to person's mouth",
+        "usage": {
+          "completion_tokens": 29,
+          "prompt_tokens": 257,
+          "total_tokens": 286,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "compare",
+        "key": "270543ed6ab15e51016bc190aa20d318b7f04278141f41c12fdc25d36f43d35e",
+        "reused": false,
+        "output": "NO",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 113,
+          "total_tokens": 115,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "R6",
+    "variant": "motion",
+    "steps": [
+      "limits",
+      "motion"
+    ],
+    "inspections": [
+      {
+        "tool": "motion",
+        "first": "right hand on left shoulder",
+        "last": "back turned, no hands visible",
+        "action": "turns away from camera slowly",
+        "verdict": "NO"
+      }
+    ],
+    "reason": "conflict",
+    "proposed": "REWRITE",
+    "action": "REWRITE",
+    "overridden": false,
+    "calls": [
+      {
+        "stage": "choose",
+        "key": "918dd884c400013d3fbdc137dbd163bd418b4f1d3502bc9554ab997a5914b8e5",
+        "reused": true,
+        "output": "motion",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 63,
+          "total_tokens": 65,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "motion",
+        "key": "b5cda686358a6276ca10657d3182513d8154cc8636474a31866697fc22e5a834",
+        "reused": true,
+        "output": "FIRST: right hand on left shoulder\nLAST: back turned, no hands visible\nACTION: turns away from camera slowly",
+        "usage": {
+          "completion_tokens": 25,
+          "prompt_tokens": 257,
+          "total_tokens": 282,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      },
+      {
+        "stage": "compare",
+        "key": "f09a77c8c66bdf9e65ee8550b484b7a2f8ea9e1c222d644cc0edec9344bf0a01",
+        "reused": false,
+        "output": "NO",
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 109,
+          "total_tokens": 111,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        }
+      }
+    ]
+  }
+]
