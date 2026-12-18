@@ -1,0 +1,50 @@
+[
+  [
+    9,
+    "Regina Lampert answers the phone.",
+    2.1,
+    "REWRITE"
+  ],
+  [
+    7,
+    "The man grips the ledge.",
+    1.7,
+    "KEEP"
+  ],
+  [
+    0,
+    "Peter Joshua looks down.",
+    1.6,
+    "REDACT"
+  ],
+  [
+    0,
+    "A man looks down.",
+    1.4,
+    "KEEP"
+  ],
+  [
+    9,
+    "She puts down the telephone receiver.",
+    2.4,
+    "KEEP"
+  ],
+  [
+    7,
+    "Figure thrown backward, stumbles.",
+    2.1,
+    "REWRITE"
+  ],
+  [
+    0,
+    "A man looks down.",
+    2.8,
+    "SHORTEN"
+  ],
+  [
+    8,
+    "Regina Lampert sits, hand near cheek.",
+    2.7,
+    "KEEP"
+  ]
+]

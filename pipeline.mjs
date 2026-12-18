@@ -111,7 +111,7 @@ const largerReviewer=process.env.UNSPOILED_AGENT_MODEL==='9B'
 export async function agentReview(cue,line,seconds,{
  port=largerReviewer?18742:18821,
  modelName=largerReviewer?'Qwen3.5-9B-Q4_K_M':model,
- source='editor',onCall=()=>{}
+ source='editor',onCall=()=>{},controller=decide,images=()=>frames(cue)
 }={}){
  return S.startNewTrace(()=>S.startSpan({name:'invoke_agent Narration reviewer',op:'gen_ai.invoke_agent',
   attributes:{'gen_ai.agent.name':'Narration reviewer','gen_ai.operation.name':'invoke_agent','cue.id':cue.id,
@@ -121,11 +121,27 @@ export async function agentReview(cue,line,seconds,{
      const {value,usage,ms}=await complete(req,modelName,port)
      span.setAttributes({'gen_ai.usage.input_tokens':usage.prompt_tokens,'gen_ai.usage.output_tokens':usage.completion_tokens})
      onCall({stage:req.stage,ms,usage,output:value})
+     if(!value)throw Error('Incomplete agent response')
      return value
    })
-   const result=await decide({cue,line,seconds,chat,images:()=>frames(cue),runTool:tool})
+   const invoked=[]
+   const runTool=(name,fn)=>{
+    if(name!=='safety_check')invoked.push(name)
+    return tool(name,fn)
+   }
+   let result
+   try{
+    result=await controller({cue,line,seconds,chat,images,runTool})
+   }catch(err){
+    if(err.message!=='Incomplete agent response')throw err
+    root.setAttribute('review.incomplete',true)
+    result={steps:invoked,inspections:[],proposed:'HOLD',reason:'incomplete',overridden:false,
+     action:await tool('safety_check',()=> 'HOLD')}
+   }
    root.setAttributes({'review.steps':result.steps.join(','),'review.proposed':result.proposed,
-    'review.action':result.action,'review.overridden':result.overridden})
+    'review.action':result.action,'review.overridden':result.overridden,
+    'review.protocol':controller===decide?'evidence':'original','review.reason':result.reason??'original',
+    'review.verdicts':result.inspections?.map(i=>i.verdict).join(',')||'none'})
    return {...result,trace:root.spanContext().traceId}
  }))
 }

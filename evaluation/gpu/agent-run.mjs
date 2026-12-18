@@ -1,4 +1,5 @@
 // Receives only the three input columns from the original probe, never its key.
+import {decide as controller} from '../agent/original.mjs'
 import {agentReview} from '../../pipeline.mjs'
 import {cues} from '../../policy.mjs'
 import {flush} from '@sentry/node'
@@ -13,7 +14,7 @@ for(const [i,[scene,line,seconds]] of inputs.entries()){
  const start=performance.now()
  let decision
  try{
-  decision=await agentReview(cue,line,seconds,{port:18742,modelName,source:i?'benchmark':'warmup',onCall:c=>calls.push(c)})
+  decision=await agentReview(cue,line,seconds,{controller,port:18742,modelName,source:i?'benchmark':'warmup',onCall:c=>calls.push(c)})
  }catch(e){
   decision={proposed:'HOLD',action:'HOLD',steps:[],error:e.message}
  }
