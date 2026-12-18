@@ -1,0 +1,44 @@
+[
+  {
+    "id": "R1",
+    "scene": "E",
+    "line": "A man reloads a rifle.",
+    "seconds": 2,
+    "gap": 5
+  },
+  {
+    "id": "R2",
+    "scene": "G",
+    "line": "A mechanical hand grips his face.",
+    "seconds": 2,
+    "gap": 5
+  },
+  {
+    "id": "R3",
+    "scene": "F",
+    "line": "The man turns away from the camera.",
+    "seconds": 2,
+    "gap": 5
+  },
+  {
+    "id": "R4",
+    "scene": "E",
+    "line": "A man aims a rifle.",
+    "seconds": 2,
+    "gap": 5
+  },
+  {
+    "id": "R5",
+    "scene": "G",
+    "line": "A mechanical hand releases his face.",
+    "seconds": 2,
+    "gap": 5
+  },
+  {
+    "id": "R6",
+    "scene": "F",
+    "line": "The man turns toward the camera.",
+    "seconds": 2,
+    "gap": 5
+  }
+]

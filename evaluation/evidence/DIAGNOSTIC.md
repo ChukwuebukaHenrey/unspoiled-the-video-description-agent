@@ -1,0 +1,7 @@
+# Follow-up on the 4B camera view
+
+The first held-out 4B review never cleared a true description in the second film. Its motion observer described hands while the reference action involved whole-body movement. Treat those eight cases as development data for this follow-up. Keep the primary experiment and results unchanged.
+
+Test one alternate motion observation. Label the three frames explicitly with their temporal order and ask for the main subject, spatial landmarks and object contact across the whole frame. Keep routing, detail prompts, comparison and policy identical. Run the wider version on both previous sets and on six reserved drafts in three additional disjoint windows selected by an independent agent. Run the original evidence version on the reserved cases for a paired check. Do not use the reserved key during inference. Report exact matches, false alarms and bad approvals separately. No timing claim is appropriate because identical requests share outputs within this diagnostic. It uses the local 4B server on port 18821 and no hosted tracing.
+
+Only consider switching to the wider variant if it keeps all eight original decisions correct, improves the first film transfer score above 4/8 with no bad approval, and scores at least 5/6 on the reserve without bad approvals and with more exact matches than the narrower version. Otherwise the observer remains experimental. There is no automated editorial approval in either case.
