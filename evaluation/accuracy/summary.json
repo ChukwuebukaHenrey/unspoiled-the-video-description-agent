@@ -1,0 +1,134 @@
+[
+  {
+    "film": "charade",
+    "method": "baseline",
+    "accurate": 8,
+    "faulty": 9,
+    "falseAlarms": 4,
+    "misses": 0,
+    "detected": 9,
+    "correctDecisions": 13,
+    "total": 17
+  },
+  {
+    "film": "charade",
+    "method": "trial",
+    "accurate": 8,
+    "faulty": 9,
+    "falseAlarms": 2,
+    "misses": 0,
+    "detected": 9,
+    "correctDecisions": 15,
+    "total": 17
+  },
+  {
+    "film": "charade",
+    "method": "candidate",
+    "accurate": 8,
+    "faulty": 9,
+    "falseAlarms": 2,
+    "misses": 0,
+    "detected": 9,
+    "correctDecisions": 15,
+    "total": 17
+  },
+  {
+    "film": "stress",
+    "method": "baseline",
+    "accurate": 2,
+    "faulty": 4,
+    "falseAlarms": 2,
+    "misses": 1,
+    "detected": 3,
+    "correctDecisions": 3,
+    "total": 6
+  },
+  {
+    "film": "stress",
+    "method": "trial",
+    "accurate": 2,
+    "faulty": 4,
+    "falseAlarms": 2,
+    "misses": 4,
+    "detected": 0,
+    "correctDecisions": 0,
+    "total": 6
+  },
+  {
+    "film": "stress",
+    "method": "candidate",
+    "accurate": 2,
+    "faulty": 4,
+    "falseAlarms": 2,
+    "misses": 0,
+    "detected": 4,
+    "correctDecisions": 4,
+    "total": 6
+  },
+  {
+    "film": "fresh",
+    "method": "baseline",
+    "accurate": 4,
+    "faulty": 4,
+    "falseAlarms": 3,
+    "misses": 0,
+    "detected": 4,
+    "correctDecisions": 5,
+    "total": 8
+  },
+  {
+    "film": "fresh",
+    "method": "trial",
+    "accurate": 4,
+    "faulty": 4,
+    "falseAlarms": 0,
+    "misses": 0,
+    "detected": 4,
+    "correctDecisions": 8,
+    "total": 8
+  },
+  {
+    "film": "fresh",
+    "method": "candidate",
+    "accurate": 4,
+    "faulty": 4,
+    "falseAlarms": 0,
+    "misses": 0,
+    "detected": 4,
+    "correctDecisions": 8,
+    "total": 8
+  },
+  {
+    "film": "train",
+    "method": "baseline",
+    "accurate": 12,
+    "faulty": 12,
+    "falseAlarms": 12,
+    "misses": 0,
+    "detected": 12,
+    "correctDecisions": 12,
+    "total": 24
+  },
+  {
+    "film": "train",
+    "method": "trial",
+    "accurate": 12,
+    "faulty": 12,
+    "falseAlarms": 2,
+    "misses": 1,
+    "detected": 11,
+    "correctDecisions": 21,
+    "total": 24
+  },
+  {
+    "film": "train",
+    "method": "candidate",
+    "accurate": 12,
+    "faulty": 12,
+    "falseAlarms": 5,
+    "misses": 0,
+    "detected": 12,
+    "correctDecisions": 19,
+    "total": 24
+  }
+]

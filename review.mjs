@@ -1,3 +1,4 @@
+import {eligible,wide} from './context-review.mjs'
 import {createHash} from 'node:crypto'
 import fs from 'node:fs'
 import {observe,compare,repair,grounded,pose,frames,endpoints,model} from './visual.mjs'
@@ -41,7 +42,30 @@ export async function review(c,line,stage=(_name,fn)=>fn()){
  const judge=async proposal=>verdict((await invoke('compare',[notes,proposal],()=>compare(notes,proposal))).text)
  const status=await judge(line)
  const result={status,suggestion:null}
- if(status==='supported'||!hasChange(notes))return result
+ if(status==='supported'){
+  // If a richer claim depends on an inferred action despite identical
+  // endpoint notes, require separate support from the positions alone.
+  if(!hasChange(notes)&&!eligible(line)){
+   const confirm=await invoke('ground',[endpoints(notes),line],()=>grounded(notes,line))
+   if(verdict(confirm.text)!=='supported')return {status:'uncertain',suggestion:null}
+  }
+  return result
+ }
+ // A hand-focused observation can omit a correct description of the scene.
+ // Keep identity, timing and rewrite checks separate from this second reading.
+ if(eligible(line)){
+  try{
+   const broad=await invoke('wide',[wide.toString(),frames(c)],()=>wide(c))
+   if(broad.stop==='stop'&&broad.text.trim()){
+    const answer=await invoke('compare',[broad.text,line],()=>compare(broad.text,line))
+    if(verdict(answer.text)==='supported')return {status:'supported',suggestion:null,contextMatch:true}
+   }
+  }catch{
+   // No second opinion must never count as a positive.
+   return {...result,contextUnavailable:true}
+  }
+ }
+ if(!hasChange(notes))return result
  // Recheck candidates against endpoints stripped of the inferred action.
  // A more conservative pose is the only fallback, then defer to the editor.
  for(const [task,create] of [['repair',repair],['pose',pose]]){

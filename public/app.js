@@ -118,7 +118,9 @@ async function verify(current,text){
   unavailable:['OFFLINE','No visual result. Review the footage manually or render again to retry.']
  }[visualState]
  $('#visual-state').textContent=title
- $('#explanation').textContent=reason
+ $('#explanation').textContent=data.contextMatch
+  ? 'The wider scene supports this line. The first check flagged it, so verify the full clip.'
+  : reason+(data.contextUnavailable?' The second check was unavailable.':'')
  if(data.trace)$('#trace').textContent+=' · Visual review '+data.trace
  $('#confirm').hidden=visualState==='supported'
  if(data.suggestion){

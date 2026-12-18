@@ -71,3 +71,29 @@ APP_URL=http://127.0.0.1:4317 node evaluation/browser.cjs
 ```
 
 The browser regression test checks for specific recorded behavior and can expose variation on a different model runtime. Generated cue results are cached per input and prompt code. Clear the vision cache when changing model weights. A cold review on CPU can take tens of seconds. This is a local single-editor prototype.
+
+## Fewer false alarms · 0.4
+
+[Accuracy report](evaluation/accuracy/REPORT.md) · [Second-film samples](evaluation/accuracy/frames.jpg)
+
+The local checker now retries selected short posture, location and gaze descriptions with a wider view of the scene. It also requests confirmation for richer claims when the first and last observations match. The additional model pass takes time on CPU. The editor can see when a wider check cleared a warning.
+
+Run the included replay and generate a filterable offline viewer from the recorded decisions with no running service or credentials.
+
+```sh
+npm test
+node evaluation/accuracy/report.mjs
+node evaluation/accuracy/viewer.mjs comparison.html
+sha256sum -c evaluation/accuracy/frozen.sha256
+```
+
+To run fresh inference use the local llama.cpp command above in a clean checkout. The bundled frame samples are sufficient. Start with a new .local directory. Calls are cached per input. Use unused output filenames. The row labels are never passed to the model.
+
+```sh
+mkdir -p .local
+node evaluation/accuracy/run.mjs .local/charade.jsonl
+node evaluation/accuracy/run.mjs .local/train.jsonl --train
+node evaluation/accuracy/run.mjs .local/stress.jsonl --stress
+node evaluation/accuracy/run.mjs .local/fresh.jsonl --fresh
+APP_URL=http://127.0.0.1:4317 node evaluation/accuracy/browser.cjs comparison.html
+```
