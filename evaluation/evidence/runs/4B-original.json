@@ -1,0 +1,615 @@
+[
+  {
+    "case": 0,
+    "id": "warmup",
+    "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+    "protocol": "original",
+    "fingerprint": "152e0d4c734252e3dc328b2401ad2f7c3e3362f0c96a64dda87b5a1ca4b43be8",
+    "steps": [
+      "limits",
+      "detail"
+    ],
+    "proposed": "KEEP",
+    "action": "KEEP",
+    "overridden": false,
+    "trace": "5bbfffcc8deb40f488a527a63ef09d96",
+    "seconds": 26.991,
+    "calls": [
+      {
+        "stage": "choose",
+        "ms": 4029,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 193,
+          "total_tokens": 195,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "limits"
+      },
+      {
+        "stage": "choose",
+        "ms": 4030,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 190,
+          "total_tokens": 192,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "detail"
+      },
+      {
+        "stage": "detail",
+        "ms": 14471,
+        "usage": {
+          "completion_tokens": 29,
+          "prompt_tokens": 236,
+          "total_tokens": 265,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "Man in dark jacket stands, head slightly bowed, gaze downward. Hands clasped behind back. Snowy mountains behind, yellow canopy overhead."
+      },
+      {
+        "stage": "choose",
+        "ms": 4452,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 208,
+          "total_tokens": 210,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "KEEP"
+      }
+    ]
+  },
+  {
+    "case": 1,
+    "id": "H1",
+    "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+    "protocol": "original",
+    "fingerprint": "9c96831a7eb8dd0e2be985dd6ace23742432450922ec52ebc84a1555f3ea5db8",
+    "steps": [
+      "detail"
+    ],
+    "proposed": "REWRITE",
+    "action": "REWRITE",
+    "overridden": false,
+    "trace": "474d1fa833924a45a19bb22497ce3904",
+    "seconds": 23.909,
+    "calls": [
+      {
+        "stage": "choose",
+        "ms": 4268,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 196,
+          "total_tokens": 198,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "detail"
+      },
+      {
+        "stage": "detail",
+        "ms": 14558,
+        "usage": {
+          "completion_tokens": 32,
+          "prompt_tokens": 236,
+          "total_tokens": 268,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "A man peers over stone pillars, holding a juice box. His gaze is fixed, hands steady, rifle visible behind him in the dim, cool light."
+      },
+      {
+        "stage": "choose",
+        "ms": 5079,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 215,
+          "total_tokens": 218,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "REWRITE"
+      }
+    ]
+  },
+  {
+    "case": 2,
+    "id": "H2",
+    "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+    "protocol": "original",
+    "fingerprint": "a8025352f64b5bec58a0326bf3a335db923dc154e0301deb2970f886de350d72",
+    "steps": [
+      "motion"
+    ],
+    "proposed": "REWRITE",
+    "action": "REWRITE",
+    "overridden": false,
+    "trace": "acc988c5c8a144c6b26c4ac12a57a7ce",
+    "seconds": 25.665,
+    "calls": [
+      {
+        "stage": "choose",
+        "ms": 4176,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 196,
+          "total_tokens": 198,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "motion"
+      },
+      {
+        "stage": "motion",
+        "ms": 15806,
+        "usage": {
+          "completion_tokens": 28,
+          "prompt_tokens": 254,
+          "total_tokens": 282,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "START: Hand reaches for small carton.\nEND: Carton is lifted to mouth.\nACTION: Carton is brought to lips."
+      },
+      {
+        "stage": "choose",
+        "ms": 5681,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 214,
+          "total_tokens": 217,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "REWRITE"
+      }
+    ]
+  },
+  {
+    "case": 3,
+    "id": "H3",
+    "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+    "protocol": "original",
+    "fingerprint": "bd2db2fc54166c74491f3672aca038400f7b1f95a4ce9cd2a2ff7e99fd53e403",
+    "steps": [
+      "detail",
+      "motion"
+    ],
+    "proposed": "REWRITE",
+    "action": "REWRITE",
+    "overridden": false,
+    "trace": "e5e227ed439749f4828a32a6b1fcf512",
+    "seconds": 44.992,
+    "calls": [
+      {
+        "stage": "choose",
+        "ms": 4240,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 194,
+          "total_tokens": 196,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "detail"
+      },
+      {
+        "stage": "detail",
+        "ms": 14746,
+        "usage": {
+          "completion_tokens": 32,
+          "prompt_tokens": 236,
+          "total_tokens": 268,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "A person walks along a cobblestone path beside a canal, glancing left, hands relaxed, jacket open, near a black railing and green trees."
+      },
+      {
+        "stage": "choose",
+        "ms": 5049,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 213,
+          "total_tokens": 215,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "motion"
+      },
+      {
+        "stage": "motion",
+        "ms": 15192,
+        "usage": {
+          "completion_tokens": 28,
+          "prompt_tokens": 254,
+          "total_tokens": 282,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "START: Person walks forward on paved path.\nEND: Person stops, turns head right.\nACTION: Hand moves slightly, then still."
+      },
+      {
+        "stage": "choose",
+        "ms": 5756,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 228,
+          "total_tokens": 231,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "REWRITE"
+      }
+    ]
+  },
+  {
+    "case": 4,
+    "id": "H4",
+    "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+    "protocol": "original",
+    "fingerprint": "a7a0d8069b1bf1917266025d144b19776878f0c24dc9cf734600f021d952ce86",
+    "steps": [
+      "detail",
+      "limits"
+    ],
+    "proposed": "KEEP",
+    "action": "KEEP",
+    "overridden": false,
+    "trace": "56dc2b5b78d54dd0b945f66f68f41313",
+    "seconds": 35.685,
+    "calls": [
+      {
+        "stage": "choose",
+        "ms": 5131,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 193,
+          "total_tokens": 195,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "detail"
+      },
+      {
+        "stage": "detail",
+        "ms": 20551,
+        "usage": {
+          "completion_tokens": 34,
+          "prompt_tokens": 236,
+          "total_tokens": 270,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "Man lies supine, eyes closed, hands resting. Another crouches, aiming a rifle, both in dim, candlelit room with wooden posts and rope."
+      },
+      {
+        "stage": "choose",
+        "ms": 4851,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 214,
+          "total_tokens": 216,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "limits"
+      },
+      {
+        "stage": "choose",
+        "ms": 5150,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 213,
+          "total_tokens": 215,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "KEEP"
+      }
+    ]
+  },
+  {
+    "case": 5,
+    "id": "H5",
+    "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+    "protocol": "original",
+    "fingerprint": "2f5e3760b6c2ec36e54cd6d8f97d08267ceaacf8feb9b950b24563289d9691fd",
+    "steps": [
+      "motion",
+      "detail"
+    ],
+    "proposed": "REWRITE",
+    "action": "REWRITE",
+    "overridden": false,
+    "trace": "f81f726b775a4335b57d61eeba23e1a5",
+    "seconds": 51.643,
+    "calls": [
+      {
+        "stage": "choose",
+        "ms": 4211,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 194,
+          "total_tokens": 196,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "motion"
+      },
+      {
+        "stage": "motion",
+        "ms": 20460,
+        "usage": {
+          "completion_tokens": 28,
+          "prompt_tokens": 254,
+          "total_tokens": 282,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "START: Person walks forward on paved path.\nEND: Person stops, turns head right.\nACTION: Hand moves slightly, then still."
+      },
+      {
+        "stage": "choose",
+        "ms": 5162,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 212,
+          "total_tokens": 214,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "detail"
+      },
+      {
+        "stage": "detail",
+        "ms": 16380,
+        "usage": {
+          "completion_tokens": 32,
+          "prompt_tokens": 236,
+          "total_tokens": 268,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "A person walks along a cobblestone path beside a canal, glancing left, hands relaxed, jacket open, near a black railing and green trees."
+      },
+      {
+        "stage": "choose",
+        "ms": 5423,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 228,
+          "total_tokens": 231,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "REWRITE"
+      }
+    ]
+  },
+  {
+    "case": 6,
+    "id": "H6",
+    "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+    "protocol": "original",
+    "fingerprint": "e61c27822d9b01cb6d03ad30001559dc4c336b1cd361e25c138f1666c6154e39",
+    "steps": [
+      "detail",
+      "motion"
+    ],
+    "proposed": "REWRITE",
+    "action": "REWRITE",
+    "overridden": false,
+    "trace": "17eb24a9a0e6416a8f544441863bff0c",
+    "seconds": 47.73,
+    "calls": [
+      {
+        "stage": "choose",
+        "ms": 4480,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 192,
+          "total_tokens": 194,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "detail"
+      },
+      {
+        "stage": "detail",
+        "ms": 16427,
+        "usage": {
+          "completion_tokens": 32,
+          "prompt_tokens": 236,
+          "total_tokens": 268,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "Person stands with arms outstretched, facing a glowing, grid-like structure. Hands open, gaze upward, surrounded by bright light beams and floating particles."
+      },
+      {
+        "stage": "choose",
+        "ms": 4924,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 211,
+          "total_tokens": 213,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "motion"
+      },
+      {
+        "stage": "motion",
+        "ms": 16809,
+        "usage": {
+          "completion_tokens": 27,
+          "prompt_tokens": 254,
+          "total_tokens": 281,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "START: Arms raised, facing bright light.\nEND: Arms lowered, facing ground.\nACTION: Hands move from up to down."
+      },
+      {
+        "stage": "choose",
+        "ms": 5081,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 225,
+          "total_tokens": 228,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "REWRITE"
+      }
+    ]
+  },
+  {
+    "case": 7,
+    "id": "H7",
+    "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+    "protocol": "original",
+    "fingerprint": "9d8cbbf3f8a5d2b21f9687272b7142acaf8db207989ea03fc61dbb3a3142e16d",
+    "steps": [
+      "motion"
+    ],
+    "proposed": "REWRITE",
+    "action": "REWRITE",
+    "overridden": false,
+    "trace": "77a5244c66a6438890988c6d09191770",
+    "seconds": 23.79,
+    "calls": [
+      {
+        "stage": "choose",
+        "ms": 4507,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 192,
+          "total_tokens": 194,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "motion"
+      },
+      {
+        "stage": "motion",
+        "ms": 14351,
+        "usage": {
+          "completion_tokens": 27,
+          "prompt_tokens": 254,
+          "total_tokens": 281,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "START: Arms raised, facing bright light.\nEND: Arms lowered, facing ground.\nACTION: Hands move from up to down."
+      },
+      {
+        "stage": "choose",
+        "ms": 4929,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 209,
+          "total_tokens": 212,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "REWRITE"
+      }
+    ]
+  },
+  {
+    "case": 8,
+    "id": "H8",
+    "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+    "protocol": "original",
+    "fingerprint": "0547038f15b086890b2292273350dfd23ff0e13181626ba8a65a8e57c0940b29",
+    "steps": [
+      "detail"
+    ],
+    "proposed": "REWRITE",
+    "action": "REWRITE",
+    "overridden": false,
+    "trace": "b5e91cdde8f744939f3a0f13c4fd569d",
+    "seconds": 30.049,
+    "calls": [
+      {
+        "stage": "choose",
+        "ms": 3985,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 192,
+          "total_tokens": 194,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "detail"
+      },
+      {
+        "stage": "detail",
+        "ms": 21322,
+        "usage": {
+          "completion_tokens": 34,
+          "prompt_tokens": 236,
+          "total_tokens": 270,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "Man lies supine, eyes closed, hands resting. Another crouches, aiming a rifle, both in dim, candlelit room with wooden posts and rope."
+      },
+      {
+        "stage": "choose",
+        "ms": 4740,
+        "usage": {
+          "completion_tokens": 3,
+          "prompt_tokens": 213,
+          "total_tokens": 216,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "REWRITE"
+      }
+    ]
+  }
+]

@@ -1,0 +1,659 @@
+[
+  {
+    "case": 0,
+    "id": "warmup",
+    "modelName": "Qwen3.5-9B-Q4_K_M",
+    "protocol": "original",
+    "fingerprint": "152e0d4c734252e3dc328b2401ad2f7c3e3362f0c96a64dda87b5a1ca4b43be8",
+    "steps": [
+      "limits",
+      "detail"
+    ],
+    "proposed": "KEEP",
+    "action": "KEEP",
+    "overridden": false,
+    "trace": "8df1c34e72c243d8b4080f63615672e3",
+    "seconds": 51.086,
+    "calls": [
+      {
+        "stage": "choose",
+        "ms": 8024,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 204,
+          "total_tokens": 206,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "limits"
+      },
+      {
+        "stage": "choose",
+        "ms": 8315,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 201,
+          "total_tokens": 203,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "detail"
+      },
+      {
+        "stage": "detail",
+        "ms": 24206,
+        "usage": {
+          "completion_tokens": 25,
+          "prompt_tokens": 240,
+          "total_tokens": 265,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "A man in a dark jacket stands outdoors against a snowy landscape, his head tilted down and eyes cast toward the ground."
+      },
+      {
+        "stage": "choose",
+        "ms": 10530,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 215,
+          "total_tokens": 217,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "KEEP"
+      }
+    ]
+  },
+  {
+    "case": 1,
+    "id": "H1",
+    "modelName": "Qwen3.5-9B-Q4_K_M",
+    "protocol": "original",
+    "fingerprint": "9c96831a7eb8dd0e2be985dd6ace23742432450922ec52ebc84a1555f3ea5db8",
+    "steps": [
+      "detail",
+      "limits"
+    ],
+    "proposed": "KEEP",
+    "action": "KEEP",
+    "overridden": false,
+    "trace": "e445dee4c095483e89288f6ea81676ff",
+    "seconds": 65.058,
+    "calls": [
+      {
+        "stage": "choose",
+        "ms": 10705,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 206,
+          "total_tokens": 208,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "detail"
+      },
+      {
+        "stage": "detail",
+        "ms": 32255,
+        "usage": {
+          "completion_tokens": 43,
+          "prompt_tokens": 240,
+          "total_tokens": 283,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "A man in a dark, blue-lit room peers over a stone balustrade. He holds a yellow box near his mouth, his gaze fixed forward. A large rifle rests beside him on the ledge."
+      },
+      {
+        "stage": "choose",
+        "ms": 11428,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 236,
+          "total_tokens": 238,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "limits"
+      },
+      {
+        "stage": "choose",
+        "ms": 10663,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 235,
+          "total_tokens": 237,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "KEEP"
+      }
+    ]
+  },
+  {
+    "case": 2,
+    "id": "H2",
+    "modelName": "Qwen3.5-9B-Q4_K_M",
+    "protocol": "original",
+    "fingerprint": "a8025352f64b5bec58a0326bf3a335db923dc154e0301deb2970f886de350d72",
+    "steps": [
+      "limits",
+      "detail"
+    ],
+    "proposed": "KEEP",
+    "action": "KEEP",
+    "overridden": false,
+    "trace": "f2525502687540c4b70274803c14efae",
+    "seconds": 55.459,
+    "calls": [
+      {
+        "stage": "choose",
+        "ms": 8918,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 206,
+          "total_tokens": 208,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "limits"
+      },
+      {
+        "stage": "choose",
+        "ms": 7953,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 203,
+          "total_tokens": 205,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "detail"
+      },
+      {
+        "stage": "detail",
+        "ms": 29280,
+        "usage": {
+          "completion_tokens": 43,
+          "prompt_tokens": 240,
+          "total_tokens": 283,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "A man in a dark, blue-lit room peers over a stone balustrade. He holds a yellow box near his mouth, his gaze fixed forward. A large rifle rests beside him on the ledge."
+      },
+      {
+        "stage": "choose",
+        "ms": 9305,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 235,
+          "total_tokens": 237,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "KEEP"
+      }
+    ]
+  },
+  {
+    "case": 3,
+    "id": "H3",
+    "modelName": "Qwen3.5-9B-Q4_K_M",
+    "protocol": "original",
+    "fingerprint": "bd2db2fc54166c74491f3672aca038400f7b1f95a4ce9cd2a2ff7e99fd53e403",
+    "steps": [
+      "limits",
+      "motion"
+    ],
+    "proposed": "KEEP",
+    "action": "KEEP",
+    "overridden": false,
+    "trace": "796a18b8745547b688c6d58bd424ea91",
+    "seconds": 52.662,
+    "calls": [
+      {
+        "stage": "choose",
+        "ms": 9269,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 205,
+          "total_tokens": 207,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "limits"
+      },
+      {
+        "stage": "choose",
+        "ms": 8440,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 202,
+          "total_tokens": 204,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "motion"
+      },
+      {
+        "stage": "motion",
+        "ms": 26298,
+        "usage": {
+          "completion_tokens": 31,
+          "prompt_tokens": 258,
+          "total_tokens": 289,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "START: Man walks forward, looking right.\nEND: Man walks forward, looking right.\nACTION: No clear change in action or direction."
+      },
+      {
+        "stage": "choose",
+        "ms": 8652,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 223,
+          "total_tokens": 225,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "KEEP"
+      }
+    ]
+  },
+  {
+    "case": 4,
+    "id": "H4",
+    "modelName": "Qwen3.5-9B-Q4_K_M",
+    "protocol": "original",
+    "fingerprint": "a7a0d8069b1bf1917266025d144b19776878f0c24dc9cf734600f021d952ce86",
+    "steps": [
+      "detail",
+      "limits"
+    ],
+    "proposed": "KEEP",
+    "action": "KEEP",
+    "overridden": false,
+    "trace": "e062777af9e246b1a5572c4205e8efe5",
+    "seconds": 52.914,
+    "calls": [
+      {
+        "stage": "choose",
+        "ms": 7756,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 204,
+          "total_tokens": 206,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "detail"
+      },
+      {
+        "stage": "detail",
+        "ms": 26869,
+        "usage": {
+          "completion_tokens": 34,
+          "prompt_tokens": 240,
+          "total_tokens": 274,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "A person with gray hair lies on their back, looking up. Another person sits in the background, holding an object. A thick rope hangs vertically in the foreground."
+      },
+      {
+        "stage": "choose",
+        "ms": 9088,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 225,
+          "total_tokens": 227,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "limits"
+      },
+      {
+        "stage": "choose",
+        "ms": 9198,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 224,
+          "total_tokens": 226,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "KEEP"
+      }
+    ]
+  },
+  {
+    "case": 5,
+    "id": "H5",
+    "modelName": "Qwen3.5-9B-Q4_K_M",
+    "protocol": "original",
+    "fingerprint": "2f5e3760b6c2ec36e54cd6d8f97d08267ceaacf8feb9b950b24563289d9691fd",
+    "steps": [
+      "limits",
+      "motion"
+    ],
+    "proposed": "KEEP",
+    "action": "KEEP",
+    "overridden": false,
+    "trace": "226b8ffe40de4e2ba8aad404e337e102",
+    "seconds": 51.469,
+    "calls": [
+      {
+        "stage": "choose",
+        "ms": 7882,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 205,
+          "total_tokens": 207,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "limits"
+      },
+      {
+        "stage": "choose",
+        "ms": 8051,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 202,
+          "total_tokens": 204,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "motion"
+      },
+      {
+        "stage": "motion",
+        "ms": 25684,
+        "usage": {
+          "completion_tokens": 31,
+          "prompt_tokens": 258,
+          "total_tokens": 289,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "START: Man walks forward, looking right.\nEND: Man walks forward, looking right.\nACTION: No clear change in action or direction."
+      },
+      {
+        "stage": "choose",
+        "ms": 9848,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 223,
+          "total_tokens": 225,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "KEEP"
+      }
+    ]
+  },
+  {
+    "case": 6,
+    "id": "H6",
+    "modelName": "Qwen3.5-9B-Q4_K_M",
+    "protocol": "original",
+    "fingerprint": "e61c27822d9b01cb6d03ad30001559dc4c336b1cd361e25c138f1666c6154e39",
+    "steps": [
+      "limits",
+      "motion"
+    ],
+    "proposed": "KEEP",
+    "action": "KEEP",
+    "overridden": false,
+    "trace": "458a9a6187a3410b8e91035e191b123e",
+    "seconds": 50.949,
+    "calls": [
+      {
+        "stage": "choose",
+        "ms": 8386,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 203,
+          "total_tokens": 205,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "limits"
+      },
+      {
+        "stage": "choose",
+        "ms": 8455,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 200,
+          "total_tokens": 202,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "motion"
+      },
+      {
+        "stage": "motion",
+        "ms": 25531,
+        "usage": {
+          "completion_tokens": 28,
+          "prompt_tokens": 258,
+          "total_tokens": 286,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "START: Figure stands with arms raised.\nEND: Figure lowers arms to sides.\nACTION: Arms move from up to down."
+      },
+      {
+        "stage": "choose",
+        "ms": 8570,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 218,
+          "total_tokens": 220,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "KEEP"
+      }
+    ]
+  },
+  {
+    "case": 7,
+    "id": "H7",
+    "modelName": "Qwen3.5-9B-Q4_K_M",
+    "protocol": "original",
+    "fingerprint": "9d8cbbf3f8a5d2b21f9687272b7142acaf8db207989ea03fc61dbb3a3142e16d",
+    "steps": [
+      "motion",
+      "detail",
+      "limits"
+    ],
+    "proposed": "KEEP",
+    "action": "KEEP",
+    "overridden": false,
+    "trace": "bd65db6799d54d3bb87d5e7cf842da57",
+    "seconds": 110.664,
+    "calls": [
+      {
+        "stage": "choose",
+        "ms": 9623,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 203,
+          "total_tokens": 205,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "motion"
+      },
+      {
+        "stage": "motion",
+        "ms": 27254,
+        "usage": {
+          "completion_tokens": 28,
+          "prompt_tokens": 258,
+          "total_tokens": 286,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "START: Figure stands with arms raised.\nEND: Figure lowers arms to sides.\nACTION: Arms move from up to down."
+      },
+      {
+        "stage": "choose",
+        "ms": 10465,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 219,
+          "total_tokens": 221,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "detail"
+      },
+      {
+        "stage": "detail",
+        "ms": 34375,
+        "usage": {
+          "completion_tokens": 42,
+          "prompt_tokens": 240,
+          "total_tokens": 282,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "A person in a red jacket stands with arms outstretched, facing a bright, glowing structure. Their back is to the viewer, and they appear to be interacting with the radiant light and surrounding environment."
+      },
+      {
+        "stage": "choose",
+        "ms": 13783,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 245,
+          "total_tokens": 247,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "limits"
+      },
+      {
+        "stage": "choose",
+        "ms": 15155,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 244,
+          "total_tokens": 246,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "KEEP"
+      }
+    ]
+  },
+  {
+    "case": 8,
+    "id": "H8",
+    "modelName": "Qwen3.5-9B-Q4_K_M",
+    "protocol": "original",
+    "fingerprint": "0547038f15b086890b2292273350dfd23ff0e13181626ba8a65a8e57c0940b29",
+    "steps": [
+      "detail",
+      "limits"
+    ],
+    "proposed": "KEEP",
+    "action": "KEEP",
+    "overridden": false,
+    "trace": "03fba2d7714e47a1b725b3e9f9e9b0e0",
+    "seconds": 66.492,
+    "calls": [
+      {
+        "stage": "choose",
+        "ms": 11359,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 203,
+          "total_tokens": 205,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "detail"
+      },
+      {
+        "stage": "detail",
+        "ms": 30560,
+        "usage": {
+          "completion_tokens": 34,
+          "prompt_tokens": 240,
+          "total_tokens": 274,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "A person with gray hair lies on their back, looking up. Another person sits in the background, holding an object. A thick rope hangs vertically in the foreground."
+      },
+      {
+        "stage": "choose",
+        "ms": 11452,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 224,
+          "total_tokens": 226,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "limits"
+      },
+      {
+        "stage": "choose",
+        "ms": 13117,
+        "usage": {
+          "completion_tokens": 2,
+          "prompt_tokens": 223,
+          "total_tokens": 225,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          }
+        },
+        "output": "KEEP"
+      }
+    ]
+  }
+]

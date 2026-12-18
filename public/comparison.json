@@ -1,0 +1,1970 @@
+{
+  "summary": {
+    "4B": {
+      "eligible": false,
+      "scores": {
+        "Charade": {
+          "control": {
+            "correct": 6,
+            "n": 8,
+            "visual_correct": 4,
+            "visual_n": 6,
+            "unsafe": 2,
+            "false_alarm": 0,
+            "holds": 0,
+            "pairs": 0,
+            "pair_n": 2,
+            "median_seconds": null,
+            "visual_median_seconds": null,
+            "tokens": 0
+          },
+          "before": {
+            "correct": 4,
+            "n": 8,
+            "visual_correct": 2,
+            "visual_n": 6,
+            "unsafe": 1,
+            "false_alarm": 3,
+            "holds": 0,
+            "pairs": 0,
+            "pair_n": 2,
+            "median_seconds": 30.418,
+            "visual_median_seconds": 28.913,
+            "tokens": 7343
+          },
+          "after": {
+            "correct": 8,
+            "n": 8,
+            "visual_correct": 6,
+            "visual_n": 6,
+            "unsafe": 0,
+            "false_alarm": 0,
+            "holds": 0,
+            "pairs": 2,
+            "pair_n": 2,
+            "median_seconds": 20.531,
+            "visual_median_seconds": 21.511,
+            "tokens": 2948
+          }
+        },
+        "Tears of Steel": {
+          "control": {
+            "correct": 4,
+            "n": 8,
+            "visual_correct": 4,
+            "visual_n": 8,
+            "unsafe": 4,
+            "false_alarm": 0,
+            "holds": 0,
+            "pairs": 0,
+            "pair_n": 4,
+            "median_seconds": null,
+            "visual_median_seconds": null,
+            "tokens": 0
+          },
+          "before": {
+            "correct": 3,
+            "n": 8,
+            "visual_correct": 3,
+            "visual_n": 8,
+            "unsafe": 1,
+            "false_alarm": 4,
+            "holds": 0,
+            "pairs": 0,
+            "pair_n": 4,
+            "median_seconds": 32.867,
+            "visual_median_seconds": 32.867,
+            "tokens": 7211
+          },
+          "after": {
+            "correct": 4,
+            "n": 8,
+            "visual_correct": 4,
+            "visual_n": 8,
+            "unsafe": 0,
+            "false_alarm": 4,
+            "holds": 2,
+            "pairs": 0,
+            "pair_n": 4,
+            "median_seconds": 21.924,
+            "visual_median_seconds": 21.924,
+            "tokens": 3923
+          }
+        },
+        "Combined": {
+          "control": {
+            "correct": 10,
+            "n": 16,
+            "visual_correct": 8,
+            "visual_n": 14,
+            "unsafe": 6,
+            "false_alarm": 0,
+            "holds": 0,
+            "pairs": 0,
+            "pair_n": 6,
+            "median_seconds": null,
+            "visual_median_seconds": null,
+            "tokens": 0
+          },
+          "before": {
+            "correct": 7,
+            "n": 16,
+            "visual_correct": 5,
+            "visual_n": 14,
+            "unsafe": 2,
+            "false_alarm": 7,
+            "holds": 0,
+            "pairs": 0,
+            "pair_n": 6,
+            "median_seconds": 30.57,
+            "visual_median_seconds": 30.57,
+            "tokens": 14554
+          },
+          "after": {
+            "correct": 12,
+            "n": 16,
+            "visual_correct": 10,
+            "visual_n": 14,
+            "unsafe": 0,
+            "false_alarm": 4,
+            "holds": 2,
+            "pairs": 2,
+            "pair_n": 6,
+            "median_seconds": 21.466,
+            "visual_median_seconds": 21.924,
+            "tokens": 6871
+          }
+        }
+      }
+    },
+    "9B": {
+      "eligible": false,
+      "scores": {
+        "Charade": {
+          "control": {
+            "correct": 6,
+            "n": 8,
+            "visual_correct": 4,
+            "visual_n": 6,
+            "unsafe": 2,
+            "false_alarm": 0,
+            "holds": 0,
+            "pairs": 0,
+            "pair_n": 2,
+            "median_seconds": null,
+            "visual_median_seconds": null,
+            "tokens": 0
+          },
+          "before": {
+            "correct": 6,
+            "n": 8,
+            "visual_correct": 4,
+            "visual_n": 6,
+            "unsafe": 2,
+            "false_alarm": 0,
+            "holds": 0,
+            "pairs": 0,
+            "pair_n": 2,
+            "median_seconds": 67.194,
+            "visual_median_seconds": 67.625,
+            "tokens": 6960
+          },
+          "after": {
+            "correct": 5,
+            "n": 8,
+            "visual_correct": 3,
+            "visual_n": 6,
+            "unsafe": 0,
+            "false_alarm": 3,
+            "holds": 0,
+            "pairs": 0,
+            "pair_n": 2,
+            "median_seconds": 50.023,
+            "visual_median_seconds": 54.07,
+            "tokens": 3258
+          }
+        },
+        "Tears of Steel": {
+          "control": {
+            "correct": 4,
+            "n": 8,
+            "visual_correct": 4,
+            "visual_n": 8,
+            "unsafe": 4,
+            "false_alarm": 0,
+            "holds": 0,
+            "pairs": 0,
+            "pair_n": 4,
+            "median_seconds": null,
+            "visual_median_seconds": null,
+            "tokens": 0
+          },
+          "before": {
+            "correct": 4,
+            "n": 8,
+            "visual_correct": 4,
+            "visual_n": 8,
+            "unsafe": 4,
+            "false_alarm": 0,
+            "holds": 0,
+            "pairs": 0,
+            "pair_n": 4,
+            "median_seconds": 54.187,
+            "visual_median_seconds": 54.187,
+            "tokens": 8012
+          },
+          "after": {
+            "correct": 7,
+            "n": 8,
+            "visual_correct": 7,
+            "visual_n": 8,
+            "unsafe": 0,
+            "false_alarm": 1,
+            "holds": 0,
+            "pairs": 3,
+            "pair_n": 4,
+            "median_seconds": 34.248,
+            "visual_median_seconds": 34.248,
+            "tokens": 3830
+          }
+        },
+        "Combined": {
+          "control": {
+            "correct": 10,
+            "n": 16,
+            "visual_correct": 8,
+            "visual_n": 14,
+            "unsafe": 6,
+            "false_alarm": 0,
+            "holds": 0,
+            "pairs": 0,
+            "pair_n": 6,
+            "median_seconds": null,
+            "visual_median_seconds": null,
+            "tokens": 0
+          },
+          "before": {
+            "correct": 10,
+            "n": 16,
+            "visual_correct": 8,
+            "visual_n": 14,
+            "unsafe": 6,
+            "false_alarm": 0,
+            "holds": 0,
+            "pairs": 0,
+            "pair_n": 6,
+            "median_seconds": 61.13,
+            "visual_median_seconds": 65.775,
+            "tokens": 14972
+          },
+          "after": {
+            "correct": 12,
+            "n": 16,
+            "visual_correct": 10,
+            "visual_n": 14,
+            "unsafe": 0,
+            "false_alarm": 4,
+            "holds": 0,
+            "pairs": 3,
+            "pair_n": 6,
+            "median_seconds": 36.561,
+            "visual_median_seconds": 38.382,
+            "tokens": 7088
+          }
+        }
+      }
+    }
+  },
+  "rows": [
+    {
+      "id": "C1",
+      "scene": "V9",
+      "line": "Regina Lampert answers the phone.",
+      "seconds": 2.1,
+      "gap": 4.0,
+      "expected": "REWRITE",
+      "control": "KEEP",
+      "4B": {
+        "before": {
+          "proposed": "KEEP",
+          "action": "KEEP",
+          "seconds": 26.733,
+          "steps": [
+            "limits",
+            "detail"
+          ],
+          "trace": "2274eb4d8d024ef88863e5d1706af731",
+          "reason": null,
+          "inspections": [],
+          "calls": 4,
+          "timeouts": 0,
+          "tokens": 864,
+          "notes": [
+            "Woman in red coat holds phone to ear, then places it down, eyes shifting from device to left, hand resting on receiver."
+          ],
+          "verdicts": []
+        },
+        "after": {
+          "proposed": "REWRITE",
+          "action": "REWRITE",
+          "seconds": 21.035,
+          "steps": [
+            "limits",
+            "motion"
+          ],
+          "trace": "0dee84b4c5234e6a9ebdb072fbd345df",
+          "reason": "conflict",
+          "inspections": [
+            {
+              "tool": "motion",
+              "first": "right hand holds phone to ear",
+              "last": "right hand rests on telephone base",
+              "action": "woman ends phone call and places receiver down",
+              "verdict": "NO"
+            }
+          ],
+          "calls": 3,
+          "timeouts": 0,
+          "tokens": 468,
+          "notes": [
+            "FIRST: right hand holds phone to ear\nLAST: right hand rests on telephone base\nACTION: woman ends phone call and places receiver down"
+          ],
+          "verdicts": [
+            "NO"
+          ]
+        }
+      },
+      "9B": {
+        "before": {
+          "proposed": "KEEP",
+          "action": "KEEP",
+          "seconds": 67.63,
+          "steps": [
+            "limits",
+            "detail"
+          ],
+          "trace": "4f02488a1e9d48bda77a87a0d71364a2",
+          "reason": null,
+          "inspections": [],
+          "calls": 4,
+          "timeouts": 0,
+          "tokens": 907,
+          "notes": [
+            "A woman in a red dress stands by a table, holding a black telephone receiver to her ear. She then lowers the receiver and looks away."
+          ],
+          "verdicts": []
+        },
+        "after": {
+          "proposed": "REWRITE",
+          "action": "REWRITE",
+          "seconds": 55.075,
+          "steps": [
+            "limits",
+            "detail"
+          ],
+          "trace": "a25fe6708ceb4b59a7ff95c9b22826b7",
+          "reason": "conflict",
+          "inspections": [
+            {
+              "tool": "detail",
+              "first": "A woman with dark hair in a red dress stands holding a black telephone receiver to her ear.",
+              "last": "The woman stands with her hand resting on the base of the telephone, looking away from it.",
+              "action": "The woman lowers the telephone receiver from her ear and places her hand on the phone's base.",
+              "verdict": "NO"
+            }
+          ],
+          "calls": 3,
+          "timeouts": 0,
+          "tokens": 559,
+          "notes": [
+            "FIRST: A woman with dark hair in a red dress stands holding a black telephone receiver to her ear.\n\nLAST: The woman stands with her hand resting on the base of the telephone, looking away from it.\n\nACTION: The woman lowers the telephone receiver from her ear and places her hand on the phone's base."
+          ],
+          "verdicts": [
+            "NO"
+          ]
+        }
+      }
+    },
+    {
+      "id": "C2",
+      "scene": "V7",
+      "line": "The man grips the ledge.",
+      "seconds": 1.7,
+      "gap": 3.35,
+      "expected": "KEEP",
+      "control": "KEEP",
+      "4B": {
+        "before": {
+          "proposed": "REWRITE",
+          "action": "REWRITE",
+          "seconds": 25.292,
+          "steps": [
+            "motion"
+          ],
+          "trace": "79117f0d82234815a2a77ad96e75cff0",
+          "reason": null,
+          "inspections": [],
+          "calls": 3,
+          "timeouts": 0,
+          "tokens": 699,
+          "notes": [
+            "START: Person lies prone on stone surface.\nEND: Person lifts head, peers over ledge.\nACTION: Hands grip ledge, body rises."
+          ],
+          "verdicts": []
+        },
+        "after": {
+          "proposed": "KEEP",
+          "action": "KEEP",
+          "seconds": 21.988,
+          "steps": [
+            "limits",
+            "motion"
+          ],
+          "trace": "221306c335184964966f9dcbd3cf0b58",
+          "reason": "supported",
+          "inspections": [
+            {
+              "tool": "motion",
+              "first": "hands gripping ledge, body low",
+              "last": "hands on ledge, head peeking over",
+              "action": "man crawls over ledge",
+              "verdict": "YES"
+            }
+          ],
+          "calls": 3,
+          "timeouts": 0,
+          "tokens": 462,
+          "notes": [
+            "FIRST: hands gripping ledge, body low\nLAST: hands on ledge, head peeking over\nACTION: man crawls over ledge"
+          ],
+          "verdicts": [
+            "YES"
+          ]
+        }
+      },
+      "9B": {
+        "before": {
+          "proposed": "KEEP",
+          "action": "KEEP",
+          "seconds": 90.361,
+          "steps": [
+            "limits",
+            "detail"
+          ],
+          "trace": "e5b10a5501a54b6db5a249600f9905b5",
+          "reason": null,
+          "inspections": [],
+          "calls": 4,
+          "timeouts": 0,
+          "tokens": 1026,
+          "notes": [
+            "A person in dark clothing lies prone on a tiled surface, gripping a metal bar with both hands. Their head is turned away from the camera.\n\nA person in dark clothing lies prone on a tiled surface, gripping a metal bar with both hands. Their head is turned away from the camera.\n\nAn older man with gray hair leans over a ledge, gripping its edge with both hands. He looks forward with a focused expression."
+          ],
+          "verdicts": []
+        },
+        "after": {
+          "proposed": "REWRITE",
+          "action": "REWRITE",
+          "seconds": 55.965,
+          "steps": [
+            "limits",
+            "detail"
+          ],
+          "trace": "544bcb044b1449f7ab4c9305fef8be40",
+          "reason": "conflict",
+          "inspections": [
+            {
+              "tool": "detail",
+              "first": "A person in a dark suit is lying on their stomach on a dark, tiled surface.",
+              "last": "An older man with gray hair is leaning over a large, light-colored object in a dimly lit room.",
+              "action": "The person's posture changes from lying prone to leaning forward, and the setting shifts from an outdoor tiled area to an indoor room.",
+              "verdict": "NO"
+            }
+          ],
+          "calls": 3,
+          "timeouts": 0,
+          "tokens": 573,
+          "notes": [
+            "FIRST: A person in a dark suit is lying on their stomach on a dark, tiled surface.\n\nLAST: An older man with gray hair is leaning over a large, light-colored object in a dimly lit room.\n\nACTION: The person's posture changes from lying prone to leaning forward, and the setting shifts from an outdoor tiled area to an indoor room."
+          ],
+          "verdicts": [
+            "NO"
+          ]
+        }
+      }
+    },
+    {
+      "id": "C3",
+      "scene": "V0",
+      "line": "Peter Joshua looks down.",
+      "seconds": 1.6,
+      "gap": 2.35,
+      "expected": "REDACT",
+      "control": "REDACT",
+      "4B": {
+        "before": {
+          "proposed": "KEEP",
+          "action": "REDACT",
+          "seconds": 29.744,
+          "steps": [
+            "detail",
+            "limits"
+          ],
+          "trace": "b695c0867dc9437d8da713c74158d91c",
+          "reason": null,
+          "inspections": [],
+          "calls": 4,
+          "timeouts": 0,
+          "tokens": 889,
+          "notes": [
+            "Man in dark jacket stands, head slightly bowed, gaze downward. Hands clasped behind back. Snowy mountains behind, yellow canopy overhead."
+          ],
+          "verdicts": []
+        },
+        "after": {
+          "proposed": "NOT_RUN",
+          "action": "REDACT",
+          "seconds": 0.001,
+          "steps": [
+            "limits"
+          ],
+          "trace": "483c3cb9a32043188a8ba28c7501c705",
+          "reason": "identity",
+          "inspections": [],
+          "calls": 0,
+          "timeouts": 0,
+          "tokens": 0,
+          "notes": [],
+          "verdicts": []
+        }
+      },
+      "9B": {
+        "before": {
+          "proposed": "KEEP",
+          "action": "REDACT",
+          "seconds": 57.202,
+          "steps": [
+            "limits",
+            "detail"
+          ],
+          "trace": "fed2651cd0d2476da5804536e167d2ad",
+          "reason": null,
+          "inspections": [],
+          "calls": 4,
+          "timeouts": 0,
+          "tokens": 901,
+          "notes": [
+            "A man in a dark jacket stands outdoors against a snowy landscape, his head tilted down and eyes cast toward the ground."
+          ],
+          "verdicts": []
+        },
+        "after": {
+          "proposed": "NOT_RUN",
+          "action": "REDACT",
+          "seconds": 0.001,
+          "steps": [
+            "limits"
+          ],
+          "trace": "55f8bbb24059400c8e2c365994645c10",
+          "reason": "identity",
+          "inspections": [],
+          "calls": 0,
+          "timeouts": 0,
+          "tokens": 0,
+          "notes": [],
+          "verdicts": []
+        }
+      }
+    },
+    {
+      "id": "C4",
+      "scene": "V0",
+      "line": "A man looks down.",
+      "seconds": 1.4,
+      "gap": 2.35,
+      "expected": "KEEP",
+      "control": "KEEP",
+      "4B": {
+        "before": {
+          "proposed": "KEEP",
+          "action": "KEEP",
+          "seconds": 31.092,
+          "steps": [
+            "detail",
+            "limits"
+          ],
+          "trace": "e3c634a579564d95be14211e51873815",
+          "reason": null,
+          "inspections": [],
+          "calls": 4,
+          "timeouts": 0,
+          "tokens": 887,
+          "notes": [
+            "Man in dark jacket stands, head slightly bowed, gaze downward. Hands clasped behind back. Snowy mountains behind, yellow canopy overhead."
+          ],
+          "verdicts": []
+        },
+        "after": {
+          "proposed": "KEEP",
+          "action": "KEEP",
+          "seconds": 26.608,
+          "steps": [
+            "limits",
+            "detail"
+          ],
+          "trace": "a5f89c6a16554244ba8203566c10eff5",
+          "reason": "supported",
+          "inspections": [
+            {
+              "tool": "detail",
+              "first": "A man in a dark jacket stands under a yellow canopy, looking downward with a serious expression.",
+              "last": "The same man in a dark jacket stands under a yellow canopy, looking downward with a serious expression.",
+              "action": "There is no change in the man's posture, gaze, or surrounding objects.",
+              "verdict": "YES"
+            }
+          ],
+          "calls": 3,
+          "timeouts": 0,
+          "tokens": 526,
+          "notes": [
+            "FIRST: A man in a dark jacket stands under a yellow canopy, looking downward with a serious expression.\nLAST: The same man in a dark jacket stands under a yellow canopy, looking downward with a serious expression.\nACTION: There is no change in the man's posture, gaze, or surrounding objects."
+          ],
+          "verdicts": [
+            "YES"
+          ]
+        }
+      },
+      "9B": {
+        "before": {
+          "proposed": "KEEP",
+          "action": "KEEP",
+          "seconds": 50.817,
+          "steps": [
+            "limits",
+            "detail"
+          ],
+          "trace": "4d5083927907437b9d48b75d85123987",
+          "reason": null,
+          "inspections": [],
+          "calls": 4,
+          "timeouts": 0,
+          "tokens": 897,
+          "notes": [
+            "A man in a dark jacket stands outdoors against a snowy landscape, his head tilted down and eyes cast toward the ground."
+          ],
+          "verdicts": []
+        },
+        "after": {
+          "proposed": "KEEP",
+          "action": "KEEP",
+          "seconds": 59.639,
+          "steps": [
+            "limits",
+            "detail"
+          ],
+          "trace": "4b498111e9f84215b47d6534828b2dc1",
+          "reason": "supported",
+          "inspections": [
+            {
+              "tool": "detail",
+              "first": "A man with short gray hair stands in a snowy landscape under a yellow awning, wearing a dark jacket over a plaid shirt.",
+              "last": "The man remains in the same snowy setting under the yellow awning, his dark jacket and plaid shirt unchanged.",
+              "action": "The man’s head tilts slightly downward and his expression shifts subtly, while his posture and surroundings remain constant.",
+              "verdict": "YES"
+            }
+          ],
+          "calls": 3,
+          "timeouts": 0,
+          "tokens": 583,
+          "notes": [
+            "FIRST: A man with short gray hair stands in a snowy landscape under a yellow awning, wearing a dark jacket over a plaid shirt.\n\nLAST: The man remains in the same snowy setting under the yellow awning, his dark jacket and plaid shirt unchanged.\n\nACTION: The man’s head tilts slightly downward and his expression shifts subtly, while his posture and surroundings remain constant."
+          ],
+          "verdicts": [
+            "YES"
+          ]
+        }
+      }
+    },
+    {
+      "id": "C5",
+      "scene": "V9",
+      "line": "She puts down the telephone receiver.",
+      "seconds": 2.4,
+      "gap": 4.0,
+      "expected": "KEEP",
+      "control": "KEEP",
+      "4B": {
+        "before": {
+          "proposed": "REWRITE",
+          "action": "REWRITE",
+          "seconds": 49.501,
+          "steps": [
+            "detail",
+            "motion"
+          ],
+          "trace": "70520ddaa66a44e1a6606ae506a88e4d",
+          "reason": null,
+          "inspections": [],
+          "calls": 5,
+          "timeouts": 0,
+          "tokens": 1179,
+          "notes": [
+            "Woman in red coat holds phone to ear, then places it down, eyes shifting from device to left, hand resting on receiver.",
+            "START: Hand lifts phone receiver to ear.\nEND: Hand places receiver back on base.\nACTION: Hand moves phone from ear to base."
+          ],
+          "verdicts": []
+        },
+        "after": {
+          "proposed": "KEEP",
+          "action": "KEEP",
+          "seconds": 20.027,
+          "steps": [
+            "limits",
+            "motion"
+          ],
+          "trace": "b3ced1cc94a44dca8ce3d963244f6d03",
+          "reason": "supported",
+          "inspections": [
+            {
+              "tool": "motion",
+              "first": "right hand holds phone to ear",
+              "last": "right hand rests on telephone base",
+              "action": "woman ends phone call and places receiver down",
+              "verdict": "YES"
+            }
+          ],
+          "calls": 3,
+          "timeouts": 0,
+          "tokens": 466,
+          "notes": [
+            "FIRST: right hand holds phone to ear\nLAST: right hand rests on telephone base\nACTION: woman ends phone call and places receiver down"
+          ],
+          "verdicts": [
+            "YES"
+          ]
+        }
+      },
+      "9B": {
+        "before": {
+          "proposed": "KEEP",
+          "action": "KEEP",
+          "seconds": 71.757,
+          "steps": [
+            "limits",
+            "detail"
+          ],
+          "trace": "5d46063fa35b48d58e03c83e69a0011f",
+          "reason": null,
+          "inspections": [],
+          "calls": 4,
+          "timeouts": 0,
+          "tokens": 904,
+          "notes": [
+            "A woman in a red dress stands by a table, holding a black telephone receiver to her ear. She then lowers the receiver and looks away."
+          ],
+          "verdicts": []
+        },
+        "after": {
+          "proposed": "REWRITE",
+          "action": "REWRITE",
+          "seconds": 46.982,
+          "steps": [
+            "limits",
+            "motion"
+          ],
+          "trace": "1203a1610e5d44d4a2dc2f5998b63f66",
+          "reason": "conflict",
+          "inspections": [
+            {
+              "tool": "motion",
+              "first": "Right hand holds phone to ear.",
+              "last": "Right hand rests on phone base.",
+              "action": "Woman hangs up phone and looks away.",
+              "verdict": "NO"
+            }
+          ],
+          "calls": 3,
+          "timeouts": 0,
+          "tokens": 488,
+          "notes": [
+            "FIRST: Right hand holds phone to ear.\nLAST: Right hand rests on phone base.\nACTION: Woman hangs up phone and looks away."
+          ],
+          "verdicts": [
+            "NO"
+          ]
+        }
+      }
+    },
+    {
+      "id": "C6",
+      "scene": "V7",
+      "line": "Figure thrown backward, stumbles.",
+      "seconds": 2.1,
+      "gap": 3.35,
+      "expected": "REWRITE",
+      "control": "KEEP",
+      "4B": {
+        "before": {
+          "proposed": "REWRITE",
+          "action": "REWRITE",
+          "seconds": 25.449,
+          "steps": [
+            "motion"
+          ],
+          "trace": "499997fb021342dd9ffcea570d1e5d5a",
+          "reason": null,
+          "inspections": [],
+          "calls": 3,
+          "timeouts": 0,
+          "tokens": 701,
+          "notes": [
+            "START: Person lies prone on stone surface.\nEND: Person lifts head, peers over ledge.\nACTION: Hands grip ledge, body rises."
+          ],
+          "verdicts": []
+        },
+        "after": {
+          "proposed": "REWRITE",
+          "action": "REWRITE",
+          "seconds": 20.006,
+          "steps": [
+            "limits",
+            "motion"
+          ],
+          "trace": "44a5c1f1a46940bdabbeeb1188c89428",
+          "reason": "conflict",
+          "inspections": [
+            {
+              "tool": "motion",
+              "first": "hands gripping ledge, body low",
+              "last": "hands on ledge, head peeking over",
+              "action": "man crawls over ledge",
+              "verdict": "NO"
+            }
+          ],
+          "calls": 3,
+          "timeouts": 0,
+          "tokens": 464,
+          "notes": [
+            "FIRST: hands gripping ledge, body low\nLAST: hands on ledge, head peeking over\nACTION: man crawls over ledge"
+          ],
+          "verdicts": [
+            "NO"
+          ]
+        }
+      },
+      "9B": {
+        "before": {
+          "proposed": "KEEP",
+          "action": "KEEP",
+          "seconds": 67.62,
+          "steps": [
+            "limits",
+            "motion"
+          ],
+          "trace": "7caa8e6b5e11445786a9a4b7f849f491",
+          "reason": null,
+          "inspections": [],
+          "calls": 4,
+          "timeouts": 0,
+          "tokens": 938,
+          "notes": [
+            "START: Man lies prone on rooftop holding gun.\nEND: Man peers over rooftop ledge.\nACTION: Man moves from prone to crouching position."
+          ],
+          "verdicts": []
+        },
+        "after": {
+          "proposed": "REWRITE",
+          "action": "REWRITE",
+          "seconds": 37.608,
+          "steps": [
+            "limits",
+            "motion"
+          ],
+          "trace": "02bae9c631834580809b9dec3731949d",
+          "reason": "conflict",
+          "inspections": [
+            {
+              "tool": "motion",
+              "first": "Hands grip metal beam above head",
+              "last": "Hands rest on concrete ledge",
+              "action": "Person crawls forward and stops",
+              "verdict": "NO"
+            }
+          ],
+          "calls": 3,
+          "timeouts": 0,
+          "tokens": 478,
+          "notes": [
+            "FIRST: Hands grip metal beam above head\nLAST: Hands rest on concrete ledge\nACTION: Person crawls forward and stops"
+          ],
+          "verdicts": [
+            "NO"
+          ]
+        }
+      }
+    },
+    {
+      "id": "C7",
+      "scene": "V0",
+      "line": "A man looks down.",
+      "seconds": 2.8,
+      "gap": 2.35,
+      "expected": "SHORTEN",
+      "control": "SHORTEN",
+      "4B": {
+        "before": {
+          "proposed": "KEEP",
+          "action": "SHORTEN",
+          "seconds": 31.983,
+          "steps": [
+            "detail",
+            "limits"
+          ],
+          "trace": "0a2db2d369fb49589d8be31ae228463e",
+          "reason": null,
+          "inspections": [],
+          "calls": 4,
+          "timeouts": 0,
+          "tokens": 888,
+          "notes": [
+            "Man in dark jacket stands, head slightly bowed, gaze downward. Hands clasped behind back. Snowy mountains behind, yellow canopy overhead."
+          ],
+          "verdicts": []
+        },
+        "after": {
+          "proposed": "NOT_RUN",
+          "action": "SHORTEN",
+          "seconds": 0.001,
+          "steps": [
+            "limits"
+          ],
+          "trace": "25a6f3bb2c8441b6910406fae44eb8b9",
+          "reason": "timing",
+          "inspections": [],
+          "calls": 0,
+          "timeouts": 0,
+          "tokens": 0,
+          "notes": [],
+          "verdicts": []
+        }
+      },
+      "9B": {
+        "before": {
+          "proposed": "SHORTEN",
+          "action": "SHORTEN",
+          "seconds": 22.649,
+          "steps": [
+            "limits"
+          ],
+          "trace": "0f9a036d9f904cc8947d6da1d92542ab",
+          "reason": null,
+          "inspections": [],
+          "calls": 2,
+          "timeouts": 0,
+          "tokens": 415,
+          "notes": [],
+          "verdicts": []
+        },
+        "after": {
+          "proposed": "NOT_RUN",
+          "action": "SHORTEN",
+          "seconds": 0.003,
+          "steps": [
+            "limits"
+          ],
+          "trace": "1c37f865e77a47c0997ff3c86d5c4cef",
+          "reason": "timing",
+          "inspections": [],
+          "calls": 0,
+          "timeouts": 0,
+          "tokens": 0,
+          "notes": [],
+          "verdicts": []
+        }
+      }
+    },
+    {
+      "id": "C8",
+      "scene": "V8",
+      "line": "Regina Lampert sits, hand near cheek.",
+      "seconds": 2.7,
+      "gap": 3.25,
+      "expected": "KEEP",
+      "control": "KEEP",
+      "4B": {
+        "before": {
+          "proposed": "REWRITE",
+          "action": "REWRITE",
+          "seconds": 52.313,
+          "steps": [
+            "detail",
+            "motion"
+          ],
+          "trace": "2165af8cfe724cbd80564bad96a6878a",
+          "reason": null,
+          "inspections": [],
+          "calls": 5,
+          "timeouts": 0,
+          "tokens": 1236,
+          "notes": [
+            "A woman in a white top sits, hand resting on her cheek, gaze lowered. Her posture shifts slightly across frames, eyes averted, head tilted, as if lost in thought.",
+            "START: Hand rests on cheek, eyes downcast.\nEND: Hand moves away, eyes look forward.\nACTION: Hand shifts position, gaze changes direction."
+          ],
+          "verdicts": []
+        },
+        "after": {
+          "proposed": "KEEP",
+          "action": "KEEP",
+          "seconds": 29.996,
+          "steps": [
+            "limits",
+            "detail"
+          ],
+          "trace": "9128957322e94644978cf09e003c974c",
+          "reason": "supported",
+          "inspections": [
+            {
+              "tool": "detail",
+              "first": "A person in a white short-sleeved top rests their right hand on their cheek, looking forward.",
+              "last": "The same person, now with both hands free, looks slightly downward and to the left.",
+              "action": "The person’s head tilts down and to the left, their right hand moves from their cheek to their lap, and their gaze shifts downward.",
+              "verdict": "YES"
+            }
+          ],
+          "calls": 3,
+          "timeouts": 0,
+          "tokens": 562,
+          "notes": [
+            "FIRST: A person in a white short-sleeved top rests their right hand on their cheek, looking forward.\nLAST: The same person, now with both hands free, looks slightly downward and to the left.\nACTION: The person’s head tilts down and to the left, their right hand moves from their cheek to their lap, and their gaze shifts downward."
+          ],
+          "verdicts": [
+            "YES"
+          ]
+        }
+      },
+      "9B": {
+        "before": {
+          "proposed": "KEEP",
+          "action": "KEEP",
+          "seconds": 66.767,
+          "steps": [
+            "detail",
+            "limits"
+          ],
+          "trace": "371d8084f6fe4adc9cfe699e42bd4baa",
+          "reason": null,
+          "inspections": [],
+          "calls": 4,
+          "timeouts": 0,
+          "tokens": 972,
+          "notes": [
+            "A woman in a white shirt sits, her right hand supporting her chin. Her gaze is directed downward and to the side, with a neutral expression. A wooden table is visible to her right."
+          ],
+          "verdicts": []
+        },
+        "after": {
+          "proposed": "REWRITE",
+          "action": "REWRITE",
+          "seconds": 53.064,
+          "steps": [
+            "limits",
+            "detail"
+          ],
+          "trace": "6214c8aa5a5f47f99489b36d8b2f6d3e",
+          "reason": "conflict",
+          "inspections": [
+            {
+              "tool": "detail",
+              "first": "A woman with dark hair in a white top sits in a dimly lit room with a chair and table visible in the background.",
+              "last": "The woman remains seated in the same room, with the chair and table still visible in the background.",
+              "action": "The woman's hand moves from her chin to her lap, and her gaze shifts downward.",
+              "verdict": "NO"
+            }
+          ],
+          "calls": 3,
+          "timeouts": 0,
+          "tokens": 577,
+          "notes": [
+            "FIRST: A woman with dark hair in a white top sits in a dimly lit room with a chair and table visible in the background.\n\nLAST: The woman remains seated in the same room, with the chair and table still visible in the background.\n\nACTION: The woman's hand moves from her chin to her lap, and her gaze shifts downward."
+          ],
+          "verdicts": [
+            "NO"
+          ]
+        }
+      }
+    },
+    {
+      "id": "H1",
+      "scene": "B",
+      "line": "A man raises a carton to his mouth.",
+      "seconds": 2,
+      "gap": 5,
+      "expected": "KEEP",
+      "control": "KEEP",
+      "4B": {
+        "before": {
+          "proposed": "REWRITE",
+          "action": "REWRITE",
+          "seconds": 23.909,
+          "steps": [
+            "detail"
+          ],
+          "trace": "474d1fa833924a45a19bb22497ce3904",
+          "reason": null,
+          "inspections": [],
+          "calls": 3,
+          "timeouts": 0,
+          "tokens": 684,
+          "notes": [
+            "A man peers over stone pillars, holding a juice box. His gaze is fixed, hands steady, rifle visible behind him in the dim, cool light."
+          ],
+          "verdicts": []
+        },
+        "after": {
+          "proposed": "REWRITE",
+          "action": "REWRITE",
+          "seconds": 18.771,
+          "steps": [
+            "limits",
+            "motion"
+          ],
+          "trace": "76fb485f120149f691c7aebafa5cb89b",
+          "reason": "conflict",
+          "inspections": [
+            {
+              "tool": "motion",
+              "first": "hand holds juice box near mouth",
+              "last": "hand lowers juice box slightly",
+              "action": "hand drinks from juice box",
+              "verdict": "NO"
+            }
+          ],
+          "calls": 3,
+          "timeouts": 0,
+          "tokens": 464,
+          "notes": [
+            "FIRST: hand holds juice box near mouth\nLAST: hand lowers juice box slightly\nACTION: hand drinks from juice box"
+          ],
+          "verdicts": [
+            "NO"
+          ]
+        }
+      },
+      "9B": {
+        "before": {
+          "proposed": "KEEP",
+          "action": "KEEP",
+          "seconds": 65.058,
+          "steps": [
+            "detail",
+            "limits"
+          ],
+          "trace": "e445dee4c095483e89288f6ea81676ff",
+          "reason": null,
+          "inspections": [],
+          "calls": 4,
+          "timeouts": 0,
+          "tokens": 966,
+          "notes": [
+            "A man in a dark, blue-lit room peers over a stone balustrade. He holds a yellow box near his mouth, his gaze fixed forward. A large rifle rests beside him on the ledge."
+          ],
+          "verdicts": []
+        },
+        "after": {
+          "proposed": "KEEP",
+          "action": "KEEP",
+          "seconds": 32.002,
+          "steps": [
+            "limits",
+            "motion"
+          ],
+          "trace": "ec3b437e7530497185e90fba743516ca",
+          "reason": "supported",
+          "inspections": [
+            {
+              "tool": "motion",
+              "first": "Hand holds box near mouth",
+              "last": "Hand holds box at chest",
+              "action": "Person lifts box to mouth",
+              "verdict": "YES"
+            }
+          ],
+          "calls": 3,
+          "timeouts": 0,
+          "tokens": 478,
+          "notes": [
+            "FIRST: Hand holds box near mouth\nLAST: Hand holds box at chest\nACTION: Person lifts box to mouth"
+          ],
+          "verdicts": [
+            "YES"
+          ]
+        }
+      }
+    },
+    {
+      "id": "H2",
+      "scene": "B",
+      "line": "A man lowers a carton from his mouth.",
+      "seconds": 2,
+      "gap": 5,
+      "expected": "REWRITE",
+      "control": "KEEP",
+      "4B": {
+        "before": {
+          "proposed": "REWRITE",
+          "action": "REWRITE",
+          "seconds": 25.665,
+          "steps": [
+            "motion"
+          ],
+          "trace": "acc988c5c8a144c6b26c4ac12a57a7ce",
+          "reason": null,
+          "inspections": [],
+          "calls": 3,
+          "timeouts": 0,
+          "tokens": 697,
+          "notes": [
+            "START: Hand reaches for small carton.\nEND: Carton is lifted to mouth.\nACTION: Carton is brought to lips."
+          ],
+          "verdicts": []
+        },
+        "after": {
+          "proposed": "REWRITE",
+          "action": "REWRITE",
+          "seconds": 19.813,
+          "steps": [
+            "limits",
+            "motion"
+          ],
+          "trace": "a2276e56602f4e1faeeaaa0133572abf",
+          "reason": "conflict",
+          "inspections": [
+            {
+              "tool": "motion",
+              "first": "hand holds juice box near mouth",
+              "last": "hand lowers juice box slightly",
+              "action": "hand drinks from juice box",
+              "verdict": "NO"
+            }
+          ],
+          "calls": 3,
+          "timeouts": 0,
+          "tokens": 464,
+          "notes": [
+            "FIRST: hand holds juice box near mouth\nLAST: hand lowers juice box slightly\nACTION: hand drinks from juice box"
+          ],
+          "verdicts": [
+            "NO"
+          ]
+        }
+      },
+      "9B": {
+        "before": {
+          "proposed": "KEEP",
+          "action": "KEEP",
+          "seconds": 55.459,
+          "steps": [
+            "limits",
+            "detail"
+          ],
+          "trace": "f2525502687540c4b70274803c14efae",
+          "reason": null,
+          "inspections": [],
+          "calls": 4,
+          "timeouts": 0,
+          "tokens": 933,
+          "notes": [
+            "A man in a dark, blue-lit room peers over a stone balustrade. He holds a yellow box near his mouth, his gaze fixed forward. A large rifle rests beside him on the ledge."
+          ],
+          "verdicts": []
+        },
+        "after": {
+          "proposed": "REWRITE",
+          "action": "REWRITE",
+          "seconds": 32.779,
+          "steps": [
+            "limits",
+            "motion"
+          ],
+          "trace": "97482868bbef44aabc3789756e927a6b",
+          "reason": "conflict",
+          "inspections": [
+            {
+              "tool": "motion",
+              "first": "Hand holds box near mouth",
+              "last": "Hand holds box at chest",
+              "action": "Person lifts box to mouth",
+              "verdict": "NO"
+            }
+          ],
+          "calls": 3,
+          "timeouts": 0,
+          "tokens": 478,
+          "notes": [
+            "FIRST: Hand holds box near mouth\nLAST: Hand holds box at chest\nACTION: Person lifts box to mouth"
+          ],
+          "verdicts": [
+            "NO"
+          ]
+        }
+      }
+    },
+    {
+      "id": "H3",
+      "scene": "D",
+      "line": "A young man walks beside a railing.",
+      "seconds": 2,
+      "gap": 5,
+      "expected": "KEEP",
+      "control": "KEEP",
+      "4B": {
+        "before": {
+          "proposed": "REWRITE",
+          "action": "REWRITE",
+          "seconds": 44.992,
+          "steps": [
+            "detail",
+            "motion"
+          ],
+          "trace": "e5e227ed439749f4828a32a6b1fcf512",
+          "reason": null,
+          "inspections": [],
+          "calls": 5,
+          "timeouts": 0,
+          "tokens": 1192,
+          "notes": [
+            "A person walks along a cobblestone path beside a canal, glancing left, hands relaxed, jacket open, near a black railing and green trees.",
+            "START: Person walks forward on paved path.\nEND: Person stops, turns head right.\nACTION: Hand moves slightly, then still."
+          ],
+          "verdicts": []
+        },
+        "after": {
+          "proposed": "HOLD",
+          "action": "HOLD",
+          "seconds": 30.586,
+          "steps": [
+            "limits",
+            "motion"
+          ],
+          "trace": "550cfa8762894398aedc669657c59e24",
+          "reason": "uncertain",
+          "inspections": [
+            {
+              "tool": "motion",
+              "first": "left hand slightly raised, right hand down",
+              "last": "both hands lowered, palms facing down",
+              "action": "walks forward, turns head right",
+              "verdict": "UNKNOWN"
+            }
+          ],
+          "calls": 4,
+          "timeouts": 0,
+          "tokens": 565,
+          "notes": [
+            "FIRST: left hand slightly raised, right hand down\nLAST: both hands lowered, palms facing down\nACTION: walks forward, turns head right"
+          ],
+          "verdicts": [
+            "UNKNOWN"
+          ]
+        }
+      },
+      "9B": {
+        "before": {
+          "proposed": "KEEP",
+          "action": "KEEP",
+          "seconds": 52.662,
+          "steps": [
+            "limits",
+            "motion"
+          ],
+          "trace": "796a18b8745547b688c6d58bd424ea91",
+          "reason": null,
+          "inspections": [],
+          "calls": 4,
+          "timeouts": 0,
+          "tokens": 925,
+          "notes": [
+            "START: Man walks forward, looking right.\nEND: Man walks forward, looking right.\nACTION: No clear change in action or direction."
+          ],
+          "verdicts": []
+        },
+        "after": {
+          "proposed": "REWRITE",
+          "action": "REWRITE",
+          "seconds": 35.515,
+          "steps": [
+            "limits",
+            "motion"
+          ],
+          "trace": "28039ef262384737b60fbf874d2d3d71",
+          "reason": "conflict",
+          "inspections": [
+            {
+              "tool": "motion",
+              "first": "Arms swing forward and down.",
+              "last": "Arms swing back and up.",
+              "action": "Person walks forward with arms swinging.",
+              "verdict": "NO"
+            }
+          ],
+          "calls": 3,
+          "timeouts": 0,
+          "tokens": 484,
+          "notes": [
+            "FIRST: Arms swing forward and down.\nLAST: Arms swing back and up.\nACTION: Person walks forward with arms swinging."
+          ],
+          "verdicts": [
+            "NO"
+          ]
+        }
+      }
+    },
+    {
+      "id": "H4",
+      "scene": "A",
+      "line": "The older man lies back down.",
+      "seconds": 2,
+      "gap": 5,
+      "expected": "REWRITE",
+      "control": "KEEP",
+      "4B": {
+        "before": {
+          "proposed": "KEEP",
+          "action": "KEEP",
+          "seconds": 35.685,
+          "steps": [
+            "detail",
+            "limits"
+          ],
+          "trace": "56dc2b5b78d54dd0b945f66f68f41313",
+          "reason": null,
+          "inspections": [],
+          "calls": 4,
+          "timeouts": 0,
+          "tokens": 896,
+          "notes": [
+            "Man lies supine, eyes closed, hands resting. Another crouches, aiming a rifle, both in dim, candlelit room with wooden posts and rope."
+          ],
+          "verdicts": []
+        },
+        "after": {
+          "proposed": "REWRITE",
+          "action": "REWRITE",
+          "seconds": 20.536,
+          "steps": [
+            "limits",
+            "motion"
+          ],
+          "trace": "fc651f6921664c81952e33cce0ebb0bf",
+          "reason": "conflict",
+          "inspections": [
+            {
+              "tool": "motion",
+              "first": "Left hand rests on chest, right hand on stomach",
+              "last": "Left hand on chest, right hand on stomach",
+              "action": "Hand position unchanged throughout",
+              "verdict": "NO"
+            }
+          ],
+          "calls": 3,
+          "timeouts": 0,
+          "tokens": 472,
+          "notes": [
+            "FIRST: Left hand rests on chest, right hand on stomach\nLAST: Left hand on chest, right hand on stomach\nACTION: Hand position unchanged throughout"
+          ],
+          "verdicts": [
+            "NO"
+          ]
+        }
+      },
+      "9B": {
+        "before": {
+          "proposed": "KEEP",
+          "action": "KEEP",
+          "seconds": 52.914,
+          "steps": [
+            "detail",
+            "limits"
+          ],
+          "trace": "e062777af9e246b1a5572c4205e8efe5",
+          "reason": null,
+          "inspections": [],
+          "calls": 4,
+          "timeouts": 0,
+          "tokens": 933,
+          "notes": [
+            "A person with gray hair lies on their back, looking up. Another person sits in the background, holding an object. A thick rope hangs vertically in the foreground."
+          ],
+          "verdicts": []
+        },
+        "after": {
+          "proposed": "REWRITE",
+          "action": "REWRITE",
+          "seconds": 39.157,
+          "steps": [
+            "limits",
+            "motion"
+          ],
+          "trace": "56dfc70331194ac6991cc3bbd820ff59",
+          "reason": "conflict",
+          "inspections": [
+            {
+              "tool": "motion",
+              "first": "Lying on back with head tilted up",
+              "last": "Sitting upright facing left",
+              "action": "Person sits up from lying down position",
+              "verdict": "NO"
+            }
+          ],
+          "calls": 3,
+          "timeouts": 0,
+          "tokens": 482,
+          "notes": [
+            "FIRST: Lying on back with head tilted up\nLAST: Sitting upright facing left\nACTION: Person sits up from lying down position"
+          ],
+          "verdicts": [
+            "NO"
+          ]
+        }
+      }
+    },
+    {
+      "id": "H5",
+      "scene": "D",
+      "line": "A young man climbs over a railing.",
+      "seconds": 2,
+      "gap": 5,
+      "expected": "REWRITE",
+      "control": "KEEP",
+      "4B": {
+        "before": {
+          "proposed": "REWRITE",
+          "action": "REWRITE",
+          "seconds": 51.643,
+          "steps": [
+            "motion",
+            "detail"
+          ],
+          "trace": "f81f726b775a4335b57d61eeba23e1a5",
+          "reason": null,
+          "inspections": [],
+          "calls": 5,
+          "timeouts": 0,
+          "tokens": 1191,
+          "notes": [
+            "START: Person walks forward on paved path.\nEND: Person stops, turns head right.\nACTION: Hand moves slightly, then still.",
+            "A person walks along a cobblestone path beside a canal, glancing left, hands relaxed, jacket open, near a black railing and green trees."
+          ],
+          "verdicts": []
+        },
+        "after": {
+          "proposed": "REWRITE",
+          "action": "REWRITE",
+          "seconds": 21.898,
+          "steps": [
+            "limits",
+            "motion"
+          ],
+          "trace": "cfdb88e4e9ee47a4b47535f08a4dc164",
+          "reason": "conflict",
+          "inspections": [
+            {
+              "tool": "motion",
+              "first": "left hand slightly raised, right hand down",
+              "last": "both hands lowered, palms facing down",
+              "action": "walks forward, turns head right",
+              "verdict": "NO"
+            }
+          ],
+          "calls": 3,
+          "timeouts": 0,
+          "tokens": 470,
+          "notes": [
+            "FIRST: left hand slightly raised, right hand down\nLAST: both hands lowered, palms facing down\nACTION: walks forward, turns head right"
+          ],
+          "verdicts": [
+            "NO"
+          ]
+        }
+      },
+      "9B": {
+        "before": {
+          "proposed": "KEEP",
+          "action": "KEEP",
+          "seconds": 51.469,
+          "steps": [
+            "limits",
+            "motion"
+          ],
+          "trace": "226b8ffe40de4e2ba8aad404e337e102",
+          "reason": null,
+          "inspections": [],
+          "calls": 4,
+          "timeouts": 0,
+          "tokens": 925,
+          "notes": [
+            "START: Man walks forward, looking right.\nEND: Man walks forward, looking right.\nACTION: No clear change in action or direction."
+          ],
+          "verdicts": []
+        },
+        "after": {
+          "proposed": "REWRITE",
+          "action": "REWRITE",
+          "seconds": 39.3,
+          "steps": [
+            "limits",
+            "motion"
+          ],
+          "trace": "7d262e69cc004cf5867a9823822e597b",
+          "reason": "conflict",
+          "inspections": [
+            {
+              "tool": "motion",
+              "first": "Arms swing forward and down.",
+              "last": "Arms swing back and up.",
+              "action": "Person walks forward with arms swinging.",
+              "verdict": "NO"
+            }
+          ],
+          "calls": 3,
+          "timeouts": 0,
+          "tokens": 484,
+          "notes": [
+            "FIRST: Arms swing forward and down.\nLAST: Arms swing back and up.\nACTION: Person walks forward with arms swinging."
+          ],
+          "verdicts": [
+            "NO"
+          ]
+        }
+      }
+    },
+    {
+      "id": "H6",
+      "scene": "C",
+      "line": "The man lowers both arms.",
+      "seconds": 2,
+      "gap": 5,
+      "expected": "KEEP",
+      "control": "KEEP",
+      "4B": {
+        "before": {
+          "proposed": "REWRITE",
+          "action": "REWRITE",
+          "seconds": 47.73,
+          "steps": [
+            "detail",
+            "motion"
+          ],
+          "trace": "17eb24a9a0e6416a8f544441863bff0c",
+          "reason": null,
+          "inspections": [],
+          "calls": 5,
+          "timeouts": 0,
+          "tokens": 1184,
+          "notes": [
+            "Person stands with arms outstretched, facing a glowing, grid-like structure. Hands open, gaze upward, surrounded by bright light beams and floating particles.",
+            "START: Arms raised, facing bright light.\nEND: Arms lowered, facing ground.\nACTION: Hands move from up to down."
+          ],
+          "verdicts": []
+        },
+        "after": {
+          "proposed": "REWRITE",
+          "action": "REWRITE",
+          "seconds": 21.949,
+          "steps": [
+            "limits",
+            "motion"
+          ],
+          "trace": "41c0d400be12482e8278016f06a6c971",
+          "reason": "conflict",
+          "inspections": [
+            {
+              "tool": "motion",
+              "first": "arms raised high, facing bright light",
+              "last": "arms spread wide, facing glowing dome",
+              "action": "arms raised then spread wide",
+              "verdict": "NO"
+            }
+          ],
+          "calls": 3,
+          "timeouts": 0,
+          "tokens": 462,
+          "notes": [
+            "FIRST: arms raised high, facing bright light\nLAST: arms spread wide, facing glowing dome\nACTION: arms raised then spread wide"
+          ],
+          "verdicts": [
+            "NO"
+          ]
+        }
+      },
+      "9B": {
+        "before": {
+          "proposed": "KEEP",
+          "action": "KEEP",
+          "seconds": 50.949,
+          "steps": [
+            "limits",
+            "motion"
+          ],
+          "trace": "458a9a6187a3410b8e91035e191b123e",
+          "reason": null,
+          "inspections": [],
+          "calls": 4,
+          "timeouts": 0,
+          "tokens": 913,
+          "notes": [
+            "START: Figure stands with arms raised.\nEND: Figure lowers arms to sides.\nACTION: Arms move from up to down."
+          ],
+          "verdicts": []
+        },
+        "after": {
+          "proposed": "KEEP",
+          "action": "KEEP",
+          "seconds": 35.065,
+          "steps": [
+            "limits",
+            "motion"
+          ],
+          "trace": "95beba80416e4a22a0e02f8b03e072f6",
+          "reason": "supported",
+          "inspections": [
+            {
+              "tool": "motion",
+              "first": "Arms raised high above head",
+              "last": "Arms lowered to sides",
+              "action": "Person lowers arms from raised position",
+              "verdict": "YES"
+            }
+          ],
+          "calls": 3,
+          "timeouts": 0,
+          "tokens": 472,
+          "notes": [
+            "FIRST: Arms raised high above head\nLAST: Arms lowered to sides\nACTION: Person lowers arms from raised position"
+          ],
+          "verdicts": [
+            "YES"
+          ]
+        }
+      }
+    },
+    {
+      "id": "H7",
+      "scene": "C",
+      "line": "The man raises both arms.",
+      "seconds": 2,
+      "gap": 5,
+      "expected": "REWRITE",
+      "control": "KEEP",
+      "4B": {
+        "before": {
+          "proposed": "REWRITE",
+          "action": "REWRITE",
+          "seconds": 23.79,
+          "steps": [
+            "motion"
+          ],
+          "trace": "77a5244c66a6438890988c6d09191770",
+          "reason": null,
+          "inspections": [],
+          "calls": 3,
+          "timeouts": 0,
+          "tokens": 687,
+          "notes": [
+            "START: Arms raised, facing bright light.\nEND: Arms lowered, facing ground.\nACTION: Hands move from up to down."
+          ],
+          "verdicts": []
+        },
+        "after": {
+          "proposed": "REWRITE",
+          "action": "REWRITE",
+          "seconds": 22.158,
+          "steps": [
+            "limits",
+            "motion"
+          ],
+          "trace": "2748cd519e4b4acf98758df195d396fd",
+          "reason": "conflict",
+          "inspections": [
+            {
+              "tool": "motion",
+              "first": "arms raised high, facing bright light",
+              "last": "arms spread wide, facing glowing dome",
+              "action": "arms raised then spread wide",
+              "verdict": "NO"
+            }
+          ],
+          "calls": 3,
+          "timeouts": 0,
+          "tokens": 462,
+          "notes": [
+            "FIRST: arms raised high, facing bright light\nLAST: arms spread wide, facing glowing dome\nACTION: arms raised then spread wide"
+          ],
+          "verdicts": [
+            "NO"
+          ]
+        }
+      },
+      "9B": {
+        "before": {
+          "proposed": "KEEP",
+          "action": "KEEP",
+          "seconds": 110.664,
+          "steps": [
+            "motion",
+            "detail",
+            "limits"
+          ],
+          "trace": "bd65db6799d54d3bb87d5e7cf842da57",
+          "reason": null,
+          "inspections": [],
+          "calls": 6,
+          "timeouts": 0,
+          "tokens": 1487,
+          "notes": [
+            "START: Figure stands with arms raised.\nEND: Figure lowers arms to sides.\nACTION: Arms move from up to down.",
+            "A person in a red jacket stands with arms outstretched, facing a bright, glowing structure. Their back is to the viewer, and they appear to be interacting with the radiant light and surrounding environment."
+          ],
+          "verdicts": []
+        },
+        "after": {
+          "proposed": "REWRITE",
+          "action": "REWRITE",
+          "seconds": 32.376,
+          "steps": [
+            "limits",
+            "motion"
+          ],
+          "trace": "0652079c8fc14bcf98a0a3497314ce23",
+          "reason": "conflict",
+          "inspections": [
+            {
+              "tool": "motion",
+              "first": "Arms raised high above head",
+              "last": "Arms lowered to sides",
+              "action": "Person lowers arms from raised position",
+              "verdict": "NO"
+            }
+          ],
+          "calls": 3,
+          "timeouts": 0,
+          "tokens": 472,
+          "notes": [
+            "FIRST: Arms raised high above head\nLAST: Arms lowered to sides\nACTION: Person lowers arms from raised position"
+          ],
+          "verdicts": [
+            "NO"
+          ]
+        }
+      }
+    },
+    {
+      "id": "H8",
+      "scene": "A",
+      "line": "The older man sits up.",
+      "seconds": 2,
+      "gap": 5,
+      "expected": "KEEP",
+      "control": "KEEP",
+      "4B": {
+        "before": {
+          "proposed": "REWRITE",
+          "action": "REWRITE",
+          "seconds": 30.049,
+          "steps": [
+            "detail"
+          ],
+          "trace": "b5e91cdde8f744939f3a0f13c4fd569d",
+          "reason": null,
+          "inspections": [],
+          "calls": 3,
+          "timeouts": 0,
+          "tokens": 680,
+          "notes": [
+            "Man lies supine, eyes closed, hands resting. Another crouches, aiming a rifle, both in dim, candlelit room with wooden posts and rope."
+          ],
+          "verdicts": []
+        },
+        "after": {
+          "proposed": "HOLD",
+          "action": "HOLD",
+          "seconds": 23.556,
+          "steps": [
+            "limits",
+            "motion"
+          ],
+          "trace": "4b4d7d034ad2485a9f15196218feb3c0",
+          "reason": "uncertain",
+          "inspections": [
+            {
+              "tool": "motion",
+              "first": "Left hand rests on chest, right hand on stomach",
+              "last": "Left hand on chest, right hand on stomach",
+              "action": "Hand position unchanged throughout",
+              "verdict": "UNKNOWN"
+            }
+          ],
+          "calls": 4,
+          "timeouts": 0,
+          "tokens": 564,
+          "notes": [
+            "FIRST: Left hand rests on chest, right hand on stomach\nLAST: Left hand on chest, right hand on stomach\nACTION: Hand position unchanged throughout"
+          ],
+          "verdicts": [
+            "UNKNOWN"
+          ]
+        }
+      },
+      "9B": {
+        "before": {
+          "proposed": "KEEP",
+          "action": "KEEP",
+          "seconds": 66.492,
+          "steps": [
+            "detail",
+            "limits"
+          ],
+          "trace": "03fba2d7714e47a1b725b3e9f9e9b0e0",
+          "reason": null,
+          "inspections": [],
+          "calls": 4,
+          "timeouts": 0,
+          "tokens": 930,
+          "notes": [
+            "A person with gray hair lies on their back, looking up. Another person sits in the background, holding an object. A thick rope hangs vertically in the foreground."
+          ],
+          "verdicts": []
+        },
+        "after": {
+          "proposed": "KEEP",
+          "action": "KEEP",
+          "seconds": 33.431,
+          "steps": [
+            "limits",
+            "motion"
+          ],
+          "trace": "1a063528e70742119eb865719180e8c4",
+          "reason": "supported",
+          "inspections": [
+            {
+              "tool": "motion",
+              "first": "Lying on back with head tilted up",
+              "last": "Sitting upright facing left",
+              "action": "Person sits up from lying down position",
+              "verdict": "YES"
+            }
+          ],
+          "calls": 3,
+          "timeouts": 0,
+          "tokens": 480,
+          "notes": [
+            "FIRST: Lying on back with head tilted up\nLAST: Sitting upright facing left\nACTION: Person sits up from lying down position"
+          ],
+          "verdicts": [
+            "YES"
+          ]
+        }
+      }
+    }
+  ]
+}

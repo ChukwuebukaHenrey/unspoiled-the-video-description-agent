@@ -39,6 +39,12 @@ http.createServer(async(req,res)=>{
  if(req.method==='GET'){
   if(path==='/cues')return send(res,200,{hosted,cues:cues.map(({name,reveal,appearance,...c})=>c)})
   let file
+  if(path==='/comparison')file='public/comparison.html'
+  if(['/comparison.js','/comparison.css','/comparison.json'].includes(path))file='public'+path
+  const example=/^\/examples\/(C[1256]\.mp4)$/.exec(path)
+  if(example)file='data/examples/'+example[1]
+  const still=/^\/stills\/([A-D]-[012]\.jpg)$/.exec(path)
+  if(still)file='evaluation/evidence/holdout/'+still[1]
   const frame=/^\/evidence\/(?:(?:([a-f0-9]{32})\/(C\d{1,2}))|V(\d{1,2}))-([012])\.jpg$/.exec(path)
   if(frame)file=(frame[1]?'.local/'+frame[1]+'/'+frame[2]:'data/frames/'+frame[3])+'-'+frame[4]+'.jpg'
   if(match&&match[2])file='.local/'+match[1]+'/'+match[2].replace('.jpg','-1.jpg')
@@ -51,7 +57,7 @@ http.createServer(async(req,res)=>{
   const start=range?Number(range[1]):0,end=Math.min(bytes.length-1,range?.[2]?Number(range[2]):Infinity)
   if(start>end)return send(res,416,{})
   if(range)res.setHeader('Content-Range','bytes '+start+'-'+end+'/'+bytes.length)
-  res.writeHead(range?206:200,{'Content-Type':{js:'text/javascript',css:'text/css',html:'text/html',jpg:'image/jpeg',mp4:'video/mp4'}[file.split('.').pop()],'Accept-Ranges':'bytes','Content-Length':end-start+1})
+  res.writeHead(range?206:200,{'Content-Type':{js:'text/javascript',json:'application/json',css:'text/css',html:'text/html',jpg:'image/jpeg',mp4:'video/mp4'}[file.split('.').pop()],'Accept-Ranges':'bytes','Content-Length':end-start+1})
   return res.end(bytes.subarray(start,end+1))
  }
  if(!['/evaluate','/review','/agent'].includes(path)||req.method!=='POST'||req.headers['content-type']!=='application/json')return send(res,400,{})

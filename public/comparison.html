@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Visual evidence · Unspoiled</title>
+<link rel="stylesheet" href="/comparison.css">
+</head>
+<body>
+<header><div class="wrap bar">
+<div class="brand"><svg width="33" height="32" viewBox="0 0 34 30" aria-hidden="true"><path d="M3 13v5m7-11v16M17 3v24m7-20v16m7-10v5" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>Unspoiled</div>
+<a href="/#telephone" id="live">Try the telephone demo ↗</a>
+</div></header>
+<main class="wrap">
+<p class="label">NARRATION REVIEW &nbsp; / &nbsp; RECORDED RUNS</p>
+<h1>Can the agent tell which way the action goes?</h1>
+<p class="lead">The same shot can support one sentence and contradict another. See what changed when each reviewer had to compare its observations with the draft. Contains spoilers.</p>
+<p id="status" role="status">Opening the results…</p>
+<div id="results" hidden>
+<section aria-labelledby="totals">
+<div class="line"><h2 id="totals">Results</h2><label>Film <select id="film"><option>Combined</option><option>Charade</option><option>Tears of Steel</option></select></label></div>
+<div class="scroller" tabindex="0" role="region" aria-label="Model results">
+<table><thead><tr><th scope="col">Reviewer</th><th scope="col">Correct</th><th scope="col">Bad lines kept</th><th scope="col">Good lines flagged</th><th scope="col">Pairs right</th><th scope="col">Median time</th></tr></thead><tbody id="scores"></tbody></table>
+</div>
+<p id="finding" role="status"></p>
+<p class="hint" id="scope"></p>
+<p class="hint">A pair counts only when the agent accepts the accurate line and requests a rewrite of its counterpart. A hold counts as a miss. Times include the policy checks. A spoken duration is supplied for each test.</p>
+</section>
+<section aria-labelledby="inspect">
+<div class="line"><h2 id="inspect">Inspect the evidence</h2><label>Show <select id="filter"><option value="all">All drafts</option><option value="fixed">Newly correct</option><option value="miss">Still wrong or newly wrong</option><option value="unsafe">Bad lines kept</option><option value="disagree">Different decisions</option></select></label></div>
+<div class="line navigation">
+<button id="prev" aria-label="Previous matching draft">←</button>
+<label class="sr" for="draft">Select a draft</label><select id="draft"></select>
+<button id="next" aria-label="Next matching draft">→</button>
+</div>
+<p role="status" id="counter"></p>
+<article id="case">
+<div id="frames"></div>
+<div class="paper">
+<div id="film-title" class="label"></div>
+<h3 id="line"></h3>
+<div id="expected"></div>
+<div id="listen" hidden>
+ <video controls preload="metadata" playsinline aria-labelledby="line"></video>
+ <div><p class="label">LISTEN TO THIS DRAFT</p><p class="hint">Recorded with the editor’s voice and film audio. The spoken length may differ from the test input.</p>
+ <button id="swap">Try the other draft</button></div>
+</div>
+<div id="models"></div>
+<p id="readout" class="hint"></p>
+</div>
+</article>
+</section>
+<section aria-labelledby="read">
+<h2 id="read">How to read the test</h2>
+<p>The original agent chose tools and then picked a decision. The revised agent checks for hard limits up front. For eligible drafts it selects a view, examines three frames without seeing the line, and compares the observations with the draft. If evidence is missing, it can request another view or defer to a person. Only a human editor can approve a line.</p>
+<p>Each model ran once per draft and version on four CPU threads after warming up. The revised totals include two policy decisions on Charade that needed no model call. The original <i>Charade</i> results come from the prior benchmark. These scenes helped shape the prompts. Both versions ran on the new <i>Tears of Steel</i> cases after an independent agent prepared the paired drafts and reference labels. These labels have not been validated by a human reviewer. A handful of repeated scenes cannot establish whole-film performance or listening quality.</p>
+<p>Model notes can be wrong. A correct score measures the decision alone, even if the notes contain an error. The two versions use Qwen3-VL 4B and Qwen3.5 9B with 4-bit weights. The separate editor warning is excluded. Timings exclude video processing, speech synthesis and playback. Sentry links require access to the Unspoiled project.</p>
+</section>
+</div>
+</main>
+<footer class="wrap">Still frames from <a href="https://archive.org/details/charade-1963-4k">Charade (1963)</a> and <a href="https://www.tearsofsteel.org/">Tears of Steel (2012)</a>, © Blender Foundation, produced by the Blender Institute. The latter frames were resized, padded and encoded as JPEGs under <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>.</footer>
+<script src="/comparison.js" defer></script>
+</body>
+</html>
