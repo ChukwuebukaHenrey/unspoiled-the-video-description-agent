@@ -8,7 +8,7 @@
   },
   "keywords": [],
   "author": "",
-  "type": "commonjs",
+  "type": "module",
   "dependencies": {
     "@sentry/node": "^11.28.0"
   },

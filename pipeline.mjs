@@ -1,0 +1,69 @@
+import * as S from '@sentry/node'
+import fs from 'node:fs'
+import {execFile} from 'node:child_process'
+import {promisify} from 'node:util'
+import {context,check} from './policy.mjs'
+const run=promisify(execFile)
+const dir='.local'
+fs.mkdirSync(dir,{recursive:true})
+export const hosted=!!process.env.SENTRY_DSN
+S.init({dsn:process.env.SENTRY_DSN||'https://local@example.invalid/1',environment:'unspoiled-dev',
+ tracesSampleRate:1,defaultIntegrations:false,sendDefaultPii:false,dataCollection:{genAI:{inputs:false,outputs:false}},
+ transport:options=>{
+  const upstream=hosted?S.makeNodeTransport(options):null
+  return {async send([header,items]){
+   const spans=items.filter(([m])=>m.type==='span')
+   if(!spans.length)return {statusCode:200}
+   const envelope=[header,spans]
+   fs.appendFileSync(dir+'/traces.jsonl',JSON.stringify(envelope)+'\n')
+   if(!upstream)return {statusCode:200}
+   const res=await upstream.send(envelope)
+   console.log('Sentry transport',res.statusCode)
+   return res
+  },flush:ms=>upstream?.flush(ms)??Promise.resolve(true)}
+ }})
+const tool=(name,fn)=>S.startSpan({op:'gen_ai.execute_tool',name:'execute_tool '+name,attributes:{'gen_ai.tool.name':name}},fn)
+const model='Qwen3-VL-4B-Instruct-Q4_K_M'
+export function valid(text){
+ return typeof text==='string'&&text.trim().length>0&&text.length<=360&&!/[\x00-\x1f<>\[\]]/.test(text)
+}
+async function generate(c,draft){
+ const content=draft?[{type:'text',text:'Shorten to at most '+Math.floor(c.gap*2)+' words. Keep only the visible action. '+draft}]:
+ [{type:'text',text:JSON.stringify(context(c))},...[0,1,2].map(i=>({type:'image_url',image_url:{
+ url:'data:image/jpeg;base64,'+fs.readFileSync('data/frames/'+c.id.slice(1)+'-'+i+'.jpg','base64')}}))]
+ return S.startSpan({op:'gen_ai.chat',name:'chat '+model,attributes:{'gen_ai.operation.name':'chat','gen_ai.provider.name':'llama.cpp','gen_ai.request.model':model,'cue.retry':!!draft}},async s=>{
+ const r=await fetch('http://127.0.0.1:18821/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(90000),
+ body:JSON.stringify({model,temperature:0,max_tokens:64,messages:[{role:'system',content:'Write one concise present-tense audio description sentence. Describe visible action only. No speculation or unsupported names. Only output the sentence.'},{role:'user',content}]})})
+ if(!r.ok)throw Error('Model failed')
+ const {choices:[choice],usage}=await r.json()
+ s.setAttributes({'gen_ai.usage.input_tokens':usage.prompt_tokens,'gen_ai.usage.output_tokens':usage.completion_tokens})
+ const text=choice.message.content.trim()
+ if(!valid(text)||choice.finish_reason!=='stop')throw Error('Incomplete model result')
+ return text
+ })
+}
+export async function evaluate(c,text,live=false){
+ return S.startNewTrace(()=>S.startSpan({name:'invoke_agent Unspoiled',op:'gen_ai.invoke_agent',attributes:{
+ 'gen_ai.agent.name':'Unspoiled','gen_ai.operation.name':'invoke_agent','cue.id':c.id,'cue.source':live?'model':Object.values(c.takes).includes(text)?'example':'edit','cue.window':c.gap}},async root=>{
+ const trace=root.spanContext().traceId
+ const base=dir+'/'+trace
+ const measure=async line=>{
+  const seconds=await tool('synthesize',async()=>Number((await run('python',['voice.py',base+'.wav',line],{env:{PATH:process.env.PATH,PYTHONPATH:'.deps'},timeout:8000})).stdout))
+  return tool('validate',s=>{
+   const checks=check(c,line,seconds)
+   s.setAttributes({'cue.seconds':seconds,...Object.fromEntries(Object.entries(checks).map(([k,v])=>['cue.'+k,v]))})
+   return {text:line,seconds,checks}
+  })
+ }
+ try{
+  if(live)text=await generate(c)
+  if(!valid(text))throw Error('Invalid input')
+  const initial=await measure(text)
+  const retry=live&&initial.checks.identity&&!initial.checks.timing
+  const final=retry?await measure(await generate(c,text)):initial
+  root.setAttributes({'cue.retry':retry,'cue.held':!Object.values(final.checks).every(Boolean)})
+  await tool('mix',()=>run('ffmpeg',['-nostdin','-v','error','-i','data/clips/'+c.id+'.mp4','-i',base+'.wav','-filter_complex','[0:a]volume=0.5[film];[film][1:a]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.94[a]','-map','0:v','-map','[a]','-c:v','copy','-c:a','aac','-movflags','+faststart',base+'.mp4'],{timeout:15000}))
+  return {...final,trace,first:retry?initial:null}
+ }finally{fs.rmSync(base+'.wav',{force:true})}
+ }))
+}

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unspoiled · Charade</title><link rel="stylesheet" href="/style.css">
+<header><strong><svg width="34" height="30" viewBox="0 0 34 30" aria-hidden="true"><path d="M3 13v5m7-11v16M17 3v24m7-20v16m7-10v5" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>Unspoiled</strong><span>Audio description studio</span><button id="export" disabled>↓ &nbsp; Export VTT</button></header>
+<main>
+<div class="title"><div><small>REVIEW WORKSPACE</small><h1>Charade <i>1963</i></h1></div><div id="progress"></div></div>
+<div class="grid">
+<section class="screen">
+<video playsinline controls aria-label="Film excerpt with narration"></video>
+<div class="rail"><button id="prev" aria-label="Previous scene">←</button><div><small id="position"></small><h2 id="scene"></h2></div><button id="next" aria-label="Next scene">→</button></div>
+<div class="strip" aria-label="Scene selector"></div>
+</section>
+<section class="editor"><div class="row"><h2>Narration</h2><button id="generate">✧ Generate live</button></div>
+<label for="take">Source</label><select id="take"><option value="short">Short rewrite · saved</option><option value="scoped">Identity restricted · saved</option><option value="baseline">Full record · spoiler risk</option><option value="custom" disabled>Edited draft</option><option value="live" disabled>Live model</option></select>
+<label for="line">Description</label><textarea id="line" rows="3" maxlength="360"></textarea>
+<button id="render">▶ &nbsp; Render &amp; play</button>
+<div id="message" role="status"></div>
+<div id="results"></div>
+<div class="row decision"><button id="undo">Remove approval</button><button class="primary" id="approve" disabled>Approve cue</button></div>
+<details><summary>Run details</summary><p id="trace"></p></details></section>
+</div>
+<footer>Check each action against the footage before approval. Saved examples may contain spoilers. Approvals stay in this browser.</footer>
+</main><script type="module" src="/app.js"></script></html>

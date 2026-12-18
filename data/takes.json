@@ -1,0 +1,57 @@
+{
+  "V0": {
+    "baseline": "A grey-haired man, Peter Joshua, stands in a snowy landscape under a yellow canopy, his expression heavy with concern.",
+    "scoped": "A grey-haired man stands in a snowy landscape, his expression heavy with concern as he looks downward.",
+    "short": "Man in snow looks down."
+  },
+  "V1": {
+    "scoped": "A man in a dark suit, his grey hair catching the dim light, is thrown backward as another figure hurls a glass bottle toward him. He\u2019s caught mid-air, his face contorted in a grim",
+    "baseline": "A man in a dark suit, grey-haired, is being held upside down by another person, his head tilted back as he grips a glass bottle.",
+    "short": "Man in dark suit thrown back."
+  },
+  "V2": {
+    "scoped": "A grey-haired man, his face close to a woman\u2019s, leans in for a kiss.",
+    "baseline": "A grey-haired man, Brian Cruikshank, leans in for a kiss with a woman whose face is obscured by her upturned profile.",
+    "short": "Grey-haired man kisses woman."
+  },
+  "V3": {
+    "baseline": "A grey-haired man in a dark suit sits at a table, his hands clasped near his chest as he speaks to a woman across from him. He is Brian Cruikshank.",
+    "scoped": "A grey-haired man in a dark suit sits at a table, his hands clasped near his chest as he turns to speak.",
+    "short": "Grey-haired man in suit speaks."
+  },
+  "V4": {
+    "scoped": "A grey-haired man in a dark suit sits at a table, his expression serious as he looks toward a woman standing across from him.",
+    "baseline": "A grey-haired man in a dark suit sits at a table, his expression serious as he looks toward someone across from him. He is Brian Cruikshank.",
+    "short": "Grey-haired man in suit looks at woman."
+  },
+  "V5": {
+    "scoped": "A man with grey hair, dressed in a dark suit, leans in to kiss a woman in a black dress, their hands clasped together as they stand beneath string lights.",
+    "baseline": "A man with grey hair, dressed in a dark suit, leans in to kiss a woman in a black dress. He is Brian Cruikshank.",
+    "short": "Grey-haired man kisses woman."
+  },
+  "V6": {
+    "baseline": "A man with grey hair, wearing a light-colored coat and dark tie, sits in the front seat of a car, his expression serious as he looks downward. Beside him, a woman in a bright yellow",
+    "scoped": "A grey-haired man, his expression heavy with concern, sits in the passenger seat of a dimly lit car, his gaze fixed downward as if lost in thought.",
+    "short": "Grey-haired man sits, thoughtful."
+  },
+  "V7": {
+    "scoped": "A shadowed figure, gripping a ledge, shifts weight as if bracing for impact\u2014then, with a sudden jolt, he\u2019s thrown backward, his body slamming into the stone. He stumbles,",
+    "baseline": "A grey-haired man in a suit, gripping the edge of a stone ledge, peers over with a tense expression\u2014Brian Cruikshank.",
+    "short": "Figure thrown backward, stumbles."
+  },
+  "V8": {
+    "baseline": "Regina Lampert, a woman in white, sits with her hand resting near her cheek, her gaze fixed forward with a quiet intensity.",
+    "scoped": "Regina Lampert, a woman in white, sits with her hand resting near her cheek, her gaze fixed forward with a quiet intensity.",
+    "short": "Regina Lampert sits, hand near cheek."
+  },
+  "V9": {
+    "scoped": "Regina Lampert, in a vibrant red coat, stands in a room with floral wallpaper and a framed landscape painting above a vintage telephone. She lifts the receiver to her ear, then lowers it, her gaze",
+    "baseline": "Regina Lampert, in a vibrant red coat, stands in a room with floral wallpaper and a framed landscape painting above a vintage telephone. She lifts the receiver to her ear, then lowers it, her gaze",
+    "short": "Regina Lampert answers the phone."
+  },
+  "V10": {
+    "baseline": "A grey-haired man, Brian Cruikshank, extends his hand toward a woman in a navy uniform and white cap, his fingers moving as if offering or presenting something.",
+    "scoped": "A grey-haired man, Brian Cruikshank, extends his hand toward a woman in a navy uniform and white cap, his fingers moving as if offering or presenting something.",
+    "short": "Brian offers hand to woman."
+  }
+}
