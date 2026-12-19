@@ -8,7 +8,7 @@ import {flush} from '@sentry/node'
 fs.mkdirSync('data/examples',{recursive:true})
 for(const n of [1,2,5,6]){
  const [scene,line]=cases[n-1]
- const result=await evaluate(cues.find(c=>c.id==='V'+scene),line)
+ const result=await evaluate(cues.find(c=>c.id==='V'+scene),line,false,'heart')
  if(!Object.values(result.checks).every(Boolean))throw Error('Demo exceeds policy')
  fs.copyFileSync('.local/'+result.trace+'.mp4','data/examples/C'+n+'.mp4')
  console.log('C'+n,result.seconds,'s spoken')

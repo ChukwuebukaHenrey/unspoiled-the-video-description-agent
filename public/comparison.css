@@ -1,6 +1,7 @@
 @font-face{font-family:"DM Sans";src:url('/home/dm-sans.woff2') format('woff2');font-weight:400 800;font-display:swap}
 :root{--paper:white;--sand:#1d1d1d;--soft:#616161;--rule:#d6d6d6;--mint:#1a501f;--rose:#992906;--ease:cubic-bezier(.32,.72,0,1)}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{margin:0;font:16px/1.55 "DM Sans",sans-serif;background:#f2f2f2;color:#1d1d1d;letter-spacing:-.25px}
 a,summary{color:var(--sand);text-underline-offset:.21em}
 a:hover,summary:hover{color:#923300}

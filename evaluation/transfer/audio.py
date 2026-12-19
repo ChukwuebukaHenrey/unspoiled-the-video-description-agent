@@ -4,6 +4,7 @@ from pathlib import Path
 import subprocess
 import numpy as np
 import re
+import sys
 
 base = Path('data/sample')
 def decode(name):
@@ -23,11 +24,15 @@ def db(samples):
 
 
 movie = decode('original.mp4')
-mix = decode('described.mp4')
-assert np.array_equal(mix, decode('narrated.m4a'))
+voice = sys.argv[1] if len(sys.argv) > 1 else 'heart'
+assert voice in ('heart', 'michael')
+alternate = voice == 'michael'
+mix = decode('michael.mp4' if alternate else 'described.mp4')
+assert np.array_equal(mix, decode('michael.m4a' if alternate else 'narrated.m4a'))
 assert movie.size == mix.size == 40*24000
 active = np.zeros(movie.size, dtype=bool)
-windows = re.findall(r'^([0-9:.]+) --> ([0-9:.]+)$', (base/'descriptions.vtt').read_text(), flags=re.M)
+vtt = base / ('michael.vtt' if alternate else 'descriptions.vtt')
+windows = re.findall(r'^([0-9:.]+) --> ([0-9:.]+)$', vtt.read_text(), flags=re.M)
 assert len(windows)==4
 difference = mix - movie
 for start, end in windows:

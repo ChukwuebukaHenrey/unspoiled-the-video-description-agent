@@ -13,19 +13,22 @@
 <main>
  <div class="intro"><h1>By the fire.</h1><p>40 seconds from <cite>Sintel</cite> · English</p></div>
  <section class="screen" aria-label="Film with optional narration">
-  <video controls playsinline preload="metadata" aria-label="By the fire, audio description on" src="/sample/described.mp4"></video>
+  <video controls playsinline preload="metadata" aria-label="By the fire, audio description on"></video>
   <div class="rail">
    <button id="audio" type="button" role="switch" aria-label="Audio description" aria-checked="true">
     <span class="switch" aria-hidden="true"></span>Audio description <b>on</b>
    </button>
+   <label class="narrator">Voice
+    <select id="voice"><option value="heart">Heart</option><option value="michael">Michael</option></select>
+   </label>
    <button id="back" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 1 8"/></svg>Back 5s</button>
   </div>
  </section>
- <p id="notice" role="status">Play the scene, then switch off audio description to compare at the same point.</p>
+ <p id="notice" role="status">Play the scene and change the voice or switch off audio description at any time.</p>
  <div class="downloads">
-  <a href="/sample/narrated.m4a" download="Unspoiled-Sintel.m4a">Audio only</a>
-  <a href="/sample/described.mp4" download="Unspoiled-Sintel.mp4">Described video</a>
-  <a href="/sample/descriptions.vtt" download="Unspoiled-Sintel.vtt">Description text (VTT)</a>
+  <a data-type="m4a" href="/sample/narrated.m4a" download="Unspoiled-Sintel.m4a">Audio only</a>
+  <a data-type="mp4" href="/sample/described.mp4" download="Unspoiled-Sintel.mp4">Described video</a>
+  <a data-type="vtt" href="/sample/descriptions.vtt" download="Unspoiled-Sintel.vtt">Description text (VTT)</a>
   <a id="case-study" href="/visual-review">Review the scene checks</a>
  </div>
  <footer>Excerpt from <a href="https://archive.org/details/Sintel">Sintel</a> © 2010 Blender Foundation, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Unspoiled trimmed and resized the film, edited the descriptions and mixed a Kokoro voice into four pauses. The sample is awaiting listener feedback.</footer>

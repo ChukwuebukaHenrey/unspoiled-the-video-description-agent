@@ -6,7 +6,7 @@ A single-editor prototype for writing and auditioning audio descriptions against
 
 [Visual review rerun](evaluation/objects/REPORT.md) · [New-film findings](evaluation/transfer/REPORT.md) · [First-pass protocol](evaluation/transfer/PROTOCOL.md) · [Motion reference](public/home/MOTION.md)
 
-The listener page switches between original and described audio at the same time in the film. This is an edited example from a licensed 40-second excerpt of *Sintel*. It plays without running the models. The studio still exports WebVTT. The sample builder is a separate development tool that renders that VTT into a video.
+The listener page switches between Heart, Michael and the original soundtrack at the same point in the film. Each narrator has a corresponding audio download, video and separately timed WebVTT file. This edited example uses a licensed 40-second excerpt of *Sintel*. It plays without running the models. The studio exports WebVTT. The sample builder is a separate development tool that renders those lines into a video.
 
 The app reimplements the selected Okayish design in HTML, CSS and JavaScript. It keeps a direct link to the editor for keyboard users. Pause motion or enable reduced motion at the system level to bypass the animated introduction. Use a private browser session when exercising approvals for a test.
 
@@ -27,14 +27,17 @@ Source selection and typing invalidate the selected approval. Decisions live in 
 
 ## Optional natural voice
 
-Classic uses eSpeak NG. Uploaded clips default to Heart when the three local assets below are present. Saved examples keep Classic to preserve the original timing checks. Switching voices invalidates the current approval and measures the new WAV. The Kokoro adapter supports short US English lines. A failed synthesis keeps the cue unavailable. Use Classic for unsupported phonemes. Install the Python dependencies described in Custom uploads before enabling Heart.
+The cloud preview has two local Kokoro voices. The studio, telephone demo, uploads and API default to Heart. You can select Michael in the editor or on the listener page. The browser remembers the preference for new drafts. The four recorded comparison clips use Heart. Switching voices requires a fresh measurement and approval. Older approvals using an unavailable or retired voice keep their text for review and cannot be exported with stale timings.
 
-Place these assets in the ignored folder .local/voicesample and restart the server. The weights are separate from the source archive. Use [Kokoro-82M ONNX](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX) and [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M). The vocabulary file is the Kokoro configuration with a vocab field.
+For a local checkout, install NumPy and ONNX Runtime from the Custom uploads section below. The Kokoro adapter uses eSpeak NG to convert English text to phonemes. Kokoro produces the audio. The API still accepts explicit Classic requests for older experiments. A checkout with neither neural voice installed uses Classic, the original eSpeak synthesizer. The server never silently switches a failed neural render to Classic.
+
+Place the model, vocabulary and at least one voice file in the ignored folder `.local/voicesample` and restart the server. The weights are separate from the source archive. Use [Kokoro-82M ONNX](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX) and [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M). The vocabulary file is the Kokoro configuration with a vocab field.
 
 | Local filename | SHA-256 used here |
 | --- | --- |
 | model_quantized.onnx | fbae9257e1e05ffc727e951ef9b9c98418e6d79f1c9b6b13bd59f5c9028a1478 |
 | af_heart.bin | d583ccff3cdca2f7fae535cb998ac07e9fcb90f09737b9a41fa2734ec44a8f0b |
+| am_michael.bin | 1d1f21dd8da39c30705cd4c75d039d265e9bc4a2a93ed09bc9e1b1225eb95ba1 |
 | vocab.json | 5abb01e2403b072bf03d04fde160443e209d7a0dad49a423be15196b9b43c17f |
 
 ## Optional live inference
@@ -49,6 +52,7 @@ The model sees three frames, a human-supplied appearance, the available time and
 
 ## Diagnostics and tests
 
+- With both Kokoro voices installed, run `node evaluation/transfer/voice-browser.cjs` for real renders, default selection, narrator preferences and legacy approval handling. Use `node evaluation/transfer/listen-browser.cjs` for the playback controls and downloads. Both use Playwright and Chromium.
 - With the app running, run `node smoke.mjs` to mix 33 example previews and verify time checks, unique trace IDs, static routes and media ranges. Run `node audit.mjs` after the SDK flushes to check local trace relationships and selected content markers.
 - The Node SDK writes spans to `.local/traces.jsonl`. To enable hosted reporting, set `SENTRY_DSN` in the server environment or add `SENTRY_DSN=<project DSN>` to the ignored file `.env.sentry` and restart with `npm start`. Only new runs are sent. Check delivery status in `.local/transport.jsonl` and look up the trace ID from Run details in Sentry to verify indexing.
 - The backend reports sanitized visual review and narration errors. It omits prompts, model outputs and media from spans. Development uses `unspoiled-dev` and samples all traces. With `NODE_ENV=production` it uses `production` and samples 10%. Set `SENTRY_RELEASE` per build and upload source maps if you minify the server.

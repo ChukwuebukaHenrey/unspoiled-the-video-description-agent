@@ -21,12 +21,25 @@ const url=process.env.APP_URL||'http://127.0.0.1:4317'
    assert.equal(await toggle.getAttribute('aria-checked'),'true')
    const seek=t=>player.evaluate((v,n)=>{v.currentTime=n},t)
    const timestamp=()=>player.evaluate(v=>v.currentTime)
+   const voice=p.getByRole('combobox',{name:'Voice'})
+   assert.equal(await voice.inputValue(),'heart')
    await seek(17.5)
+   await voice.selectOption('michael')
+   await p.waitForFunction(()=>document.querySelector('#notice').textContent.includes('Michael'))
+   assert(Math.abs(await timestamp()-17.5)<.1)
+   assert.equal(await p.locator('[download*="Michael"]').count(),3)
+   if(!route.startsWith('file:')){
+    assert.ok((await player.getAttribute('src')).endsWith('michael.mp4'))
+    for(const type of ['vtt','m4a','mp4']){
+     assert.equal(await p.locator('[data-type="'+type+'"]').getAttribute('href'),'/sample/michael.'+type)
+    }
+   }
    await toggle.focus()
    await p.keyboard.press('Space')
    await p.waitForFunction(()=>document.querySelector('#notice').textContent.startsWith('Original'))
    assert(Math.abs(await timestamp()-17.5)<.1)
    assert.equal(await toggle.getAttribute('aria-checked'),'false')
+   assert(await voice.isDisabled())
    await p.getByRole('button',{name:'Back 5s'}).click()
    assert(Math.abs(await timestamp()-12.5)<.1)
    await player.evaluate(v=>v.play())
@@ -34,6 +47,11 @@ const url=process.env.APP_URL||'http://127.0.0.1:4317'
    await toggle.click()
    await p.waitForFunction(()=>!document.querySelector('video').paused&&document.querySelector('video').currentTime>12.8)
    assert.equal(await toggle.getAttribute('aria-checked'),'true')
+   assert.equal(await voice.inputValue(),'michael')
+   await voice.selectOption('heart')
+   await p.waitForFunction(()=>document.querySelector('#notice').textContent.includes('Heart')&&
+    !document.querySelector('video').paused&&document.querySelector('video').currentTime>12.8)
+   assert.equal(await p.locator('[download*="Heart"]').count(),3)
    await player.evaluate(v=>v.pause())
    assert(await timestamp()<17)
    for(const width of [320,390,810,1440]){

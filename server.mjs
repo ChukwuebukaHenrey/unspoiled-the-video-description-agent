@@ -2,7 +2,7 @@ import http from 'node:http'
 import fs from 'node:fs'
 import {cues} from './policy.mjs'
 import {createHash} from 'node:crypto'
-import {agentReview,reportFailure,evaluate,valid,hosted,verifyVisual,importProject,voices} from './pipeline.mjs'
+import {agentReview,reportFailure,evaluate,valid,hosted,verifyVisual,importProject,voices,defaultVoice} from './pipeline.mjs'
 const send=(res,code,data)=>{res.writeHead(code,{'Content-Type':'application/json'});res.end(JSON.stringify(data))}
 import {project,Invalid,maxBytes} from './uploads.mjs'
 let busy=0,importing=false
@@ -11,7 +11,7 @@ let busy=0,importing=false
 const renders=new Map()
 const fingerprint=(cue,line)=>createHash('sha256').update(JSON.stringify([cue.project,cue.id,line])).digest('hex')
 function manifest(list){
- return {hosted,voices,protectedName:!!list[0].name,cues:list.map(({name,reveal,appearance,project,...c})=>c)}
+ return {hosted,voices,defaultVoice,protectedName:!!list[0].name,cues:list.map(({name,reveal,appearance,project,...c})=>c)}
 }
 http.createServer(async(req,res)=>{
  res.setHeader('Content-Security-Policy',"default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'")
@@ -59,7 +59,7 @@ http.createServer(async(req,res)=>{
    res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; frame-ancestors 'none'; base-uri 'none'")
   }
   if(['/listen.css','/listen.js'].includes(path))file='public'+path
-  if(['/sample/original.mp4','/sample/described.mp4','/sample/descriptions.vtt','/sample/narrated.m4a'].includes(path))file='data'+path
+  if(/^\/sample\/(?:original\.mp4|(?:described\.mp4|descriptions\.vtt|narrated\.m4a)|michael\.(?:mp4|m4a|vtt))$/.test(path))file='data'+path
   if(['/app.js','/export.js','/style.css','/home.css','/home.js','/skydive.svg','/legacy.js'].includes(path)||
      /^\/home\/[a-zA-Z0-9_-]+\.(?:woff2|svg|png|jpg|webp|mp4|avif)$/.test(path))file='public'+path
   if(/^\/V\d{1,2}\.jpg$/.test(path))file='data/frames/'+path.slice(2,-4)+'-1.jpg'
@@ -80,7 +80,7 @@ http.createServer(async(req,res)=>{
   let body=''
   req.setEncoding('utf8')
   for await(const chunk of req){body+=chunk;if(body.length>3000)return send(res,413,{})}
-  const {id,text,live,project:pid,trace,voice='classic'}=JSON.parse(body)
+  const {id,text,live,project:pid,trace,voice=defaultVoice}=JSON.parse(body)
   if(!voices.includes(voice))return send(res,400,{})
   const cue=(pid?project(pid)||[]:cues).find(c=>c.id===id)
   if(!cue||(!valid(text)&&(live!==true||path!=='/evaluate')))return send(res,400,{})

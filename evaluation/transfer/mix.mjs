@@ -12,7 +12,9 @@ import {project} from '../../uploads.mjs'
 import {time} from '../../public/export.js'
 
 const run=promisify(execFile)
-const [input,exported,registration]=process.argv.slice(2)
+const [input,exported,registration,voice='heart']=process.argv.slice(2)
+assert.ok(['heart','michael'].includes(voice))
+const alternate=voice==='michael'
 const source=createHash('sha256').update(fs.readFileSync(input)).digest('hex')
 assert.equal(source,'af65f4c9b1a694d5dfee3924da46f0aaf14b8e7db9c582725bdfdbf2bdc601df')
 const cues=project(JSON.parse(fs.readFileSync(registration)).id)
@@ -32,7 +34,7 @@ const python=async(...args)=>(await run('python',args,{env:{PATH:process.env.PAT
 try{
  await S.startNewTrace(()=>S.startSpan({name:'Export described sample',op:'media.export'},async root=>{
   const speech=await stage('check_dialogue',async()=>JSON.parse(await python('detect.py',input)))
-  const args=[],filters=[],voices=[]
+  const args=[],filters=[],voices=[],timings=[]
   let last=0
   for(const [i,block] of blocks.entries()){
    const [range,line]=block.split(/\r?\n/)
@@ -40,18 +42,20 @@ try{
    const cue=cues.find(c=>time(c.start)===start)
    assert(cue&&cue.start>=last)
    const path=temp+'/'+i+'.wav'
-   const seconds=await stage('render_heart',async()=>Number(await python('natural.py',path,line)))
-   assert.equal(time(cue.start+seconds),end)
+   const seconds=await stage('render_'+voice,async()=>Number(await python('natural.py',path,line,voice)))
+   if(!alternate)assert.equal(time(cue.start+seconds),end)
    assert(Object.values(check(cue,line,seconds)).every(Boolean))
    last=cue.start+seconds
+   timings.push(start+' --> '+time(last)+'\n'+line)
    assert(!speech.some(([a,b])=>b>cue.start&&a<last))
    args.push('-i',path)
    const delay=Math.round(cue.start*1000)
    filters.push('['+(i+1)+':a]aresample=48000,volume=-6dB,adelay='+delay+':all=1[v'+i+']')
    voices.push('[v'+i+']')
   }
-  root.setAttributes({'media.cues':voices.length,'media.overlaps':0,'cue.voice':'heart'})
-  await stage('prepare_original',()=>ff('-i',input,'-vf','scale=960:-2','-c:v','libx264','-threads','2','-preset','fast','-crf','19',
+  root.setAttributes({'media.cues':voices.length,'media.overlaps':0,'cue.voice':voice})
+  if(alternate)fs.copyFileSync(out+'/original.mp4',temp+'/original.mp4')
+  else await stage('prepare_original',()=>ff('-i',input,'-vf','scale=960:-2','-c:v','libx264','-threads','2','-preset','fast','-crf','19',
    '-af','volume=6dB,alimiter=limit=0.9:level=false:latency=1',...audio,...media,temp+'/original.mp4'))
   filters.push('[0:a]volume=6dB[film]')
   filters.push('[film]'+voices.join('')+'amix=duration=first:normalize=0:inputs='+(voices.length+1)+',alimiter=limit=0.9:level=false:latency=1[a]')
@@ -62,9 +66,10 @@ try{
     const info=JSON.parse((await run('ffprobe',['-v','error','-of','json','-show_entries','format=duration:stream=codec_type',temp+'/'+file])).stdout)
     assert(Math.abs(Number(info.format.duration)-40)<.06)
     assert.equal(info.streams.length,file.endsWith('.mp4')?2:1)
-    fs.copyFileSync(temp+'/'+file,out+'/'+file)
+    if(alternate&&file==='original.mp4')continue
+    fs.copyFileSync(temp+'/'+file,out+'/'+(alternate?'michael.'+file.split('.')[1]:file))
    }
-   fs.writeFileSync(out+'/descriptions.vtt',vtt.trimEnd()+'\n')
+   fs.writeFileSync(out+'/'+(alternate?'michael':'descriptions')+'.vtt','WEBVTT\n\n'+timings.join('\n\n')+'\n')
   })
   console.log('Export',root.spanContext().traceId,voices.length,'cues, no detected speech overlap')
  }))

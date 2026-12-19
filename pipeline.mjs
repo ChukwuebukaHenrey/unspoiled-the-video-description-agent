@@ -58,8 +58,16 @@ export async function importProject(req){
 export function valid(text){
  return typeof text==='string'&&text.trim().length>0&&text.length<=360&&!/[\x00-\x1f<>\[\]]/.test(text)
 }
-export const voices=['classic']
-if(['model_quantized.onnx','af_heart.bin','vocab.json'].every(file=>fs.existsSync('.local/voicesample/'+file)))voices.push('heart')
+// Voice order also determines the default for API clients that omit voice.
+// The older eSpeak renderer remains available for explicit benchmark requests.
+const installed=file=>fs.existsSync('.local/voicesample/'+file)
+export const voices=[]
+if(installed('model_quantized.onnx')&&installed('vocab.json')){
+ if(installed('af_heart.bin'))voices.push('heart')
+ if(installed('am_michael.bin'))voices.push('michael')
+}
+voices.push('classic')
+export const defaultVoice=voices[0]
 async function generate(c,retry=false){
  const content=draftRequest(c,frames(c),retry)
  return S.startSpan({op:'gen_ai.chat',name:'chat '+model,attributes:{'gen_ai.operation.name':'chat','gen_ai.provider.name':'llama.cpp','gen_ai.request.model':model,'cue.retry':retry,'cue.word_budget':wordBudget(c,retry)}},async s=>{
@@ -73,14 +81,16 @@ async function generate(c,retry=false){
  return text
  })
 }
-export async function evaluate(c,text,live=false,voice='classic'){
+export async function evaluate(c,text,live=false,voice=defaultVoice){
  if(!voices.includes(voice))throw Error('Unknown voice')
  return S.startNewTrace(()=>S.startSpan({name:'invoke_agent Unspoiled',op:'gen_ai.invoke_agent',attributes:{
  'gen_ai.agent.name':'Unspoiled','gen_ai.operation.name':'invoke_agent','cue.id':c.id,'cue.source':live?'model':Object.values(c.takes).includes(text)?'example':'edit','cue.window':c.gap,'cue.voice':voice}},async root=>{
  const trace=root.spanContext().traceId
  const base=(c.project?dir+'/'+c.project:dir)+'/'+trace
  const measure=async line=>{
-  const seconds=await tool('synthesize',async()=>Number((await run('python',[voice==='heart'?'natural.py':'voice.py',base+'.wav',line],{env:{PATH:process.env.PATH,PYTHONPATH:'.deps'},timeout:20000})).stdout))
+  const args=voice==='classic'?['voice.py',base+'.wav',line]:['natural.py',base+'.wav',line,voice]
+  const seconds=await tool('synthesize',async()=>Number((await run('python',args,{env:{PATH:process.env.PATH,PYTHONPATH:'.deps',OPENBLAS_NUM_THREADS:'1'},timeout:30000})).stdout))
+  if(!Number.isFinite(seconds)||seconds<=0)throw Error('Invalid speech duration')
   return tool('validate',s=>{
    const checks=check(c,line,seconds)
    s.setAttributes({'cue.seconds':seconds,...Object.fromEntries(Object.entries(checks).map(([k,v])=>['cue.'+k,v]))})

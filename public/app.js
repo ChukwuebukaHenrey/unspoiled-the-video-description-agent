@@ -12,11 +12,13 @@ if(project&&response.status===404){
  location.replace('/studio')
  throw Error('Upload missing')
 }
-const {cues:allCues,hosted,protectedName,voices=['classic']}=await response.json()
+const {cues:allCues,hosted,protectedName,voices,defaultVoice}=await response.json()
 const voice=$('#voice')
-const hasHeart=voices.includes('heart')
-if(!hasHeart)voice.querySelector('[value=heart]').remove()
-let selectedVoice=project&&hasHeart?'heart':'classic'
+const options=voices.filter(v=>v!=='classic'||voices.length===1)
+const labels={heart:'Heart',michael:'Michael',classic:'Classic'}
+for(const v of options)voice.add(new Option(labels[v],v))
+const preference=localStorage.getItem('unspoiled.narrator')
+let selectedVoice=options.includes(preference)?preference:defaultVoice||options[0]
 $('.skip').onclick=e=>{e.preventDefault();$('#line').focus()}
 const cues=phoneDemo?allCues.filter(c=>c.id==='V9'):allCues
 const key='unspoiled.'+(project||'charade')+'.v1'
@@ -73,6 +75,14 @@ if(project){
 }
 // Trying a draft in the demo must never change or export an editor's approvals.
 const approvals=phoneDemo?{}:JSON.parse(localStorage.getItem(key)||'{}')
+// Keep the text from older drafts, but never export a timestamp that was
+// measured with a different narrator as if it belonged to the new voice.
+const recheck={}
+for(const [id,a] of Object.entries(approvals)){
+ if(options.includes(a.voice??'classic'))continue
+ recheck[id]=a
+ delete approvals[id]
+}
 const video=$('video'),line=$('#line'),take=$('#take'),message=$('#message')
 const drafts=phoneDemo?[...document.querySelectorAll('#phone-drafts button')]:[]
 if(phoneDemo){
@@ -384,12 +394,13 @@ function select(i){
  $('#number').textContent=String(i+1).padStart(2,'0')
  $('#position').textContent=time(cue.start).slice(0,8)+'  ·  '+cue.gap.toFixed(2)+'s pause'
  $('#position').title=cue.trimmed?'Adjusted for a camera cut':'Pause start and available time'
- voice.value=approvals[cue.id]?(voices.includes(approvals[cue.id].voice)?approvals[cue.id].voice:'classic'):selectedVoice
+ voice.value=approvals[cue.id]?.voice??selectedVoice
  $('#prev').disabled=!i
  $('#next').disabled=i===cues.length-1
  video.poster=media+cue.id+'.jpg'
- take.value=approvals[cue.id]?'custom':'short'
- line.value=approvals[cue.id]?.text??cue.takes.short??''
+ const saved=approvals[cue.id]??recheck[cue.id]
+ take.value=saved?'custom':'short'
+ line.value=saved?.text??cue.takes.short??''
  refresh()
  const b=buttons[i]
  $('.strip').scrollLeft=b.offsetLeft-buttons[0].offsetLeft-100
@@ -401,18 +412,20 @@ function select(i){
 }
 function change(){
  renderedLines.delete(cue.id)
- if(approvals[cue.id]){
+ if(approvals[cue.id]||recheck[cue.id]){
   delete approvals[cue.id]
+  delete recheck[cue.id]
   save()
  }
  invalidate()
 }
 function save(){
- if(!phoneDemo)localStorage.setItem(key,JSON.stringify(approvals))
+ if(!phoneDemo)localStorage.setItem(key,JSON.stringify({...recheck,...approvals}))
  refresh()
 }
 voice.onchange=()=>{
  selectedVoice=voice.value
+ if(!phoneDemo)localStorage.setItem('unspoiled.narrator',selectedVoice)
  change()
  if(line.value.trim())render(false,false)
  else video.src=media+cue.id+'.mp4'
@@ -441,7 +454,8 @@ async function render(live,play,repeatReview=false){
   line.value=data.text
   updateDrafts()
   const ok=passesChecks(data.checks)
-  message.textContent=(data.first?'Rewritten from '+data.first.seconds+'s. ':'')+(ok?'Listen and verify the action.':'Held for correction. Original audio only.')
+  message.textContent=(data.first?'Rewritten from '+data.first.seconds+'s. ':'')+
+   (ok?(recheck[cue.id]?'New voice. Listen again before approving.':'Listen and verify the action.'):'Held for correction. Original audio only.')
   const labels={identity:['Protected names',project&&!protectedName?'None set':'Clear','Early name'],timing:['Voice / window',data.seconds.toFixed(2)+'s / '+cue.gap.toFixed(2)+'s'],dialogue:['Speech overlap','None detected','Possible overlap'],sentence:['Ending','Punctuated','Check sentence']}
   for(const [k,passed] of Object.entries(data.checks)){
    const row=document.createElement('div'),value=document.createElement('b')
@@ -462,6 +476,7 @@ async function render(live,play,repeatReview=false){
 }
 $('#approve').onclick=()=>{
  if(!canApprove()||result.text!==line.value||result.voice!==voice.value)return
+ delete recheck[cue.id]
  approvals[cue.id]={text:result.text,seconds:result.seconds,voice:result.voice}
  save()
  message.textContent=phoneDemo?'Approved for this demo only.':'Approved and saved in this browser.'
