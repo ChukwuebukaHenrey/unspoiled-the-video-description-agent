@@ -53,6 +53,8 @@ function showEvents(events){
   const label={PROPOSE:'Suggested line. Check the action before mixing.',QUIET:'The agent chose silence.',HOLD:'Needs review. No line selected.'}
   const reason={
    observed_contact:'Check which person holds the item at the end.',
+   observed_work:'Check the tool, what it acts on and the direction of the movement.',
+   observed_participants:'Check who started the action and who still holds the object.',
    missing_observer:'There was no usable second view of this object.',
    unconfirmed_release:'Check whether the first person let go.',
    repeated_transfer:'Check whether the same exchange is shown twice.',

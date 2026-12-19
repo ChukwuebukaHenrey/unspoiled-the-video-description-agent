@@ -37,6 +37,11 @@ function connectContact(previous,current,record){
   }
   return
  }
+ // The same type of item can appear twice. When two different holders
+ // were positively identified, do not link them from a noun alone.
+ if(a.state==='USE'&&b.state==='TRANSFER'&&a.action&&!b.history)return
+ if(a.state==='USE'&&b.state==='TRANSFER'&&a.actor&&b.actor&&
+    ![a.actor,b.actor].includes('person')&&a.actor!==b.actor)return
  b.previousIndex=previous.index
  if(b.state==='TRANSFER'&&a.state==='TRANSFER'){
   // A second cut on the same exchange is not evidence of a return pass.

@@ -22,8 +22,11 @@ function place({frames,speech},list,mode){
    !['main','detail'].includes(priority)||!line)throw Error('Invalid event')
   const length=ticks(seconds),first=Math.max(cursor,ticks(seen))
   const next=list.slice(i+1).find(c=>c.priority==='main'||priority==='detail')
-  const deadline=next?Math.min(frames,ticks(next.seen)):frames
-  const latest=Math.min(frames-1,ticks(seen)+2*fps)
+  // A tool action can turn into a different action at the cut. Do not
+  // begin describing the earlier one on the far side of the cut.
+  const lastFrame=e.contact?.state==='USE'&&Number.isFinite(e.end)?Math.round(e.end*fps)-1:frames-1
+  const deadline=Math.min(frames,lastFrame+1,next?ticks(next.seen):frames)
+  const latest=Math.min(frames-1,lastFrame,ticks(seen)+2*fps)
   const clear=(a,b,pad)=>!speech.some(([s,t])=>s-pad<b/fps&&t+pad>a/fps)
   let at=first,pause=0
   while(at<=latest&&at+length<=deadline&&!clear(at,at+length,.2))at++

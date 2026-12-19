@@ -31,7 +31,8 @@ export function reviewed(source,events,rows){
    throw new Invalid('Check the repeated time or line.')
   // An editor may recover missed actions after watching the shot. Only use
   // explicitly submitted text. Never substitute a model draft on a blank row.
-  approved.push({index,seen,line:line.trim(),priority,approved:true})
+  const unchanged=shot.contact?.state==='USE'&&shot.line===line.trim()&&shot.seen===seen
+  approved.push({index,seen,line:line.trim(),priority,approved:true,...(unchanged?{end:shot.end,contact:shot.contact}:{})})
  }
  return approved
 }
