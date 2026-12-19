@@ -203,3 +203,48 @@ test('Other actions must keep tools and targets in their own roles',()=>{
   assert(!faithfulLine(line,{...facts,item:other,other:item},source,2))
  }
 })
+test('Pour guidance carries separate endpoints and never permits the implement as the substance',()=>{
+ const prompt=actionRequest(prep).prompt
+ assert(prompt.includes('"from":"pitcher"')&&prompt.includes('"into":"glass"'))
+ assert(!prompt.includes(first))
+ assert(faithfulLine('The woman pours liquid from the pitcher into the glass.',prep,source,2))
+ assert(!faithfulLine('The woman pours the pitcher into the glass.',prep,source,2))
+ assert(!faithfulLine('The woman pours juice from the pitcher into the glass.',prep,source,2))
+})
+test('A match for an anonymous actor can only use an earlier interaction and the current opening',async()=>{
+ for(const agrees of [true,false]){
+  const result=await readPreparation({...ctx,ask:async(r,role)=>{
+   if(r.stage==='read_preparation')return work.replace('WOMAN','PERSON')
+   if(r.stage==='match_active_person'){
+    assert.deepEqual(r.images.filter(x=>x.n).map(x=>x.n),[30,98])
+    assert(!r.prompt.includes('glass'))
+    return agrees||role==='primary'?'WOMAN':'PERSON'
+   }
+   return agrees?first:first.replace('woman','person')
+  }})
+  assert.equal(result.contact.actor,agrees?'woman':'person')
+  assert.equal(result.seen,4.75)
+ }
+})
+test('Endpoint recovery matches independent confirmed roles only after an established transfer',async()=>{
+ const previous=await readPreparation(ctx)
+ const reference='FIRST: WOMAN\nLAST: MAN\nCHANGE: DIFFERENT'
+ for(const second of [reference,reference.replace('DIFFERENT','UNKNOWN'),reference.replace('DIFFERENT','SAME'),reference.replace('WOMAN','MAN'),null]){
+  const visited=[]
+  const result=await describeParticipants({...give,ask:async (r,role)=>{
+   visited.push(r.stage)
+   if(r.stage==='identify_participants')return offer.replace('EXTEND','TOUCH')
+   if(r.stage==='compare_holders_at_endpoints'){
+    assert.deepEqual(r.images.filter(v=>v.n).map(v=>v.n),[133,205])
+    return role==='primary'?reference:second
+   }
+   return next
+  }},previous)
+  assert.equal(result.line,second===reference?next:current.line)
+  assert.equal(visited.includes('narrate_action'),second===reference)
+ }
+ const stages=[]
+ const offered={...current,contact:{...held,state:'EXTEND'}}
+ await describeParticipants({...give,event:offered,ask:async r=>{stages.push(r.stage);return transfer}},previous)
+ assert(!stages.includes('compare_holders_at_endpoints'))
+})

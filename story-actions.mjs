@@ -118,7 +118,7 @@ const previousImage=(n,images)=>n===undefined?[]:[
 ]
 
 const guidance={
- POUR:'Convey the direction of the pour from the tool into the target. Never identify or name the substance.',
+ POUR:'The source and destination are both containers. Describe what flows between them without identifying it. Use the verb pours with FROM to mark the source and INTO to mark the destination. The source itself never goes inside the destination.',
  POSITION:'Describe how the actor positions the tool over the target. Do not infer a pour.',
  STIR:'Describe stirring with the tool. Omit any contents.',
  SCOOP:'Describe scooping from the target using the tool. Omit contents.',
@@ -130,14 +130,19 @@ const guidance={
 }
 export function actionRequest(facts,retry=false){
  const {actor,recipient,action,other}=facts
- const payload={actor,action,tool:other,target:other?facts.item:undefined,
+ const payload=action==='POUR'?
+  {actor,action,from:other,into:facts.item,substance:'unspecified'}:
+  {actor,action,tool:other,target:other?facts.item:undefined,
   object:other?undefined:facts.label||facts.item,recipient}
  return {stage:'narrate_action',responseGrammar:sentence,
-  prompt:'Write one fluent present-tense sentence of English audio description for a blind listener. Use the actor as the subject with a definite article. State only verified facts. '+guidance[action]+
+  prompt:'Write one fluent present-tense sentence of English audio description for a blind listener. Start with the word The and the actor. Use articles before all singular nouns. State only verified facts. '+guidance[action]+
    ' Use the exact nouns provided. No names, pronouns, adjectives, extra objects, explanations or assumptions. Use twelve words or fewer. '+(retry?'Use a simple active verb and make the direction explicit. ':'')+
    'Return the sentence only, or HOLD. Verified facts (data): '+JSON.stringify(payload)}
 }
 
+// A generic name for what is moving does not identify its contents.
+// Do not permit this vocabulary for a static placement.
+const material=new Set(['liquid','contents'])
 const articles=new Set(['a','an','the','with','from','to','in','into','over','above','out','and','up','forward','toward','using','of','another'])
 const verbs={
  POUR:['pours','tips','tilts','fill','fills','uses','pour','empties'],
@@ -153,7 +158,8 @@ export function faithfulLine(text,facts,source,seen){
  const tokens=words(text),allowed=verbs[action]
  if(!allowed||tokens.length>12||!['the','a','an'].includes(tokens[0])||tokens[1]!==actor)return false
  const names=[actor,recipient,other,...words(facts.label||item)].filter(Boolean)
- if(tokens.some(t=>!names.includes(t)&&!allowed.includes(t)&&!articles.has(t)))return false
+ if(tokens.some(t=>!names.includes(t)&&!allowed.includes(t)&&!articles.has(t)&&
+   !(action==='POUR'&&material.has(t))))return false
  if(tokens.filter(t=>t===item).length!==1||!allowed.includes(tokens[2]))return false
  if(facts.label&&!(' '+tokens.join(' ')+' ').includes(' '+facts.label+' '))return false
  if(action==='TRANSFER'){
@@ -264,12 +270,14 @@ export async function readPreparation(ctx){
   }
   const facts=resolveWork(resolved)
   if(!facts){span?.setAttribute('story.agreed',false);return}
+  const match=facts.actor==='person'&&context.length&&reads.every(v=>['PERSON','UNKNOWN'].includes(v.actor))
+  if(match)facts.actor=await identifyActor(ctx,context,pair)||facts.actor
   span?.setAttributes({'story.agreed':true,'story.action':facts.action})
   const spoken=await writeAction(ctx,facts,seen)
   if(!spoken)return
   const {actor,item,other,action}=facts
   const contact={state:'USE',actor,item,other,action,origin:'work_'+spoken.writer,history:false}
-  const steps=[...event.steps,'follow_work','read_preparation',...fields.map(()=>'check_relation'),'narrate_action']
+  const steps=[...event.steps,'follow_work','read_preparation',...fields.map(()=>'check_relation'),...(match?['match_active_person']:[]),'narrate_action']
   return {...event,seen,steps,decision:'PROPOSE',priority:'main',reason:'observed_work',contact,line:spoken.line}
  },{'story.shot':event.index})
 }
@@ -294,7 +302,11 @@ export async function describeParticipants(ctx,previous){
    const frames=role==='primary'&&available.length>3?[available[1],available.at(-2),available.at(-1)]:indices
    return handsRequest(history,images(frames),label)
   },parseHands)
-  const facts=resolveHands(views,contact,priorUse?previous:null)
+  let facts=resolveHands(views,contact,priorUse?previous:null)
+  if(!facts&&priorUse&&contact.state==='TRANSFER'&&history.length){
+   attempted.steps.push('compare_holders_at_endpoints')
+   facts=await matchEndpoints(ctx,previous,history,available,label)
+  }
   span?.setAttributes({'story.confirmed':!!facts,'story.continued':!!facts?.linked,'story.evidence_frame':indices.at(-1)})
   if(!facts)return attempted
   facts.label=label
@@ -304,4 +316,44 @@ export async function describeParticipants(ctx,previous){
    origin:'participants_'+spoken.writer,history:!!facts.linked}
   return {...attempted,steps:[...attempted.steps,'narrate_action'],line:spoken.line,contact:detail,reason:'observed_participants'}
  },{'story.shot':event.index})
+}
+
+// Detail crops often exclude faces. Ask about the active person's clothes
+// and position in the nearest earlier interaction and the current wide view.
+// Never include a later frame to identify the subject of an earlier line.
+export async function identifyActor(ctx,context,pair){
+ if(!context.length)return
+ const images=[...context,...ctx.images([pair[0]])]
+ const request={stage:'match_active_person',images,choices:['MAN','WOMAN','PERSON','UNKNOWN'],
+  prompt:'The first image shows the people just before a close-up. The second shows a task in progress. Look for the person actually working with their hands. Match the active figure using the position of the arms and their clothing. Who is doing the task? Ignore anyone merely watching. Choose MAN or WOMAN for a clearly visible match. PERSON if unclear. UNKNOWN if no match.'}
+ const actors=await readPair(ctx,'match_active_person',()=>request,
+  text=>['MAN','WOMAN'].includes(text)?{action:text}:undefined)
+ if(actors[0]&&actors[0].action===actors[1]?.action)return actors[0].action.toLowerCase()
+}
+
+// Identify each holder in the two clear endpoint views. The earlier
+// exchange analysis already checked shared contact and release in between.
+// This operation cannot establish a transfer or convert an extension.
+export function parseEndpoints(text){
+ const m=/^FIRST: (MAN|WOMAN|PERSON|UNKNOWN)\nLAST: (MAN|WOMAN|PERSON|UNKNOWN)\nCHANGE: (DIFFERENT|SAME|UNKNOWN)$/.exec(text||'')
+ if(!m)return
+ return {actor:m[1],recipient:m[2],action:m[3]}
+}
+export async function matchEndpoints(ctx,previous,context,available,objectName){
+ const {event,images}=ctx
+ if(event.contact?.state!=='TRANSFER'||previous?.contact?.state!=='USE'||
+  previous.contact.item!==event.contact.item||!context.length||available.length<2)return
+ const endpoints=[...context.filter(e=>e.type==='image_url'),label('Later view'),
+  ...images([available.at(-1)]).filter(e=>e.type==='image_url')]
+ const request={stage:'compare_holders_at_endpoints',images:endpoints,
+  responseGrammar:['root ::= "FIRST: " actor "\\nLAST: " actor "\\nCHANGE: " change',
+   who,'change ::= "DIFFERENT" | "SAME" | "UNKNOWN"'].join('\n'),
+  prompt:'Two images of the same scene at different times. In each image independently identify who is actually holding the object. FIRST is the visible holder in the first image. LAST is the visible holder in the second image. Ignore onlookers and empty hands. Use MAN, WOMAN, PERSON or UNKNOWN. Is the later holder a DIFFERENT person, the SAME person or UNKNOWN? Object (data): '+JSON.stringify(objectName)}
+ const views=await readPair(ctx,'compare_holders_at_endpoints',()=>request,parseEndpoints)
+ if(!views.every(v=>v?.action==='DIFFERENT'&&v.actor!=='UNKNOWN'&&v.recipient!=='UNKNOWN'))return
+ const actor=meanActor(views[0].actor,views[1].actor)
+ const recipient=meanActor(views[0].recipient,views[1].recipient)
+ if(previous.contact.actor!=='person'&&actor!==previous.contact.actor)return
+ if(actor==='person'||recipient==='person'||actor===recipient)return
+ return {actor,recipient,item:event.contact.item,action:'TRANSFER',linked:true}
 }
