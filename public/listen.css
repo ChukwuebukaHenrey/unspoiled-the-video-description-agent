@@ -38,3 +38,8 @@ footer{margin:30px auto 0;max-width:68ch}
  .open{padding:0 9px}
  .rail{justify-content:center}
 }
+.rail{flex-wrap:wrap;justify-content:center}
+#help{text-align:center;color:var(--muted);margin:16px 8px 0}
+#notice{margin:6px auto 18px}
+.rail .narrator{color:white}
+@media(max-width:570px){.narrator{justify-content:space-between}.narrator select{max-width:70%}}

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Describe a clip · Unspoiled</title>
+<link rel="icon" href="/skydive.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/listen.css"><link rel="stylesheet" href="/story.css">
+</head>
+<body>
+<header>
+ <a class="brand" href="/" aria-label="Unspoiled home"><img src="/skydive.svg" alt="" width="40" height="40">Unspoiled</a>
+ <div class="head-actions"><a class="open" href="/listen">Listen to a sample</a></div>
+</header>
+<main>
+ <div class="intro"><h1>Describe a clip.</h1><p>Follow the action even when someone is speaking.</p></div>
+ <form id="upload-clip" class="card">
+  <h2>Choose a scene</h2>
+  <p>Use a clip you have permission to process. The agent checks motion throughout the film and compares selected frames. Expect several minutes, even for short clips.</p>
+  <label for="file">MP4 with sound · 1.5–60 seconds · up to 40 MiB and 1080p</label>
+  <input id="file" required type="file" accept="video/mp4,.mp4">
+  <details><summary>Keep an identity hidden</summary>
+   <label for="protected">Protected name</label><input id="protected" maxlength="60">
+   <label for="reveal">First safe time in seconds</label><input id="reveal" type="number" min="0" max="60" step="0.001" placeholder="Leave blank to hide throughout">
+  </details>
+  <p>This workspace retains a processed copy, frames and descriptions until you delete them. The private project link grants access to the clip. Traces record timing and decisions without the film or script.</p>
+  <button class="primary">Follow the action</button>
+ </form>
+ <p id="status" role="status"></p>
+ <section id="project" hidden>
+  <div class="row"><h2>Original clip</h2><button id="erase">Delete clip</button></div>
+  <video id="film" playsinline controls preload="metadata" aria-label="Original clip"></video>
+  <details><summary>Processing trace IDs</summary><p id="traces"></p></details>
+  <form id="review" hidden>
+   <h2>What should the listener hear?</h2>
+   <p>Check each line against the film, including who acts and who receives. Most suggestions use the last frame checked. A pose visible from the start can use the first frame. Move it earlier only if the action is already clear. Leave ordinary conversation quiet.</p>
+   <div id="events"></div>
+   <div class="card">
+    <h2>Listening preferences</h2>
+    <div class="row">
+     <label>Mode<select id="mode" aria-describedby="rules"><option value="adaptive">Adaptive</option><option value="standard">Standard</option><option value="extended">Extended</option></select></label>
+     <label>Voice<select id="voice"><option value="heart">Heart</option><option value="michael">Michael</option></select></label>
+    </div>
+    <p id="rules">Adaptive can pause for key actions. Standard uses gaps only. Extended can also pause for details. All modes skip a line if there is no safe break nearby.</p>
+    <button class="primary" id="make" disabled>Mix checked lines</button>
+    <p id="message" role="status"></p>
+   </div>
+  </form>
+  <section id="result" hidden>
+   <h2>Last mix</h2>
+   <p id="summary" role="status"></p>
+   <video id="output" controls playsinline aria-label="Reviewed audio description"></video>
+   <div class="downloads">
+    <a data-type="mp4">Video</a><a data-type="m4a">Audio only</a><a data-type="vtt">Description text</a>
+   </div>
+  </section>
+ </section>
+</main>
+<template id="shot">
+ <section class="card">
+  <div class="row"><h3></h3><button type="button" class="seek">Play shot</button></div>
+  <p class="action"></p>
+  <button type="button" class="add">Add another action</button>
+ </section>
+</template>
+<template id="cue">
+ <div class="cue">
+  <label>Description<input class="line" type="text" maxlength="150" placeholder="Leave empty for silence"></label>
+  <div class="row">
+   <label>First visible (s)<input class="seen" type="number" step="0.001"></label>
+   <label>Importance<select class="priority"><option value="main">Key action</option><option value="detail">Detail</option></select></label>
+   <label class="confirm"><input type="checkbox"> I checked this line</label>
+  </div>
+ </div>
+</template>
+<script type="module" src="/story.js"></script>
+</body>
+</html>

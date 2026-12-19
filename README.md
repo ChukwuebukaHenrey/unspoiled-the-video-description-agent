@@ -2,6 +2,16 @@
 
 A single-editor prototype for writing and auditioning audio descriptions against real footage. Read [the implementation plan](PLAN.md) for the delivery schedule and release criteria.
 
+## Action-aware narration
+
+Open **/listen** for the reviewed *Sintel* sample. Adaptive is the default. Standard keeps the original runtime. Adaptive can extend gaps for key actions and Extended can also accommodate detail. Change modes or voices during playback. All six mixes and the original work offline in the portable version.
+
+Open **/story** to follow movement through dialogue on your own MP4. This path uses the same upload limits as the studio. It needs the upload dependencies, both local model servers and a Kokoro voice described below. Start them together with `npm run demo` once the weights are installed. Allow several minutes per short clip on CPU. Running separate evaluation jobs on the same inference servers can slow them dramatically.
+
+Review each shot and approve only verified lines. You can correct the first visible time, add another action within a shot or leave it quiet. The renderer measures the selected voice before choosing gaps and produces MP4, M4A and WebVTT. An edited name still has to satisfy the project's reveal time. Private project URLs grant access. This workflow retains a normalized copy, frame samples, evidence, voice files and the latest mix until deletion. Use the delete control to remove them. The older studio workflow below is separate.
+
+See the [action study and limitations](evaluation/story/REPORT.md) for results on both films. All sample scripts were edited against the footage. Agent suggestions can still be wrong, late or incomplete.
+
 ## Studio and listener demo
 
 [Visual review rerun](evaluation/objects/REPORT.md) · [New-film findings](evaluation/transfer/REPORT.md) · [First-pass protocol](evaluation/transfer/PROTOCOL.md) · [Motion reference](public/home/MOTION.md)

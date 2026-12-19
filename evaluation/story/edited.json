@@ -1,0 +1,22 @@
+{
+ "fire":[
+  [3.70, "main", "He lowers his staff."],
+  [7.55, "detail", "He lets go."],
+  [9.98, "main", "He crouches by the fire."],
+  [14.40, "main", "He tips a ladle over a bowl."],
+  [16.65, "main", "He offers it to her."],
+  [17.65, "main", "She takes the bowl."],
+  [22.60, "main", "He sits opposite her."],
+  [26.42, "detail", "She looks down."],
+  [29.10, "detail", "Her face reflects in the liquid."],
+  [38.28, "main", "Her eyes open."]
+ ],
+ "phone":[
+  [1.15, "main", "A black telephone in the light."],
+  [3.92, "detail", "The older man leans in."],
+  [6.42, "main", "The younger man backs away, hands raised."],
+  [10.96, "main", "The older man lifts the receiver."],
+  [12.61, "main", "He holds out the receiver."],
+  [14.05, "main", "Inside, a cluster of eyes."]
+ ]
+}

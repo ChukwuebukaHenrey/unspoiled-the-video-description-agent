@@ -1,0 +1,1622 @@
+{
+  "fire": {
+    "frames": 960,
+    "shots": [
+      {
+        "shot": 0,
+        "start": 0.0,
+        "end": 3.333,
+        "duringSpeech": true,
+        "firstObservation": "The hammer is lowered and moved toward the anvil.",
+        "plan-v1": {
+          "decision": "HOLD",
+          "reason": "agent_choice",
+          "seen": 3.167,
+          "steps": [
+            "request_review"
+          ]
+        },
+        "plan-v2": {
+          "decision": "PROPOSE",
+          "line": "The hammer is lowered toward the anvil.",
+          "reason": "verified_draft",
+          "seen": 3.167,
+          "steps": [
+            "verify_revision"
+          ]
+        },
+        "checked": {
+          "decision": "PROPOSE",
+          "line": "A hammer is lowered toward the anvil.",
+          "reason": "reviewer_edit",
+          "seen": 3.167,
+          "steps": [
+            "verify_revision",
+            "compare_draft_to_film"
+          ]
+        },
+        "final": {
+          "decision": "HOLD",
+          "reason": "cosmetic_revision",
+          "seen": 3.167,
+          "steps": [
+            "verify_revision",
+            "compare_draft_to_film",
+            "check_continuity_rules"
+          ]
+        }
+      },
+      {
+        "shot": 1,
+        "start": 3.333,
+        "end": 6.583,
+        "duringSpeech": true,
+        "firstObservation": "Man shifts grip slightly, bringing his hands closer to the spear\u2019s head.",
+        "plan-v1": {
+          "decision": "HOLD",
+          "reason": "agent_choice",
+          "seen": 6.417,
+          "steps": [
+            "request_review"
+          ]
+        },
+        "plan-v2": {
+          "decision": "PROPOSE",
+          "line": "Man adjusts grip on spear, bringing hands closer to head.",
+          "reason": "verified_draft",
+          "seen": 6.417,
+          "steps": [
+            "verify_action"
+          ]
+        },
+        "checked": {
+          "decision": "PROPOSE",
+          "line": "Man tightens grip on spear shaft with both hands.",
+          "reason": "reviewer_edit",
+          "seen": 6.417,
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film"
+          ]
+        },
+        "final": {
+          "decision": "HOLD",
+          "reason": "unconfirmed_prop",
+          "seen": 6.417,
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film",
+            "check_continuity_rules"
+          ]
+        }
+      },
+      {
+        "shot": 2,
+        "start": 6.583,
+        "end": 9.833,
+        "duringSpeech": true,
+        "firstObservation": "The hand releases the staff, which is placed down.",
+        "plan-v1": {
+          "decision": "HOLD",
+          "reason": "agent_choice",
+          "seen": 9.667,
+          "steps": [
+            "follow_hands",
+            "request_review"
+          ]
+        },
+        "plan-v2": {
+          "decision": "PROPOSE",
+          "line": "Hand releases staff.",
+          "reason": "verified_draft",
+          "seen": 9.667,
+          "steps": [
+            "verify_action"
+          ]
+        },
+        "checked": {
+          "decision": "PROPOSE",
+          "line": "A hand releases a staff onto the ground.",
+          "reason": "reviewer_edit",
+          "seen": 9.667,
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film"
+          ]
+        },
+        "final": {
+          "decision": "PROPOSE",
+          "line": "A hand releases a staff onto the ground.",
+          "reason": "reviewer_edit",
+          "seen": 9.667,
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film"
+          ]
+        }
+      },
+      {
+        "shot": 3,
+        "start": 9.833,
+        "end": 12.125,
+        "duringSpeech": true,
+        "firstObservation": "The muscular figure leans forward, lowering the stick into the pot.",
+        "plan-v1": {
+          "decision": "HOLD",
+          "reason": "agent_choice",
+          "seen": 12,
+          "steps": [
+            "request_review"
+          ]
+        },
+        "plan-v2": {
+          "decision": "PROPOSE",
+          "line": "Muscular figure leans forward, lowering stick into pot.",
+          "reason": "verified_draft",
+          "seen": 12,
+          "steps": [
+            "verify_action"
+          ]
+        },
+        "checked": {
+          "decision": "PROPOSE",
+          "line": "Muscular figure crouches, stirring pot with stick.",
+          "reason": "reviewer_edit",
+          "seen": 12,
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film"
+          ]
+        },
+        "final": {
+          "decision": "PROPOSE",
+          "line": "A muscular figure crouches.",
+          "reason": "opening_posture",
+          "seen": 9.917,
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film",
+            "check_continuity_rules"
+          ]
+        }
+      },
+      {
+        "shot": 4,
+        "start": 12.125,
+        "end": 14.042,
+        "duringSpeech": true,
+        "firstObservation": "eyes open, head slightly turned.",
+        "plan-v1": {
+          "decision": "HOLD",
+          "reason": "agent_choice",
+          "seen": 13.917,
+          "steps": [
+            "check_continuity",
+            "request_review"
+          ]
+        },
+        "plan-v2": {
+          "decision": "HOLD",
+          "reason": "invalid_draft",
+          "seen": 13.917,
+          "steps": []
+        },
+        "checked": {
+          "decision": "PROPOSE",
+          "line": "She turns her head slightly to the right.",
+          "reason": "recovered",
+          "seen": 13.917,
+          "steps": [
+            "recover_action"
+          ]
+        },
+        "final": {
+          "decision": "QUIET",
+          "reason": "incidental_motion",
+          "seen": 13.917,
+          "steps": [
+            "recover_action",
+            "check_continuity_rules"
+          ]
+        }
+      },
+      {
+        "shot": 5,
+        "start": 14.042,
+        "end": 17.167,
+        "duringSpeech": true,
+        "firstObservation": "The bearded person lowers the ladle and shifts focus to the object in hand.",
+        "plan-v1": {
+          "decision": "HOLD",
+          "reason": "agent_choice",
+          "seen": 17,
+          "steps": [
+            "request_review"
+          ]
+        },
+        "plan-v2": {
+          "decision": "HOLD",
+          "reason": "invalid_draft",
+          "seen": 17,
+          "steps": []
+        },
+        "checked": {
+          "decision": "PROPOSE",
+          "line": "The man offers a ladle to the girl.",
+          "reason": "recovered",
+          "seen": 17,
+          "steps": [
+            "recover_action"
+          ]
+        },
+        "final": {
+          "decision": "HOLD",
+          "reason": "different_object",
+          "seen": 17,
+          "steps": [
+            "recover_action",
+            "check_continuity_rules"
+          ]
+        }
+      },
+      {
+        "shot": 6,
+        "start": 17.167,
+        "end": 20.333,
+        "duringSpeech": true,
+        "firstObservation": "The young person\u2019s hand closes around a reddish bowl, which was previously held by the hairy hand.",
+        "plan-v1": {
+          "decision": "HOLD",
+          "reason": "agent_choice",
+          "seen": 20.167,
+          "steps": [
+            "request_review"
+          ]
+        },
+        "plan-v2": {
+          "decision": "PROPOSE",
+          "line": "The young person closes their hand around the bowl.",
+          "reason": "verified_draft",
+          "seen": 20.167,
+          "steps": [
+            "verify_action"
+          ]
+        },
+        "checked": {
+          "decision": "PROPOSE",
+          "line": "The young person receives a bowl from an older person.",
+          "reason": "reviewer_edit",
+          "seen": 20.167,
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film"
+          ]
+        },
+        "final": {
+          "decision": "PROPOSE",
+          "line": "The young person receives a bowl from an older person.",
+          "reason": "reviewer_edit",
+          "seen": 20.167,
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film"
+          ]
+        }
+      },
+      {
+        "shot": 7,
+        "start": 20.333,
+        "end": 25.0,
+        "duringSpeech": true,
+        "firstObservation": "The standing person sits down and places the object in their lap.",
+        "plan-v1": {
+          "decision": "HOLD",
+          "reason": "agent_choice",
+          "seen": 24.792,
+          "steps": [
+            "request_review"
+          ]
+        },
+        "plan-v2": {
+          "decision": "PROPOSE",
+          "line": "The standing person sits down and places the object in their lap.",
+          "reason": "verified_draft",
+          "seen": 24.792,
+          "steps": [
+            "verify_action"
+          ]
+        },
+        "checked": {
+          "decision": "PROPOSE",
+          "line": "The standing person sits down and places the object in their lap.",
+          "reason": "reviewer_edit",
+          "seen": 24.792,
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film"
+          ]
+        },
+        "final": {
+          "decision": "PROPOSE",
+          "line": "The standing person sits down.",
+          "reason": "posture_only",
+          "seen": 24.792,
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film",
+            "check_continuity_rules"
+          ]
+        }
+      },
+      {
+        "shot": 8,
+        "start": 25.0,
+        "end": 28.042,
+        "duringSpeech": true,
+        "firstObservation": "incomplete",
+        "plan-v1": {
+          "decision": "HOLD",
+          "reason": "incomplete",
+          "seen": 27.875,
+          "steps": []
+        },
+        "plan-v2": {
+          "decision": "HOLD",
+          "reason": "incomplete",
+          "seen": 27.875,
+          "steps": []
+        },
+        "checked": {
+          "decision": "PROPOSE",
+          "line": "The woman lowers her head and closes her eyes.",
+          "reason": "recovered",
+          "seen": 27.875,
+          "steps": [
+            "recover_action"
+          ]
+        },
+        "final": {
+          "decision": "HOLD",
+          "reason": "single_view",
+          "seen": 27.875,
+          "steps": [
+            "recover_action",
+            "check_continuity_rules"
+          ]
+        }
+      },
+      {
+        "shot": 9,
+        "start": 28.042,
+        "end": 32.125,
+        "duringSpeech": true,
+        "firstObservation": "No movement or change in handling.",
+        "plan-v1": {
+          "decision": "QUIET",
+          "reason": "agent_choice",
+          "seen": 31.917,
+          "steps": [
+            "stay_quiet"
+          ]
+        },
+        "plan-v2": {
+          "decision": "HOLD",
+          "reason": "agent_choice",
+          "seen": 31.917,
+          "steps": [
+            "request_review"
+          ]
+        },
+        "checked": {
+          "decision": "HOLD",
+          "reason": "agent_choice",
+          "seen": 31.917,
+          "steps": [
+            "request_review"
+          ]
+        },
+        "final": {
+          "decision": "HOLD",
+          "reason": "agent_choice",
+          "seen": 31.917,
+          "steps": [
+            "request_review"
+          ]
+        }
+      },
+      {
+        "shot": 10,
+        "start": 32.125,
+        "end": 35.0,
+        "duringSpeech": true,
+        "firstObservation": "slight head movement upward and eyes opening.",
+        "plan-v1": {
+          "decision": "HOLD",
+          "reason": "agent_choice",
+          "seen": 34.834,
+          "steps": [
+            "check_continuity",
+            "request_review"
+          ]
+        },
+        "plan-v2": {
+          "decision": "PROPOSE",
+          "line": "Man lifts head and opens eyes.",
+          "reason": "verified_draft",
+          "seen": 34.834,
+          "steps": [
+            "verify_revision"
+          ]
+        },
+        "checked": {
+          "decision": "PROPOSE",
+          "line": "Man lifts head, opens eyes, and looks forward.",
+          "reason": "reviewer_edit",
+          "seen": 34.834,
+          "steps": [
+            "verify_revision",
+            "compare_draft_to_film"
+          ]
+        },
+        "final": {
+          "decision": "PROPOSE",
+          "line": "Man lifts head, opens eyes, and looks forward.",
+          "reason": "reviewer_edit",
+          "seen": 34.834,
+          "steps": [
+            "verify_revision",
+            "compare_draft_to_film",
+            "check_continuity_rules"
+          ]
+        }
+      },
+      {
+        "shot": 11,
+        "start": 35.0,
+        "end": 40.0,
+        "duringSpeech": true,
+        "firstObservation": "head tilts downward and eyes close slightly.",
+        "plan-v1": {
+          "decision": "HOLD",
+          "reason": "agent_choice",
+          "seen": 39.75,
+          "steps": [
+            "request_review"
+          ]
+        },
+        "plan-v2": {
+          "decision": "HOLD",
+          "reason": "invalid_draft",
+          "seen": 39.75,
+          "steps": []
+        },
+        "checked": {
+          "decision": "PROPOSE",
+          "line": "The camera zooms in on the woman's face.",
+          "reason": "recovered",
+          "seen": 39.75,
+          "steps": [
+            "recover_action"
+          ]
+        },
+        "final": {
+          "decision": "QUIET",
+          "reason": "camera_only",
+          "seen": 39.75,
+          "steps": [
+            "recover_action",
+            "check_continuity_rules"
+          ]
+        }
+      }
+    ],
+    "traces": {
+      "plan-v1": {
+        "id": "13afa83eb3eb4a6594b4ee2da6459c51",
+        "indexed": true,
+        "spans": 44,
+        "seconds": 514.41,
+        "tools": 26,
+        "models": {
+          "Qwen3-VL-4B-Instruct-Q4_K_M": 14,
+          "Qwen3.5-9B-Q4_K_M": 3
+        },
+        "tokens": {
+          "input": 3812,
+          "output": 196
+        }
+      },
+      "plan-v2": {
+        "id": "b413623d1169490c81573a510a306cb4",
+        "indexed": true,
+        "spans": 44,
+        "seconds": 135.14,
+        "tools": 20,
+        "models": {
+          "Qwen3-VL-4B-Instruct-Q4_K_M": 23
+        },
+        "tokens": {
+          "input": 5208,
+          "output": 215
+        },
+        "remoteSpansAndTokensMatched": true
+      },
+      "dry-v2-extended": {
+        "id": "8990d6fb76174fdab7ce3624506f5236",
+        "indexed": true,
+        "spans": 16,
+        "seconds": 0.01,
+        "tools": 15,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        }
+      },
+      "dry-final-standard": {
+        "id": "764a9a29cdf44105985eb43033a0437f",
+        "indexed": true,
+        "spans": 12,
+        "seconds": 0.0,
+        "tools": 11,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        }
+      },
+      "dry-final-adaptive": {
+        "id": "0f2df0e1fd6e4d0cb4f0323926655ecc",
+        "indexed": true,
+        "spans": 12,
+        "seconds": 9.4,
+        "tools": 11,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        }
+      },
+      "dry-v1-standard": {
+        "id": "62e705a1229541ebb9e0cbf37af5e440",
+        "indexed": true,
+        "spans": 2,
+        "seconds": 0.0,
+        "tools": 1,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        }
+      },
+      "extended-michael": {
+        "id": "44a5407ffacf4f76bf012bd254788b1d",
+        "indexed": true,
+        "spans": 23,
+        "seconds": 10.06,
+        "tools": 22,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        }
+      },
+      "dry-v1-adaptive": {
+        "id": "98069a6ab9d14d77a3eb6995e2caa1af",
+        "indexed": true,
+        "spans": 2,
+        "seconds": 0.0,
+        "tools": 1,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        }
+      },
+      "survey-v1": {
+        "id": "da944cc4e022495ca48a231fbe095ce3",
+        "indexed": true,
+        "spans": 26,
+        "seconds": 2.24,
+        "tools": 13,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        }
+      },
+      "dry-final-extended": {
+        "id": "3c8d39ed194f4dbe9142c8d798c5860b",
+        "indexed": true,
+        "spans": 12,
+        "seconds": 0.0,
+        "tools": 11,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        }
+      },
+      "final": {
+        "id": "153e169189f946908ceaba9fafe42267",
+        "indexed": true,
+        "spans": 11,
+        "seconds": 0.01,
+        "tools": 10,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        }
+      },
+      "dry-v2-standard": {
+        "id": "e2bf7ca80c144ce7ac398722d0985594",
+        "indexed": true,
+        "spans": 16,
+        "seconds": 0.0,
+        "tools": 15,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        }
+      },
+      "adaptive-heart": {
+        "id": "8b313b73bd2f42af94993b894b08f426",
+        "indexed": true,
+        "spans": 23,
+        "seconds": 11.19,
+        "tools": 22,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        }
+      },
+      "dry-v1-extended": {
+        "id": "70f613667d1b4c5bb2ce81a089fb8df7",
+        "indexed": true,
+        "spans": 2,
+        "seconds": 0.0,
+        "tools": 1,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        }
+      },
+      "extended-heart": {
+        "id": "949d7caee5f1482f804121e750200d18",
+        "indexed": true,
+        "spans": 23,
+        "seconds": 9.19,
+        "tools": 22,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        }
+      },
+      "upload": {
+        "id": "94692b00dc1d43a99a1ea9cd1816fa46",
+        "indexed": true,
+        "spans": 5,
+        "seconds": 4.95,
+        "tools": 0,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        }
+      },
+      "survey": {
+        "id": "3e8d57906ae845edb0cfc61418320dfc",
+        "indexed": true,
+        "spans": 26,
+        "seconds": 270.61,
+        "tools": 13,
+        "models": {
+          "Qwen3-VL-4B-Instruct-Q4_K_M": 12
+        },
+        "tokens": {
+          "input": 4536,
+          "output": 672
+        }
+      },
+      "adaptive-michael": {
+        "id": "92272f7a86914c56b811d243e766b07c",
+        "indexed": true,
+        "spans": 23,
+        "seconds": 13.42,
+        "tools": 22,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        }
+      },
+      "checked": {
+        "id": "8249b708a21d44a98022432b3b167a6b",
+        "indexed": true,
+        "spans": 23,
+        "seconds": 514.22,
+        "tools": 11,
+        "models": {
+          "Qwen3.5-9B-Q4_K_M": 11
+        },
+        "tokens": {
+          "input": 4583,
+          "output": 149
+        }
+      },
+      "survey-v2": {
+        "id": "16ee4a3b473c4b559c3787284fb612c8",
+        "indexed": true,
+        "spans": 26,
+        "seconds": 1.6,
+        "tools": 13,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        }
+      },
+      "standard-michael": {
+        "id": "c430b2b8d26b42489f0b688ebcfffb66",
+        "indexed": true,
+        "spans": 23,
+        "seconds": 1.95,
+        "tools": 22,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        }
+      },
+      "dry-v2-adaptive": {
+        "id": "dfc657af650f44f09785258d3ee00380",
+        "indexed": true,
+        "spans": 16,
+        "seconds": 0.01,
+        "tools": 15,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        }
+      },
+      "standard-heart": {
+        "id": "89c4aa338a63453886166961bd337010",
+        "indexed": true,
+        "spans": 23,
+        "seconds": 1.89,
+        "tools": 22,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        }
+      }
+    },
+    "hypothetical": {
+      "dry-v2-extended": {
+        "indices": [
+          0,
+          1,
+          2,
+          6,
+          7,
+          10
+        ],
+        "added": 6.958,
+        "skipped": [
+          {
+            "index": 3,
+            "reason": "no_safe_break"
+          }
+        ]
+      },
+      "dry-final-standard": {
+        "indices": [],
+        "added": 0.0,
+        "skipped": [
+          {
+            "index": 2,
+            "reason": "no_gap"
+          },
+          {
+            "index": 3,
+            "reason": "no_gap"
+          },
+          {
+            "index": 6,
+            "reason": "no_gap"
+          },
+          {
+            "index": 7,
+            "reason": "no_gap"
+          },
+          {
+            "index": 10,
+            "reason": "no_gap"
+          }
+        ]
+      },
+      "dry-final-adaptive": {
+        "indices": [
+          2,
+          3,
+          6,
+          7
+        ],
+        "added": 5.625,
+        "skipped": [
+          {
+            "index": 10,
+            "reason": "no_gap"
+          }
+        ]
+      },
+      "dry-v1-standard": {
+        "indices": [],
+        "added": 0.0,
+        "skipped": []
+      },
+      "dry-v1-adaptive": {
+        "indices": [],
+        "added": 0.0,
+        "skipped": []
+      },
+      "dry-final-extended": {
+        "indices": [
+          2,
+          3,
+          6,
+          7,
+          10
+        ],
+        "added": 6.458,
+        "skipped": []
+      },
+      "dry-v2-standard": {
+        "indices": [
+          2,
+          10
+        ],
+        "added": 0.0,
+        "skipped": [
+          {
+            "index": 0,
+            "reason": "no_gap"
+          },
+          {
+            "index": 1,
+            "reason": "no_gap"
+          },
+          {
+            "index": 3,
+            "reason": "no_gap"
+          },
+          {
+            "index": 6,
+            "reason": "no_gap"
+          },
+          {
+            "index": 7,
+            "reason": "no_gap"
+          }
+        ]
+      },
+      "dry-v1-extended": {
+        "indices": [],
+        "added": 0.0,
+        "skipped": []
+      },
+      "dry-v2-adaptive": {
+        "indices": [
+          0,
+          1,
+          2,
+          6,
+          7,
+          10
+        ],
+        "added": 6.958,
+        "skipped": [
+          {
+            "index": 3,
+            "reason": "no_safe_break"
+          }
+        ]
+      }
+    },
+    "edited": {
+      "fire-adaptive-heart": {
+        "lines": 9,
+        "held": 3,
+        "added": 3.375,
+        "overlaps": 0,
+        "windows": 20,
+        "minCorrelation": 0.99782
+      },
+      "fire-extended-heart": {
+        "lines": 10,
+        "held": 4,
+        "added": 4.458,
+        "overlaps": 0,
+        "windows": 20,
+        "minCorrelation": 0.99821
+      },
+      "fire-standard-heart": {
+        "lines": 6,
+        "held": 0,
+        "added": 0.0,
+        "overlaps": 0,
+        "windows": 20,
+        "minCorrelation": 0.99709
+      },
+      "fire-adaptive-michael": {
+        "lines": 9,
+        "held": 4,
+        "added": 4.292,
+        "overlaps": 0,
+        "windows": 20,
+        "minCorrelation": 0.99832
+      },
+      "fire-extended-michael": {
+        "lines": 10,
+        "held": 5,
+        "added": 5.667,
+        "overlaps": 0,
+        "windows": 20,
+        "minCorrelation": 0.99832
+      },
+      "fire-standard-michael": {
+        "lines": 5,
+        "held": 0,
+        "added": 0.0,
+        "overlaps": 0,
+        "windows": 20,
+        "minCorrelation": 0.99705
+      }
+    }
+  },
+  "phone": {
+    "frames": 360,
+    "shots": [
+      {
+        "shot": 0,
+        "start": 0.0,
+        "end": 2.667,
+        "duringSpeech": false,
+        "firstObservation": "The person is absent; the microphone remains stationary.",
+        "plan-v1": {
+          "decision": "QUIET",
+          "reason": "agent_choice",
+          "seen": 2.5,
+          "steps": [
+            "stay_quiet"
+          ]
+        },
+        "plan-v2": {
+          "decision": "HOLD",
+          "reason": "agent_choice",
+          "seen": 2.5,
+          "steps": [
+            "request_review"
+          ]
+        },
+        "checked": {
+          "decision": "HOLD",
+          "reason": "agent_choice",
+          "seen": 2.5,
+          "steps": [
+            "request_review"
+          ]
+        },
+        "final": {
+          "decision": "HOLD",
+          "reason": "agent_choice",
+          "seen": 2.5,
+          "steps": [
+            "request_review"
+          ]
+        }
+      },
+      {
+        "shot": 1,
+        "start": 2.667,
+        "end": 3.458,
+        "duringSpeech": false,
+        "firstObservation": "The person leaning over extends their arm toward the table object.",
+        "plan-v1": {
+          "decision": "HOLD",
+          "reason": "agent_choice",
+          "seen": 3.375,
+          "steps": [
+            "request_review"
+          ]
+        },
+        "plan-v2": {
+          "decision": "PROPOSE",
+          "line": "The person leaning over places their hand on the table object.",
+          "reason": "verified_draft",
+          "seen": 3.375,
+          "steps": [
+            "verify_action"
+          ]
+        },
+        "checked": {
+          "decision": "HOLD",
+          "reason": "not_confirmed",
+          "seen": 3.375,
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film"
+          ]
+        },
+        "final": {
+          "decision": "HOLD",
+          "reason": "not_confirmed",
+          "seen": 3.375,
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film"
+          ]
+        }
+      },
+      {
+        "shot": 2,
+        "start": 3.458,
+        "end": 5.083,
+        "duringSpeech": true,
+        "firstObservation": "Head tilts further, eyes widen slightly.",
+        "plan-v1": {
+          "decision": "HOLD",
+          "reason": "agent_choice",
+          "seen": 4.959,
+          "steps": [
+            "check_continuity",
+            "request_review"
+          ]
+        },
+        "plan-v2": {
+          "decision": "PROPOSE",
+          "line": "Head tilts further, eyes widen slightly.",
+          "reason": "verified_draft",
+          "seen": 4.959,
+          "steps": [
+            "verify_action"
+          ]
+        },
+        "checked": {
+          "decision": "PROPOSE",
+          "line": "Head tilts further, eyes widen slightly.",
+          "reason": "reviewer_edit",
+          "seen": 4.959,
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film"
+          ]
+        },
+        "final": {
+          "decision": "HOLD",
+          "reason": "cosmetic_revision",
+          "seen": 4.959,
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film",
+            "check_continuity_rules",
+            "check_continuity_rules"
+          ]
+        }
+      },
+      {
+        "shot": 3,
+        "start": 5.083,
+        "end": 9.333,
+        "duringSpeech": true,
+        "firstObservation": "Person raises right hand to phone receiver, then lowers it.",
+        "plan-v1": {
+          "decision": "HOLD",
+          "reason": "agent_choice",
+          "seen": 9.125,
+          "steps": [
+            "request_review"
+          ]
+        },
+        "plan-v2": {
+          "decision": "PROPOSE",
+          "line": "Person raises right hand to phone receiver.",
+          "reason": "verified_draft",
+          "seen": 9.125,
+          "steps": [
+            "verify_action"
+          ]
+        },
+        "checked": {
+          "decision": "PROPOSE",
+          "line": "Person moves away from phone, arms outstretched.",
+          "reason": "reviewer_edit",
+          "seen": 9.125,
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film"
+          ]
+        },
+        "final": {
+          "decision": "PROPOSE",
+          "line": "Person moves away from phone, arms outstretched.",
+          "reason": "reviewer_edit",
+          "seen": 9.125,
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film"
+          ]
+        }
+      },
+      {
+        "shot": 4,
+        "start": 9.333,
+        "end": 13.292,
+        "duringSpeech": true,
+        "firstObservation": "The bald person raises the receiver and extends it toward the seated person.",
+        "plan-v1": {
+          "decision": "HOLD",
+          "reason": "agent_choice",
+          "seen": 13.084,
+          "steps": [
+            "request_review"
+          ]
+        },
+        "plan-v2": {
+          "decision": "PROPOSE",
+          "line": "Bald person extends receiver toward seated person.",
+          "reason": "verified_draft",
+          "seen": 13.084,
+          "steps": [
+            "verify_action"
+          ]
+        },
+        "checked": {
+          "decision": "HOLD",
+          "reason": "not_confirmed",
+          "seen": 13.084,
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film"
+          ]
+        },
+        "final": {
+          "decision": "HOLD",
+          "reason": "not_confirmed",
+          "seen": 13.084,
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film"
+          ]
+        }
+      },
+      {
+        "shot": 5,
+        "start": 13.292,
+        "end": 15.0,
+        "duringSpeech": true,
+        "firstObservation": "object's surface texture and surrounding elements change subtly, with more leaf-like structures becoming visible.",
+        "plan-v1": {
+          "decision": "HOLD",
+          "reason": "agent_choice",
+          "seen": 14.875,
+          "steps": [
+            "check_continuity",
+            "request_review"
+          ]
+        },
+        "plan-v2": {
+          "decision": "HOLD",
+          "reason": "invalid_draft",
+          "seen": 14.875,
+          "steps": [
+            "check_continuity"
+          ]
+        },
+        "checked": {
+          "decision": "PROPOSE",
+          "line": "A hand holds a metallic object with glowing red centers.",
+          "reason": "recovered",
+          "seen": 14.875,
+          "steps": [
+            "check_continuity",
+            "recover_action"
+          ]
+        },
+        "final": {
+          "decision": "PROPOSE",
+          "line": "A hand holds a metallic object with glowing red centers.",
+          "reason": "recovered",
+          "seen": 14.875,
+          "steps": [
+            "check_continuity",
+            "recover_action"
+          ]
+        }
+      }
+    ],
+    "traces": {
+      "plan-v1": {
+        "id": "f0a1157239194403b131f92b03fdfbe1",
+        "indexed": true,
+        "spans": 25,
+        "seconds": 118.91,
+        "tools": 14,
+        "models": {
+          "Qwen3-VL-4B-Instruct-Q4_K_M": 8,
+          "Qwen3.5-9B-Q4_K_M": 2
+        },
+        "tokens": {
+          "input": 2360,
+          "output": 154
+        }
+      },
+      "plan-v2": {
+        "id": "8a4b0ed2a3dd43b2b10ce004e82cf646",
+        "indexed": true,
+        "spans": 26,
+        "seconds": 67.35,
+        "tools": 12,
+        "models": {
+          "Qwen3-VL-4B-Instruct-Q4_K_M": 12
+        },
+        "tokens": {
+          "input": 2889,
+          "output": 112
+        }
+      },
+      "dry-v2-extended": {
+        "id": "99c3ac17dd3c419da659c4c6d5350ae0",
+        "indexed": true,
+        "spans": 10,
+        "seconds": 0.0,
+        "tools": 9,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        }
+      },
+      "dry-final-standard": {
+        "id": "311a002db42b470eb27b7535863a3db7",
+        "indexed": true,
+        "spans": 6,
+        "seconds": 0.0,
+        "tools": 5,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        }
+      },
+      "dry-final-adaptive": {
+        "id": "ef518700f5e04a95840011b2311c0c05",
+        "indexed": true,
+        "spans": 6,
+        "seconds": 5.02,
+        "tools": 5,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        }
+      },
+      "dry-v1-standard": {
+        "id": "da86ca21151c4d0c9fe2320c4eb45f40",
+        "indexed": true,
+        "spans": 2,
+        "seconds": 0.0,
+        "tools": 1,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        }
+      },
+      "dry-v1-adaptive": {
+        "id": "85911d21632644948a14559905c11e62",
+        "indexed": true,
+        "spans": 2,
+        "seconds": 0.0,
+        "tools": 1,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        }
+      },
+      "survey-v1": {
+        "id": "11dacb7252f24ba8ba6d64e29920b481",
+        "indexed": true,
+        "spans": 14,
+        "seconds": 0.82,
+        "tools": 7,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        }
+      },
+      "dry-final-extended": {
+        "id": "921c1bf7db484c7fa29435e34b3dad27",
+        "indexed": true,
+        "spans": 6,
+        "seconds": 0.0,
+        "tools": 5,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        }
+      },
+      "final": {
+        "id": "c53528e32d00472ca1de649e0fe0719d",
+        "indexed": true,
+        "spans": 4,
+        "seconds": 0.01,
+        "tools": 3,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        },
+        "remoteSpansAndTokensMatched": true
+      },
+      "dry-v2-standard": {
+        "id": "f777647f4b41415195361a4b26a7a45a",
+        "indexed": true,
+        "spans": 10,
+        "seconds": 0.0,
+        "tools": 9,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        }
+      },
+      "adaptive-heart": {
+        "id": "521b9205b1dd4ae6977f0d44df54b703",
+        "indexed": true,
+        "spans": 15,
+        "seconds": 9.27,
+        "tools": 14,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        }
+      },
+      "dry-v1-extended": {
+        "id": "84ef16ce83204f8e9ff21ce0ae26b2ad",
+        "indexed": true,
+        "spans": 2,
+        "seconds": 0.0,
+        "tools": 1,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        }
+      },
+      "extended-heart": {
+        "id": "6d69c5c7b43048ca96d4333db9918780",
+        "indexed": true,
+        "spans": 15,
+        "seconds": 4.4,
+        "tools": 14,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        }
+      },
+      "upload": {
+        "id": "309d0a66b73147c7b46429e465562069",
+        "indexed": true,
+        "spans": 5,
+        "seconds": 2.98,
+        "tools": 0,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        }
+      },
+      "survey": {
+        "id": "dd45f928b36b4722b233d3093b23ef9d",
+        "indexed": true,
+        "spans": 14,
+        "seconds": 309.9,
+        "tools": 7,
+        "models": {
+          "Qwen3-VL-4B-Instruct-Q4_K_M": 6
+        },
+        "tokens": {
+          "input": 2268,
+          "output": 335
+        }
+      },
+      "checked": {
+        "id": "93c267f413cb4b16bdcfcd35a028deed",
+        "indexed": true,
+        "spans": 11,
+        "seconds": 124.26,
+        "tools": 5,
+        "models": {
+          "Qwen3.5-9B-Q4_K_M": 5
+        },
+        "tokens": {
+          "input": 2119,
+          "output": 69
+        },
+        "remoteSpansAndTokensMatched": true
+      },
+      "survey-v2": {
+        "id": "88849d498ac841a69b3beb6084290d8d",
+        "indexed": true,
+        "spans": 14,
+        "seconds": 0.84,
+        "tools": 7,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        }
+      },
+      "dry-v2-adaptive": {
+        "id": "f5a2b342c98f4473aeec29c8546001e2",
+        "indexed": true,
+        "spans": 10,
+        "seconds": 0.0,
+        "tools": 9,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        }
+      },
+      "standard-heart": {
+        "id": "db4045cc489f4abfac423f74a1a49676",
+        "indexed": true,
+        "spans": 15,
+        "seconds": 0.68,
+        "tools": 14,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        }
+      }
+    },
+    "hypothetical": {
+      "dry-v2-extended": {
+        "indices": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "added": 9.083,
+        "skipped": []
+      },
+      "dry-final-standard": {
+        "indices": [],
+        "added": 0.0,
+        "skipped": [
+          {
+            "index": 3,
+            "reason": "no_gap"
+          },
+          {
+            "index": 5,
+            "reason": "no_gap"
+          }
+        ]
+      },
+      "dry-final-adaptive": {
+        "indices": [
+          3
+        ],
+        "added": 2.583,
+        "skipped": [
+          {
+            "index": 5,
+            "reason": "no_safe_break"
+          }
+        ]
+      },
+      "dry-v1-standard": {
+        "indices": [],
+        "added": 0.0,
+        "skipped": []
+      },
+      "dry-v1-adaptive": {
+        "indices": [],
+        "added": 0.0,
+        "skipped": []
+      },
+      "dry-final-extended": {
+        "indices": [
+          3
+        ],
+        "added": 2.583,
+        "skipped": [
+          {
+            "index": 5,
+            "reason": "no_safe_break"
+          }
+        ]
+      },
+      "dry-v2-standard": {
+        "indices": [],
+        "added": 0.0,
+        "skipped": [
+          {
+            "index": 1,
+            "reason": "no_gap"
+          },
+          {
+            "index": 2,
+            "reason": "no_gap"
+          },
+          {
+            "index": 3,
+            "reason": "no_gap"
+          },
+          {
+            "index": 4,
+            "reason": "no_gap"
+          }
+        ]
+      },
+      "dry-v1-extended": {
+        "indices": [],
+        "added": 0.0,
+        "skipped": []
+      },
+      "dry-v2-adaptive": {
+        "indices": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "added": 9.083,
+        "skipped": []
+      }
+    },
+    "edited": {
+      "phone-adaptive-heart": {
+        "lines": 6,
+        "held": 3,
+        "added": 5.667,
+        "overlaps": 0,
+        "windows": 7,
+        "minCorrelation": 0.99902
+      },
+      "phone-extended-heart": {
+        "lines": 6,
+        "held": 3,
+        "added": 5.667,
+        "overlaps": 0,
+        "windows": 7,
+        "minCorrelation": 0.99902
+      },
+      "phone-standard-heart": {
+        "lines": 3,
+        "held": 0,
+        "added": 0.0,
+        "overlaps": 0,
+        "windows": 7,
+        "minCorrelation": 0.99976
+      }
+    }
+  }
+}

@@ -1,0 +1,50 @@
+// Source positions (including disclosure times) never move. Only the listening
+// clock grows. Use whole 24 fps frames, exactly 2,000 samples of 48 kHz audio.
+export const modes=['adaptive','standard','extended']
+const fps=24
+const ticks=t=>Math.ceil(t*fps-1e-8)
+export function schedule({frames,speech},events,mode='adaptive'){
+ if(!modes.includes(mode)||!Number.isInteger(frames)||frames<1||!Array.isArray(speech)||
+  speech.some(([a,b])=>!Number.isFinite(a)||!Number.isFinite(b)||a<0||b<a))throw Error('Invalid timeline')
+ const cues=[],skipped=[]
+ let cursor=0,extra=0
+ const list=events.filter(e=>e.approved===true).sort((a,b)=>a.seen-b.seen)
+ for(const [i,e] of list.entries()){
+  const {index,seen,seconds,priority,line}=e
+  if(!Number.isFinite(seen)||seen<0||seen>=frames/fps||!Number.isFinite(seconds)||seconds<=0||
+   !['main','detail'].includes(priority)||!line)throw Error('Invalid event')
+  const length=ticks(seconds),first=Math.max(cursor,ticks(seen))
+  const next=list.slice(i+1).find(c=>c.priority==='main'||priority==='detail')
+  const deadline=next?Math.min(frames,ticks(next.seen)):frames
+  const latest=Math.min(frames-1,ticks(seen)+2*fps)
+  const clear=(a,b,pad)=>!speech.some(([s,t])=>s-pad<b/fps&&t+pad>a/fps)
+  let at=first,pause=0
+  while(at<=latest&&at+length<=deadline&&!clear(at,at+length,.2))at++
+  if(at>latest||at+length>deadline){
+   if(mode==='standard'||(mode==='adaptive'&&priority!=='main')){
+    skipped.push({index,reason:'no_gap'})
+    continue
+   }
+   // Hold only long enough to make up the shortfall. The last part of a
+   // sentence can run over the remaining natural gap. Avoid tiny stutters.
+   at=Math.max(first,Math.floor(seen*fps)+1)
+   while(at<=latest&&!clear(at,at,.2))at++
+   if(at>latest){
+    at=Math.max(first,Math.floor(seen*fps)+1)
+    while(at<=latest&&!clear(at,at,.12))at++
+   }
+   if(at>latest||priority==='detail'&&at>deadline){
+    skipped.push({index,reason:'no_safe_break'})
+    continue
+   }
+   let available=0
+   while(available<length&&at+available<deadline&&clear(at,at+available+1,.2))available++
+   pause=Math.max(8,length+6-available)
+  }
+  const start=(at+extra+(pause?3:0))/fps
+  cues.push({index,priority,line,seconds,seen,at,pause,start,end:start+seconds})
+  cursor=at+(pause?Math.max(0,length+5-pause):length+2)
+  extra+=pause
+ }
+ return {mode,frames,extra,duration:(frames+extra)/fps,cues,skipped}
+}

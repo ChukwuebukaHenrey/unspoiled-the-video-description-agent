@@ -18,20 +18,29 @@
    <button id="audio" type="button" role="switch" aria-label="Audio description" aria-checked="true">
     <span class="switch" aria-hidden="true"></span>Audio description <b>on</b>
    </button>
+   <label class="narrator">Mode
+    <select id="mode" aria-label="Description mode" aria-describedby="help">
+     <option value="adaptive">Adaptive</option>
+     <option value="standard">Standard</option>
+     <option value="extended">Extended</option>
+    </select>
+   </label>
    <label class="narrator">Voice
     <select id="voice"><option value="heart">Heart</option><option value="michael">Michael</option></select>
    </label>
    <button id="back" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 1 8"/></svg>Back 5s</button>
   </div>
  </section>
- <p id="notice" role="status">Play the scene and change the voice or switch off audio description at any time.</p>
+ <p id="help"></p>
+ <p id="notice" role="status">You can change modes and voices while the film plays.</p>
  <div class="downloads">
   <a data-type="m4a" href="/sample/narrated.m4a" download="Unspoiled-Sintel.m4a">Audio only</a>
   <a data-type="mp4" href="/sample/described.mp4" download="Unspoiled-Sintel.mp4">Described video</a>
   <a data-type="vtt" href="/sample/descriptions.vtt" download="Unspoiled-Sintel.vtt">Description text (VTT)</a>
   <a id="case-study" href="/visual-review">Review the scene checks</a>
+  <a id="try-story" href="/story">Describe your own clip</a>
  </div>
- <footer>Excerpt from <a href="https://archive.org/details/Sintel">Sintel</a> © 2010 Blender Foundation, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Unspoiled trimmed and resized the film, edited the descriptions and mixed a Kokoro voice into four pauses. The sample is awaiting listener feedback.</footer>
+ <footer>Excerpt from <a href="https://archive.org/details/Sintel">Sintel</a> © 2010 Blender Foundation, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. This listening sample uses edited descriptions and Kokoro voices. We trimmed and resized the film. Extra pauses can extend the original 40 seconds. Listener testing is still needed.</footer>
 </main>
 <script type="module" src="/listen.js"></script>
 </body>

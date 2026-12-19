@@ -1,3 +1,4 @@
+import {handleStory,storyFile} from './story-http.mjs'
 import http from 'node:http'
 import fs from 'node:fs'
 import {cues} from './policy.mjs'
@@ -18,6 +19,11 @@ http.createServer(async(req,res)=>{
  res.setHeader('X-Content-Type-Options','nosniff')
  const path=req.url
  res.setHeader('Cache-Control','no-store')
+ if(path.startsWith('/stor'))res.setHeader('Referrer-Policy','no-referrer')
+ if(path.startsWith('/stories')&&(req.method!=='GET'||!path.includes('.'))){
+  try{return await handleStory(req,res,send)}
+  catch{return send(res,503,{error:'Unable to process this clip.'})}
+ }
  if(path==='/upload'&&req.method==='POST'&&req.headers['content-type']==='video/mp4'){
   if(importing)return send(res,429,{error:'Another video is processing. Try again shortly.'})
   if(Number(req.headers['content-length'])>maxBytes)return send(res,413,{error:'Choose a file under 40 MiB.'})
@@ -38,7 +44,9 @@ http.createServer(async(req,res)=>{
  }
  if(req.method==='GET'){
   if(path==='/cues')return send(res,200,manifest(cues))
-  let file
+  let file=storyFile(path)
+  if(path==='/story')file='public/story.html'
+  if(['/story.js','/story.css'].includes(path))file='public'+path
   if(path==='/comparison')file='public/comparison.html'
   if(path==='/hybrid')file='public/hybrid.html'
   if(path==='/hybrid.css')file='public/hybrid.css'
@@ -49,7 +57,7 @@ http.createServer(async(req,res)=>{
   if(still)file='evaluation/evidence/holdout/'+still[1]
   const frame=/^\/evidence\/(?:(?:([a-f0-9]{32})\/(C\d{1,2}(?:-track)?))|V(\d{1,2}))-([012])\.jpg$/.exec(path)
   if(frame)file=(frame[1]?'.local/'+frame[1]+'/'+frame[2]:'data/frames/'+frame[3])+'-'+frame[4]+'.jpg'
-  if(match&&match[2])file='.local/'+match[1]+'/'+match[2].replace('.jpg','-1.jpg')
+  if(match&&match[2]&&project(match[1]))file='.local/'+match[1]+'/'+match[2].replace('.jpg','-1.jpg')
   if(path==='/')file='public/home.html'
   if(path==='/studio')file='public/index.html'
   if(path==='/listen')file='public/listen.html'
@@ -59,6 +67,7 @@ http.createServer(async(req,res)=>{
    res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; frame-ancestors 'none'; base-uri 'none'")
   }
   if(['/listen.css','/listen.js'].includes(path))file='public'+path
+  if(/^\/sample\/modes\/(?:index\.json|(?:adaptive|standard|extended)-(?:heart|michael)\.(?:mp4|m4a|vtt))$/.test(path))file='data'+path
   if(/^\/sample\/(?:original\.mp4|(?:described\.mp4|descriptions\.vtt|narrated\.m4a)|michael\.(?:mp4|m4a|vtt))$/.test(path))file='data'+path
   if(['/app.js','/export.js','/style.css','/home.css','/home.js','/skydive.svg','/legacy.js'].includes(path)||
      /^\/home\/[a-zA-Z0-9_-]+\.(?:woff2|svg|png|jpg|webp|mp4|avif)$/.test(path))file='public'+path

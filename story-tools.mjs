@@ -24,7 +24,7 @@ export const save=(file,data)=>{
 export const tool=(name,fn,fields={})=>S.startSpan({op:'gen_ai.execute_tool',name:'execute_tool '+name,
  attributes:{'gen_ai.tool.name':name,...fields}},fn)
 export const trace=(name,fn)=>S.startNewTrace(()=>S.startSpan({op:'gen_ai.invoke_agent',name:'invoke_agent '+name,
- attributes:{'gen_ai.agent.name':name,'gen_ai.operation.name':'invoke_agent','story.version':1}},fn))
+ attributes:{'gen_ai.agent.name':name,'gen_ai.operation.name':'invoke_agent','story.version':2}},fn))
 export const python=async(...args)=>(await exec('python',['-B',...args],
  {env:{PATH:process.env.PATH,PYTHONPATH:'.deps',OPENBLAS_NUM_THREADS:'1'},timeout:60000})).stdout
 const models={primary:[model,18821],review:['Qwen3.5-9B-Q4_K_M',18742]}
