@@ -10,8 +10,9 @@ stages = 'input observed detail contacts drafts recheck review final mix'.split(
 dest = Path('evaluation/continuity')
 quick = '--partial' in sys.argv
 first = '--first' in sys.argv
+linked = '--linked' in sys.argv
 if not first:
-    folder = folder/'followup'
+    folder = folder/('linked' if linked else 'followup')
 
 
 def read(path):
@@ -110,4 +111,4 @@ for k, label in [('a', 'bowl'), ('b', 'telephone')]:
     result[label] = dict(sourceSeconds=frames/24, decisions=decisions, objects=trials['recheck']['records'],
                          correctionsByHuman=0, rendered=mix, audioCheck=audio, hashes=proven, traces=refs)
 if not quick:
-    (dest/('first.json' if first else 'results.json')).write_text(json.dumps(result, indent=2, ensure_ascii=False)+'\n')
+    (dest/('first.json' if first else 'linked.json' if linked else 'results.json')).write_text(json.dumps(result, indent=2, ensure_ascii=False)+'\n')

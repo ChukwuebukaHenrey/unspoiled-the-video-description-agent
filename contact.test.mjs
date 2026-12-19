@@ -163,3 +163,52 @@ test('Only the handled object can link across cuts. Withhold contradictory offer
  assert.equal(link({...prior,contact:now.contact},now)[1].reason,'repeated_transfer')
  assert.equal(link({...prior,end:.1},now)[1].contact.previousIndex,undefined)
 })
+
+import {linkTransfer,linkRequest,needsLink,parseLink,verifyLink} from './story-link.mjs'
+const setup={...event,index:0,begin:0,end:1,seen:.6,line:'Someone uses a pen.',contact:{state:'USE',other:'pen'}}
+const exchange={...event,seen:2.5,line:'She takes the card from him.',contact:{state:'TRANSFER',item:'card'}}
+const proof={...view(make('USE','paper','','pen'),make('USE','card','','pen')),kind:'inventory',index:0}
+proof.attempts=[proof.views]
+const report='EARLY: card\nTOOL: pen\nLATE: card\nLINK: SAME\nLINE: A man offers the card and she takes it.'
+test('Only confirmed transfers may request cross-cut evidence for an unresolved earlier target',()=>{
+ assert(needsLink(setup,exchange,proof))
+ for(const state of ['EXTEND','LIFT','SHARE','USE'])assert(!needsLink(setup,{...exchange,contact:{state,item:'card'}},proof))
+ assert(!needsLink(setup,{...exchange,begin:1.5},proof))
+ assert(!needsLink(setup,{...exchange,decision:'HOLD'},proof))
+ assert(!needsLink(setup,{...exchange,contact:{state:'TRANSFER',item:'letter'}},proof))
+ assert(!needsLink(setup,{...exchange,contact:{state:'TRANSFER',item:'pen'}},proof))
+ assert(!needsLink({...setup,decision:'QUIET'},exchange,proof))
+ assert(!linkRequest([],[]).prompt.includes('card'))
+})
+test('Matching identifiers need two independent witnesses, with no revision to earlier words or times',async()=>{
+ const calls=[],a=structuredClone(setup)
+ const context={event:exchange,previous:a,record:proof,shot:sample,prior:{frames:[1,7,14,18,21]},
+  images:(frames,view)=>[{frames,view}],source,stop:()=>false,invoke,
+  ask:async(request,role)=>{calls.push({request,role});return report}}
+ const output=await linkTransfer(context)
+ assert.deepEqual(a,setup)
+ assert.equal(output.contact.previousIndex,0)
+ assert.equal(output.line,parseLink(report).line)
+ assert.equal(output.seen,exchange.seen)
+ assert.deepEqual(calls.map(c=>c.role),['primary','review'])
+ for(const {request} of calls){
+  assert.deepEqual(request.images[1].frames,[1,14])
+  assert.deepEqual(request.images[3].frames,[27,59])
+  assert(!/card|pen\b/.test(JSON.stringify(request)))
+ }
+ const unavailable=await linkTransfer({...context,ask:async()=>{throw Error('Unavailable')}})
+ assert.equal(unavailable.line,exchange.line)
+ assert.equal(unavailable.contact.previousIndex,undefined)
+})
+test('No inferred contents, early identity, tool swap or invented receipt from a conflicted reading',()=>{
+ const verified=parseLink(report)
+ for(const other of [undefined,{...verified,link:'UNCLEAR'},{...verified,early:'paper'},{...verified,tool:'cup'},{...verified,late:'pen'}]){
+  assert.equal(verifyLink(setup,exchange,[verified,other],source),exchange)
+ }
+ for(const line of ['Alex passes her a card and she takes it.','She gives him the pen and he takes it.',
+  'He gives her a card with money and she takes it.', 'HOLD']){
+  const answer={...verified,line}
+  assert.equal(verifyLink(setup,exchange,[answer,answer],source).line,exchange.line)
+ }
+ assert(!parseLink(report+'\nLATE: card'))
+})

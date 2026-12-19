@@ -6,6 +6,8 @@ import assert from 'node:assert/strict'
 import {time} from '../../public/export.js'
 const folder='data/sample/agent/'
 const output=process.argv[2]
+const version=process.argv.includes('--linked')?'linked':'followup'
+const tag=version==='linked'?'-linked':'-agent'
 const read=p=>fs.readFileSync(p,'utf8')
 const sha=p=>createHash('sha256').update(fs.readFileSync(p)).digest('hex')
 const safe=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -15,7 +17,7 @@ const clips=[
 ]
 fs.mkdirSync(folder,{recursive:true})
 const cards=clips.map(([letter,key,title,film,digest],i)=>{
- const dir='.local/continuity/followup/'+letter+'/'
+ const dir='.local/continuity/'+version+'/'+letter+'/'
  const {source,hashes}=JSON.parse(read(dir+'provenance.json'))
  const plan=JSON.parse(read(dir+'mix.json'))
  const {cues,extra,duration}=plan
@@ -29,7 +31,7 @@ const cards=clips.map(([letter,key,title,film,digest],i)=>{
   const path=dir+'agent'+suffix
   assert.equal(sha(path),hashes[suffix])
   fs.copyFileSync(path,folder+key+suffix)
-  if(output)fs.copyFileSync(path,output+'/Unspoiled-'+key+'-agent'+suffix)
+  if(output)fs.copyFileSync(path,output+'/Unspoiled-'+key+tag+suffix)
  }
  const base='/sample/agent/'+key
  const transcript=cues.map(c=>`<li><button type="button" data-time="${c.start}"><span>${time(Math.floor(c.start)).slice(3,8)}</span>${safe(c.line)}</button></li>`).join('\n')
@@ -78,5 +80,5 @@ if(output){
   .replace(/<p><a href="\/listen".*?<\/p>/,'')
   .replace(/\/sample\/agent\/([a-z-]+\.(m4a|mp4|vtt))/g,(_,name,ext)=>embed(folder+name,{m4a:'audio/mp4',mp4:'video/mp4',vtt:'text/vtt'}[ext]))
   .replace('<script src="/agent-listen.js"></script>',()=>'<script>\n'+read('public/agent-listen.js')+'</script>')
- fs.writeFileSync(output+'/Unspoiled-agent-listener.html',offline)
+ fs.writeFileSync(output+'/Unspoiled'+tag+'-listener.html',offline)
 }
