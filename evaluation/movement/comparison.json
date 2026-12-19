@@ -1,0 +1,270 @@
+{
+  "telemetry": {
+    "traces": 27,
+    "spans": 337,
+    "tools": 173,
+    "cacheHits": 37,
+    "models": {
+      "Qwen3-VL-4B-Instruct-Q4_K_M": 74,
+      "Qwen3.5-9B-Q4_K_M": 14
+    },
+    "tokens": {
+      "input": 25699,
+      "output": 2177
+    }
+  },
+  "clips": {
+    "bowl": {
+      "before": [
+        {
+          "shot": 2,
+          "phase": "main",
+          "text": "A hand releases a staff onto the ground.",
+          "evidence": 9.667,
+          "reason": "reviewer_edit",
+          "source": 9.708,
+          "player": 9.833,
+          "afterCut": false
+        },
+        {
+          "shot": 3,
+          "phase": "main",
+          "text": "A muscular figure crouches.",
+          "evidence": 9.917,
+          "reason": "opening_posture",
+          "source": 9.958,
+          "player": 12.292,
+          "afterCut": false
+        },
+        {
+          "shot": 5,
+          "phase": "main",
+          "text": "The man pours from the ladle into the bowl.",
+          "evidence": 14.792,
+          "reason": "observed_work",
+          "source": 14.833,
+          "player": 17.5,
+          "afterCut": false
+        },
+        {
+          "shot": 6,
+          "phase": "main",
+          "text": "The man gives the bowl to the woman.",
+          "evidence": 18.75,
+          "reason": "observed_participants",
+          "source": 18.792,
+          "player": 23.333,
+          "afterCut": false
+        },
+        {
+          "shot": 7,
+          "phase": "main",
+          "text": "The standing person sits down.",
+          "evidence": 24.792,
+          "reason": "posture_only",
+          "source": 25.708,
+          "player": 32.292,
+          "afterCut": true
+        }
+      ],
+      "after": [
+        {
+          "shot": 2,
+          "phase": "main",
+          "text": "A hand releases a staff onto the ground.",
+          "evidence": 9.667,
+          "reason": "reviewer_edit",
+          "source": 9.708,
+          "player": 9.833,
+          "afterCut": false
+        },
+        {
+          "shot": 3,
+          "phase": "main",
+          "text": "A muscular figure crouches.",
+          "evidence": 9.917,
+          "reason": "opening_posture",
+          "source": 9.958,
+          "player": 12.292,
+          "afterCut": false
+        },
+        {
+          "shot": 5,
+          "phase": "main",
+          "text": "The man pours from the ladle into the bowl.",
+          "evidence": 14.792,
+          "reason": "observed_work",
+          "source": 14.833,
+          "player": 17.5,
+          "afterCut": false
+        },
+        {
+          "shot": 6,
+          "phase": "lead",
+          "text": "The man brings the bowl closer.",
+          "evidence": 17.917,
+          "reason": "observed_approach",
+          "source": 17.958,
+          "player": 22.5,
+          "afterCut": false
+        },
+        {
+          "shot": 6,
+          "phase": "main",
+          "text": "The man gives the bowl to the woman.",
+          "evidence": 18.75,
+          "reason": "observed_participants",
+          "source": 18.792,
+          "player": 24.417,
+          "afterCut": false
+        },
+        {
+          "shot": 7,
+          "phase": "main",
+          "text": "The man sits.",
+          "evidence": 22.875,
+          "reason": "observed_posture",
+          "source": 22.917,
+          "player": 30.583,
+          "afterCut": false
+        }
+      ],
+      "shots": 12,
+      "observedFrames": 60,
+      "extraSamples": 3,
+      "sourceSeconds": 40.0,
+      "playerSeconds": 48.542,
+      "addedSeconds": 8.542,
+      "skipped": [
+        {
+          "index": 10,
+          "reason": "no_gap"
+        }
+      ],
+      "audio": {
+        "spoken": 6,
+        "holds": 6,
+        "detectedSpeech": 20,
+        "detectedOverlaps": 0,
+        "sourceCorrMin": 0.9983,
+        "voiceCorrMin": 0.99492
+      }
+    },
+    "telephone": {
+      "before": [
+        {
+          "shot": 3,
+          "phase": "main",
+          "text": "Person moves away from phone, arms outstretched.",
+          "evidence": 9.125,
+          "reason": "reviewer_edit",
+          "source": 9.167,
+          "player": 9.292,
+          "afterCut": false
+        },
+        {
+          "shot": 4,
+          "phase": "main",
+          "text": "A hand reaches out and holds the telephone receiver forward.",
+          "evidence": 13.084,
+          "reason": "observed_contact",
+          "source": 13.125,
+          "player": 15.833,
+          "afterCut": false
+        }
+      ],
+      "after": [
+        {
+          "shot": 3,
+          "phase": "main",
+          "text": "Person moves away from phone, arms outstretched.",
+          "evidence": 9.125,
+          "reason": "reviewer_edit",
+          "source": 9.167,
+          "player": 9.292,
+          "afterCut": false
+        },
+        {
+          "shot": 4,
+          "phase": "main",
+          "text": "The person lifts and holds out the telephone receiver.",
+          "evidence": 13.084,
+          "reason": "observed_lift",
+          "source": 13.125,
+          "player": 15.833,
+          "afterCut": false
+        }
+      ],
+      "shots": 6,
+      "observedFrames": 30,
+      "extraSamples": 2,
+      "sourceSeconds": 15.0,
+      "playerSeconds": 20.583,
+      "addedSeconds": 5.583,
+      "skipped": [
+        {
+          "index": 5,
+          "reason": "no_safe_break"
+        }
+      ],
+      "audio": {
+        "spoken": 2,
+        "holds": 2,
+        "detectedSpeech": 7,
+        "detectedOverlaps": 0,
+        "sourceCorrMin": 0.9997,
+        "voiceCorrMin": 0.99574
+      }
+    },
+    "meadow": {
+      "before": null,
+      "after": [
+        {
+          "shot": 0,
+          "phase": "main",
+          "text": "Rabbit sniffs flowers, eyes wide.",
+          "evidence": 0.5,
+          "reason": "reviewer_edit",
+          "source": 0.5,
+          "player": 0.5,
+          "afterCut": false
+        },
+        {
+          "shot": 1,
+          "phase": "main",
+          "text": "Rabbit lies on grass as pink butterfly lands on its head.",
+          "evidence": 4.75,
+          "reason": "reviewer_edit",
+          "source": 4.75,
+          "player": 4.75,
+          "afterCut": false
+        },
+        {
+          "shot": 5,
+          "phase": "main",
+          "text": "Rabbit brings red object to mouth, then lowers it.",
+          "evidence": 20.792,
+          "reason": "reviewer_edit",
+          "source": 20.833,
+          "player": 20.958,
+          "afterCut": false
+        }
+      ],
+      "shots": 6,
+      "observedFrames": 30,
+      "extraSamples": 0,
+      "sourceSeconds": 21.0,
+      "playerSeconds": 23.958,
+      "addedSeconds": 2.958,
+      "skipped": [],
+      "audio": {
+        "spoken": 3,
+        "holds": 1,
+        "detectedSpeech": 1,
+        "detectedOverlaps": 0,
+        "sourceCorrMin": 0.99999,
+        "voiceCorrMin": 0.92253
+      }
+    }
+  }
+}

@@ -2,12 +2,7 @@
 
 The agent now tells the listener who is pouring, where the liquid goes and who receives the bowl. It leaves the contents unnamed. In the second clip it describes someone holding out a receiver without claiming anyone accepted it.
 
-Open **/agent-listen** and choose **Play from the action**. The files below are the full Adaptive exports with Kokoro Heart. No one selected, corrected, approved or retimed individual lines. The voice tracks retain the pauses.
-
-| Excerpt | With soundtrack | Voice only | Video | Transcript |
-|---|---|---|---|---|
-| *Sintel*, 47.13 s | [Mix](../../data/sample/agent/bowl.m4a) | [Narration](../../data/sample/agent/bowl-voice.m4a) | [MP4](../../data/sample/agent/bowl.mp4) | [VTT](../../data/sample/agent/bowl.vtt) |
-| *Elephants Dream*, 19.67 s | [Mix](../../data/sample/agent/telephone.m4a) | [Narration](../../data/sample/agent/telephone-voice.m4a) | [MP4](../../data/sample/agent/telephone.mp4) | [VTT](../../data/sample/agent/telephone.vtt) |
+This report describes the unedited Adaptive exports with Kokoro Heart at revision `d994b81`. The original media is archived under `data/sample/agent/` in that revision. See [the movement study](../movement/REPORT.md) for the current **/agent-listen** recordings.
 
 ## What changed
 

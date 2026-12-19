@@ -1,0 +1,32 @@
+{
+  "telephone": {
+    "rejected": [
+      {
+        "role": "review",
+        "text": "The person lifts and holds out the telephone receiver and it.",
+        "valid": false
+      },
+      {
+        "role": "primary",
+        "text": "The person lifts and holds out the telephone receiver.",
+        "valid": false
+      }
+    ],
+    "trace": {
+      "trace": "bd002deb196c45e3a3d0f57748335215",
+      "remoteMatched": true,
+      "spans": 4,
+      "seconds": 18.8,
+      "models": {
+        "Qwen3.5-9B-Q4_K_M": 1,
+        "Qwen3-VL-4B-Instruct-Q4_K_M": 1
+      },
+      "tokens": {
+        "input": 307,
+        "output": 24
+      },
+      "cacheHits": 0,
+      "tools": 1
+    }
+  }
+}

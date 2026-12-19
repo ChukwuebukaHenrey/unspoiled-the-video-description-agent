@@ -1,6 +1,9 @@
 const tracks=[...document.querySelectorAll('audio')]
+const pauseOthers=player=>{
+ for(const other of tracks)if(player!==other&&!other.paused)other.pause()
+}
 for(const player of tracks)player.addEventListener('play',()=>{
- for(const other of tracks)if(player!==other)other.pause()
+ if(!player.paused)pauseOthers(player)
 })
 for(const section of document.querySelectorAll('section')){
  const streams=[...section.querySelectorAll('audio')]
@@ -12,7 +15,10 @@ for(const section of document.querySelectorAll('section')){
  const listen=async(player,at,play=true)=>{
   status.textContent=''
   player.currentTime=Math.max(0,at)
-  if(play)try{await player.play()}catch{
+  if(!play)return
+  pauseOthers(player)
+  try{await player.play()}catch(error){
+   if(error.name==='AbortError'&&player.paused)return
    status.textContent='Press play or download the audio below.'
   }
  }

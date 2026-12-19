@@ -6,7 +6,8 @@ const port=Number(process.env.PORT||4317)
 const host='http://127.0.0.1:'+port
 const urls=[host+'/agent-listen']
 const keys=process.argv.includes('--movement')?['bowl','telephone','meadow']:['bowl','telephone']
-if(process.argv[2])urls.push(process.argv[2])
+const offline=process.argv.slice(2).find(arg=>!arg.startsWith('--'))
+if(offline)urls.push(offline)
 ;(async()=>{
  const browser=await chromium.launch({executablePath:'/usr/bin/chromium'})
  try{
@@ -43,7 +44,10 @@ if(process.argv[2])urls.push(process.argv[2])
     const first=Number(await jump.getAttribute('data-first'))
     await jump.focus()
     await p.keyboard.press('Enter')
-    await p.waitForFunction(()=>[...document.querySelectorAll('audio')].some(a=>!a.paused&&a.currentTime>0))
+    await p.waitForFunction(i=>{
+     const track=document.querySelectorAll('section')[i].querySelector('audio')
+     return !track.paused&&track.currentTime>0
+    },i)
     await near(mixed,first)
     assert.equal(await p.evaluate(()=>[...document.querySelectorAll('audio')].filter(a=>!a.paused).length),1)
     const at=await mixed.evaluate(a=>a.currentTime)
@@ -55,7 +59,9 @@ if(process.argv[2])urls.push(process.argv[2])
     await near(voice,at)
     await p.waitForFunction(()=>[...document.querySelectorAll('audio')].some(a=>!a.hidden&&!a.paused&&a.getAttribute('aria-label').includes('alone')))
     const action=s.locator('[data-action-at]')
+    if(keys.length===3)assert.equal(await action.count(),1)
     if(await action.count()){
+     assert((await action.getAttribute('aria-label')).startsWith('Play from the action'))
      const at=Number(await action.getAttribute('data-action-at'))
      assert(at>first)
      await action.focus()
@@ -85,6 +91,19 @@ if(process.argv[2])urls.push(process.argv[2])
      }
     }
    }
+   // Starting the next sample without waiting for the previous play event
+   // must hand off immediately, including when the user jumps back.
+   const count=await p.evaluate(()=>{
+    const starts=document.querySelectorAll('[data-first]')
+    const counts=[]
+    for(const button of [...starts,starts[0]]){
+     button.click()
+     counts.push([...document.querySelectorAll('audio')].filter(a=>!a.paused).length)
+    }
+    return counts
+   })
+   assert.deepEqual(count,Array(keys.length+1).fill(1))
+   await p.waitForFunction(()=>!document.querySelector('audio').paused)
    if(!local){
     for(const path of ['input.json','bowl.json','bowl-voice.mp4','../agent/review.json']){
      assert.equal((await p.request.get(host+'/sample/agent/'+path)).status(),404)

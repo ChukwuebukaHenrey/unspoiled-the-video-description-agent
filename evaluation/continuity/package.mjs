@@ -24,9 +24,12 @@ const cards=clips.map(([letter,key,title,film,digest],i)=>{
  const plan=JSON.parse(read(dir+'mix.json'))
  const {cues,extra,duration}=plan
  const {events}=JSON.parse(read(dir+'final.json'))
- const keyAction=cues.find(c=>c.phase==='lead')||cues.find(c=>events[c.index]?.contact)
+ // When the object tracker abstained, offer a jump past a long quiet
+ // interval. The generated plan is the only source of jump times.
+ const keyAction=cues.find(c=>c.phase==='lead')||cues.find(c=>events[c.index]?.contact)||
+  cues.find((c,i)=>i>0&&c.start-cues[i-1].end>=4)
  const jump=keyAction&&keyAction!==cues[0]
-  ?'<button type="button" class="jump" data-action-at="'+keyAction.start+'" aria-label="Play from the object action, '+title+'"><span>Play from the action</span><span aria-hidden="true">'+time(Math.floor(keyAction.start)).slice(3,8)+'</span></button>':''
+  ?'<button type="button" class="jump" data-action-at="'+keyAction.start+'" aria-label="Play from the action, '+title+'"><span>Play from the action</span><span aria-hidden="true">'+time(Math.floor(keyAction.start)).slice(3,8)+'</span></button>':''
 
  assert.equal(source,digest)
  assert.equal(plan.origin,'agent_audition')
