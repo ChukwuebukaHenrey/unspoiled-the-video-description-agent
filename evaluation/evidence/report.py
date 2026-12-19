@@ -125,6 +125,7 @@ def write(bundle,out):
                              for k,v in d.items()})
     app=root/'public'
     html=(app/'comparison.html').read_text()
+    html=html.replace('<a href="/hybrid" id="hybrid">View the combined GPU review ↗</a>','')
     html=html.replace('<link rel="stylesheet" href="/comparison.css">','<style>'+(app/'comparison.css').read_text()+'</style>')
     frames={}
     for r in bundle['rows']:

@@ -108,34 +108,45 @@ export function reportFailure(operation,error){
 
 
 // Calls and observations stay local. Only enums, timing and usage go to the SDK.
-const largerReviewer=process.env.UNSPOILED_AGENT_MODEL==='9B'
+const reviewerMode=process.env.UNSPOILED_AGENT_MODEL||'hybrid'
+const largerReviewer=reviewerMode==='9B'
+const secondaryName='Qwen3.5-9B-Q4_K_M'
 export async function agentReview(cue,line,seconds,{
  port=largerReviewer?18742:18821,
- modelName=largerReviewer?'Qwen3.5-9B-Q4_K_M':model,
- source='editor',onCall=()=>{},controller=decide,images=()=>frames(cue)
+ modelName=largerReviewer?secondaryName:model,
+ source='editor',onCall=()=>{},controller=decide,images=()=>frames(cue),
+ hybrid=controller===decide&&reviewerMode==='hybrid',secondaryPort=18742,inference=complete
 }={}){
  return S.startNewTrace(()=>S.startSpan({name:'invoke_agent Narration reviewer',op:'gen_ai.invoke_agent',
   attributes:{'gen_ai.agent.name':'Narration reviewer','gen_ai.operation.name':'invoke_agent','cue.id':cue.id,
    'cue.source':source,'gen_ai.request.model':modelName}},async root=>{
-   const chat=req=>S.startSpan({op:'gen_ai.chat',name:'chat '+modelName,
-    attributes:{'gen_ai.operation.name':'chat','gen_ai.provider.name':'llama.cpp','gen_ai.request.model':modelName,'review.stage':req.stage}},async span=>{
+   const client=(name,endpoint,role)=>req=>S.startSpan({op:'gen_ai.chat',name:'chat '+name,
+    attributes:{'gen_ai.operation.name':'chat','gen_ai.provider.name':'llama.cpp','gen_ai.request.model':name,
+     'review.role':role,'review.stage':req.stage}},async span=>{
      const started=performance.now()
+     const meta={stage:req.stage,role,modelName:name}
      let reply
      try{
-      reply=await complete(req,modelName,port)
+      reply=await inference(req,name,endpoint)
      }catch(err){
       if(err.name==='TimeoutError'){
        span.setAttribute('review.timeout',true)
-       onCall({stage:req.stage,ms:Math.round(performance.now()-started),usage:null,output:null,timeout:true})
+       onCall({...meta,ms:Math.round(performance.now()-started),usage:null,output:null,timeout:true})
+      }else if(role==='secondary'){
+       span.setAttribute('review.unavailable',true)
+       onCall({...meta,ms:Math.round(performance.now()-started),usage:null,output:null,unavailable:true})
+       throw Error('Reviewer unavailable')
       }
       throw err
      }
      const {value,usage,ms}=reply
      span.setAttributes({'gen_ai.usage.input_tokens':usage.prompt_tokens,'gen_ai.usage.output_tokens':usage.completion_tokens})
-     onCall({stage:req.stage,ms,usage,output:value})
+     onCall({...meta,ms,usage,output:value})
      if(!value)throw Error('Incomplete agent response')
      return value
    })
+   const chat=client(modelName,port,'primary')
+   const secondOpinion=hybrid?client(secondaryName,secondaryPort,'secondary'):undefined
    const invoked=[]
    const runTool=(name,fn)=>{
     if(name!=='safety_check')invoked.push(name)
@@ -143,17 +154,21 @@ export async function agentReview(cue,line,seconds,{
    }
    let result
    try{
-    result=await controller({cue,line,seconds,chat,images,runTool})
+    result=await controller({cue,line,seconds,chat,secondOpinion,images,runTool})
    }catch(err){
-    if(err.name!=='TimeoutError'&&err.message!=='Incomplete agent response')throw err
+    const offline=err.message==='Reviewer unavailable'
+    if(err.name!=='TimeoutError'&&err.message!=='Incomplete agent response'&&!offline)throw err
     if(err.name==='TimeoutError')root.setAttribute('review.timeout',true)
     root.setAttribute('review.incomplete',true)
-    result={steps:invoked,inspections:[],proposed:'HOLD',reason:'incomplete',overridden:false,
+    result={steps:invoked,inspections:[],proposed:'HOLD',reason:offline?'unavailable':'incomplete',overridden:false,
      action:await tool('safety_check',()=> 'HOLD')}
    }
    root.setAttributes({'review.steps':result.steps.join(','),'review.proposed':result.proposed,
     'review.action':result.action,'review.overridden':result.overridden,
-    'review.protocol':controller===decide?'evidence':'original','review.reason':result.reason??'original',
+    'review.protocol':hybrid?'hybrid':controller===decide?'evidence':'original','review.reason':result.reason??'original',
+    'review.escalated':invoked.includes('second_opinion'),
+    'review.events':result.inspections?.map(i=>i.event).filter(Boolean).join(',')||'none',
+    'review.qualifiers':result.inspections?.at(-1)?.qualifiers||'none',
     'review.verdicts':result.inspections?.map(i=>i.verdict).join(',')||'none'})
    return {...result,trace:root.spanContext().traceId}
  }))

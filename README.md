@@ -99,7 +99,7 @@ node evaluation/accuracy/run.mjs .local/fresh.jsonl --fresh
 APP_URL=http://127.0.0.1:4317 node evaluation/accuracy/browser.cjs comparison.html
 ```
 
-## Visual evidence review · 0.5
+## Visual evidence review
 
 [Two-film results](evaluation/evidence/REPORT.md) · [Test plan](evaluation/evidence/PROTOCOL.md) · [Previous eight-case benchmark](evaluation/agent/REPORT.md)
 
@@ -107,11 +107,13 @@ For a quick demonstration, open [the telephone exercise](http://127.0.0.1:4317/#
 
 Use **Ask agent** in the full editor to review a rendered draft. **Generate live** starts this review automatically. A name, timing, speech or punctuation failure stops the agent before model inference and pauses the editor's independent visual review. Each recommendation is bound to the actual measured render. The server remembers 128 renders and needs a new render after restarting.
 
-For eligible lines, the model chooses a motion or detail inspection. The observer receives three ordered images without the draft. The judge sees the draft alongside the observer's first state, last state and action. A contradiction requests a rewrite. If the evidence is insufficient, the model can defer to a person or request the other view once. A second judgment uses both sets of observations. Only a positive judgment can recommend keeping the line. Missing evidence never counts as a match. An independent visual warning survives an agent recommendation. A human editor must verify the footage and listen before approving. The reviewer cannot discover the director's reveal points, fix a supplied name registry or guarantee correct interpretation.
+For eligible lines, Qwen3-VL 4B chooses a motion or detail inspection. The observer receives three ordered images without the draft. A separate request compares the draft against the observations. A positive result can recommend keeping the line. After a negative or uncertain result, 4B checks a wider view of the same frames, with the time order marked. Two negative judgments lead to a rewrite.
+
+If the readings disagree or leave a question open, Qwen3.5 9B reads the three frames independently. It checks the action and direction first, then any additional descriptive claims. A missing or conflicting detail cannot clear the line. A conflict in the 4B whole-shot check cannot be overturned by 9B. The editor shows the observations, the first check and the individual verdicts. A person must verify the footage and listen before approving. The independent visual warning remains in force. Sparse frames cannot establish the director's intent or reveal schedule.
 
 Use the normal 4B llama.cpp server with `npm start` as above. The optional `npm run demo` launcher starts that same service if it is offline and all three artifacts are installed locally. Place the llama.cpp distribution in `.local/demo-model/runtime/` and the 4B model and vision encoder under `.local/demo-model/` using their original names from [runner.py](evaluation/gpu/runner.py). Verify their SHA-256 values. This command does not download any weights. It falls back to the recorded demo if the files are absent.
 
-To test the larger model, start Qwen3.5-9B-Q4_K_M and its F16 vision encoder on port 18742 with the same flags, then run `UNSPOILED_AGENT_MODEL=9B npm start`. Generation and independent visual checks still use the 4B server on 18821. The 9B reviewer has no special approval privileges. The benchmark runs one server at a time.
+The default editor uses 4B on port 18821 and contacts 9B on port 18742 only for uncertain reviews. To enable the second opinion, start another llama.cpp server on port 18742 with the same flags, Qwen3.5-9B-Q4_K_M and its F16 vision encoder. If that service is offline, referred lines are held for review and can be retried. The demo launcher only starts 4B. A private Kaggle benchmark session ends after scoring and provides no ongoing service to the editor. Set `UNSPOILED_AGENT_MODEL=4B` or `UNSPOILED_AGENT_MODEL=9B` to reproduce the earlier single-reviewer path. Generation and the independent visual check continue to use 4B.
 
 For regression tests, run `npm test` after installing dependencies. The browser tests use Playwright with Chromium, a running editor, and optional APP_URL and CHROMIUM environment variables. The first one mocks model responses. The second exercises recorded results. The third uses real inference on the default 4B configuration.
 

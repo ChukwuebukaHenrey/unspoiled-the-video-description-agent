@@ -40,15 +40,26 @@ def score(rows):
         reported_tokens=sum(c['usage']['total_tokens'] for r in rows for c in r['calls'] if c['usage']))
 
 
-def probe(data, port, result, save, repeats=1):
+def probe(data, port, result, save, repeats=1, secondary=None):
     if repeats != 1:
         raise ValueError('Use one measured pass for this comparison')
     model = next(spec[2][0].removesuffix('.gguf') for spec in MODELS.values() if spec[0]==result['repo'])
-    result['protocol'] = 'unspoiled-evidence-16'
+    result['protocol'] = 'unspoiled-hybrid-16' if secondary else 'unspoiled-evidence-16'
     rows = result['trials'] = []
-    with subprocess.Popen([NODE, 'review.mjs', str(port), model], cwd=WORK, text=True,
+    args = [NODE, 'review.mjs', str(port), model]
+    if secondary:
+        other_port, other = secondary
+        other_model = MODELS['9B'][2][0].removesuffix('.gguf')
+        args.extend([str(other_port),other_model])
+        other['reviewed'] = []
+    with subprocess.Popen(args, cwd=WORK, text=True,
                           stdout=subprocess.PIPE) as proc:
         try:
+            if secondary:
+                warm = json.loads(proc.stdout.readline())
+                if warm['id']!='warmup' or warm['modelName']!=other_model or warm['fingerprint']!=FINGERPRINTS['warmup']:
+                    raise ValueError('Invalid secondary warmup')
+                other['warmup']=warm
             for item in data['cases']:
                 line = proc.stdout.readline()
                 if not line:
@@ -62,6 +73,9 @@ def probe(data, port, result, save, repeats=1):
                 else:
                     row.update(scene=item['scene'], expected=KEY[case], correct=row['action']==KEY[case])
                     rows.append(row)
+                    if secondary and 'second_opinion' in row['steps']:
+                        other['reviewed'].append(case)
+                        print(f"{other_model:25} {case:7} second opinion",flush=True)
                 save()
                 print(f"{model:25} {case:7} {row['seconds']:6.2f}s  {row['action']:8} {row['reason']}",flush=True)
             if proc.wait(timeout=20) != 0:
@@ -76,7 +90,7 @@ def probe(data, port, result, save, repeats=1):
     save()
 
 
-def run_evidence(models):
+def run_evidence(models, hybrid=False):
     global WORK, NODE
     print('Selected device:',device('name,memory.total,driver_version'))
     with tempfile.TemporaryDirectory(prefix='unspoiled-agent-') as temp:
@@ -87,4 +101,4 @@ def run_evidence(models):
             path.parent.mkdir(exist_ok=True)
             path.write_text(source)
         (WORK/'inputs.json').write_text(json.dumps(DATA))
-        return benchmark(models, 1)
+        return benchmark(models, 1, hybrid=True) if hybrid else benchmark(models, 1)

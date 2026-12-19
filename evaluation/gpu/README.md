@@ -1,6 +1,14 @@
 # Unspoiled • hardware comparison
 
-## Current reviewer on two films
+## Combined reviewer on two films
+
+Run `python -B evaluation/gpu/build_evidence.py --hybrid` to create `Unspoiled-Hybrid.ipynb` in the parent directory. Run it privately on a T4 with internet access and 14 GiB of temporary disk space. Both pinned servers stay on GPU 0. Each receives one unscored warm-up. The 4B result contains the 16 combined decisions and all model calls. The 9B result lists only referrals. Memory measurements overlap and should never be added.
+
+Run `python -B evaluation/gpu/compare_hybrid.py HYBRID.json PREVIOUS_GPU.json OUTPUT_DIR` from the project with Node 24 and the app dependencies. This checks each model load, the original cases, labels, request hashes, response order, score totals and both model endpoints. It replays recorded answers through the editor without contacting a model or hosted Sentry. Local trace checks cover parentage and tokens. Only the Kaggle job measures GPU inference.
+
+Use the same 16 inputs for regression testing. All scenes have been examined during development. Count every HOLD as a miss and an accurate line on hold as a false alarm. Check all six false visual statements for exact rewrites, and the two policy violations for the precise action without any inference. A reduction in false alarms is useful only if those checks still pass.
+
+## Previous single-model runs
 
 Run `python evaluation/gpu/build_evidence.py` from the checkout. It writes `Unspoiled-Kaggle.ipynb` in the parent directory. Import it into a private Kaggle notebook. Choose a T4 if available, enable Internet and run all cells. Save `unspoiled-results.json` before stopping the session. The run needs no API token. The notebook contains film stills and spoilers.
 
@@ -34,3 +42,13 @@ The source is three ordered frames each from four [Charade excerpts](https://arc
 Repeat on the same runtime to compare speed. Do not multiply the effective sample size when repeating prompts. Preserve an untouched set of new scenes before tuning. The image token budget matches the current app and may be too low for fine visual details. Exact decision accuracy is a different task from the existing visual review benchmark.
 
 For a second-stage test, time an uninterrupted 30–60 second rights-cleared excerpt from upload through speech detection, agent tool calls, measured voice generation, safety checks and final playback. Report the elapsed time divided by clip length, actual spoiler leaks, false holds, speech overlaps and tool failures. Keep load time separate and match each attempted repair to a hosted Sentry trace. A small decision test alone cannot validate this end-to-end path.
+
+## Recorded editor report
+
+The combined report is linked from the editor's comparison page at `/hybrid`. To rebuild the CSV and offline HTML, use the verified raw reports with `compare_hybrid.py` above. Add `--refresh-demo` to refresh the served HTML. Run the following against a running editor with the output paths from the comparison.
+
+```sh
+node evaluation/gpu/hybrid-browser.cjs OUTPUT_DIR/Unspoiled-Hybrid-review.html OUTPUT_DIR/Unspoiled-Hybrid-summary.json
+```
+
+The comparison uses archived stills and reference decisions. No project or hosted model access is required to read the results. Individual frame notes can include spoilers.

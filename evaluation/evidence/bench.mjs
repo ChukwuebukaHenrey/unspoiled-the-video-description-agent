@@ -30,7 +30,7 @@ for(const [index,{id,cue,line,seconds,images}] of inputs.entries()){
  const fingerprint=createHash('sha256').update(JSON.stringify([cue.id,cue.gap,cue.start,cue.reveal,line,seconds,images()])).digest('hex')
  const start=performance.now()
  const decision=await agentReview(cue,line,seconds,{
-  port:18742,modelName,controller:protocol==='original'?original:undefined,images,
+  port:18742,modelName,controller:protocol==='original'?original:undefined,images,hybrid:false,
   source:index?'benchmark':'warmup',onCall:c=>calls.push(c)
  })
  const row={case:index,id,modelName,protocol,fingerprint,...decision,seconds:Math.round(performance.now()-start)/1000,calls}

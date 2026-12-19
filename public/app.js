@@ -122,7 +122,8 @@ function updateApproval(){
  $('#approve').disabled=!canApprove()
  $('#confirm').hidden=visualState==='pending'||visualState==='blocked'||agentState==='pending'||agentState==='blocked'||(visualState==='supported'&&agentState!=='warning')
 }
-const toolNames={limits:'Checked protected names and available time',motion:'Examined changes across frames',detail:'Inspected poses and objects'}
+const toolNames={limits:'Checked protected names and available time',motion:'Examined changes across frames',detail:'Inspected poses and objects',
+ wide:'4B checked the whole shot',second_opinion:'Requested an independent 9B review'}
 const adviceText={
  KEEP:'The observations support this line. Check the clip before approving.',
  REDACT:'Remove the early name.',
@@ -130,14 +131,15 @@ const adviceText={
  REWRITE:'The agent found a mismatch. Watch the action before rewriting.',
  HOLD:'Evidence is incomplete. Review the clip manually.'
 }
-const inspectionLabels={motion:'Movement',detail:'Visual detail'}
+const inspectionLabels={motion:'Movement',detail:'Visual detail',wide:'4B · Whole shot',second_opinion:'9B · Second opinion'}
 const verdictLabels={YES:'Supports draft',NO:'Conflicts with draft',UNKNOWN:'Uncertain'}
+const evidenceLabels={YES:'Supported',NO:'Conflict',UNKNOWN:'Unverified'}
 function showInspections(inspections){
  if(!inspections?.length)return
  const root=$('#inspections')
  const warning=document.createElement('p')
  warning.textContent='Model observations can be wrong. Compare them with the clip.'+
-  (inspections.length>1?' The final check uses both observations.':'')
+  (inspections.some(i=>i.tool==='second_opinion')?' 9B read the same frames independently.':'')
  root.append(warning)
  for(const inspection of inspections){
   const card=document.createElement('section'),title=document.createElement('h3')
@@ -145,10 +147,13 @@ function showInspections(inspections){
   verdict.dataset.verdict=inspection.verdict
   verdict.textContent=verdictLabels[inspection.verdict]||'Uncertain'
   title.append(inspectionLabels[inspection.tool]||'Inspection',verdict)
-  for(const [key,label] of [['first','Start'],['last','End'],['action','Action']]){
+  for(const [key,label] of [['first','Start'],['last','End'],['action','Action'],
+   ['screen','First check'],['event','Action check'],['qualifiers','Detail check']]){
+   if(!Object.hasOwn(inspection,key))continue
    const term=document.createElement('dt'),value=document.createElement('dd')
    term.textContent=label
-   value.textContent=inspection[key]||'Unclear'
+   value.textContent=['screen','event','qualifiers'].includes(key)?
+    evidenceLabels[inspection[key]]||'Unverified':inspection[key]||'Unclear'
    list.append(term,value)
   }
   card.append(title,list)
@@ -174,8 +179,11 @@ async function consultAgent(){
   const advice=await r.json()
   if(current!==version)return
   if(!Object.hasOwn(adviceText,advice.action))throw Error()
-  if(advice.action==='KEEP'&&(advice.inspections?.at(-1)?.verdict!=='YES'||
-   advice.inspections.some(i=>i.verdict==='NO')))throw Error()
+  const last=advice.inspections?.at(-1)
+  if(advice.action==='KEEP'&&(last?.verdict!=='YES'||
+   advice.inspections.some(i=>i.verdict==='NO'||i.event==='NO')||
+   (advice.steps.includes('second_opinion')&&
+    (last.tool!=='second_opinion'||last.event!=='YES'||last.qualifiers!=='YES'))))throw Error()
   const blocked=['identity','timing','sentence'].includes(advice.reason)||['REDACT','SHORTEN'].includes(advice.action)
   const needsReview=advice.action==='KEEP'&&visualState!=='supported'
   for(const step of advice.steps){
@@ -186,6 +194,12 @@ async function consultAgent(){
   showInspections(advice.inspections)
   const recommendation=advice.reason==='sentence'?'Finish the sentence and render it again.':adviceText[advice.action]
   if(advice.proposed==='NOT_RUN')note.textContent=recommendation+' The agent stopped before visual inspection.'
+  else if(advice.reason==='unavailable'){
+   note.textContent='9B is unavailable. Try again or review the clip manually before approving.'
+   button.hidden=button.disabled=false
+  }
+  else if(last?.event==='YES'&&last.qualifiers&&last.qualifiers!=='YES')
+   note.textContent='The action is supported. Check the descriptive details before approving.'
   else if(needsReview)note.textContent='The agent would keep this line. The visual check still requires your confirmation.'
   else note.textContent=(advice.overridden?'Safety check changed the recommendation. ':'')+recommendation
   agentState=blocked?'blocked':advice.action==='KEEP'?'clear':'warning'

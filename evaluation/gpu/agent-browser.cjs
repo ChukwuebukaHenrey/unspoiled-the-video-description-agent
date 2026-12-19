@@ -125,6 +125,37 @@ const assert=require('node:assert/strict')
   assert(await p.isDisabled('#approve'))
   assert(await p.isVisible('#confirm'))
 
+  // A referred line needs a confirmed event AND verified descriptive details.
+  const hybrid=(qualifiers,action)=>({...supported,action,proposed:action,
+   steps:['limits','motion','wide','second_opinion'],inspections:[
+    {...view,verdict:'UNKNOWN',screen:'NO'},
+    {...view,tool:'wide',event:'YES',verdict:'UNKNOWN'},
+    {...view,tool:'second_opinion',event:'YES',qualifiers,verdict:action==='KEEP'?'YES':'UNKNOWN'}]})
+  reply=()=>hybrid('UNKNOWN','HOLD')
+  await p.reload()
+  await p.waitForSelector('#ask-agent:enabled')
+  await p.click('#ask-agent')
+  await p.waitForFunction(()=>document.querySelector('#agent-message').textContent.includes('descriptive details'))
+  assert.match(await p.innerText('#inspections'),/9B · Second opinion/)
+  assert.match(await p.innerText('#inspections'),/Unverified/)
+  assert.match(await p.innerText('#tool-list'),/4B checked the whole shot/)
+  assert(await p.isDisabled('#approve'))
+  reply=()=>hybrid('UNKNOWN','KEEP')
+  await p.reload()
+  await p.waitForSelector('#ask-agent:enabled')
+  await p.click('#ask-agent')
+  await p.waitForFunction(()=>document.querySelector('#agent-message').textContent.includes('unavailable'))
+  assert(await p.isDisabled('#approve'))
+  reply=()=>({...hybrid('UNKNOWN','HOLD'),reason:'unavailable',inspections:[]})
+  await p.click('#ask-agent')
+  await p.waitForFunction(()=>document.querySelector('#agent-message').textContent.includes('9B is unavailable'))
+  assert(await p.isEnabled('#ask-agent'))
+  assert(await p.isDisabled('#approve'))
+  reply=()=>hybrid('YES','KEEP')
+  await p.click('#ask-agent')
+  await p.waitForSelector('#approve:enabled')
+  assert.equal(await p.locator('#inspections section').count(),3)
+
   // A slow response must neither resurrect a stale draft nor unlock approval.
   let release
   const deferred=new Promise(resolve=>{release=resolve})

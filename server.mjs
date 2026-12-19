@@ -40,6 +40,8 @@ http.createServer(async(req,res)=>{
   if(path==='/cues')return send(res,200,{hosted,cues:cues.map(({name,reveal,appearance,...c})=>c)})
   let file
   if(path==='/comparison')file='public/comparison.html'
+  if(path==='/hybrid')file='public/hybrid.html'
+  if(path==='/hybrid.css')file='public/hybrid.css'
   if(['/comparison.js','/comparison.css','/comparison.json'].includes(path))file='public'+path
   const example=/^\/examples\/(C[1256]\.mp4)$/.exec(path)
   if(example)file='data/examples/'+example[1]

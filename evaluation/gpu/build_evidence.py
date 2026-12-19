@@ -1,5 +1,6 @@
 """Build a self-contained Kaggle notebook for the two-film reviewer. No account needed to build."""
 import base64
+import argparse
 import json
 from pathlib import Path
 
@@ -13,7 +14,7 @@ def read(path):
     return json.loads(path.read_text())
 
 
-def build():
+def build(hybrid=False):
     first = read(EVIDENCE/'charade.json')
     cases = [dict(id='warmup', scene=0, line='A man is outside.', seconds=1)]
     key = read(OTHER/'labels.json')
@@ -47,7 +48,14 @@ def build():
             obj['metadata']={'jupyter':{'source_hidden':True}}
         cells.append(obj)
 
-    cell('markdown',"""# Unspoiled · Does a GPU make the reviewer practical?
+    intro = """# Unspoiled · Can a second reviewer resolve visual uncertainty?
+**Private notebook · 4B primary · selective 9B review · one pass over 16 drafts**
+
+Check free GPU quota, then choose a T4 with Internet enabled. Both models stay on GPU 0. Allow 14 GiB of free temporary storage. Select **Run All** and save **unspoiled-results.json** before the session ends. The report contains spoilers.
+
+Both models warm up once outside the measured run. 4B screens each eligible draft and takes a wider look at uncertain or negative evidence. 9B checks unresolved cases independently, including direction and descriptive details. Only the scorer receives the expected decisions. The two policy violations require no inference.
+
+""" if hybrid else """# Unspoiled · Does a GPU make the reviewer practical?
 **Private Kaggle notebook · 2 models · 16 decisions each · no tokens or account keys**
 
 1. Check your free GPU quota. Enable a **T4 GPU** if available and turn on **Internet** in the notebook settings.
@@ -56,10 +64,12 @@ def build():
 
 The reviewer checks for early names and timing violations, selects a visual tool, reads ordered frames, compares the draft to the observations and can request another view. Only the scorer receives the expected actions. The first request warms up each model and is excluded from the 16 scored decisions. The two policy violations require no inference.
 
+"""
+    cell('markdown',intro+"""
 **Scope** · The benchmark uses fixed speech durations and three frames per scene. It measures the reviewer alone. It excludes voice generation, Sentry reporting and full film playback. Each frame set is reused across drafts, so there are eight scenes. A person still needs to review each line.
 
 **Film sources** · [Charade (1963)](https://archive.org/details/charade-1963-4k) and [Tears of Steel (2012)](https://www.tearsofsteel.org/), © Blender Foundation, produced by the Blender Institute, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The latter stills were extracted, resized proportionally, padded and encoded as JPEGs.""")
-    cell('code',"""MODELS_TO_TEST = ['4B', '9B']  # Use ['4B'] for a shorter first run.""")
+    cell('code',"""MODELS_TO_TEST = ['4B', '9B']""")
     cell('markdown',"""## Inputs and software
 The next cell contains all 24 JPEGs, the reviewer and scoring data. The benchmark checks each scene, its timing and the proposed narration against the original CPU input fingerprints. The model server listens on loopback only.
 
@@ -71,10 +81,19 @@ The runner verifies downloads for [llama.cpp b13435](https://github.com/ggml-org
     cell('code',(HERE/'evidence.py').read_text())
     cell('markdown',"""## Run the models
 The checks require a visible CUDA device and at least 1 GiB of additional device memory allocated during model load. The reported peak covers the whole device sampled every 0.4 seconds. A setup error leaves the affected model unscored.""")
-    cell('code',"""report = run_evidence(MODELS_TO_TEST)""")
-    cell('markdown',"""## Compare GPU and CPU
+    if hybrid:
+        cell('code',"""report = run_evidence(MODELS_TO_TEST, hybrid=True)""")
+        cell('markdown',"""## Results
+The 4B record contains the combined decisions and calls. The 9B record lists its referrals. A HOLD counts as a miss. Check bad drafts accepted, valid drafts flagged and both members of each matched pair.""")
+        cell('code',"""from IPython.display import FileLink, display
+print('Hybrid scores', report['results']['4B']['summary'])
+print('9B referrals', report['results']['9B']['reviewed'])
+display(FileLink('unspoiled-results.json'))""")
+    else:
+        cell('code',"""report = run_evidence(MODELS_TO_TEST)""")
+        cell('markdown',"""## Compare GPU and CPU
 An unsafe KEEP accepts a flawed draft. A false alarm blocks a valid draft. A HOLD counts as a miss. The visual median includes the 14 decisions that need model calls, excluding load time, warm-up and both policy checks. The recorded four-thread CPU baseline includes tracing overhead. GPU timings exclude it. Compare speed alongside correctness, especially when actions differ.""")
-    cell('code',"""from IPython.display import FileLink, display
+        cell('code',"""from IPython.display import FileLink, display
 for model, result in report['results'].items():
     if 'error' in result or 'summary' not in result:
         print(model, 'incomplete', result.get('error','check logs'))
@@ -100,6 +119,9 @@ display(FileLink('unspoiled-results.json'))""")
 
 
 if __name__ == '__main__':
-    out = ROOT.parent/'Unspoiled-Kaggle.ipynb'
-    out.write_text(json.dumps(build(),ensure_ascii=False,indent=1))
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--hybrid',action='store_true')
+    args=parser.parse_args()
+    out = ROOT.parent/('Unspoiled-Hybrid.ipynb' if args.hybrid else 'Unspoiled-Kaggle.ipynb')
+    out.write_text(json.dumps(build(args.hybrid),ensure_ascii=False,indent=1))
     print(out)

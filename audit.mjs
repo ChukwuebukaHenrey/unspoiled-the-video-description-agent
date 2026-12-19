@@ -41,7 +41,7 @@ for(const [id,spans] of traces){
    assert.ok(parent,id)
    if(parent!==roots[0]){
     assert.match(s.name,/^chat /)
-    assert.match(parent.name,/^execute_tool (motion|detail)$/)
+    assert.match(parent.name,/^execute_tool (motion|detail|wide|second_opinion)$/)
     assert.equal(parent.parent_span_id,roots[0].span_id)
    }
   }

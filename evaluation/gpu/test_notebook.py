@@ -1,5 +1,6 @@
 """Replay archived responses through the generated notebook. Requires Node >=22, no GPU."""
 from contextlib import redirect_stdout
+from contextlib import ExitStack
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import io
 import json
@@ -31,6 +32,53 @@ class Replay(BaseHTTPRequestHandler):
 
 
 class TestNotebook(unittest.TestCase):
+    def test_joint_notebook_routes_only_uncertain_cases_to_the_secondary(self):
+        doc = build(hybrid=True)
+        ns = {}
+        for cell in doc['cells']:
+            src=''.join(cell['source'])
+            if cell['cell_type']=='code' and src.startswith(('DATA =','"""GPU runner.', '"""Notebook adapter')):
+                exec(src,ns)
+        self.assertNotIn('expected',json.dumps(ns['DATA']))
+        self.assertNotIn('KAGGLE_API_TOKEN',json.dumps(doc))
+        self.assertNotIn('SENTRY_DSN',json.dumps(doc))
+        with ExitStack() as stack:
+            servers={}
+            for m in ['4B','9B']:
+                server=servers[m]=stack.enter_context(HTTPServer(('127.0.0.1',0),Replay))
+                thread=threading.Thread(target=server.serve_forever,daemon=True)
+                thread.start()
+                stack.callback(thread.join,2)
+                stack.callback(server.shutdown)
+                server.calls=read(EVIDENCE/f'runs/{m}-evidence.json')[0]['calls']
+                server.requests=[]
+            # Synthetic routing exercise, independent of the answer key.
+            notes='FIRST: A person stands.\nLAST: The person waves.\nACTION: A hand rises.'
+            def replies(m,outputs):
+                servers[m].calls.extend(dict(output=x,usage=dict(prompt_tokens=5,completion_tokens=1,total_tokens=6)) for x in outputs)
+            for n in range(14):
+                replies('4B',['motion',notes,'NO' if n<2 else 'YES'])
+                if n<2:
+                    replies('4B',[notes,'NO' if n==0 else 'YES'])
+            replies('9B',[notes,'YES','YES'])
+            def replay(models,repeats,hybrid):
+                self.assertTrue(hybrid)
+                a,b=({ 'repo':ns['MODELS'][m][0]} for m in models)
+                ns['probe'](ns['DATA'],servers['4B'].server_port,a,lambda:None,
+                            secondary=(servers['9B'].server_port,b))
+                self.assertEqual(len(a['trials']),16)
+                self.assertEqual(b['reviewed'],['C2'])
+                self.assertEqual(a['trials'][0]['action'],'REWRITE')
+                self.assertEqual(a['trials'][1]['action'],'KEEP')
+                for m,s in servers.items():
+                    self.assertEqual(s.calls,[])
+                    self.assertTrue(all(req['model']==ns['MODELS'][m][2][0][:-5] for req,_ in s.requests))
+                self.assertEqual(len(servers['9B'].requests),len(b['warmup']['calls'])+3)
+            ns['benchmark']=replay
+            ns['device']=lambda fields:'local replay'
+            with redirect_stdout(io.StringIO()):
+                ns['run_evidence'](['4B','9B'],hybrid=True)
+
     def test_gpu_without_smi(self):
         cuda = SimpleNamespace(is_available=lambda:True, mem_get_info=lambda i:(4*2**30, 15*2**30),
                                get_device_name=lambda i:'simulated T4',device_count=lambda:0)

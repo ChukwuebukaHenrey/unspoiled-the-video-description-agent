@@ -1,5 +1,6 @@
 """GPU runner. Expects the notebook's probe functions and embedded frames."""
 import hashlib, os, shutil, subprocess, tempfile, threading, socket, platform
+from contextlib import contextmanager
 
 RUNTIME = 'https://github.com/ggml-org/llama.cpp/releases/download/b13435/'
 ARCHIVES = [
@@ -56,7 +57,8 @@ def device(fields):
         return str((total-free)//2**20)
     return f'{torch.cuda.get_device_name(0)}, {total//2**20}, torch CUDA {torch.version.cuda}'
 
-def run_model(which, directory, server, env, result, save, repeats):
+@contextmanager
+def serve_model(which, directory, server, env, result, save):
     repo,rev,*files=MODELS[which]
     result.update(repo=repo,revision=rev)
     start=time.monotonic()
@@ -95,8 +97,10 @@ def run_model(which, directory, server, env, result, save, repeats):
             result['startup_seconds']=round(time.monotonic()-start,3)
             active=int(device('memory.used'))
             samples.append(active)
+            result['loaded_gpu_MiB']=active
             if active-before < 1024: raise RuntimeError('GPU offload unconfirmed. Check server log.')
-            probe(DATA,port,result,save,repeats)
+            print('Ready',which,active,'MiB on device',flush=True)
+            yield port
         except Exception:
             result['log_tail']=log.read_text(errors='replace')[-1800:]
             print(result['log_tail'])
@@ -112,12 +116,13 @@ def run_model(which, directory, server, env, result, save, repeats):
             result.update(initial_gpu_MiB=before,peak_device_MiB=max(samples),gpu_samples=len(samples))
             save()
 
-def benchmark(models, repeats):
+def benchmark(models, repeats, hybrid=False):
     assert models and all(key in MODELS for key in models) and 1<=repeats<=5
     gpu=device('name,memory.total,driver_version')
     print('GPU 0, MiB, driver:',gpu)
-    if shutil.disk_usage('/tmp').free<10*1024**3:
-        raise RuntimeError('Need 10 GiB free temporary disk space')
+    space=14 if hybrid else 10
+    if shutil.disk_usage('/tmp').free<space*1024**3:
+        raise RuntimeError(f'Need {space} GiB free temporary disk space')
     result={'gpu':gpu,'platform':platform.platform(),'runtime':'llama.cpp b13435, CUDA 12.8',
             'repeats':repeats,'results':{}}
     report=Path.cwd()/'unspoiled-results.json'
@@ -140,11 +145,23 @@ def benchmark(models, repeats):
         print(info[-1100:])
         if check.returncode or 'CUDA0' not in info:
             raise RuntimeError('CUDA runtime incompatible. Try T4. No CPU results counted as GPU.')
+        if hybrid:
+            if models!=['4B','9B'] or repeats!=1:
+                raise ValueError('Hybrid review needs a single pass with both models')
+            primary,secondary={},{}
+            result['results']={'4B':primary,'9B':secondary}
+            with tempfile.TemporaryDirectory(dir=d) as a, tempfile.TemporaryDirectory(dir=d) as b:
+                with serve_model('4B',Path(a),server,env,primary,save) as first, \
+                     serve_model('9B',Path(b),server,env,secondary,save) as second:
+                    probe(DATA,first,primary,save,secondary=(second,secondary))
+            print('Combined sampled peak device memory in MiB',primary['peak_device_MiB'])
+            return result
         for key in models:
             row=result['results'][key]={}
             try:
-                with tempfile.TemporaryDirectory(dir=d) as temp:
-                    run_model(key,Path(temp),server,env,row,save,repeats)
+                with tempfile.TemporaryDirectory(dir=d) as temp, \
+                     serve_model(key,Path(temp),server,env,row,save) as port:
+                    probe(DATA,port,row,save,repeats)
                 print(key,'sampled peak device memory in MiB',row['peak_device_MiB'])
             except Exception as exc:
                 row['error']=str(exc)
