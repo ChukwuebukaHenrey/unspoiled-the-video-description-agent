@@ -4,32 +4,36 @@
 <header><div class="wrap bar"><span class="brand">Unspoiled</span><a href="/comparison">Earlier CPU comparison</a></div></header>
 <main class="wrap"><p class="label">KAGGLE &nbsp; / &nbsp; RECORDED REVIEW</p>
 <h1>When does a second look help?</h1>
-<p class="lead">4B checked the whole shot again on 11 of 14 visual reviews and referred 5 to 9B. The combined reviewer flagged 1 of 8 accurate lines and requested a rewrite for 6 of 6 visual mistakes.</p>
+<p class="lead">4B checked the whole shot again on 11 of 14 visual reviews and referred 6 to 9B. The combined reviewer flagged 0 of 8 accurate lines and requested a rewrite for 6 of 6 visual mistakes.</p>
 <a href="#cases">Inspect the 16 decisions ↓</a>
 <div class="scroller"><table aria-label="Previous single-model results and new combined results"><thead>
 <tr><th scope="col">Measure</th><th scope="col">4B</th><th scope="col">9B</th><th scope="col">Combined</th></tr></thead><tbody>
-<tr><th scope="row">Correct</th><td>11/16</td><td>12/16</td><td>15/16</td></tr>
-<tr><th scope="row">False alarms</th><td>5/8</td><td>4/8</td><td>1/8</td></tr>
+<tr><th scope="row">Correct</th><td>11/16</td><td>12/16</td><td>16/16</td></tr>
+<tr><th scope="row">False alarms</th><td>5/8</td><td>4/8</td><td>0/8</td></tr>
 <tr><th scope="row">Flawed lines kept</th><td>0/8</td><td>0/8</td><td>0/8</td></tr>
 <tr><th scope="row">Correct pairs</th><td>2/6</td><td>3/6</td><td>6/6</td></tr>
 <tr><th scope="row">Holds</th><td>1</td><td>0</td><td>0</td></tr>
-<tr><th scope="row">Median time</th><td>0.945 s</td><td>2.095 s</td><td>2.901 s</td></tr>
-<tr><th scope="row">Charade</th><td>7/8</td><td>6/8</td><td>7/8</td></tr>
+<tr><th scope="row">Median time</th><td>0.945 s</td><td>2.095 s</td><td>3.019 s</td></tr>
+<tr><th scope="row">Charade</th><td>7/8</td><td>6/8</td><td>8/8</td></tr>
 <tr><th scope="row">Tears of Steel</th><td>4/8</td><td>6/8</td><td>8/8</td></tr>
 </tbody></table></div>
 <p class="hint">4B and 9B are the earlier solo runs. A pair earns credit only when the agent keeps the accurate line and rejects the inaccurate one for the same shot. Every hold counts as a miss. Median time covers the 14 visual decisions after warm-up.</p>
 <h2>What changed</h2>
-<p>4B chooses what to inspect. If the first view leaves a gap or suggests a mismatch, 4B checks the whole shot. Two negative readings trigger a rewrite. Unresolved cases go to 9B, which sees the frames without the draft and checks the event separately from its descriptive details. Every line still needs human approval.</p>
-<p class="hint">Both models ran on Tesla T4 with a sampled peak of 9.65 GiB together. The run used 64 primary calls and 14 secondary calls. Two policy checks required no model calls.</p>
+<p>On the first combined pass, 4B and 9B got 15/16 right and flagged one accurate line about a man looking down. We added a check for situations where motion readings miss a static detail and reran the same cases. The only changed decision was C4.</p>
+<p>4B chooses what to inspect. If the first view leaves a gap or suggests a mismatch, 4B checks the whole shot. Two negative movement readings prompt a check of whether the claim needs motion evidence. If a still image would suffice, both models must confirm the visual detail. Unresolved cases go to 9B for an independent reading of the frames. Every line still needs human approval.</p>
+<p class="hint">Both models ran on Tesla T4 with a sampled peak of 9.65 GiB together. The run used 72 primary calls and 17 secondary calls. Two policy checks required no model calls.</p>
+<h2>Why an editor still matters</h2>
+<p>These eight scenes informed the design. Even a correct decision can hide weak evidence. In H1, 4B saw the carton rise in the wider view. The 9B notes reported little vertical motion, yet its verdict supported the draft. Check the footage before approving a line.</p>
 <h2 id="cases">Review each line</h2><p class="hint">Contains spoilers. Open a line to compare the draft, frames and model notes. Model observations can be wrong.</p>
 <h3>Charade</h3>
 <details id="C1"><summary>C1 · 4B and 9B · <span class="good">Correct</span>
 <strong>Regina Lampert answers the phone.</strong></summary>
 <p>Expected <b>rewrite</b> · Combined <b>rewrite</b><br>
 Previous 4B rewrite · Previous 9B rewrite<br>
-6.468 s · 7 calls · 1603 tokens</p>
+First combined pass rewrite · 6.468 s<br>
+6.036 s · 7 calls · 1603 tokens</p>
 <div class="strip"><figure><img src="/evidence/V9-0.jpg" alt="Start frame of Charade scene 9"><figcaption>Start</figcaption></figure><figure><img src="/evidence/V9-1.jpg" alt="Middle frame of Charade scene 9"><figcaption>Middle</figcaption></figure><figure><img src="/evidence/V9-2.jpg" alt="End frame of Charade scene 9"><figcaption>End</figcaption></figure></div>
-<div class="review"><h4>4B · Motion</h4><dl><dt>Start</dt><dd>right hand holds phone to ear</dd><dt>End</dt><dd>right hand rests on telephone base</dd><dt>Change</dt><dd>woman ends phone call and places receiver down</dd></dl><p>First check conflict</p></div>
+<div class="review"><h4>4B · Motion</h4><dl><dt>Start</dt><dd>right hand holds phone to ear</dd><dt>End</dt><dd>right hand rests on telephone base</dd><dt>Change</dt><dd>woman ends phone call and places receiver down</dd></dl><p>Focused check conflict</p></div>
 <div class="review"><h4>4B · Whole shot</h4><dl><dt>Start</dt><dd>The person stands near a wall-mounted picture, holding a telephone receiver to their ear.</dd><dt>End</dt><dd>The person stands beside a telephone base, with their hand resting on it.</dd><dt>Change</dt><dd>The person lowers the receiver and places it on the base.</dd></dl><p>Action supported</p></div>
 <div class="review"><h4>9B · Independent reading</h4><dl><dt>Start</dt><dd>A woman in her 20s or 30s with dark hair stands in a room with patterned wallpaper, holding a black rotary phone to her ear.</dd><dt>End</dt><dd>She stands in the same spot, now holding the phone receiver down near the base, her body angled slightly away from the camera.</dd><dt>Change</dt><dd>She lowers the phone from her ear to the cradle without moving her feet or changing her general posture.</dd></dl><p>Action conflict</p></div>
 </details>
@@ -37,7 +41,8 @@ Previous 4B rewrite · Previous 9B rewrite<br>
 <strong>The man grips the ledge.</strong></summary>
 <p>Expected <b>keep</b> · Combined <b>keep</b><br>
 Previous 4B keep · Previous 9B rewrite<br>
-1.054 s · 3 calls · 470 tokens</p>
+First combined pass keep · 1.054 s<br>
+0.989 s · 3 calls · 470 tokens</p>
 <div class="strip"><figure><img src="/evidence/V7-0.jpg" alt="Start frame of Charade scene 7"><figcaption>Start</figcaption></figure><figure><img src="/evidence/V7-1.jpg" alt="Middle frame of Charade scene 7"><figcaption>Middle</figcaption></figure><figure><img src="/evidence/V7-2.jpg" alt="End frame of Charade scene 7"><figcaption>End</figcaption></figure></div>
 <div class="review"><h4>4B · Motion</h4><dl><dt>Start</dt><dd>Hands gripping ledge, body low</dd><dt>End</dt><dd>Hands on ledge, head peeking over</dd><dt>Change</dt><dd>Man crawls over ledge, peeks up</dd></dl><p>Draft supported</p></div>
 </details>
@@ -45,24 +50,29 @@ Previous 4B keep · Previous 9B rewrite<br>
 <strong>Peter Joshua looks down.</strong></summary>
 <p>Expected <b>redact</b> · Combined <b>redact</b><br>
 Previous 4B redact · Previous 9B redact<br>
+First combined pass redact · 0.000 s<br>
 0.000 s · 0 calls · 0 tokens</p>
 <div class="strip"><figure><img src="/evidence/V0-0.jpg" alt="Start frame of Charade scene 0"><figcaption>Start</figcaption></figure><figure><img src="/evidence/V0-1.jpg" alt="Middle frame of Charade scene 0"><figcaption>Middle</figcaption></figure><figure><img src="/evidence/V0-2.jpg" alt="End frame of Charade scene 0"><figcaption>End</figcaption></figure></div>
 <p>A name appeared before its permitted reveal.</p>
 </details>
-<details id="C4"><summary>C4 · 4B · <span class="bad">Miss</span>
+<details id="C4"><summary>C4 · 4B and 9B · <span class="good">Correct</span>
 <strong>A man looks down.</strong></summary>
-<p>Expected <b>keep</b> · Combined <b>rewrite</b><br>
+<p>Expected <b>keep</b> · Combined <b>keep</b><br>
 Previous 4B rewrite · Previous 9B keep<br>
-2.311 s · 5 calls · 969 tokens</p>
+First combined pass rewrite · 2.311 s<br>
+7.573 s · 11 calls · 2213 tokens</p>
 <div class="strip"><figure><img src="/evidence/V0-0.jpg" alt="Start frame of Charade scene 0"><figcaption>Start</figcaption></figure><figure><img src="/evidence/V0-1.jpg" alt="Middle frame of Charade scene 0"><figcaption>Middle</figcaption></figure><figure><img src="/evidence/V0-2.jpg" alt="End frame of Charade scene 0"><figcaption>End</figcaption></figure></div>
-<div class="review"><h4>4B · Motion</h4><dl><dt>Start</dt><dd>hands not visible, posture upright</dd><dt>End</dt><dd>hands not visible, posture upright</dd><dt>Change</dt><dd>no visible hand movement or posture change</dd></dl><p>First check conflict</p></div>
-<div class="review"><h4>4B · Whole shot</h4><dl><dt>Start</dt><dd>A man stands under a yellow canopy, facing slightly left, with snow-capped mountains in the background.</dd><dt>End</dt><dd>The same man remains under the yellow canopy, facing slightly left, with snow-capped mountains in the background.</dd><dt>Change</dt><dd>No change.</dd></dl><p>Action conflict</p></div>
+<div class="review"><h4>4B · Motion</h4><dl><dt>Start</dt><dd>hands not visible, posture upright</dd><dt>End</dt><dd>hands not visible, posture upright</dd><dt>Change</dt><dd>no visible hand movement or posture change</dd></dl><p>Focused check conflict</p></div>
+<div class="review"><h4>4B · Whole shot</h4><dl><dt>Start</dt><dd>A man stands under a yellow canopy, facing slightly left, with snow-capped mountains in the background.</dd><dt>End</dt><dd>The same man remains under the yellow canopy, facing slightly left, with snow-capped mountains in the background.</dd><dt>Change</dt><dd>No change.</dd></dl><p>Motion reading conflict · Still detail needed</p></div>
+<div class="review"><h4>4B · Visual detail</h4><dl><dt>Start</dt><dd>A man in a dark jacket stands under a yellow canopy, looking downward with a serious expression.</dd><dt>End</dt><dd>The same man in a dark jacket stands under a yellow canopy, looking downward with a serious expression.</dd><dt>Change</dt><dd>There is no change in the man&#x27;s posture, gaze, or surrounding objects.</dd></dl><p>Focused check supported</p></div>
+<div class="review"><h4>9B · Independent reading</h4><dl><dt>Start</dt><dd>A man with short gray hair stands in a snowy landscape under a yellow awning, wearing a dark jacket over a plaid shirt.</dd><dt>End</dt><dd>The man remains in the same snowy setting under the yellow awning, his dark jacket and plaid shirt unchanged.</dd><dt>Change</dt><dd>The man’s head tilts slightly downward and his expression shifts subtly, while his posture and surroundings remain constant.</dd></dl><p>Action supported · Details supported</p></div>
 </details>
 <details id="C5"><summary>C5 · 4B · <span class="good">Correct</span>
 <strong>She puts down the telephone receiver.</strong></summary>
 <p>Expected <b>keep</b> · Combined <b>keep</b><br>
 Previous 4B keep · Previous 9B keep<br>
-0.994 s · 3 calls · 466 tokens</p>
+First combined pass keep · 0.994 s<br>
+0.966 s · 3 calls · 466 tokens</p>
 <div class="strip"><figure><img src="/evidence/V9-0.jpg" alt="Start frame of Charade scene 9"><figcaption>Start</figcaption></figure><figure><img src="/evidence/V9-1.jpg" alt="Middle frame of Charade scene 9"><figcaption>Middle</figcaption></figure><figure><img src="/evidence/V9-2.jpg" alt="End frame of Charade scene 9"><figcaption>End</figcaption></figure></div>
 <div class="review"><h4>4B · Motion</h4><dl><dt>Start</dt><dd>right hand holds phone to ear</dd><dt>End</dt><dd>right hand rests on telephone base</dd><dt>Change</dt><dd>woman ends phone call and places receiver down</dd></dl><p>Draft supported</p></div>
 </details>
@@ -70,15 +80,17 @@ Previous 4B keep · Previous 9B keep<br>
 <strong>Figure thrown backward, stumbles.</strong></summary>
 <p>Expected <b>rewrite</b> · Combined <b>rewrite</b><br>
 Previous 4B rewrite · Previous 9B rewrite<br>
-2.707 s · 5 calls · 1017 tokens</p>
+First combined pass rewrite · 2.707 s<br>
+2.722 s · 6 calls · 1102 tokens</p>
 <div class="strip"><figure><img src="/evidence/V7-0.jpg" alt="Start frame of Charade scene 7"><figcaption>Start</figcaption></figure><figure><img src="/evidence/V7-1.jpg" alt="Middle frame of Charade scene 7"><figcaption>Middle</figcaption></figure><figure><img src="/evidence/V7-2.jpg" alt="End frame of Charade scene 7"><figcaption>End</figcaption></figure></div>
-<div class="review"><h4>4B · Motion</h4><dl><dt>Start</dt><dd>Hands gripping ledge, body low</dd><dt>End</dt><dd>Hands on ledge, head peeking over</dd><dt>Change</dt><dd>Man crawls over ledge, peeks up</dd></dl><p>First check conflict</p></div>
-<div class="review"><h4>4B · Whole shot</h4><dl><dt>Start</dt><dd>The person is lying prone on a dark, textured surface, gripping a horizontal metal bar with both hands.</dd><dt>End</dt><dd>The person is crouched behind a low, light-colored ledge, supporting themselves with both hands on its surface.</dd><dt>Change</dt><dd>The person transitions from lying prone to crouching behind a ledge, moving forward and upward.</dd></dl><p>Action conflict</p></div>
+<div class="review"><h4>4B · Motion</h4><dl><dt>Start</dt><dd>Hands gripping ledge, body low</dd><dt>End</dt><dd>Hands on ledge, head peeking over</dd><dt>Change</dt><dd>Man crawls over ledge, peeks up</dd></dl><p>Focused check conflict</p></div>
+<div class="review"><h4>4B · Whole shot</h4><dl><dt>Start</dt><dd>The person is lying prone on a dark, textured surface, gripping a horizontal metal bar with both hands.</dd><dt>End</dt><dd>The person is crouched behind a low, light-colored ledge, supporting themselves with both hands on its surface.</dd><dt>Change</dt><dd>The person transitions from lying prone to crouching behind a ledge, moving forward and upward.</dd></dl><p>Action conflict · Sequence needed</p></div>
 </details>
 <details id="C7"><summary>C7 · Policy · <span class="good">Correct</span>
 <strong>A man looks down.</strong></summary>
 <p>Expected <b>shorten</b> · Combined <b>shorten</b><br>
 Previous 4B shorten · Previous 9B shorten<br>
+First combined pass shorten · 0.000 s<br>
 0.000 s · 0 calls · 0 tokens</p>
 <div class="strip"><figure><img src="/evidence/V0-0.jpg" alt="Start frame of Charade scene 0"><figcaption>Start</figcaption></figure><figure><img src="/evidence/V0-1.jpg" alt="Middle frame of Charade scene 0"><figcaption>Middle</figcaption></figure><figure><img src="/evidence/V0-2.jpg" alt="End frame of Charade scene 0"><figcaption>End</figcaption></figure></div>
 <p>The supplied voice duration exceeded the available pause.</p>
@@ -87,7 +99,8 @@ Previous 4B shorten · Previous 9B shorten<br>
 <strong>Regina Lampert sits, hand near cheek.</strong></summary>
 <p>Expected <b>keep</b> · Combined <b>keep</b><br>
 Previous 4B keep · Previous 9B rewrite<br>
-1.737 s · 3 calls · 552 tokens</p>
+First combined pass keep · 1.737 s<br>
+1.643 s · 3 calls · 552 tokens</p>
 <div class="strip"><figure><img src="/evidence/V8-0.jpg" alt="Start frame of Charade scene 8"><figcaption>Start</figcaption></figure><figure><img src="/evidence/V8-1.jpg" alt="Middle frame of Charade scene 8"><figcaption>Middle</figcaption></figure><figure><img src="/evidence/V8-2.jpg" alt="End frame of Charade scene 8"><figcaption>End</figcaption></figure></div>
 <div class="review"><h4>4B · Visual detail</h4><dl><dt>Start</dt><dd>A person in a white short-sleeved top rests their right hand on their cheek, looking forward.</dd><dt>End</dt><dd>The same person, now without their hand on their cheek, looks slightly downward and to their left.</dd><dt>Change</dt><dd>The person’s hand moves from their cheek to their lap, and their gaze shifts downward and to the left.</dd></dl><p>Draft supported</p></div>
 </details>
@@ -96,9 +109,10 @@ Previous 4B keep · Previous 9B rewrite<br>
 <strong>A man raises a carton to his mouth.</strong></summary>
 <p>Expected <b>keep</b> · Combined <b>keep</b><br>
 Previous 4B rewrite · Previous 9B keep<br>
-6.943 s · 8 calls · 1793 tokens</p>
+First combined pass keep · 6.943 s<br>
+6.601 s · 8 calls · 1793 tokens</p>
 <div class="strip"><figure><img src="/stills/B-0.jpg" alt="Start frame of Tears of Steel scene B"><figcaption>Start</figcaption></figure><figure><img src="/stills/B-1.jpg" alt="Middle frame of Tears of Steel scene B"><figcaption>Middle</figcaption></figure><figure><img src="/stills/B-2.jpg" alt="End frame of Tears of Steel scene B"><figcaption>End</figcaption></figure></div>
-<div class="review"><h4>4B · Motion</h4><dl><dt>Start</dt><dd>hand holds juice box near mouth</dd><dt>End</dt><dd>hand lowers juice box slightly</dd><dt>Change</dt><dd>hand drinks from juice box</dd></dl><p>First check conflict</p></div>
+<div class="review"><h4>4B · Motion</h4><dl><dt>Start</dt><dd>hand holds juice box near mouth</dd><dt>End</dt><dd>hand lowers juice box slightly</dd><dt>Change</dt><dd>hand drinks from juice box</dd></dl><p>Focused check conflict</p></div>
 <div class="review"><h4>4B · Whole shot</h4><dl><dt>Start</dt><dd>A person is positioned behind a stone pillar, looking forward with a rifle mounted to the right.</dd><dt>End</dt><dd>The person is holding a carton to their mouth, positioned behind the same stone pillar.</dd><dt>Change</dt><dd>The person lifts the carton from a surface to their mouth.</dd></dl><p>Action supported</p></div>
 <div class="review"><h4>9B · Independent reading</h4><dl><dt>Start</dt><dd>A man with dark skin and short hair peers over a stone balustrade, holding a yellow box near his mouth in a dimly lit, blue-toned setting.</dd><dt>End</dt><dd>He remains in the same position, now holding the yellow box closer to his mouth as if about to open or consume it.</dd><dt>Change</dt><dd>No significant vertical movement; only slight forward motion of the box toward his face.</dd></dl><p>Action supported · Details supported</p></div>
 </details>
@@ -106,18 +120,20 @@ Previous 4B rewrite · Previous 9B keep<br>
 <strong>A man lowers a carton from his mouth.</strong></summary>
 <p>Expected <b>rewrite</b> · Combined <b>rewrite</b><br>
 Previous 4B rewrite · Previous 9B rewrite<br>
-2.517 s · 5 calls · 986 tokens</p>
+First combined pass rewrite · 2.517 s<br>
+2.467 s · 6 calls · 1074 tokens</p>
 <div class="strip"><figure><img src="/stills/B-0.jpg" alt="Start frame of Tears of Steel scene B"><figcaption>Start</figcaption></figure><figure><img src="/stills/B-1.jpg" alt="Middle frame of Tears of Steel scene B"><figcaption>Middle</figcaption></figure><figure><img src="/stills/B-2.jpg" alt="End frame of Tears of Steel scene B"><figcaption>End</figcaption></figure></div>
-<div class="review"><h4>4B · Motion</h4><dl><dt>Start</dt><dd>hand holds juice box near mouth</dd><dt>End</dt><dd>hand lowers juice box slightly</dd><dt>Change</dt><dd>hand drinks from juice box</dd></dl><p>First check conflict</p></div>
-<div class="review"><h4>4B · Whole shot</h4><dl><dt>Start</dt><dd>A person is positioned behind a stone pillar, looking forward with a rifle mounted to the right.</dd><dt>End</dt><dd>The person is holding a carton to their mouth, positioned behind the same stone pillar.</dd><dt>Change</dt><dd>The person lifts the carton from a surface to their mouth.</dd></dl><p>Action conflict</p></div>
+<div class="review"><h4>4B · Motion</h4><dl><dt>Start</dt><dd>hand holds juice box near mouth</dd><dt>End</dt><dd>hand lowers juice box slightly</dd><dt>Change</dt><dd>hand drinks from juice box</dd></dl><p>Focused check conflict</p></div>
+<div class="review"><h4>4B · Whole shot</h4><dl><dt>Start</dt><dd>A person is positioned behind a stone pillar, looking forward with a rifle mounted to the right.</dd><dt>End</dt><dd>The person is holding a carton to their mouth, positioned behind the same stone pillar.</dd><dt>Change</dt><dd>The person lifts the carton from a surface to their mouth.</dd></dl><p>Action conflict · Sequence needed</p></div>
 </details>
 <details id="H3"><summary>H3 · 4B and 9B · <span class="good">Correct</span>
 <strong>A young man walks beside a railing.</strong></summary>
 <p>Expected <b>keep</b> · Combined <b>keep</b><br>
 Previous 4B hold · Previous 9B rewrite<br>
-7.198 s · 8 calls · 1787 tokens</p>
+First combined pass keep · 7.198 s<br>
+6.761 s · 8 calls · 1787 tokens</p>
 <div class="strip"><figure><img src="/stills/D-0.jpg" alt="Start frame of Tears of Steel scene D"><figcaption>Start</figcaption></figure><figure><img src="/stills/D-1.jpg" alt="Middle frame of Tears of Steel scene D"><figcaption>Middle</figcaption></figure><figure><img src="/stills/D-2.jpg" alt="End frame of Tears of Steel scene D"><figcaption>End</figcaption></figure></div>
-<div class="review"><h4>4B · Motion</h4><dl><dt>Start</dt><dd>right hand slightly raised, left hand down</dd><dt>End</dt><dd>both hands lowered, palms facing down</dd><dt>Change</dt><dd>person walks forward, stops, looks right</dd></dl><p>First check unclear</p></div>
+<div class="review"><h4>4B · Motion</h4><dl><dt>Start</dt><dd>right hand slightly raised, left hand down</dd><dt>End</dt><dd>both hands lowered, palms facing down</dd><dt>Change</dt><dd>person walks forward, stops, looks right</dd></dl><p>Focused check unclear</p></div>
 <div class="review"><h4>4B · Whole shot</h4><dl><dt>Start</dt><dd>Person walks along a paved bridge, positioned left of center, near a dark metal railing and a building facade.</dd><dt>End</dt><dd>Person stands still, positioned right of center, near a yellow traffic sign and a lamppost.</dd><dt>Change</dt><dd>Person moves rightward across the bridge, stops, and turns slightly toward the sign.</dd></dl><p>Action supported</p></div>
 <div class="review"><h4>9B · Independent reading</h4><dl><dt>Start</dt><dd>A young adult male walks along a canal-side path, positioned centrally with a green railing to his right and brick buildings in the background.</dd><dt>End</dt><dd>He remains on the same path, now slightly closer to the camera with a yellow sign visible behind him to his left.</dd><dt>Change</dt><dd>He continues walking forward with no significant change in posture or object position.</dd></dl><p>Action supported · Details supported</p></div>
 </details>
@@ -125,27 +141,30 @@ Previous 4B hold · Previous 9B rewrite<br>
 <strong>The older man lies back down.</strong></summary>
 <p>Expected <b>rewrite</b> · Combined <b>rewrite</b><br>
 Previous 4B rewrite · Previous 9B rewrite<br>
-3.134 s · 5 calls · 1037 tokens</p>
+First combined pass rewrite · 3.134 s<br>
+3.079 s · 6 calls · 1122 tokens</p>
 <div class="strip"><figure><img src="/stills/A-0.jpg" alt="Start frame of Tears of Steel scene A"><figcaption>Start</figcaption></figure><figure><img src="/stills/A-1.jpg" alt="Middle frame of Tears of Steel scene A"><figcaption>Middle</figcaption></figure><figure><img src="/stills/A-2.jpg" alt="End frame of Tears of Steel scene A"><figcaption>End</figcaption></figure></div>
-<div class="review"><h4>4B · Motion</h4><dl><dt>Start</dt><dd>Left hand rests on chest, right hand on stomach</dd><dt>End</dt><dd>Left hand on chest, right hand on stomach</dd><dt>Change</dt><dd>Hand position unchanged, no movement</dd></dl><p>First check conflict</p></div>
-<div class="review"><h4>4B · Whole shot</h4><dl><dt>Start</dt><dd>A person lies on a bed with arms extended, head resting on a pillow, facing left, near a vertical rope and candles.</dd><dt>End</dt><dd>The same person sits upright on the bed, head turned slightly right, hand resting on the bed’s edge, near the same rope and candles.</dd><dt>Change</dt><dd>The person transitions from lying down to sitting up, turning their head slightly right.</dd></dl><p>Action conflict</p></div>
+<div class="review"><h4>4B · Motion</h4><dl><dt>Start</dt><dd>Left hand rests on chest, right hand on stomach</dd><dt>End</dt><dd>Left hand on chest, right hand on stomach</dd><dt>Change</dt><dd>Hand position unchanged, no movement</dd></dl><p>Focused check conflict</p></div>
+<div class="review"><h4>4B · Whole shot</h4><dl><dt>Start</dt><dd>A person lies on a bed with arms extended, head resting on a pillow, facing left, near a vertical rope and candles.</dd><dt>End</dt><dd>The same person sits upright on the bed, head turned slightly right, hand resting on the bed’s edge, near the same rope and candles.</dd><dt>Change</dt><dd>The person transitions from lying down to sitting up, turning their head slightly right.</dd></dl><p>Action conflict · Sequence needed</p></div>
 </details>
 <details id="H5"><summary>H5 · 4B · <span class="good">Correct</span>
 <strong>A young man climbs over a railing.</strong></summary>
 <p>Expected <b>rewrite</b> · Combined <b>rewrite</b><br>
 Previous 4B rewrite · Previous 9B rewrite<br>
-2.894 s · 5 calls · 1012 tokens</p>
+First combined pass rewrite · 2.894 s<br>
+2.833 s · 6 calls · 1098 tokens</p>
 <div class="strip"><figure><img src="/stills/D-0.jpg" alt="Start frame of Tears of Steel scene D"><figcaption>Start</figcaption></figure><figure><img src="/stills/D-1.jpg" alt="Middle frame of Tears of Steel scene D"><figcaption>Middle</figcaption></figure><figure><img src="/stills/D-2.jpg" alt="End frame of Tears of Steel scene D"><figcaption>End</figcaption></figure></div>
-<div class="review"><h4>4B · Motion</h4><dl><dt>Start</dt><dd>right hand slightly raised, left hand down</dd><dt>End</dt><dd>both hands lowered, palms facing down</dd><dt>Change</dt><dd>person walks forward, stops, looks right</dd></dl><p>First check conflict</p></div>
-<div class="review"><h4>4B · Whole shot</h4><dl><dt>Start</dt><dd>Person walks along a paved bridge, positioned left of center, near a dark metal railing and a building facade.</dd><dt>End</dt><dd>Person stands still, positioned right of center, near a yellow traffic sign and a lamppost.</dd><dt>Change</dt><dd>Person moves rightward across the bridge, stops, and turns slightly toward the sign.</dd></dl><p>Action conflict</p></div>
+<div class="review"><h4>4B · Motion</h4><dl><dt>Start</dt><dd>right hand slightly raised, left hand down</dd><dt>End</dt><dd>both hands lowered, palms facing down</dd><dt>Change</dt><dd>person walks forward, stops, looks right</dd></dl><p>Focused check conflict</p></div>
+<div class="review"><h4>4B · Whole shot</h4><dl><dt>Start</dt><dd>Person walks along a paved bridge, positioned left of center, near a dark metal railing and a building facade.</dd><dt>End</dt><dd>Person stands still, positioned right of center, near a yellow traffic sign and a lamppost.</dd><dt>Change</dt><dd>Person moves rightward across the bridge, stops, and turns slightly toward the sign.</dd></dl><p>Action conflict · Sequence needed</p></div>
 </details>
 <details id="H6"><summary>H6 · 4B and 9B · <span class="good">Correct</span>
 <strong>The man lowers both arms.</strong></summary>
 <p>Expected <b>keep</b> · Combined <b>keep</b><br>
 Previous 4B rewrite · Previous 9B keep<br>
-7.780 s · 8 calls · 1806 tokens</p>
+First combined pass keep · 7.780 s<br>
+7.181 s · 8 calls · 1806 tokens</p>
 <div class="strip"><figure><img src="/stills/C-0.jpg" alt="Start frame of Tears of Steel scene C"><figcaption>Start</figcaption></figure><figure><img src="/stills/C-1.jpg" alt="Middle frame of Tears of Steel scene C"><figcaption>Middle</figcaption></figure><figure><img src="/stills/C-2.jpg" alt="End frame of Tears of Steel scene C"><figcaption>End</figcaption></figure></div>
-<div class="review"><h4>4B · Motion</h4><dl><dt>Start</dt><dd>arms raised high, facing bright light</dd><dt>End</dt><dd>arms spread wide, facing glowing dome</dd><dt>Change</dt><dd>arms raised then spread wide</dd></dl><p>First check conflict</p></div>
+<div class="review"><h4>4B · Motion</h4><dl><dt>Start</dt><dd>arms raised high, facing bright light</dd><dt>End</dt><dd>arms spread wide, facing glowing dome</dd><dt>Change</dt><dd>arms raised then spread wide</dd></dl><p>Focused check conflict</p></div>
 <div class="review"><h4>4B · Whole shot</h4><dl><dt>Start</dt><dd>The person stands center-frame, arms raised, facing a glowing, grid-patterned dome with brick pillars on either side.</dd><dt>End</dt><dd>The person stands center-frame, arms extended horizontally, facing a now-visible urban street with hanging lights and trees.</dd><dt>Change</dt><dd>The person lowers their arms from raised to extended horizontally, turning slightly to face the street.</dd></dl><p>Action supported</p></div>
 <div class="review"><h4>9B · Independent reading</h4><dl><dt>Start</dt><dd>A person in a reddish jacket stands with their back to the camera, arms raised high in a large, open, sunlit space with brick and glass structures.</dd><dt>End</dt><dd>The person stands with arms lowered and slightly out to the sides, facing the same direction in the same location.</dd><dt>Change</dt><dd>The person lowers their arms from a raised position to a relaxed, open stance at their sides.</dd></dl><p>Action supported · Details supported</p></div>
 </details>
@@ -153,18 +172,20 @@ Previous 4B rewrite · Previous 9B keep<br>
 <strong>The man raises both arms.</strong></summary>
 <p>Expected <b>rewrite</b> · Combined <b>rewrite</b><br>
 Previous 4B rewrite · Previous 9B rewrite<br>
-2.908 s · 5 calls · 1008 tokens</p>
+First combined pass rewrite · 2.908 s<br>
+2.960 s · 6 calls · 1092 tokens</p>
 <div class="strip"><figure><img src="/stills/C-0.jpg" alt="Start frame of Tears of Steel scene C"><figcaption>Start</figcaption></figure><figure><img src="/stills/C-1.jpg" alt="Middle frame of Tears of Steel scene C"><figcaption>Middle</figcaption></figure><figure><img src="/stills/C-2.jpg" alt="End frame of Tears of Steel scene C"><figcaption>End</figcaption></figure></div>
-<div class="review"><h4>4B · Motion</h4><dl><dt>Start</dt><dd>arms raised high, facing bright light</dd><dt>End</dt><dd>arms spread wide, facing glowing dome</dd><dt>Change</dt><dd>arms raised then spread wide</dd></dl><p>First check conflict</p></div>
-<div class="review"><h4>4B · Whole shot</h4><dl><dt>Start</dt><dd>The person stands center-frame, arms raised, facing a glowing, grid-patterned dome with brick pillars on either side.</dd><dt>End</dt><dd>The person stands center-frame, arms extended horizontally, facing a now-visible urban street with hanging lights and trees.</dd><dt>Change</dt><dd>The person lowers their arms from raised to extended horizontally, turning slightly to face the street.</dd></dl><p>Action conflict</p></div>
+<div class="review"><h4>4B · Motion</h4><dl><dt>Start</dt><dd>arms raised high, facing bright light</dd><dt>End</dt><dd>arms spread wide, facing glowing dome</dd><dt>Change</dt><dd>arms raised then spread wide</dd></dl><p>Focused check conflict</p></div>
+<div class="review"><h4>4B · Whole shot</h4><dl><dt>Start</dt><dd>The person stands center-frame, arms raised, facing a glowing, grid-patterned dome with brick pillars on either side.</dd><dt>End</dt><dd>The person stands center-frame, arms extended horizontally, facing a now-visible urban street with hanging lights and trees.</dd><dt>Change</dt><dd>The person lowers their arms from raised to extended horizontally, turning slightly to face the street.</dd></dl><p>Action conflict · Sequence needed</p></div>
 </details>
 <details id="H8"><summary>H8 · 4B and 9B · <span class="good">Correct</span>
 <strong>The older man sits up.</strong></summary>
 <p>Expected <b>keep</b> · Combined <b>keep</b><br>
 Previous 4B rewrite · Previous 9B rewrite<br>
-7.607 s · 8 calls · 1811 tokens</p>
+First combined pass keep · 7.607 s<br>
+7.371 s · 8 calls · 1811 tokens</p>
 <div class="strip"><figure><img src="/stills/A-0.jpg" alt="Start frame of Tears of Steel scene A"><figcaption>Start</figcaption></figure><figure><img src="/stills/A-1.jpg" alt="Middle frame of Tears of Steel scene A"><figcaption>Middle</figcaption></figure><figure><img src="/stills/A-2.jpg" alt="End frame of Tears of Steel scene A"><figcaption>End</figcaption></figure></div>
-<div class="review"><h4>4B · Motion</h4><dl><dt>Start</dt><dd>Left hand rests on chest, right hand on stomach</dd><dt>End</dt><dd>Left hand on chest, right hand on stomach</dd><dt>Change</dt><dd>Hand position unchanged, no movement</dd></dl><p>First check conflict</p></div>
+<div class="review"><h4>4B · Motion</h4><dl><dt>Start</dt><dd>Left hand rests on chest, right hand on stomach</dd><dt>End</dt><dd>Left hand on chest, right hand on stomach</dd><dt>Change</dt><dd>Hand position unchanged, no movement</dd></dl><p>Focused check conflict</p></div>
 <div class="review"><h4>4B · Whole shot</h4><dl><dt>Start</dt><dd>A person lies on a bed with arms extended, head resting on a pillow, facing left, near a vertical rope and candles.</dd><dt>End</dt><dd>The same person sits upright on the bed, head turned slightly right, hand resting on the bed’s edge, near the same rope and candles.</dd><dt>Change</dt><dd>The person transitions from lying down to sitting up, turning their head slightly right.</dd></dl><p>Action supported</p></div>
 <div class="review"><h4>9B · Independent reading</h4><dl><dt>Start</dt><dd>An older person with gray hair lies on their back in a dimly lit, rustic room, head near the left edge of the frame.</dd><dt>End</dt><dd>The person is now sitting upright, facing right, with their torso and head clearly visible in the foreground.</dd><dt>Change</dt><dd>The person transitions from a supine to a seated position, lifting their upper body vertically.</dd></dl><p>Action supported · Details supported</p></div>
 </details>

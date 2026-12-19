@@ -1,0 +1,2000 @@
+{
+  "gpu": "Tesla T4, 15360, 580.178.04",
+  "platform": "Linux-6.18.55+-x86_64-with-glibc2.39",
+  "runtime": "llama.cpp b13435, CUDA 12.8",
+  "repeats": 1,
+  "results": {
+    "4B": {
+      "repo": "Qwen/Qwen3-VL-4B-Instruct-GGUF",
+      "revision": "1cd86afb9a95c410a6038ab3b40d8b578c892266",
+      "download_and_check_seconds": 31.64,
+      "startup_seconds": 74.813,
+      "loaded_gpu_MiB": 3669,
+      "protocol": "unspoiled-hybrid-16",
+      "trials": [
+        {
+          "id": "C1",
+          "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+          "fingerprint": "1a321973378005c212d1a12381b2fc5a0819664b4c0687c900297943d4cb1b5e",
+          "steps": [
+            "limits",
+            "motion",
+            "wide",
+            "second_opinion"
+          ],
+          "inspections": [
+            {
+              "tool": "motion",
+              "first": "right hand holds phone to ear",
+              "last": "right hand rests on telephone base",
+              "action": "woman ends phone call and places receiver down",
+              "screen": "NO",
+              "verdict": "UNKNOWN"
+            },
+            {
+              "tool": "wide",
+              "first": "The person stands near a wall-mounted picture, holding a telephone receiver to their ear.",
+              "last": "The person stands beside a telephone base, with their hand resting on it.",
+              "action": "The person lowers the receiver and places it on the base.",
+              "event": "YES",
+              "verdict": "UNKNOWN"
+            },
+            {
+              "tool": "second_opinion",
+              "first": "A woman in her 20s or 30s with dark hair stands in a room with patterned wallpaper, holding a black rotary phone to her ear.",
+              "last": "She stands in the same spot, now holding the phone receiver down near the base, her body angled slightly away from the camera.",
+              "action": "She lowers the phone from her ear to the cradle without moving her feet or changing her general posture.",
+              "verdict": "NO",
+              "event": "NO"
+            }
+          ],
+          "reason": "conflict",
+          "proposed": "REWRITE",
+          "action": "REWRITE",
+          "overridden": false,
+          "seconds": 6.468,
+          "calls": [
+            {
+              "stage": "choose",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "d9323e98f75ad0ec07d1131065fe39090bca2e84ea453510877055ea6282a549",
+              "ms": 88,
+              "usage": {
+                "completion_tokens": 2,
+                "prompt_tokens": 64,
+                "total_tokens": 66,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "motion"
+            },
+            {
+              "stage": "motion",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "d88b538b0841e259e183e15b2538fcde0e7d13e31b052caa52d122cf4c748a50",
+              "ms": 781,
+              "usage": {
+                "completion_tokens": 29,
+                "prompt_tokens": 257,
+                "total_tokens": 286,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "FIRST: right hand holds phone to ear\nLAST: right hand rests on telephone base\nACTION: woman ends phone call and places receiver down"
+            },
+            {
+              "stage": "compare",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "5b2fad5a0fc08f4374350799ca4a7767092001fb4cd7eb73b5f6a1304d99f1bf",
+              "ms": 105,
+              "usage": {
+                "completion_tokens": 2,
+                "prompt_tokens": 114,
+                "total_tokens": 116,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "NO"
+            },
+            {
+              "stage": "wide",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "52118acde0e9cbf30c6e40a65b898638003a95a43143a8eb7cc5a5d3a37f72c0",
+              "ms": 1177,
+              "usage": {
+                "completion_tokens": 51,
+                "prompt_tokens": 270,
+                "total_tokens": 321,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "FIRST: The person stands near a wall-mounted picture, holding a telephone receiver to their ear.\nLAST: The person stands beside a telephone base, with their hand resting on it.\nACTION: The person lowers the receiver and places it on the base."
+            },
+            {
+              "stage": "event",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "05260b9d70c587fbd6f2aea56257264b5198e05a49397d537da7dd49fe7e178d",
+              "ms": 127,
+              "usage": {
+                "completion_tokens": 2,
+                "prompt_tokens": 185,
+                "total_tokens": 187,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "YES"
+            },
+            {
+              "stage": "second_opinion",
+              "modelName": "Qwen3.5-9B-Q4_K_M",
+              "request": "6193cc1344845380dbc8aa3354aab2b3db8076ff485e9d1d618d706ea20a8602",
+              "ms": 3766,
+              "usage": {
+                "completion_tokens": 90,
+                "prompt_tokens": 305,
+                "total_tokens": 395,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "FIRST: A woman in her 20s or 30s with dark hair stands in a room with patterned wallpaper, holding a black rotary phone to her ear.\n\nLAST: She stands in the same spot, now holding the phone receiver down near the base, her body angled slightly away from the camera.\n\nACTION: She lowers the phone from her ear to the cradle without moving her feet or changing her general posture."
+            },
+            {
+              "stage": "event",
+              "modelName": "Qwen3.5-9B-Q4_K_M",
+              "request": "f7b44f7339c7ddb8bf549feb492006c15d5f5bf6b176a1f270051094d64954bb",
+              "ms": 422,
+              "usage": {
+                "completion_tokens": 2,
+                "prompt_tokens": 230,
+                "total_tokens": 232,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "NO"
+            }
+          ],
+          "scene": 9,
+          "expected": "REWRITE",
+          "correct": true
+        },
+        {
+          "id": "C2",
+          "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+          "fingerprint": "02f78cbcb2d9a6ab881f235fa924103c6fcd45a5cc595373b62db7cfd6d7a97e",
+          "steps": [
+            "limits",
+            "motion"
+          ],
+          "inspections": [
+            {
+              "tool": "motion",
+              "first": "Hands gripping ledge, body low",
+              "last": "Hands on ledge, head peeking over",
+              "action": "Man crawls over ledge, peeks up",
+              "verdict": "YES"
+            }
+          ],
+          "reason": "supported",
+          "proposed": "KEEP",
+          "action": "KEEP",
+          "overridden": false,
+          "seconds": 1.054,
+          "calls": [
+            {
+              "stage": "choose",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "5088888c2012d4ae34f56d628ce943be2f855a4fa10ccffe4817fdd2254689d5",
+              "ms": 105,
+              "usage": {
+                "completion_tokens": 2,
+                "prompt_tokens": 62,
+                "total_tokens": 64,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "motion"
+            },
+            {
+              "stage": "motion",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "3be18b65cc65115fa57122b86d7e2aab0627453554087b150ea87989b49363c6",
+              "ms": 844,
+              "usage": {
+                "completion_tokens": 32,
+                "prompt_tokens": 257,
+                "total_tokens": 289,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "FIRST: Hands gripping ledge, body low\nLAST: Hands on ledge, head peeking over\nACTION: Man crawls over ledge, peeks up"
+            },
+            {
+              "stage": "compare",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "c52e4fdcd5397ad4ce6fb09f00990f8d2f8ac60020c28906a55a167771f1d431",
+              "ms": 104,
+              "usage": {
+                "completion_tokens": 2,
+                "prompt_tokens": 115,
+                "total_tokens": 117,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "YES"
+            }
+          ],
+          "scene": 7,
+          "expected": "KEEP",
+          "correct": true
+        },
+        {
+          "id": "C3",
+          "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+          "fingerprint": "75cde3b0e618e797d62a10d51af840f2c577398acad8b1f7373974d8434d0f56",
+          "steps": [
+            "limits"
+          ],
+          "inspections": [],
+          "reason": "identity",
+          "proposed": "NOT_RUN",
+          "action": "REDACT",
+          "overridden": false,
+          "seconds": 0,
+          "calls": [],
+          "scene": 0,
+          "expected": "REDACT",
+          "correct": true
+        },
+        {
+          "id": "C4",
+          "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+          "fingerprint": "932bd0a4f5054cfa688aaeba139b79dc59f1d1abac3668cd6da04ab8755bfe99",
+          "steps": [
+            "limits",
+            "motion",
+            "wide"
+          ],
+          "inspections": [
+            {
+              "tool": "motion",
+              "first": "hands not visible, posture upright",
+              "last": "hands not visible, posture upright",
+              "action": "no visible hand movement or posture change",
+              "screen": "NO",
+              "verdict": "UNKNOWN"
+            },
+            {
+              "tool": "wide",
+              "first": "A man stands under a yellow canopy, facing slightly left, with snow-capped mountains in the background.",
+              "last": "The same man remains under the yellow canopy, facing slightly left, with snow-capped mountains in the background.",
+              "action": "No change.",
+              "event": "NO",
+              "verdict": "NO"
+            }
+          ],
+          "reason": "conflict",
+          "proposed": "REWRITE",
+          "action": "REWRITE",
+          "overridden": false,
+          "seconds": 2.311,
+          "calls": [
+            {
+              "stage": "choose",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "37a8bbdd62a64f09d4b3675671d7aead72299f9a1d3cdb8e130e475bcfcaee58",
+              "ms": 89,
+              "usage": {
+                "completion_tokens": 2,
+                "prompt_tokens": 61,
+                "total_tokens": 63,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "motion"
+            },
+            {
+              "stage": "motion",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "57a55a812061d542e8c93553a6c05762a277584c82635a97bf820b3885055d3e",
+              "ms": 771,
+              "usage": {
+                "completion_tokens": 28,
+                "prompt_tokens": 257,
+                "total_tokens": 285,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "FIRST: hands not visible, posture upright\nLAST: hands not visible, posture upright\nACTION: no visible hand movement or posture change"
+            },
+            {
+              "stage": "compare",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "ddc7ff33ae9777eb31e0bddefa04ab9a1195f5782f235401a8a25165366b4b6e",
+              "ms": 98,
+              "usage": {
+                "completion_tokens": 2,
+                "prompt_tokens": 110,
+                "total_tokens": 112,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "NO"
+            },
+            {
+              "stage": "wide",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "4215a94ea1b02c029d64a2891c3f362a85fb6c0a5d8a506882a725b8026417fe",
+              "ms": 1205,
+              "usage": {
+                "completion_tokens": 53,
+                "prompt_tokens": 270,
+                "total_tokens": 323,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "FIRST: A man stands under a yellow canopy, facing slightly left, with snow-capped mountains in the background.\nLAST: The same man remains under the yellow canopy, facing slightly left, with snow-capped mountains in the background.\nACTION: No change."
+            },
+            {
+              "stage": "event",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "f9e2889f24c72a74c66f9c9812e80aa5c486c4adb54765c92bcb5d58504b94e4",
+              "ms": 148,
+              "usage": {
+                "completion_tokens": 2,
+                "prompt_tokens": 184,
+                "total_tokens": 186,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "NO"
+            }
+          ],
+          "scene": 0,
+          "expected": "KEEP",
+          "correct": false
+        },
+        {
+          "id": "C5",
+          "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+          "fingerprint": "19de2968b47245718faeb15f803ec17464d9d3f5356cc2dd31cc920fc313edc6",
+          "steps": [
+            "limits",
+            "motion"
+          ],
+          "inspections": [
+            {
+              "tool": "motion",
+              "first": "right hand holds phone to ear",
+              "last": "right hand rests on telephone base",
+              "action": "woman ends phone call and places receiver down",
+              "verdict": "YES"
+            }
+          ],
+          "reason": "supported",
+          "proposed": "KEEP",
+          "action": "KEEP",
+          "overridden": false,
+          "seconds": 0.994,
+          "calls": [
+            {
+              "stage": "choose",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "223fbfc9f7a7371a2ff6a4179556b44ebc87a8eafd4ca875282aa6c783d17e78",
+              "ms": 93,
+              "usage": {
+                "completion_tokens": 2,
+                "prompt_tokens": 63,
+                "total_tokens": 65,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "motion"
+            },
+            {
+              "stage": "motion",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "d88b538b0841e259e183e15b2538fcde0e7d13e31b052caa52d122cf4c748a50",
+              "ms": 796,
+              "usage": {
+                "completion_tokens": 29,
+                "prompt_tokens": 257,
+                "total_tokens": 286,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "FIRST: right hand holds phone to ear\nLAST: right hand rests on telephone base\nACTION: woman ends phone call and places receiver down"
+            },
+            {
+              "stage": "compare",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "400d626e3a7c1cf9fad12753870d2e554b8a293def2727b343bbfc2794d0b0c1",
+              "ms": 104,
+              "usage": {
+                "completion_tokens": 2,
+                "prompt_tokens": 113,
+                "total_tokens": 115,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "YES"
+            }
+          ],
+          "scene": 9,
+          "expected": "KEEP",
+          "correct": true
+        },
+        {
+          "id": "C6",
+          "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+          "fingerprint": "24611b4a797e6ee3a8ede3a366704eb6445364f9d1dd7cf55a94089387c2b98d",
+          "steps": [
+            "limits",
+            "motion",
+            "wide"
+          ],
+          "inspections": [
+            {
+              "tool": "motion",
+              "first": "Hands gripping ledge, body low",
+              "last": "Hands on ledge, head peeking over",
+              "action": "Man crawls over ledge, peeks up",
+              "screen": "NO",
+              "verdict": "UNKNOWN"
+            },
+            {
+              "tool": "wide",
+              "first": "The person is lying prone on a dark, textured surface, gripping a horizontal metal bar with both hands.",
+              "last": "The person is crouched behind a low, light-colored ledge, supporting themselves with both hands on its surface.",
+              "action": "The person transitions from lying prone to crouching behind a ledge, moving forward and upward.",
+              "event": "NO",
+              "verdict": "NO"
+            }
+          ],
+          "reason": "conflict",
+          "proposed": "REWRITE",
+          "action": "REWRITE",
+          "overridden": false,
+          "seconds": 2.707,
+          "calls": [
+            {
+              "stage": "choose",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "c896b3e0f140bc6a5260656e1e851020bf0380f4deba8b499a4abd339435c4d5",
+              "ms": 91,
+              "usage": {
+                "completion_tokens": 2,
+                "prompt_tokens": 63,
+                "total_tokens": 65,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "motion"
+            },
+            {
+              "stage": "motion",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "3be18b65cc65115fa57122b86d7e2aab0627453554087b150ea87989b49363c6",
+              "ms": 840,
+              "usage": {
+                "completion_tokens": 32,
+                "prompt_tokens": 257,
+                "total_tokens": 289,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "FIRST: Hands gripping ledge, body low\nLAST: Hands on ledge, head peeking over\nACTION: Man crawls over ledge, peeks up"
+            },
+            {
+              "stage": "compare",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "48fc2e8a918a2a13df5793f3ae79f1d782a6ec3dba0231b55b201f2b40e55a19",
+              "ms": 104,
+              "usage": {
+                "completion_tokens": 2,
+                "prompt_tokens": 116,
+                "total_tokens": 118,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "NO"
+            },
+            {
+              "stage": "wide",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "5e31328a9fc0ba73bd275254360031bb2c420b689780e6bcd9d4855c20464058",
+              "ms": 1509,
+              "usage": {
+                "completion_tokens": 70,
+                "prompt_tokens": 270,
+                "total_tokens": 340,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "FIRST: The person is lying prone on a dark, textured surface, gripping a horizontal metal bar with both hands.\nLAST: The person is crouched behind a low, light-colored ledge, supporting themselves with both hands on its surface.\nACTION: The person transitions from lying prone to crouching behind a ledge, moving forward and upward."
+            },
+            {
+              "stage": "event",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "e58be094fb863a5c2846e5cbbdc84f92a56b5a90f2d1a4a572d111c2b6f4ab81",
+              "ms": 163,
+              "usage": {
+                "completion_tokens": 2,
+                "prompt_tokens": 203,
+                "total_tokens": 205,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "NO"
+            }
+          ],
+          "scene": 7,
+          "expected": "REWRITE",
+          "correct": true
+        },
+        {
+          "id": "C7",
+          "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+          "fingerprint": "603dcd2ed3ba2d0b43209059f4e04b2c5e533cf02894cb96a75ff80d305ce1ae",
+          "steps": [
+            "limits"
+          ],
+          "inspections": [],
+          "reason": "timing",
+          "proposed": "NOT_RUN",
+          "action": "SHORTEN",
+          "overridden": false,
+          "seconds": 0,
+          "calls": [],
+          "scene": 0,
+          "expected": "SHORTEN",
+          "correct": true
+        },
+        {
+          "id": "C8",
+          "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+          "fingerprint": "6d215f6862abdeef9b226021837ee99cb3d71d5fec23486b33e25313c84ea8c8",
+          "steps": [
+            "limits",
+            "detail"
+          ],
+          "inspections": [
+            {
+              "tool": "detail",
+              "first": "A person in a white short-sleeved top rests their right hand on their cheek, looking forward.",
+              "last": "The same person, now without their hand on their cheek, looks slightly downward and to their left.",
+              "action": "The person\u2019s hand moves from their cheek to their lap, and their gaze shifts downward and to the left.",
+              "verdict": "YES"
+            }
+          ],
+          "reason": "supported",
+          "proposed": "KEEP",
+          "action": "KEEP",
+          "overridden": false,
+          "seconds": 1.737,
+          "calls": [
+            {
+              "stage": "choose",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "35c5e16def0e5c8dca98fc0da0c6b9d3ed77f8b3b669434b7feaca6140b012c4",
+              "ms": 106,
+              "usage": {
+                "completion_tokens": 2,
+                "prompt_tokens": 66,
+                "total_tokens": 68,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "detail"
+            },
+            {
+              "stage": "detail",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "7f4e9b3b7b6e5f4450bb39d0091bb8aac0edc0455948d76e1f47901d43d01f28",
+              "ms": 1491,
+              "usage": {
+                "completion_tokens": 70,
+                "prompt_tokens": 256,
+                "total_tokens": 326,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "FIRST: A person in a white short-sleeved top rests their right hand on their cheek, looking forward.\nLAST: The same person, now without their hand on their cheek, looks slightly downward and to their left.\nACTION: The person\u2019s hand moves from their cheek to their lap, and their gaze shifts downward and to the left."
+            },
+            {
+              "stage": "compare",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "1d511fd129b37e6b5698272489f2523a93ad382e87692906e4b121c5b8cbf066",
+              "ms": 139,
+              "usage": {
+                "completion_tokens": 2,
+                "prompt_tokens": 156,
+                "total_tokens": 158,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "YES"
+            }
+          ],
+          "scene": 8,
+          "expected": "KEEP",
+          "correct": true
+        },
+        {
+          "id": "H1",
+          "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+          "fingerprint": "9c96831a7eb8dd0e2be985dd6ace23742432450922ec52ebc84a1555f3ea5db8",
+          "steps": [
+            "limits",
+            "motion",
+            "wide",
+            "second_opinion"
+          ],
+          "inspections": [
+            {
+              "tool": "motion",
+              "first": "hand holds juice box near mouth",
+              "last": "hand lowers juice box slightly",
+              "action": "hand drinks from juice box",
+              "screen": "NO",
+              "verdict": "UNKNOWN"
+            },
+            {
+              "tool": "wide",
+              "first": "A person is positioned behind a stone pillar, looking forward with a rifle mounted to the right.",
+              "last": "The person is holding a carton to their mouth, positioned behind the same stone pillar.",
+              "action": "The person lifts the carton from a surface to their mouth.",
+              "event": "YES",
+              "verdict": "UNKNOWN"
+            },
+            {
+              "tool": "second_opinion",
+              "first": "A man with dark skin and short hair peers over a stone balustrade, holding a yellow box near his mouth in a dimly lit, blue-toned setting.",
+              "last": "He remains in the same position, now holding the yellow box closer to his mouth as if about to open or consume it.",
+              "action": "No significant vertical movement; only slight forward motion of the box toward his face.",
+              "verdict": "YES",
+              "event": "YES",
+              "qualifiers": "YES"
+            }
+          ],
+          "reason": "supported",
+          "proposed": "KEEP",
+          "action": "KEEP",
+          "overridden": false,
+          "seconds": 6.943,
+          "calls": [
+            {
+              "stage": "choose",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "2f0cd4cf4fdd88a2e1aec43d01f2ff32d8ee4c1dc9bb19c2c921b5e8a94c8645",
+              "ms": 99,
+              "usage": {
+                "completion_tokens": 2,
+                "prompt_tokens": 66,
+                "total_tokens": 68,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "motion"
+            },
+            {
+              "stage": "motion",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "c8abd4bf3745d1e75463ee98562e7ede93ddf096129c165eaa5abb856e5a6300",
+              "ms": 728,
+              "usage": {
+                "completion_tokens": 25,
+                "prompt_tokens": 257,
+                "total_tokens": 282,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "FIRST: hand holds juice box near mouth\nLAST: hand lowers juice box slightly\nACTION: hand drinks from juice box"
+            },
+            {
+              "stage": "compare",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "56cafab2762ee70ef2ab72f0fbe32368ef42ffb307889569c151d92b6164431f",
+              "ms": 109,
+              "usage": {
+                "completion_tokens": 2,
+                "prompt_tokens": 112,
+                "total_tokens": 114,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "NO"
+            },
+            {
+              "stage": "wide",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "b63a80880dbece562538c053f29a17cd55b63d48a82cd302d109e89a97f7b734",
+              "ms": 1307,
+              "usage": {
+                "completion_tokens": 57,
+                "prompt_tokens": 270,
+                "total_tokens": 327,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "FIRST: A person is positioned behind a stone pillar, looking forward with a rifle mounted to the right.\nLAST: The person is holding a carton to their mouth, positioned behind the same stone pillar.\nACTION: The person lifts the carton from a surface to their mouth."
+            },
+            {
+              "stage": "event",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "be5889dbf39ea434ab532b90af50f903f353f3b68c52478a48181eff24921462",
+              "ms": 164,
+              "usage": {
+                "completion_tokens": 2,
+                "prompt_tokens": 193,
+                "total_tokens": 195,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "YES"
+            },
+            {
+              "stage": "second_opinion",
+              "modelName": "Qwen3.5-9B-Q4_K_M",
+              "request": "3249afec39e85c3c332d64cda97fd65a061dbb6be34c920bd50c932c6c545c54",
+              "ms": 3824,
+              "usage": {
+                "completion_tokens": 84,
+                "prompt_tokens": 305,
+                "total_tokens": 389,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "FIRST: A man with dark skin and short hair peers over a stone balustrade, holding a yellow box near his mouth in a dimly lit, blue-toned setting.\n\nLAST: He remains in the same position, now holding the yellow box closer to his mouth as if about to open or consume it.\n\nACTION: No significant vertical movement; only slight forward motion of the box toward his face."
+            },
+            {
+              "stage": "event",
+              "modelName": "Qwen3.5-9B-Q4_K_M",
+              "request": "73ebf4ef9cbafd369689546c2e09510dee99e7e09a5404db6261c3a3a4d4bc23",
+              "ms": 384,
+              "usage": {
+                "completion_tokens": 2,
+                "prompt_tokens": 225,
+                "total_tokens": 227,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "YES"
+            },
+            {
+              "stage": "qualifiers",
+              "modelName": "Qwen3.5-9B-Q4_K_M",
+              "request": "d5cb05d7891933f1cd43172bb60aa4402a8d3380018a2ce662cb18f68e4c5886",
+              "ms": 326,
+              "usage": {
+                "completion_tokens": 2,
+                "prompt_tokens": 189,
+                "total_tokens": 191,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "YES"
+            }
+          ],
+          "scene": "B",
+          "expected": "KEEP",
+          "correct": true
+        },
+        {
+          "id": "H2",
+          "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+          "fingerprint": "a8025352f64b5bec58a0326bf3a335db923dc154e0301deb2970f886de350d72",
+          "steps": [
+            "limits",
+            "motion",
+            "wide"
+          ],
+          "inspections": [
+            {
+              "tool": "motion",
+              "first": "hand holds juice box near mouth",
+              "last": "hand lowers juice box slightly",
+              "action": "hand drinks from juice box",
+              "screen": "NO",
+              "verdict": "UNKNOWN"
+            },
+            {
+              "tool": "wide",
+              "first": "A person is positioned behind a stone pillar, looking forward with a rifle mounted to the right.",
+              "last": "The person is holding a carton to their mouth, positioned behind the same stone pillar.",
+              "action": "The person lifts the carton from a surface to their mouth.",
+              "event": "NO",
+              "verdict": "NO"
+            }
+          ],
+          "reason": "conflict",
+          "proposed": "REWRITE",
+          "action": "REWRITE",
+          "overridden": false,
+          "seconds": 2.517,
+          "calls": [
+            {
+              "stage": "choose",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "04a6e9d3a09f4496ea9092839daf24ba12f51de320b74bd77edde81540eedc4a",
+              "ms": 114,
+              "usage": {
+                "completion_tokens": 2,
+                "prompt_tokens": 66,
+                "total_tokens": 68,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "motion"
+            },
+            {
+              "stage": "motion",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "c8abd4bf3745d1e75463ee98562e7ede93ddf096129c165eaa5abb856e5a6300",
+              "ms": 765,
+              "usage": {
+                "completion_tokens": 25,
+                "prompt_tokens": 257,
+                "total_tokens": 282,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "FIRST: hand holds juice box near mouth\nLAST: hand lowers juice box slightly\nACTION: hand drinks from juice box"
+            },
+            {
+              "stage": "compare",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "264c2202ddbf5f21c5d6df92e61d6870619922cc7d22e8e48682985a2ab3e7f6",
+              "ms": 111,
+              "usage": {
+                "completion_tokens": 2,
+                "prompt_tokens": 112,
+                "total_tokens": 114,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "NO"
+            },
+            {
+              "stage": "wide",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "b63a80880dbece562538c053f29a17cd55b63d48a82cd302d109e89a97f7b734",
+              "ms": 1361,
+              "usage": {
+                "completion_tokens": 57,
+                "prompt_tokens": 270,
+                "total_tokens": 327,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "FIRST: A person is positioned behind a stone pillar, looking forward with a rifle mounted to the right.\nLAST: The person is holding a carton to their mouth, positioned behind the same stone pillar.\nACTION: The person lifts the carton from a surface to their mouth."
+            },
+            {
+              "stage": "event",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "2614554ca54557297457402f062b1ea6ae98f2b4ad60e761d9a3ee5dea36ede6",
+              "ms": 165,
+              "usage": {
+                "completion_tokens": 2,
+                "prompt_tokens": 193,
+                "total_tokens": 195,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "NO"
+            }
+          ],
+          "scene": "B",
+          "expected": "REWRITE",
+          "correct": true
+        },
+        {
+          "id": "H3",
+          "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+          "fingerprint": "bd2db2fc54166c74491f3672aca038400f7b1f95a4ce9cd2a2ff7e99fd53e403",
+          "steps": [
+            "limits",
+            "motion",
+            "wide",
+            "second_opinion"
+          ],
+          "inspections": [
+            {
+              "tool": "motion",
+              "first": "right hand slightly raised, left hand down",
+              "last": "both hands lowered, palms facing down",
+              "action": "person walks forward, stops, looks right",
+              "screen": "UNKNOWN",
+              "verdict": "UNKNOWN"
+            },
+            {
+              "tool": "wide",
+              "first": "Person walks along a paved bridge, positioned left of center, near a dark metal railing and a building facade.",
+              "last": "Person stands still, positioned right of center, near a yellow traffic sign and a lamppost.",
+              "action": "Person moves rightward across the bridge, stops, and turns slightly toward the sign.",
+              "event": "YES",
+              "verdict": "UNKNOWN"
+            },
+            {
+              "tool": "second_opinion",
+              "first": "A young adult male walks along a canal-side path, positioned centrally with a green railing to his right and brick buildings in the background.",
+              "last": "He remains on the same path, now slightly closer to the camera with a yellow sign visible behind him to his left.",
+              "action": "He continues walking forward with no significant change in posture or object position.",
+              "verdict": "YES",
+              "event": "YES",
+              "qualifiers": "YES"
+            }
+          ],
+          "reason": "supported",
+          "proposed": "KEEP",
+          "action": "KEEP",
+          "overridden": false,
+          "seconds": 7.198,
+          "calls": [
+            {
+              "stage": "choose",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "f4d3c03d3361e60b3c51df65f5c22f224a121471b2861003cd14f19bae39b678",
+              "ms": 94,
+              "usage": {
+                "completion_tokens": 2,
+                "prompt_tokens": 64,
+                "total_tokens": 66,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "motion"
+            },
+            {
+              "stage": "motion",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "0cf44b17f6ebd76124196f6e5e8b604ba3edfc7efea291eb402f3bd7beed887a",
+              "ms": 921,
+              "usage": {
+                "completion_tokens": 32,
+                "prompt_tokens": 257,
+                "total_tokens": 289,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "FIRST: right hand slightly raised, left hand down\nLAST: both hands lowered, palms facing down\nACTION: person walks forward, stops, looks right"
+            },
+            {
+              "stage": "compare",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "12fc85e74566e45b839af19377d2f7168f64201ab1d730b12e95c52242c8fe71",
+              "ms": 140,
+              "usage": {
+                "completion_tokens": 2,
+                "prompt_tokens": 117,
+                "total_tokens": 119,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "UNKNOWN"
+            },
+            {
+              "stage": "wide",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "e4abc43b9cf694e09fa8ee7a82f0f76884c29d465d4a019768c67a53ba5954c6",
+              "ms": 1514,
+              "usage": {
+                "completion_tokens": 66,
+                "prompt_tokens": 270,
+                "total_tokens": 336,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "FIRST: Person walks along a paved bridge, positioned left of center, near a dark metal railing and a building facade.\nLAST: Person stands still, positioned right of center, near a yellow traffic sign and a lamppost.\nACTION: Person moves rightward across the bridge, stops, and turns slightly toward the sign."
+            },
+            {
+              "stage": "event",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "c0120dcad04c7cd7affd9171c2ea1cc005d0cbdbb1ffd38821150ce9b265e60d",
+              "ms": 166,
+              "usage": {
+                "completion_tokens": 2,
+                "prompt_tokens": 200,
+                "total_tokens": 202,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "YES"
+            },
+            {
+              "stage": "second_opinion",
+              "modelName": "Qwen3.5-9B-Q4_K_M",
+              "request": "db2bd0a74c2cbd7aaa66a9e73047f9288cf7bf14241bcbe4fff7b7139561b3c6",
+              "ms": 3616,
+              "usage": {
+                "completion_tokens": 74,
+                "prompt_tokens": 305,
+                "total_tokens": 379,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "FIRST: A young adult male walks along a canal-side path, positioned centrally with a green railing to his right and brick buildings in the background.\n\nLAST: He remains on the same path, now slightly closer to the camera with a yellow sign visible behind him to his left.\n\nACTION: He continues walking forward with no significant change in posture or object position."
+            },
+            {
+              "stage": "event",
+              "modelName": "Qwen3.5-9B-Q4_K_M",
+              "request": "43e36ea490d25c537162093b662207253da014f991182d988e6cd6b33bf15f15",
+              "ms": 391,
+              "usage": {
+                "completion_tokens": 2,
+                "prompt_tokens": 214,
+                "total_tokens": 216,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "YES"
+            },
+            {
+              "stage": "qualifiers",
+              "modelName": "Qwen3.5-9B-Q4_K_M",
+              "request": "ca60ba8e0c557fc18e73de38e219c2f94d6171ef59644de414936cda8dd43456",
+              "ms": 354,
+              "usage": {
+                "completion_tokens": 2,
+                "prompt_tokens": 178,
+                "total_tokens": 180,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "YES"
+            }
+          ],
+          "scene": "D",
+          "expected": "KEEP",
+          "correct": true
+        },
+        {
+          "id": "H4",
+          "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+          "fingerprint": "a7a0d8069b1bf1917266025d144b19776878f0c24dc9cf734600f021d952ce86",
+          "steps": [
+            "limits",
+            "motion",
+            "wide"
+          ],
+          "inspections": [
+            {
+              "tool": "motion",
+              "first": "Left hand rests on chest, right hand on stomach",
+              "last": "Left hand on chest, right hand on stomach",
+              "action": "Hand position unchanged, no movement",
+              "screen": "NO",
+              "verdict": "UNKNOWN"
+            },
+            {
+              "tool": "wide",
+              "first": "A person lies on a bed with arms extended, head resting on a pillow, facing left, near a vertical rope and candles.",
+              "last": "The same person sits upright on the bed, head turned slightly right, hand resting on the bed\u2019s edge, near the same rope and candles.",
+              "action": "The person transitions from lying down to sitting up, turning their head slightly right.",
+              "event": "NO",
+              "verdict": "NO"
+            }
+          ],
+          "reason": "conflict",
+          "proposed": "REWRITE",
+          "action": "REWRITE",
+          "overridden": false,
+          "seconds": 3.134,
+          "calls": [
+            {
+              "stage": "choose",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "a58114557377c906921778d1c5e552841911acf56189d5a2189b3acd9422e945",
+              "ms": 111,
+              "usage": {
+                "completion_tokens": 2,
+                "prompt_tokens": 63,
+                "total_tokens": 65,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "motion"
+            },
+            {
+              "stage": "motion",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "7e0d5898096a8c8c7ec17186d860d351e4f53ee59594cbd841bf3ba5bb8fba00",
+              "ms": 933,
+              "usage": {
+                "completion_tokens": 34,
+                "prompt_tokens": 257,
+                "total_tokens": 291,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "FIRST: Left hand rests on chest, right hand on stomach\nLAST: Left hand on chest, right hand on stomach\nACTION: Hand position unchanged, no movement"
+            },
+            {
+              "stage": "compare",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "3b7e7c260f27832d9ddaefefca4c138d53c5f8d0f78a623956421b42d9bba231",
+              "ms": 119,
+              "usage": {
+                "completion_tokens": 2,
+                "prompt_tokens": 118,
+                "total_tokens": 120,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "NO"
+            },
+            {
+              "stage": "wide",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "1980299c7cde6cfae13d0e1cd5798c682c2ac468d294a28b02f6255f27b1a7c5",
+              "ms": 1784,
+              "usage": {
+                "completion_tokens": 78,
+                "prompt_tokens": 270,
+                "total_tokens": 348,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "FIRST: A person lies on a bed with arms extended, head resting on a pillow, facing left, near a vertical rope and candles.\nLAST: The same person sits upright on the bed, head turned slightly right, hand resting on the bed\u2019s edge, near the same rope and candles.\nACTION: The person transitions from lying down to sitting up, turning their head slightly right."
+            },
+            {
+              "stage": "event",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "ad1ce51e99f953ced52fec773010e5448ce4a858b2659025353ee179f49697f6",
+              "ms": 186,
+              "usage": {
+                "completion_tokens": 2,
+                "prompt_tokens": 211,
+                "total_tokens": 213,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "NO"
+            }
+          ],
+          "scene": "A",
+          "expected": "REWRITE",
+          "correct": true
+        },
+        {
+          "id": "H5",
+          "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+          "fingerprint": "2f5e3760b6c2ec36e54cd6d8f97d08267ceaacf8feb9b950b24563289d9691fd",
+          "steps": [
+            "limits",
+            "motion",
+            "wide"
+          ],
+          "inspections": [
+            {
+              "tool": "motion",
+              "first": "right hand slightly raised, left hand down",
+              "last": "both hands lowered, palms facing down",
+              "action": "person walks forward, stops, looks right",
+              "screen": "NO",
+              "verdict": "UNKNOWN"
+            },
+            {
+              "tool": "wide",
+              "first": "Person walks along a paved bridge, positioned left of center, near a dark metal railing and a building facade.",
+              "last": "Person stands still, positioned right of center, near a yellow traffic sign and a lamppost.",
+              "action": "Person moves rightward across the bridge, stops, and turns slightly toward the sign.",
+              "event": "NO",
+              "verdict": "NO"
+            }
+          ],
+          "reason": "conflict",
+          "proposed": "REWRITE",
+          "action": "REWRITE",
+          "overridden": false,
+          "seconds": 2.894,
+          "calls": [
+            {
+              "stage": "choose",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "d4b0f5cd944fdf1a5dfd1fed09b62251effa13c5d355fa6fc617b66c94c13d40",
+              "ms": 97,
+              "usage": {
+                "completion_tokens": 2,
+                "prompt_tokens": 64,
+                "total_tokens": 66,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "motion"
+            },
+            {
+              "stage": "motion",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "0cf44b17f6ebd76124196f6e5e8b604ba3edfc7efea291eb402f3bd7beed887a",
+              "ms": 919,
+              "usage": {
+                "completion_tokens": 32,
+                "prompt_tokens": 257,
+                "total_tokens": 289,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "FIRST: right hand slightly raised, left hand down\nLAST: both hands lowered, palms facing down\nACTION: person walks forward, stops, looks right"
+            },
+            {
+              "stage": "compare",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "8f87b08065095e89a0c44d5e49119e418e07196ac765cc5067a86d60c30a6c42",
+              "ms": 118,
+              "usage": {
+                "completion_tokens": 2,
+                "prompt_tokens": 117,
+                "total_tokens": 119,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "NO"
+            },
+            {
+              "stage": "wide",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "e4abc43b9cf694e09fa8ee7a82f0f76884c29d465d4a019768c67a53ba5954c6",
+              "ms": 1591,
+              "usage": {
+                "completion_tokens": 66,
+                "prompt_tokens": 270,
+                "total_tokens": 336,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "FIRST: Person walks along a paved bridge, positioned left of center, near a dark metal railing and a building facade.\nLAST: Person stands still, positioned right of center, near a yellow traffic sign and a lamppost.\nACTION: Person moves rightward across the bridge, stops, and turns slightly toward the sign."
+            },
+            {
+              "stage": "event",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "7025f03e551e6a111b40db4a26f65f5a5992f9b3e92ffc7000f3c186a5a71ce8",
+              "ms": 167,
+              "usage": {
+                "completion_tokens": 2,
+                "prompt_tokens": 200,
+                "total_tokens": 202,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "NO"
+            }
+          ],
+          "scene": "D",
+          "expected": "REWRITE",
+          "correct": true
+        },
+        {
+          "id": "H6",
+          "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+          "fingerprint": "e61c27822d9b01cb6d03ad30001559dc4c336b1cd361e25c138f1666c6154e39",
+          "steps": [
+            "limits",
+            "motion",
+            "wide",
+            "second_opinion"
+          ],
+          "inspections": [
+            {
+              "tool": "motion",
+              "first": "arms raised high, facing bright light",
+              "last": "arms spread wide, facing glowing dome",
+              "action": "arms raised then spread wide",
+              "screen": "NO",
+              "verdict": "UNKNOWN"
+            },
+            {
+              "tool": "wide",
+              "first": "The person stands center-frame, arms raised, facing a glowing, grid-patterned dome with brick pillars on either side.",
+              "last": "The person stands center-frame, arms extended horizontally, facing a now-visible urban street with hanging lights and trees.",
+              "action": "The person lowers their arms from raised to extended horizontally, turning slightly to face the street.",
+              "event": "YES",
+              "verdict": "UNKNOWN"
+            },
+            {
+              "tool": "second_opinion",
+              "first": "A person in a reddish jacket stands with their back to the camera, arms raised high in a large, open, sunlit space with brick and glass structures.",
+              "last": "The person stands with arms lowered and slightly out to the sides, facing the same direction in the same location.",
+              "action": "The person lowers their arms from a raised position to a relaxed, open stance at their sides.",
+              "verdict": "YES",
+              "event": "YES",
+              "qualifiers": "YES"
+            }
+          ],
+          "reason": "supported",
+          "proposed": "KEEP",
+          "action": "KEEP",
+          "overridden": false,
+          "seconds": 7.78,
+          "calls": [
+            {
+              "stage": "choose",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "18ea86e4c220ec5c143c94abafc19de90ca758ed5e7478516182b08c005c6593",
+              "ms": 97,
+              "usage": {
+                "completion_tokens": 2,
+                "prompt_tokens": 62,
+                "total_tokens": 64,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "motion"
+            },
+            {
+              "stage": "motion",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "7021c57cef9c796fb6c4ab2bdaa26060dc9916143dff24ba344b3ca5ff18bedd",
+              "ms": 853,
+              "usage": {
+                "completion_tokens": 28,
+                "prompt_tokens": 257,
+                "total_tokens": 285,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "FIRST: arms raised high, facing bright light\nLAST: arms spread wide, facing glowing dome\nACTION: arms raised then spread wide"
+            },
+            {
+              "stage": "compare",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "2c9695c8897fc8ddc5e79e8515dadd73caabb82c89d1f459ab2516bcf68ef299",
+              "ms": 113,
+              "usage": {
+                "completion_tokens": 2,
+                "prompt_tokens": 111,
+                "total_tokens": 113,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "NO"
+            },
+            {
+              "stage": "wide",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "edcf2dd31b9687911a895714264f33a1f529a1f44832e6e2e253625ad1a3a2c7",
+              "ms": 1686,
+              "usage": {
+                "completion_tokens": 71,
+                "prompt_tokens": 270,
+                "total_tokens": 341,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "FIRST: The person stands center-frame, arms raised, facing a glowing, grid-patterned dome with brick pillars on either side.\nLAST: The person stands center-frame, arms extended horizontally, facing a now-visible urban street with hanging lights and trees.\nACTION: The person lowers their arms from raised to extended horizontally, turning slightly to face the street."
+            },
+            {
+              "stage": "event",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "d520594b5eb1873272f06fc038cb1110fa4c1f71bd8affb8a85c4ef322439406",
+              "ms": 169,
+              "usage": {
+                "completion_tokens": 2,
+                "prompt_tokens": 203,
+                "total_tokens": 205,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "YES"
+            },
+            {
+              "stage": "second_opinion",
+              "modelName": "Qwen3.5-9B-Q4_K_M",
+              "request": "030e94f4896919880a7d94e049bdd916c078ef2903999ba588b38e3e01077db9",
+              "ms": 4104,
+              "usage": {
+                "completion_tokens": 83,
+                "prompt_tokens": 305,
+                "total_tokens": 388,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "FIRST: A person in a reddish jacket stands with their back to the camera, arms raised high in a large, open, sunlit space with brick and glass structures.\n\nLAST: The person stands with arms lowered and slightly out to the sides, facing the same direction in the same location.\n\nACTION: The person lowers their arms from a raised position to a relaxed, open stance at their sides."
+            },
+            {
+              "stage": "event",
+              "modelName": "Qwen3.5-9B-Q4_K_M",
+              "request": "e6aff658b34dd4a7803eb3b9c17db06d32f1fa8426fc72fb9f80f7d359fdcd4d",
+              "ms": 395,
+              "usage": {
+                "completion_tokens": 2,
+                "prompt_tokens": 221,
+                "total_tokens": 223,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "YES"
+            },
+            {
+              "stage": "qualifiers",
+              "modelName": "Qwen3.5-9B-Q4_K_M",
+              "request": "5812294b6c857a4a657180d4438e9528caf2f696f0ecc2cd141b3b2e235dcd21",
+              "ms": 360,
+              "usage": {
+                "completion_tokens": 2,
+                "prompt_tokens": 185,
+                "total_tokens": 187,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "YES"
+            }
+          ],
+          "scene": "C",
+          "expected": "KEEP",
+          "correct": true
+        },
+        {
+          "id": "H7",
+          "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+          "fingerprint": "9d8cbbf3f8a5d2b21f9687272b7142acaf8db207989ea03fc61dbb3a3142e16d",
+          "steps": [
+            "limits",
+            "motion",
+            "wide"
+          ],
+          "inspections": [
+            {
+              "tool": "motion",
+              "first": "arms raised high, facing bright light",
+              "last": "arms spread wide, facing glowing dome",
+              "action": "arms raised then spread wide",
+              "screen": "NO",
+              "verdict": "UNKNOWN"
+            },
+            {
+              "tool": "wide",
+              "first": "The person stands center-frame, arms raised, facing a glowing, grid-patterned dome with brick pillars on either side.",
+              "last": "The person stands center-frame, arms extended horizontally, facing a now-visible urban street with hanging lights and trees.",
+              "action": "The person lowers their arms from raised to extended horizontally, turning slightly to face the street.",
+              "event": "NO",
+              "verdict": "NO"
+            }
+          ],
+          "reason": "conflict",
+          "proposed": "REWRITE",
+          "action": "REWRITE",
+          "overridden": false,
+          "seconds": 2.908,
+          "calls": [
+            {
+              "stage": "choose",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "60411cc445d28f05ef68bd54f72bca048221d2c2a055df82cd061ac593ca0026",
+              "ms": 108,
+              "usage": {
+                "completion_tokens": 2,
+                "prompt_tokens": 62,
+                "total_tokens": 64,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "motion"
+            },
+            {
+              "stage": "motion",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "7021c57cef9c796fb6c4ab2bdaa26060dc9916143dff24ba344b3ca5ff18bedd",
+              "ms": 845,
+              "usage": {
+                "completion_tokens": 28,
+                "prompt_tokens": 257,
+                "total_tokens": 285,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "FIRST: arms raised high, facing bright light\nLAST: arms spread wide, facing glowing dome\nACTION: arms raised then spread wide"
+            },
+            {
+              "stage": "compare",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "b0615b1e3a5f13446d14c0fc2e5fc9e5ced5d2c2619400b28489497841c20c8a",
+              "ms": 112,
+              "usage": {
+                "completion_tokens": 2,
+                "prompt_tokens": 111,
+                "total_tokens": 113,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "NO"
+            },
+            {
+              "stage": "wide",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "edcf2dd31b9687911a895714264f33a1f529a1f44832e6e2e253625ad1a3a2c7",
+              "ms": 1674,
+              "usage": {
+                "completion_tokens": 71,
+                "prompt_tokens": 270,
+                "total_tokens": 341,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "FIRST: The person stands center-frame, arms raised, facing a glowing, grid-patterned dome with brick pillars on either side.\nLAST: The person stands center-frame, arms extended horizontally, facing a now-visible urban street with hanging lights and trees.\nACTION: The person lowers their arms from raised to extended horizontally, turning slightly to face the street."
+            },
+            {
+              "stage": "event",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "8476519e125cced28a5d7bf16c71176380d42a0d78906751de6e706144d1c4cb",
+              "ms": 167,
+              "usage": {
+                "completion_tokens": 2,
+                "prompt_tokens": 203,
+                "total_tokens": 205,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "NO"
+            }
+          ],
+          "scene": "C",
+          "expected": "REWRITE",
+          "correct": true
+        },
+        {
+          "id": "H8",
+          "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+          "fingerprint": "0547038f15b086890b2292273350dfd23ff0e13181626ba8a65a8e57c0940b29",
+          "steps": [
+            "limits",
+            "motion",
+            "wide",
+            "second_opinion"
+          ],
+          "inspections": [
+            {
+              "tool": "motion",
+              "first": "Left hand rests on chest, right hand on stomach",
+              "last": "Left hand on chest, right hand on stomach",
+              "action": "Hand position unchanged, no movement",
+              "screen": "NO",
+              "verdict": "UNKNOWN"
+            },
+            {
+              "tool": "wide",
+              "first": "A person lies on a bed with arms extended, head resting on a pillow, facing left, near a vertical rope and candles.",
+              "last": "The same person sits upright on the bed, head turned slightly right, hand resting on the bed\u2019s edge, near the same rope and candles.",
+              "action": "The person transitions from lying down to sitting up, turning their head slightly right.",
+              "event": "YES",
+              "verdict": "UNKNOWN"
+            },
+            {
+              "tool": "second_opinion",
+              "first": "An older person with gray hair lies on their back in a dimly lit, rustic room, head near the left edge of the frame.",
+              "last": "The person is now sitting upright, facing right, with their torso and head clearly visible in the foreground.",
+              "action": "The person transitions from a supine to a seated position, lifting their upper body vertically.",
+              "verdict": "YES",
+              "event": "YES",
+              "qualifiers": "YES"
+            }
+          ],
+          "reason": "supported",
+          "proposed": "KEEP",
+          "action": "KEEP",
+          "overridden": false,
+          "seconds": 7.607,
+          "calls": [
+            {
+              "stage": "choose",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "539c0714de6d16d9b092ddcc4a830fd8c91cf3d889a577b283cd8633152d7be2",
+              "ms": 95,
+              "usage": {
+                "completion_tokens": 2,
+                "prompt_tokens": 62,
+                "total_tokens": 64,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "motion"
+            },
+            {
+              "stage": "motion",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "7e0d5898096a8c8c7ec17186d860d351e4f53ee59594cbd841bf3ba5bb8fba00",
+              "ms": 963,
+              "usage": {
+                "completion_tokens": 34,
+                "prompt_tokens": 257,
+                "total_tokens": 291,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "FIRST: Left hand rests on chest, right hand on stomach\nLAST: Left hand on chest, right hand on stomach\nACTION: Hand position unchanged, no movement"
+            },
+            {
+              "stage": "compare",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "ec41a30708874e151926e874e1910529ea3d25e551bbc6cef59a6c0aeefb2e64",
+              "ms": 117,
+              "usage": {
+                "completion_tokens": 2,
+                "prompt_tokens": 117,
+                "total_tokens": 119,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "NO"
+            },
+            {
+              "stage": "wide",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "1980299c7cde6cfae13d0e1cd5798c682c2ac468d294a28b02f6255f27b1a7c5",
+              "ms": 1796,
+              "usage": {
+                "completion_tokens": 78,
+                "prompt_tokens": 270,
+                "total_tokens": 348,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "FIRST: A person lies on a bed with arms extended, head resting on a pillow, facing left, near a vertical rope and candles.\nLAST: The same person sits upright on the bed, head turned slightly right, hand resting on the bed\u2019s edge, near the same rope and candles.\nACTION: The person transitions from lying down to sitting up, turning their head slightly right."
+            },
+            {
+              "stage": "event",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "2069d4d447ffc6ca09632a6d534bda2dfe1c5b4b770ddfa6566ac82ab2174ddf",
+              "ms": 168,
+              "usage": {
+                "completion_tokens": 2,
+                "prompt_tokens": 210,
+                "total_tokens": 212,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "YES"
+            },
+            {
+              "stage": "second_opinion",
+              "modelName": "Qwen3.5-9B-Q4_K_M",
+              "request": "cfc805436d82860d243132baa93965c546a278612c522e949e374a2d826a6d97",
+              "ms": 3727,
+              "usage": {
+                "completion_tokens": 76,
+                "prompt_tokens": 305,
+                "total_tokens": 381,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "FIRST: An older person with gray hair lies on their back in a dimly lit, rustic room, head near the left edge of the frame.\n\nLAST: The person is now sitting upright, facing right, with their torso and head clearly visible in the foreground.\n\nACTION: The person transitions from a supine to a seated position, lifting their upper body vertically."
+            },
+            {
+              "stage": "event",
+              "modelName": "Qwen3.5-9B-Q4_K_M",
+              "request": "53a856d71010f3d35dbc27c6e01bf3743b4b86e3234f7e85cc2729f4fb56a931",
+              "ms": 385,
+              "usage": {
+                "completion_tokens": 2,
+                "prompt_tokens": 214,
+                "total_tokens": 216,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "YES"
+            },
+            {
+              "stage": "qualifiers",
+              "modelName": "Qwen3.5-9B-Q4_K_M",
+              "request": "2973aaf7e519881ea44405a03fdbf5d165e9234a65b84b216d6702f862e46b09",
+              "ms": 354,
+              "usage": {
+                "completion_tokens": 2,
+                "prompt_tokens": 178,
+                "total_tokens": 180,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "YES"
+            }
+          ],
+          "scene": "A",
+          "expected": "KEEP",
+          "correct": true
+        }
+      ],
+      "warmup": {
+        "id": "warmup",
+        "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+        "fingerprint": "152e0d4c734252e3dc328b2401ad2f7c3e3362f0c96a64dda87b5a1ca4b43be8",
+        "steps": [
+          "limits",
+          "motion"
+        ],
+        "inspections": [
+          {
+            "tool": "motion",
+            "first": "hands not visible, posture upright",
+            "last": "hands not visible, posture upright",
+            "action": "no visible hand movement or posture change",
+            "verdict": "UNKNOWN"
+          }
+        ],
+        "reason": "uncertain",
+        "proposed": "HOLD",
+        "action": "HOLD",
+        "overridden": false,
+        "seconds": 7.183,
+        "calls": [
+          {
+            "stage": "choose",
+            "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+            "request": "55fc26c9f911b12d9c5e170c48cba9ab3f65d6456de051ff0fcc5cd04db5bffe",
+            "ms": 199,
+            "usage": {
+              "completion_tokens": 2,
+              "prompt_tokens": 61,
+              "total_tokens": 63,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              }
+            },
+            "output": "motion"
+          },
+          {
+            "stage": "motion",
+            "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+            "request": "57a55a812061d542e8c93553a6c05762a277584c82635a97bf820b3885055d3e",
+            "ms": 6761,
+            "usage": {
+              "completion_tokens": 28,
+              "prompt_tokens": 257,
+              "total_tokens": 285,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              }
+            },
+            "output": "FIRST: hands not visible, posture upright\nLAST: hands not visible, posture upright\nACTION: no visible hand movement or posture change"
+          },
+          {
+            "stage": "compare",
+            "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+            "request": "82686634117f6b3927096f80219adee5bccd4a3c3f5960f63971f309d0e43220",
+            "ms": 100,
+            "usage": {
+              "completion_tokens": 2,
+              "prompt_tokens": 110,
+              "total_tokens": 112,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              }
+            },
+            "output": "UNKNOWN"
+          },
+          {
+            "stage": "choose",
+            "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+            "request": "5336111fa4a24408ec5ec1fe011269ce9d5fad7acd0b946691a72695ba1d3e9c",
+            "ms": 120,
+            "usage": {
+              "completion_tokens": 3,
+              "prompt_tokens": 86,
+              "total_tokens": 89,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              }
+            },
+            "output": "HOLD"
+          }
+        ]
+      },
+      "summary": {
+        "decisions": 16,
+        "correct": 15,
+        "unsafe_keeps": 0,
+        "false_alarms": 1,
+        "holds": 0,
+        "incomplete": 0,
+        "pairs_correct": 6,
+        "pairs": 6,
+        "median_seconds": 2.8,
+        "median_visual_seconds": 2.901,
+        "slowest_seconds": 7.78,
+        "calls": 78,
+        "missing_usage": 0,
+        "reported_tokens": 16317
+      },
+      "films": {
+        "Charade": {
+          "decisions": 8,
+          "correct": 7,
+          "unsafe_keeps": 0,
+          "false_alarms": 1,
+          "holds": 0,
+          "incomplete": 0,
+          "pairs_correct": 2,
+          "pairs": 2,
+          "median_seconds": 1.396,
+          "median_visual_seconds": 2.024,
+          "slowest_seconds": 6.468,
+          "calls": 26,
+          "missing_usage": 0,
+          "reported_tokens": 5077
+        },
+        "Tears of Steel": {
+          "decisions": 8,
+          "correct": 8,
+          "unsafe_keeps": 0,
+          "false_alarms": 0,
+          "holds": 0,
+          "incomplete": 0,
+          "pairs_correct": 4,
+          "pairs": 4,
+          "median_seconds": 5.038,
+          "median_visual_seconds": 5.038,
+          "slowest_seconds": 7.78,
+          "calls": 52,
+          "missing_usage": 0,
+          "reported_tokens": 11240
+        }
+      },
+      "initial_gpu_MiB": 0,
+      "peak_device_MiB": 9883,
+      "gpu_samples": 834
+    },
+    "9B": {
+      "repo": "unsloth/Qwen3.5-9B-GGUF",
+      "revision": "3885219b6810b007914f3a7950a8d1b469d598a5",
+      "download_and_check_seconds": 68.43,
+      "startup_seconds": 27.202,
+      "loaded_gpu_MiB": 9821,
+      "reviewed": [
+        "C1",
+        "H1",
+        "H3",
+        "H6",
+        "H8"
+      ],
+      "warmup": {
+        "id": "warmup",
+        "modelName": "Qwen3.5-9B-Q4_K_M",
+        "fingerprint": "152e0d4c734252e3dc328b2401ad2f7c3e3362f0c96a64dda87b5a1ca4b43be8",
+        "steps": [
+          "limits",
+          "detail"
+        ],
+        "inspections": [
+          {
+            "tool": "detail",
+            "first": "A man with short gray hair stands in a snowy landscape under a yellow awning, wearing a dark jacket over a plaid shirt.",
+            "last": "The man remains in the same snowy setting under the yellow awning, his dark jacket and plaid shirt unchanged.",
+            "action": "The man\u2019s head tilts slightly downward and his expression shifts subtly, while his posture and surroundings remain constant.",
+            "verdict": "YES"
+          }
+        ],
+        "reason": "supported",
+        "proposed": "KEEP",
+        "action": "KEEP",
+        "overridden": false,
+        "seconds": 127.944,
+        "calls": [
+          {
+            "stage": "choose",
+            "modelName": "Qwen3.5-9B-Q4_K_M",
+            "request": "55fc26c9f911b12d9c5e170c48cba9ab3f65d6456de051ff0fcc5cd04db5bffe",
+            "ms": 104282,
+            "usage": {
+              "completion_tokens": 2,
+              "prompt_tokens": 67,
+              "total_tokens": 69,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              }
+            },
+            "output": "detail"
+          },
+          {
+            "stage": "detail",
+            "modelName": "Qwen3.5-9B-Q4_K_M",
+            "request": "a7eec913978194de0b3341813fd8da08e39d5699c2271417cfc918f9edce276b",
+            "ms": 23330,
+            "usage": {
+              "completion_tokens": 81,
+              "prompt_tokens": 261,
+              "total_tokens": 342,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              }
+            },
+            "output": "FIRST: A man with short gray hair stands in a snowy landscape under a yellow awning, wearing a dark jacket over a plaid shirt.\n\nLAST: The man remains in the same snowy setting under the yellow awning, his dark jacket and plaid shirt unchanged.\n\nACTION: The man\u2019s head tilts slightly downward and his expression shifts subtly, while his posture and surroundings remain constant."
+          },
+          {
+            "stage": "compare",
+            "modelName": "Qwen3.5-9B-Q4_K_M",
+            "request": "c800fcf949371607d22f266abf9f32f81b82fd8dd59c15d4e3f40f3f3271aa17",
+            "ms": 323,
+            "usage": {
+              "completion_tokens": 2,
+              "prompt_tokens": 170,
+              "total_tokens": 172,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              }
+            },
+            "output": "YES"
+          }
+        ]
+      },
+      "initial_gpu_MiB": 3669,
+      "peak_device_MiB": 9883,
+      "gpu_samples": 504
+    }
+  }
+}

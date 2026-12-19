@@ -5,7 +5,7 @@ import base64
 from compare_gpu import ROOT
 
 TOOLS={'wide':'4B · Whole shot','motion':'4B · Motion','detail':'4B · Visual detail','second_opinion':'9B · Independent reading'}
-CHECKS={'screen':'First check','event':'Action','qualifiers':'Details'}
+CHECKS={'screen':'Focused check','sequence':'Motion reading','event':'Action','qualifiers':'Details'}
 LABELS={'YES':'supported','NO':'conflict','UNKNOWN':'unclear'}
 
 
@@ -14,6 +14,8 @@ def review(o):
                   [('first','Start'),('last','End'),('action','Change')])
     checks=' · '.join(label+' '+LABELS[o[k]] for k,label in CHECKS.items() if k in o)
     checks=checks or 'Draft '+LABELS[o['verdict']]
+    if 'scope' in o:
+        checks+=' · '+('Still detail needed' if o['scope']=='STILL' else 'Sequence needed')
     return f'<div class="review"><h4>{TOOLS[o["tool"]]}</h4><dl>{notes}</dl><p>{checks}</p></div>'
 
 
@@ -41,6 +43,10 @@ def render(summary,table,raw,offline=True):
     n=len(summary['referrals'])
     w=len(summary['wide'])
     stats=summary['hybrid']['all']
+    initial=summary['first_combined']
+    changed=', '.join(summary['scope_changes'])
+    change_note=f'The only changed decision was {changed}.' if len(summary['scope_changes'])==1 else (
+        f'The changed decisions were {changed}.' if changed else 'No decisions changed.')
     bad=sum(r['expected']=='REWRITE' and r['correct'] for r in table)
     lines=[f'''<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -62,8 +68,11 @@ def render(summary,table,raw,offline=True):
     lines.append(f'''</tbody></table></div>
 <p class="hint">4B and 9B are the earlier solo runs. A pair earns credit only when the agent keeps the accurate line and rejects the inaccurate one for the same shot. Every hold counts as a miss. Median time covers the 14 visual decisions after warm-up.</p>
 <h2>What changed</h2>
-<p>4B chooses what to inspect. If the first view leaves a gap or suggests a mismatch, 4B checks the whole shot. Two negative readings trigger a rewrite. Unresolved cases go to 9B, which sees the frames without the draft and checks the event separately from its descriptive details. Every line still needs human approval.</p>
+<p>On the first combined pass, 4B and 9B got {initial["correct"]}/16 right and flagged one accurate line about a man looking down. We added a check for situations where motion readings miss a static detail and reran the same cases. {escape(change_note)}</p>
+<p>4B chooses what to inspect. If the first view leaves a gap or suggests a mismatch, 4B checks the whole shot. Two negative movement readings prompt a check of whether the claim needs motion evidence. If a still image would suffice, both models must confirm the visual detail. Unresolved cases go to 9B for an independent reading of the frames. Every line still needs human approval.</p>
 <p class="hint">Both models ran on {escape(summary["gpu"].split(",")[0])} with a sampled peak of {summary["combined_peak_MiB"]/1024:.2f} GiB together. The run used {summary["4B_calls"]} primary calls and {summary["9B_calls"]} secondary calls. Two policy checks required no model calls.</p>
+<h2>Why an editor still matters</h2>
+<p>These eight scenes informed the design. Even a correct decision can hide weak evidence. In H1, 4B saw the carton rise in the wider view. The 9B notes reported little vertical motion, yet its verdict supported the draft. Check the footage before approving a line.</p>
 <h2 id="cases">Review each line</h2><p class="hint">Contains spoilers. Open a line to compare the draft, frames and model notes. Model observations can be wrong.</p>''')
     for index,(row,record) in enumerate(zip(table,raw['results']['4B']['trials'],strict=True)):
         if index in [0,8]:
@@ -76,6 +85,7 @@ def render(summary,table,raw,offline=True):
 <strong>{escape(row["draft"])}</strong></summary>
 <p>Expected <b>{row["expected"].lower()}</b> · Combined <b>{row["hybrid"].lower()}</b><br>
 Previous 4B {row["previous_4B"].lower()} · Previous 9B {row["previous_9B"].lower()}<br>
+First combined pass {row["first_combined"].lower()} · {row["first_combined_seconds"]:.3f} s<br>
 {row["seconds"]:.3f} s · {row["calls_4B"]+row["calls_9B"]} calls · {row["tokens"]} tokens</p>''')
         lines.append(frames(row,offline))
         lines.extend(review(obs) for obs in record['inspections'])

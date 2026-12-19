@@ -1,6 +1,7 @@
 """Verify a combined Kaggle run against the previous two single-model GPU runs."""
 import argparse
 import csv
+import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -12,11 +13,21 @@ from runner import MODELS
 from hybrid_report import render
 
 
+def first_pass():
+    # Already replayed against the original controller at a29a37c. Pin this
+    # reference so follow-up comparisons cannot silently change its scores.
+    path=Path(__file__).with_name('runs')/'first-hybrid.json'
+    require(hashlib.sha256(path.read_bytes()).hexdigest()=='ab37aab8c5052c351411b391d19ad86e87a3d5c6555884b575f495f70f0e5827',
+            'Initial hybrid reference changed')
+    return read(path)['results']['4B']['trials']
+
+
 def verify(raw, previous, tmp):
     ns={}
     # Reconstruct only the frozen input bundle from local sources.
     exec(''.join(build(hybrid=True)['cells'][3]['source']),ns)
     cases=answer_key()
+    initial=first_pass()
     old,_=compare(previous,tmp)
     require(raw['runtime']==previous['runtime'] and raw['repeats']==1 and raw['gpu'],'Runtime mismatch')
     results=raw['results']
@@ -49,9 +60,11 @@ def verify(raw, previous, tmp):
         if reviewed:
             referrals.append(case)
         old4,old9=(previous['results'][m]['trials'][i] for m in ('4B','9B'))
-        require(old4['fingerprint']==old9['fingerprint']==r['fingerprint'],case+' baseline drift')
+        require(old4['fingerprint']==old9['fingerprint']==initial[i]['fingerprint']==r['fingerprint'],case+' baseline drift')
+        scope=next((o['scope'] for o in r['inspections'] if 'scope' in o),'')
         table.append(dict(id=case,film=film,scene=scene,draft=line,spoken_seconds=duration,expected=expected,
-            previous_4B=old4['action'],previous_9B=old9['action'],hybrid=r['action'],correct=r['correct'],
+            previous_4B=old4['action'],previous_9B=old9['action'],first_combined=initial[i]['action'],
+            first_combined_seconds=initial[i]['seconds'],hybrid=r['action'],correct=r['correct'],scope=scope,
             reason=r['reason'],referred=reviewed,steps=' > '.join(r['steps']),seconds=r['seconds'],
             calls_4B=len(r['calls'])-count,calls_9B=count,tokens=sum(c['usage']['total_tokens'] for c in r['calls'])))
     require(secondary['reviewed']==referrals,'Referral mismatch')
@@ -70,6 +83,8 @@ def verify(raw, previous, tmp):
         require(recorded['incomplete']==sum(x['reason']=='incomplete' for x in group),film+' incomplete')
     summary=dict(gpu=raw['gpu'],runtime=raw['runtime'],referrals=referrals,
                  wide=[r['id'] for r in rows if 'wide' in r['steps']],
+                 first_combined=summarize(initial),
+                 scope_changes=[r['id'] for r in table if r['first_combined']!=r['hybrid']],
                  combined_peak_MiB=max(s['peak_device_MiB'] for s in results.values()),
                  previous={m:old['models'][m]['gpu'] for m in MODELS},hybrid=scores)
     for m in MODELS:

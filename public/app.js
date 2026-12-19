@@ -134,6 +134,7 @@ const adviceText={
 const inspectionLabels={motion:'Movement',detail:'Visual detail',wide:'4B · Whole shot',second_opinion:'9B · Second opinion'}
 const verdictLabels={YES:'Supports draft',NO:'Conflicts with draft',UNKNOWN:'Uncertain'}
 const evidenceLabels={YES:'Supported',NO:'Conflict',UNKNOWN:'Unverified'}
+const scopeLabels={STILL:'Check a still detail',SEQUENCE:'Check the movement'}
 function showInspections(inspections){
  if(!inspections?.length)return
  const root=$('#inspections')
@@ -148,11 +149,12 @@ function showInspections(inspections){
   verdict.textContent=verdictLabels[inspection.verdict]||'Uncertain'
   title.append(inspectionLabels[inspection.tool]||'Inspection',verdict)
   for(const [key,label] of [['first','Start'],['last','End'],['action','Action'],
-   ['screen','First check'],['event','Action check'],['qualifiers','Detail check']]){
+   ['screen',inspection.tool==='detail'?'Pose check':'First check'],['sequence','Movement'],
+   ['scope','Evidence needed'],['event','Action check'],['qualifiers','Detail check']]){
    if(!Object.hasOwn(inspection,key))continue
    const term=document.createElement('dt'),value=document.createElement('dd')
    term.textContent=label
-   value.textContent=['screen','event','qualifiers'].includes(key)?
+   value.textContent=key==='scope'?scopeLabels[inspection[key]]:['screen','sequence','event','qualifiers'].includes(key)?
     evidenceLabels[inspection[key]]||'Unverified':inspection[key]||'Unclear'
    list.append(term,value)
   }
@@ -180,8 +182,10 @@ async function consultAgent(){
   if(current!==version)return
   if(!Object.hasOwn(adviceText,advice.action))throw Error()
   const last=advice.inspections?.at(-1)
+  const still=advice.inspections?.some(i=>i.scope==='STILL')
   if(advice.action==='KEEP'&&(last?.verdict!=='YES'||
    advice.inspections.some(i=>i.verdict==='NO'||i.event==='NO')||
+   (still&&(!advice.inspections.some(i=>i.tool==='detail'&&i.screen==='YES')||!advice.steps.includes('second_opinion')))||
    (advice.steps.includes('second_opinion')&&
     (last.tool!=='second_opinion'||last.event!=='YES'||last.qualifiers!=='YES'))))throw Error()
   const blocked=['identity','timing','sentence'].includes(advice.reason)||['REDACT','SHORTEN'].includes(advice.action)

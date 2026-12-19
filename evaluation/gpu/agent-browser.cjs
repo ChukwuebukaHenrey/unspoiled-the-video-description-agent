@@ -151,10 +151,22 @@ const assert=require('node:assert/strict')
   await p.waitForFunction(()=>document.querySelector('#agent-message').textContent.includes('9B is unavailable'))
   assert(await p.isEnabled('#ask-agent'))
   assert(await p.isDisabled('#approve'))
-  reply=()=>hybrid('YES','KEEP')
+  const stillReview=screen=>{
+   const r=hybrid('YES','KEEP')
+   r.steps.splice(3,0,'detail')
+   r.inspections[1]={...view,tool:'wide',scope:'STILL',sequence:'NO',verdict:'UNKNOWN'}
+   r.inspections.splice(2,0,{...view,tool:'detail',screen,verdict:'UNKNOWN'})
+   return r
+  }
+  reply=()=>stillReview('UNKNOWN')
+  await p.click('#ask-agent')
+  await p.waitForFunction(()=>document.querySelector('#agent-message').textContent.startsWith('Agent unavailable'))
+  assert(await p.isDisabled('#approve'))
+  reply=()=>stillReview('YES')
   await p.click('#ask-agent')
   await p.waitForSelector('#approve:enabled')
-  assert.equal(await p.locator('#inspections section').count(),3)
+  assert.equal(await p.locator('#inspections section').count(),4)
+  assert.match(await p.innerText('#inspections'),/Check a still detail/)
 
   // A slow response must neither resurrect a stale draft nor unlock approval.
   let release

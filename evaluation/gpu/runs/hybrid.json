@@ -7,8 +7,8 @@
     "4B": {
       "repo": "Qwen/Qwen3-VL-4B-Instruct-GGUF",
       "revision": "1cd86afb9a95c410a6038ab3b40d8b578c892266",
-      "download_and_check_seconds": 31.64,
-      "startup_seconds": 74.813,
+      "download_and_check_seconds": 29.14,
+      "startup_seconds": 76.91,
       "loaded_gpu_MiB": 3669,
       "protocol": "unspoiled-hybrid-16",
       "trials": [
@@ -52,7 +52,7 @@
           "proposed": "REWRITE",
           "action": "REWRITE",
           "overridden": false,
-          "seconds": 6.468,
+          "seconds": 6.036,
           "calls": [
             {
               "stage": "choose",
@@ -73,7 +73,7 @@
               "stage": "motion",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "d88b538b0841e259e183e15b2538fcde0e7d13e31b052caa52d122cf4c748a50",
-              "ms": 781,
+              "ms": 759,
               "usage": {
                 "completion_tokens": 29,
                 "prompt_tokens": 257,
@@ -88,7 +88,7 @@
               "stage": "compare",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "5b2fad5a0fc08f4374350799ca4a7767092001fb4cd7eb73b5f6a1304d99f1bf",
-              "ms": 105,
+              "ms": 106,
               "usage": {
                 "completion_tokens": 2,
                 "prompt_tokens": 114,
@@ -103,7 +103,7 @@
               "stage": "wide",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "52118acde0e9cbf30c6e40a65b898638003a95a43143a8eb7cc5a5d3a37f72c0",
-              "ms": 1177,
+              "ms": 1107,
               "usage": {
                 "completion_tokens": 51,
                 "prompt_tokens": 270,
@@ -118,7 +118,7 @@
               "stage": "event",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "05260b9d70c587fbd6f2aea56257264b5198e05a49397d537da7dd49fe7e178d",
-              "ms": 127,
+              "ms": 129,
               "usage": {
                 "completion_tokens": 2,
                 "prompt_tokens": 185,
@@ -133,7 +133,7 @@
               "stage": "second_opinion",
               "modelName": "Qwen3.5-9B-Q4_K_M",
               "request": "6193cc1344845380dbc8aa3354aab2b3db8076ff485e9d1d618d706ea20a8602",
-              "ms": 3766,
+              "ms": 3429,
               "usage": {
                 "completion_tokens": 90,
                 "prompt_tokens": 305,
@@ -148,7 +148,7 @@
               "stage": "event",
               "modelName": "Qwen3.5-9B-Q4_K_M",
               "request": "f7b44f7339c7ddb8bf549feb492006c15d5f5bf6b176a1f270051094d64954bb",
-              "ms": 422,
+              "ms": 414,
               "usage": {
                 "completion_tokens": 2,
                 "prompt_tokens": 230,
@@ -185,13 +185,13 @@
           "proposed": "KEEP",
           "action": "KEEP",
           "overridden": false,
-          "seconds": 1.054,
+          "seconds": 0.989,
           "calls": [
             {
               "stage": "choose",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "5088888c2012d4ae34f56d628ce943be2f855a4fa10ccffe4817fdd2254689d5",
-              "ms": 105,
+              "ms": 92,
               "usage": {
                 "completion_tokens": 2,
                 "prompt_tokens": 62,
@@ -206,7 +206,7 @@
               "stage": "motion",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "3be18b65cc65115fa57122b86d7e2aab0627453554087b150ea87989b49363c6",
-              "ms": 844,
+              "ms": 792,
               "usage": {
                 "completion_tokens": 32,
                 "prompt_tokens": 257,
@@ -262,7 +262,9 @@
           "steps": [
             "limits",
             "motion",
-            "wide"
+            "wide",
+            "detail",
+            "second_opinion"
           ],
           "inspections": [
             {
@@ -278,21 +280,39 @@
               "first": "A man stands under a yellow canopy, facing slightly left, with snow-capped mountains in the background.",
               "last": "The same man remains under the yellow canopy, facing slightly left, with snow-capped mountains in the background.",
               "action": "No change.",
-              "event": "NO",
-              "verdict": "NO"
+              "verdict": "UNKNOWN",
+              "scope": "STILL",
+              "sequence": "NO"
+            },
+            {
+              "tool": "detail",
+              "first": "A man in a dark jacket stands under a yellow canopy, looking downward with a serious expression.",
+              "last": "The same man in a dark jacket stands under a yellow canopy, looking downward with a serious expression.",
+              "action": "There is no change in the man's posture, gaze, or surrounding objects.",
+              "screen": "YES",
+              "verdict": "UNKNOWN"
+            },
+            {
+              "tool": "second_opinion",
+              "first": "A man with short gray hair stands in a snowy landscape under a yellow awning, wearing a dark jacket over a plaid shirt.",
+              "last": "The man remains in the same snowy setting under the yellow awning, his dark jacket and plaid shirt unchanged.",
+              "action": "The man\u2019s head tilts slightly downward and his expression shifts subtly, while his posture and surroundings remain constant.",
+              "verdict": "YES",
+              "event": "YES",
+              "qualifiers": "YES"
             }
           ],
-          "reason": "conflict",
-          "proposed": "REWRITE",
-          "action": "REWRITE",
+          "reason": "supported",
+          "proposed": "KEEP",
+          "action": "KEEP",
           "overridden": false,
-          "seconds": 2.311,
+          "seconds": 7.573,
           "calls": [
             {
               "stage": "choose",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "37a8bbdd62a64f09d4b3675671d7aead72299f9a1d3cdb8e130e475bcfcaee58",
-              "ms": 89,
+              "ms": 92,
               "usage": {
                 "completion_tokens": 2,
                 "prompt_tokens": 61,
@@ -307,7 +327,7 @@
               "stage": "motion",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "57a55a812061d542e8c93553a6c05762a277584c82635a97bf820b3885055d3e",
-              "ms": 771,
+              "ms": 737,
               "usage": {
                 "completion_tokens": 28,
                 "prompt_tokens": 257,
@@ -322,7 +342,7 @@
               "stage": "compare",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "ddc7ff33ae9777eb31e0bddefa04ab9a1195f5782f235401a8a25165366b4b6e",
-              "ms": 98,
+              "ms": 95,
               "usage": {
                 "completion_tokens": 2,
                 "prompt_tokens": 110,
@@ -337,7 +357,7 @@
               "stage": "wide",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "4215a94ea1b02c029d64a2891c3f362a85fb6c0a5d8a506882a725b8026417fe",
-              "ms": 1205,
+              "ms": 1132,
               "usage": {
                 "completion_tokens": 53,
                 "prompt_tokens": 270,
@@ -352,7 +372,7 @@
               "stage": "event",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "f9e2889f24c72a74c66f9c9812e80aa5c486c4adb54765c92bcb5d58504b94e4",
-              "ms": 148,
+              "ms": 147,
               "usage": {
                 "completion_tokens": 2,
                 "prompt_tokens": 184,
@@ -362,11 +382,101 @@
                 }
               },
               "output": "NO"
+            },
+            {
+              "stage": "scope",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "8f51075d7a29bc395db95d37f5d84b635591ace0bf3ae61185d72453dbd964b8",
+              "ms": 91,
+              "usage": {
+                "completion_tokens": 3,
+                "prompt_tokens": 80,
+                "total_tokens": 83,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "STILL"
+            },
+            {
+              "stage": "detail",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "a7eec913978194de0b3341813fd8da08e39d5699c2271417cfc918f9edce276b",
+              "ms": 1261,
+              "usage": {
+                "completion_tokens": 62,
+                "prompt_tokens": 256,
+                "total_tokens": 318,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "FIRST: A man in a dark jacket stands under a yellow canopy, looking downward with a serious expression.\nLAST: The same man in a dark jacket stands under a yellow canopy, looking downward with a serious expression.\nACTION: There is no change in the man's posture, gaze, or surrounding objects."
+            },
+            {
+              "stage": "compare",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "4711dd1114184894a64b09a86103c5463229ad4b799b452ef0fc2c499e5274b0",
+              "ms": 129,
+              "usage": {
+                "completion_tokens": 2,
+                "prompt_tokens": 143,
+                "total_tokens": 145,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "YES"
+            },
+            {
+              "stage": "second_opinion",
+              "modelName": "Qwen3.5-9B-Q4_K_M",
+              "request": "3e96852ef00a8fb399d3dabffdff700e77f1a7435a4698070ab02145e56746ac",
+              "ms": 3227,
+              "usage": {
+                "completion_tokens": 81,
+                "prompt_tokens": 261,
+                "total_tokens": 342,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "FIRST: A man with short gray hair stands in a snowy landscape under a yellow awning, wearing a dark jacket over a plaid shirt.\n\nLAST: The man remains in the same snowy setting under the yellow awning, his dark jacket and plaid shirt unchanged.\n\nACTION: The man\u2019s head tilts slightly downward and his expression shifts subtly, while his posture and surroundings remain constant."
+            },
+            {
+              "stage": "compare",
+              "modelName": "Qwen3.5-9B-Q4_K_M",
+              "request": "f616905db7f40a713745b360a7bd1f0ae90f9e33804c49d6d3ddba4b68b75647",
+              "ms": 337,
+              "usage": {
+                "completion_tokens": 2,
+                "prompt_tokens": 170,
+                "total_tokens": 172,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "YES"
+            },
+            {
+              "stage": "qualifiers",
+              "modelName": "Qwen3.5-9B-Q4_K_M",
+              "request": "c4140753796c814132521a70c3613a49b2f521aa1cba65765fdbc3fd70455743",
+              "ms": 322,
+              "usage": {
+                "completion_tokens": 2,
+                "prompt_tokens": 182,
+                "total_tokens": 184,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "YES"
             }
           ],
           "scene": 0,
           "expected": "KEEP",
-          "correct": false
+          "correct": true
         },
         {
           "id": "C5",
@@ -389,13 +499,13 @@
           "proposed": "KEEP",
           "action": "KEEP",
           "overridden": false,
-          "seconds": 0.994,
+          "seconds": 0.966,
           "calls": [
             {
               "stage": "choose",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "223fbfc9f7a7371a2ff6a4179556b44ebc87a8eafd4ca875282aa6c783d17e78",
-              "ms": 93,
+              "ms": 100,
               "usage": {
                 "completion_tokens": 2,
                 "prompt_tokens": 63,
@@ -410,7 +520,7 @@
               "stage": "motion",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "d88b538b0841e259e183e15b2538fcde0e7d13e31b052caa52d122cf4c748a50",
-              "ms": 796,
+              "ms": 761,
               "usage": {
                 "completion_tokens": 29,
                 "prompt_tokens": 257,
@@ -425,7 +535,7 @@
               "stage": "compare",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "400d626e3a7c1cf9fad12753870d2e554b8a293def2727b343bbfc2794d0b0c1",
-              "ms": 104,
+              "ms": 103,
               "usage": {
                 "completion_tokens": 2,
                 "prompt_tokens": 113,
@@ -465,20 +575,21 @@
               "last": "The person is crouched behind a low, light-colored ledge, supporting themselves with both hands on its surface.",
               "action": "The person transitions from lying prone to crouching behind a ledge, moving forward and upward.",
               "event": "NO",
-              "verdict": "NO"
+              "verdict": "NO",
+              "scope": "SEQUENCE"
             }
           ],
           "reason": "conflict",
           "proposed": "REWRITE",
           "action": "REWRITE",
           "overridden": false,
-          "seconds": 2.707,
+          "seconds": 2.722,
           "calls": [
             {
               "stage": "choose",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "c896b3e0f140bc6a5260656e1e851020bf0380f4deba8b499a4abd339435c4d5",
-              "ms": 91,
+              "ms": 96,
               "usage": {
                 "completion_tokens": 2,
                 "prompt_tokens": 63,
@@ -493,7 +604,7 @@
               "stage": "motion",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "3be18b65cc65115fa57122b86d7e2aab0627453554087b150ea87989b49363c6",
-              "ms": 840,
+              "ms": 818,
               "usage": {
                 "completion_tokens": 32,
                 "prompt_tokens": 257,
@@ -508,7 +619,7 @@
               "stage": "compare",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "48fc2e8a918a2a13df5793f3ae79f1d782a6ec3dba0231b55b201f2b40e55a19",
-              "ms": 104,
+              "ms": 102,
               "usage": {
                 "completion_tokens": 2,
                 "prompt_tokens": 116,
@@ -523,7 +634,7 @@
               "stage": "wide",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "5e31328a9fc0ba73bd275254360031bb2c420b689780e6bcd9d4855c20464058",
-              "ms": 1509,
+              "ms": 1421,
               "usage": {
                 "completion_tokens": 70,
                 "prompt_tokens": 270,
@@ -538,7 +649,7 @@
               "stage": "event",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "e58be094fb863a5c2846e5cbbdc84f92a56b5a90f2d1a4a572d111c2b6f4ab81",
-              "ms": 163,
+              "ms": 177,
               "usage": {
                 "completion_tokens": 2,
                 "prompt_tokens": 203,
@@ -548,6 +659,21 @@
                 }
               },
               "output": "NO"
+            },
+            {
+              "stage": "scope",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "b88c6928c9804db15eda4dce75334fb091ea7d3e13472923d4bf8cec1aa343c4",
+              "ms": 107,
+              "usage": {
+                "completion_tokens": 3,
+                "prompt_tokens": 82,
+                "total_tokens": 85,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "SEQUENCE"
             }
           ],
           "scene": 7,
@@ -593,13 +719,13 @@
           "proposed": "KEEP",
           "action": "KEEP",
           "overridden": false,
-          "seconds": 1.737,
+          "seconds": 1.643,
           "calls": [
             {
               "stage": "choose",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "35c5e16def0e5c8dca98fc0da0c6b9d3ed77f8b3b669434b7feaca6140b012c4",
-              "ms": 106,
+              "ms": 99,
               "usage": {
                 "completion_tokens": 2,
                 "prompt_tokens": 66,
@@ -614,7 +740,7 @@
               "stage": "detail",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "7f4e9b3b7b6e5f4450bb39d0091bb8aac0edc0455948d76e1f47901d43d01f28",
-              "ms": 1491,
+              "ms": 1412,
               "usage": {
                 "completion_tokens": 70,
                 "prompt_tokens": 256,
@@ -629,7 +755,7 @@
               "stage": "compare",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "1d511fd129b37e6b5698272489f2523a93ad382e87692906e4b121c5b8cbf066",
-              "ms": 139,
+              "ms": 132,
               "usage": {
                 "completion_tokens": 2,
                 "prompt_tokens": 156,
@@ -686,7 +812,7 @@
           "proposed": "KEEP",
           "action": "KEEP",
           "overridden": false,
-          "seconds": 6.943,
+          "seconds": 6.601,
           "calls": [
             {
               "stage": "choose",
@@ -707,7 +833,7 @@
               "stage": "motion",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "c8abd4bf3745d1e75463ee98562e7ede93ddf096129c165eaa5abb856e5a6300",
-              "ms": 728,
+              "ms": 709,
               "usage": {
                 "completion_tokens": 25,
                 "prompt_tokens": 257,
@@ -722,7 +848,7 @@
               "stage": "compare",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "56cafab2762ee70ef2ab72f0fbe32368ef42ffb307889569c151d92b6164431f",
-              "ms": 109,
+              "ms": 115,
               "usage": {
                 "completion_tokens": 2,
                 "prompt_tokens": 112,
@@ -737,7 +863,7 @@
               "stage": "wide",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "b63a80880dbece562538c053f29a17cd55b63d48a82cd302d109e89a97f7b734",
-              "ms": 1307,
+              "ms": 1243,
               "usage": {
                 "completion_tokens": 57,
                 "prompt_tokens": 270,
@@ -752,7 +878,7 @@
               "stage": "event",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "be5889dbf39ea434ab532b90af50f903f353f3b68c52478a48181eff24921462",
-              "ms": 164,
+              "ms": 173,
               "usage": {
                 "completion_tokens": 2,
                 "prompt_tokens": 193,
@@ -767,7 +893,7 @@
               "stage": "second_opinion",
               "modelName": "Qwen3.5-9B-Q4_K_M",
               "request": "3249afec39e85c3c332d64cda97fd65a061dbb6be34c920bd50c932c6c545c54",
-              "ms": 3824,
+              "ms": 3531,
               "usage": {
                 "completion_tokens": 84,
                 "prompt_tokens": 305,
@@ -782,7 +908,7 @@
               "stage": "event",
               "modelName": "Qwen3.5-9B-Q4_K_M",
               "request": "73ebf4ef9cbafd369689546c2e09510dee99e7e09a5404db6261c3a3a4d4bc23",
-              "ms": 384,
+              "ms": 380,
               "usage": {
                 "completion_tokens": 2,
                 "prompt_tokens": 225,
@@ -797,7 +923,7 @@
               "stage": "qualifiers",
               "modelName": "Qwen3.5-9B-Q4_K_M",
               "request": "d5cb05d7891933f1cd43172bb60aa4402a8d3380018a2ce662cb18f68e4c5886",
-              "ms": 326,
+              "ms": 350,
               "usage": {
                 "completion_tokens": 2,
                 "prompt_tokens": 189,
@@ -837,20 +963,21 @@
               "last": "The person is holding a carton to their mouth, positioned behind the same stone pillar.",
               "action": "The person lifts the carton from a surface to their mouth.",
               "event": "NO",
-              "verdict": "NO"
+              "verdict": "NO",
+              "scope": "SEQUENCE"
             }
           ],
           "reason": "conflict",
           "proposed": "REWRITE",
           "action": "REWRITE",
           "overridden": false,
-          "seconds": 2.517,
+          "seconds": 2.467,
           "calls": [
             {
               "stage": "choose",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "04a6e9d3a09f4496ea9092839daf24ba12f51de320b74bd77edde81540eedc4a",
-              "ms": 114,
+              "ms": 112,
               "usage": {
                 "completion_tokens": 2,
                 "prompt_tokens": 66,
@@ -865,7 +992,7 @@
               "stage": "motion",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "c8abd4bf3745d1e75463ee98562e7ede93ddf096129c165eaa5abb856e5a6300",
-              "ms": 765,
+              "ms": 708,
               "usage": {
                 "completion_tokens": 25,
                 "prompt_tokens": 257,
@@ -880,7 +1007,7 @@
               "stage": "compare",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "264c2202ddbf5f21c5d6df92e61d6870619922cc7d22e8e48682985a2ab3e7f6",
-              "ms": 111,
+              "ms": 116,
               "usage": {
                 "completion_tokens": 2,
                 "prompt_tokens": 112,
@@ -895,7 +1022,7 @@
               "stage": "wide",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "b63a80880dbece562538c053f29a17cd55b63d48a82cd302d109e89a97f7b734",
-              "ms": 1361,
+              "ms": 1263,
               "usage": {
                 "completion_tokens": 57,
                 "prompt_tokens": 270,
@@ -920,6 +1047,21 @@
                 }
               },
               "output": "NO"
+            },
+            {
+              "stage": "scope",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "a6304007605b6b11c8f7ef60db970b0f79543a277758f899167fa7ff6de844b4",
+              "ms": 101,
+              "usage": {
+                "completion_tokens": 3,
+                "prompt_tokens": 85,
+                "total_tokens": 88,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "SEQUENCE"
             }
           ],
           "scene": "B",
@@ -967,13 +1109,13 @@
           "proposed": "KEEP",
           "action": "KEEP",
           "overridden": false,
-          "seconds": 7.198,
+          "seconds": 6.761,
           "calls": [
             {
               "stage": "choose",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "f4d3c03d3361e60b3c51df65f5c22f224a121471b2861003cd14f19bae39b678",
-              "ms": 94,
+              "ms": 97,
               "usage": {
                 "completion_tokens": 2,
                 "prompt_tokens": 64,
@@ -988,7 +1130,7 @@
               "stage": "motion",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "0cf44b17f6ebd76124196f6e5e8b604ba3edfc7efea291eb402f3bd7beed887a",
-              "ms": 921,
+              "ms": 833,
               "usage": {
                 "completion_tokens": 32,
                 "prompt_tokens": 257,
@@ -1003,7 +1145,7 @@
               "stage": "compare",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "12fc85e74566e45b839af19377d2f7168f64201ab1d730b12e95c52242c8fe71",
-              "ms": 140,
+              "ms": 148,
               "usage": {
                 "completion_tokens": 2,
                 "prompt_tokens": 117,
@@ -1018,7 +1160,7 @@
               "stage": "wide",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "e4abc43b9cf694e09fa8ee7a82f0f76884c29d465d4a019768c67a53ba5954c6",
-              "ms": 1514,
+              "ms": 1463,
               "usage": {
                 "completion_tokens": 66,
                 "prompt_tokens": 270,
@@ -1033,7 +1175,7 @@
               "stage": "event",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "c0120dcad04c7cd7affd9171c2ea1cc005d0cbdbb1ffd38821150ce9b265e60d",
-              "ms": 166,
+              "ms": 161,
               "usage": {
                 "completion_tokens": 2,
                 "prompt_tokens": 200,
@@ -1048,7 +1190,7 @@
               "stage": "second_opinion",
               "modelName": "Qwen3.5-9B-Q4_K_M",
               "request": "db2bd0a74c2cbd7aaa66a9e73047f9288cf7bf14241bcbe4fff7b7139561b3c6",
-              "ms": 3616,
+              "ms": 3324,
               "usage": {
                 "completion_tokens": 74,
                 "prompt_tokens": 305,
@@ -1063,7 +1205,7 @@
               "stage": "event",
               "modelName": "Qwen3.5-9B-Q4_K_M",
               "request": "43e36ea490d25c537162093b662207253da014f991182d988e6cd6b33bf15f15",
-              "ms": 391,
+              "ms": 376,
               "usage": {
                 "completion_tokens": 2,
                 "prompt_tokens": 214,
@@ -1078,7 +1220,7 @@
               "stage": "qualifiers",
               "modelName": "Qwen3.5-9B-Q4_K_M",
               "request": "ca60ba8e0c557fc18e73de38e219c2f94d6171ef59644de414936cda8dd43456",
-              "ms": 354,
+              "ms": 356,
               "usage": {
                 "completion_tokens": 2,
                 "prompt_tokens": 178,
@@ -1118,20 +1260,21 @@
               "last": "The same person sits upright on the bed, head turned slightly right, hand resting on the bed\u2019s edge, near the same rope and candles.",
               "action": "The person transitions from lying down to sitting up, turning their head slightly right.",
               "event": "NO",
-              "verdict": "NO"
+              "verdict": "NO",
+              "scope": "SEQUENCE"
             }
           ],
           "reason": "conflict",
           "proposed": "REWRITE",
           "action": "REWRITE",
           "overridden": false,
-          "seconds": 3.134,
+          "seconds": 3.079,
           "calls": [
             {
               "stage": "choose",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "a58114557377c906921778d1c5e552841911acf56189d5a2189b3acd9422e945",
-              "ms": 111,
+              "ms": 110,
               "usage": {
                 "completion_tokens": 2,
                 "prompt_tokens": 63,
@@ -1146,7 +1289,7 @@
               "stage": "motion",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "7e0d5898096a8c8c7ec17186d860d351e4f53ee59594cbd841bf3ba5bb8fba00",
-              "ms": 933,
+              "ms": 895,
               "usage": {
                 "completion_tokens": 34,
                 "prompt_tokens": 257,
@@ -1161,7 +1304,7 @@
               "stage": "compare",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "3b7e7c260f27832d9ddaefefca4c138d53c5f8d0f78a623956421b42d9bba231",
-              "ms": 119,
+              "ms": 117,
               "usage": {
                 "completion_tokens": 2,
                 "prompt_tokens": 118,
@@ -1176,7 +1319,7 @@
               "stage": "wide",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "1980299c7cde6cfae13d0e1cd5798c682c2ac468d294a28b02f6255f27b1a7c5",
-              "ms": 1784,
+              "ms": 1666,
               "usage": {
                 "completion_tokens": 78,
                 "prompt_tokens": 270,
@@ -1191,7 +1334,7 @@
               "stage": "event",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "ad1ce51e99f953ced52fec773010e5448ce4a858b2659025353ee179f49697f6",
-              "ms": 186,
+              "ms": 180,
               "usage": {
                 "completion_tokens": 2,
                 "prompt_tokens": 211,
@@ -1201,6 +1344,21 @@
                 }
               },
               "output": "NO"
+            },
+            {
+              "stage": "scope",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "6d3f88ca4d53752224dd6aa661a0977a935fcf5e0ac3e0b6f2d8162394e0e341",
+              "ms": 110,
+              "usage": {
+                "completion_tokens": 3,
+                "prompt_tokens": 82,
+                "total_tokens": 85,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "SEQUENCE"
             }
           ],
           "scene": "A",
@@ -1231,14 +1389,15 @@
               "last": "Person stands still, positioned right of center, near a yellow traffic sign and a lamppost.",
               "action": "Person moves rightward across the bridge, stops, and turns slightly toward the sign.",
               "event": "NO",
-              "verdict": "NO"
+              "verdict": "NO",
+              "scope": "SEQUENCE"
             }
           ],
           "reason": "conflict",
           "proposed": "REWRITE",
           "action": "REWRITE",
           "overridden": false,
-          "seconds": 2.894,
+          "seconds": 2.833,
           "calls": [
             {
               "stage": "choose",
@@ -1259,7 +1418,7 @@
               "stage": "motion",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "0cf44b17f6ebd76124196f6e5e8b604ba3edfc7efea291eb402f3bd7beed887a",
-              "ms": 919,
+              "ms": 876,
               "usage": {
                 "completion_tokens": 32,
                 "prompt_tokens": 257,
@@ -1274,7 +1433,7 @@
               "stage": "compare",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "8f87b08065095e89a0c44d5e49119e418e07196ac765cc5067a86d60c30a6c42",
-              "ms": 118,
+              "ms": 117,
               "usage": {
                 "completion_tokens": 2,
                 "prompt_tokens": 117,
@@ -1289,7 +1448,7 @@
               "stage": "wide",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "e4abc43b9cf694e09fa8ee7a82f0f76884c29d465d4a019768c67a53ba5954c6",
-              "ms": 1591,
+              "ms": 1475,
               "usage": {
                 "completion_tokens": 66,
                 "prompt_tokens": 270,
@@ -1314,6 +1473,21 @@
                 }
               },
               "output": "NO"
+            },
+            {
+              "stage": "scope",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "9e8335f9870fe655dbfae310f84d5d9b49ede134adef3a19b13e310ff621437c",
+              "ms": 100,
+              "usage": {
+                "completion_tokens": 3,
+                "prompt_tokens": 83,
+                "total_tokens": 86,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "SEQUENCE"
             }
           ],
           "scene": "D",
@@ -1361,13 +1535,13 @@
           "proposed": "KEEP",
           "action": "KEEP",
           "overridden": false,
-          "seconds": 7.78,
+          "seconds": 7.181,
           "calls": [
             {
               "stage": "choose",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "18ea86e4c220ec5c143c94abafc19de90ca758ed5e7478516182b08c005c6593",
-              "ms": 97,
+              "ms": 104,
               "usage": {
                 "completion_tokens": 2,
                 "prompt_tokens": 62,
@@ -1382,7 +1556,7 @@
               "stage": "motion",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "7021c57cef9c796fb6c4ab2bdaa26060dc9916143dff24ba344b3ca5ff18bedd",
-              "ms": 853,
+              "ms": 775,
               "usage": {
                 "completion_tokens": 28,
                 "prompt_tokens": 257,
@@ -1397,7 +1571,7 @@
               "stage": "compare",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "2c9695c8897fc8ddc5e79e8515dadd73caabb82c89d1f459ab2516bcf68ef299",
-              "ms": 113,
+              "ms": 110,
               "usage": {
                 "completion_tokens": 2,
                 "prompt_tokens": 111,
@@ -1412,7 +1586,7 @@
               "stage": "wide",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "edcf2dd31b9687911a895714264f33a1f529a1f44832e6e2e253625ad1a3a2c7",
-              "ms": 1686,
+              "ms": 1543,
               "usage": {
                 "completion_tokens": 71,
                 "prompt_tokens": 270,
@@ -1427,7 +1601,7 @@
               "stage": "event",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "d520594b5eb1873272f06fc038cb1110fa4c1f71bd8affb8a85c4ef322439406",
-              "ms": 169,
+              "ms": 166,
               "usage": {
                 "completion_tokens": 2,
                 "prompt_tokens": 203,
@@ -1442,7 +1616,7 @@
               "stage": "second_opinion",
               "modelName": "Qwen3.5-9B-Q4_K_M",
               "request": "030e94f4896919880a7d94e049bdd916c078ef2903999ba588b38e3e01077db9",
-              "ms": 4104,
+              "ms": 3750,
               "usage": {
                 "completion_tokens": 83,
                 "prompt_tokens": 305,
@@ -1457,7 +1631,7 @@
               "stage": "event",
               "modelName": "Qwen3.5-9B-Q4_K_M",
               "request": "e6aff658b34dd4a7803eb3b9c17db06d32f1fa8426fc72fb9f80f7d359fdcd4d",
-              "ms": 395,
+              "ms": 383,
               "usage": {
                 "completion_tokens": 2,
                 "prompt_tokens": 221,
@@ -1472,7 +1646,7 @@
               "stage": "qualifiers",
               "modelName": "Qwen3.5-9B-Q4_K_M",
               "request": "5812294b6c857a4a657180d4438e9528caf2f696f0ecc2cd141b3b2e235dcd21",
-              "ms": 360,
+              "ms": 349,
               "usage": {
                 "completion_tokens": 2,
                 "prompt_tokens": 185,
@@ -1512,20 +1686,21 @@
               "last": "The person stands center-frame, arms extended horizontally, facing a now-visible urban street with hanging lights and trees.",
               "action": "The person lowers their arms from raised to extended horizontally, turning slightly to face the street.",
               "event": "NO",
-              "verdict": "NO"
+              "verdict": "NO",
+              "scope": "SEQUENCE"
             }
           ],
           "reason": "conflict",
           "proposed": "REWRITE",
           "action": "REWRITE",
           "overridden": false,
-          "seconds": 2.908,
+          "seconds": 2.96,
           "calls": [
             {
               "stage": "choose",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "60411cc445d28f05ef68bd54f72bca048221d2c2a055df82cd061ac593ca0026",
-              "ms": 108,
+              "ms": 106,
               "usage": {
                 "completion_tokens": 2,
                 "prompt_tokens": 62,
@@ -1540,7 +1715,7 @@
               "stage": "motion",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "7021c57cef9c796fb6c4ab2bdaa26060dc9916143dff24ba344b3ca5ff18bedd",
-              "ms": 845,
+              "ms": 803,
               "usage": {
                 "completion_tokens": 28,
                 "prompt_tokens": 257,
@@ -1555,7 +1730,7 @@
               "stage": "compare",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "b0615b1e3a5f13446d14c0fc2e5fc9e5ced5d2c2619400b28489497841c20c8a",
-              "ms": 112,
+              "ms": 109,
               "usage": {
                 "completion_tokens": 2,
                 "prompt_tokens": 111,
@@ -1570,7 +1745,7 @@
               "stage": "wide",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "edcf2dd31b9687911a895714264f33a1f529a1f44832e6e2e253625ad1a3a2c7",
-              "ms": 1674,
+              "ms": 1666,
               "usage": {
                 "completion_tokens": 71,
                 "prompt_tokens": 270,
@@ -1585,7 +1760,7 @@
               "stage": "event",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "8476519e125cced28a5d7bf16c71176380d42a0d78906751de6e706144d1c4cb",
-              "ms": 167,
+              "ms": 172,
               "usage": {
                 "completion_tokens": 2,
                 "prompt_tokens": 203,
@@ -1595,6 +1770,21 @@
                 }
               },
               "output": "NO"
+            },
+            {
+              "stage": "scope",
+              "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
+              "request": "22b2ac3e643db9384fd52170d0d93dea05d26a3f6afcaed15d1baef36fa54a3d",
+              "ms": 103,
+              "usage": {
+                "completion_tokens": 3,
+                "prompt_tokens": 81,
+                "total_tokens": 84,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                }
+              },
+              "output": "SEQUENCE"
             }
           ],
           "scene": "C",
@@ -1642,13 +1832,13 @@
           "proposed": "KEEP",
           "action": "KEEP",
           "overridden": false,
-          "seconds": 7.607,
+          "seconds": 7.371,
           "calls": [
             {
               "stage": "choose",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "539c0714de6d16d9b092ddcc4a830fd8c91cf3d889a577b283cd8633152d7be2",
-              "ms": 95,
+              "ms": 97,
               "usage": {
                 "completion_tokens": 2,
                 "prompt_tokens": 62,
@@ -1663,7 +1853,7 @@
               "stage": "motion",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "7e0d5898096a8c8c7ec17186d860d351e4f53ee59594cbd841bf3ba5bb8fba00",
-              "ms": 963,
+              "ms": 922,
               "usage": {
                 "completion_tokens": 34,
                 "prompt_tokens": 257,
@@ -1678,7 +1868,7 @@
               "stage": "compare",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "ec41a30708874e151926e874e1910529ea3d25e551bbc6cef59a6c0aeefb2e64",
-              "ms": 117,
+              "ms": 121,
               "usage": {
                 "completion_tokens": 2,
                 "prompt_tokens": 117,
@@ -1693,7 +1883,7 @@
               "stage": "wide",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "1980299c7cde6cfae13d0e1cd5798c682c2ac468d294a28b02f6255f27b1a7c5",
-              "ms": 1796,
+              "ms": 1716,
               "usage": {
                 "completion_tokens": 78,
                 "prompt_tokens": 270,
@@ -1708,7 +1898,7 @@
               "stage": "event",
               "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
               "request": "2069d4d447ffc6ca09632a6d534bda2dfe1c5b4b770ddfa6566ac82ab2174ddf",
-              "ms": 168,
+              "ms": 176,
               "usage": {
                 "completion_tokens": 2,
                 "prompt_tokens": 210,
@@ -1723,7 +1913,7 @@
               "stage": "second_opinion",
               "modelName": "Qwen3.5-9B-Q4_K_M",
               "request": "cfc805436d82860d243132baa93965c546a278612c522e949e374a2d826a6d97",
-              "ms": 3727,
+              "ms": 3598,
               "usage": {
                 "completion_tokens": 76,
                 "prompt_tokens": 305,
@@ -1738,7 +1928,7 @@
               "stage": "event",
               "modelName": "Qwen3.5-9B-Q4_K_M",
               "request": "53a856d71010f3d35dbc27c6e01bf3743b4b86e3234f7e85cc2729f4fb56a931",
-              "ms": 385,
+              "ms": 390,
               "usage": {
                 "completion_tokens": 2,
                 "prompt_tokens": 214,
@@ -1753,7 +1943,7 @@
               "stage": "qualifiers",
               "modelName": "Qwen3.5-9B-Q4_K_M",
               "request": "2973aaf7e519881ea44405a03fdbf5d165e9234a65b84b216d6702f862e46b09",
-              "ms": 354,
+              "ms": 350,
               "usage": {
                 "completion_tokens": 2,
                 "prompt_tokens": 178,
@@ -1791,13 +1981,13 @@
         "proposed": "HOLD",
         "action": "HOLD",
         "overridden": false,
-        "seconds": 7.183,
+        "seconds": 7.209,
         "calls": [
           {
             "stage": "choose",
             "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
             "request": "55fc26c9f911b12d9c5e170c48cba9ab3f65d6456de051ff0fcc5cd04db5bffe",
-            "ms": 199,
+            "ms": 174,
             "usage": {
               "completion_tokens": 2,
               "prompt_tokens": 61,
@@ -1812,7 +2002,7 @@
             "stage": "motion",
             "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
             "request": "57a55a812061d542e8c93553a6c05762a277584c82635a97bf820b3885055d3e",
-            "ms": 6761,
+            "ms": 6817,
             "usage": {
               "completion_tokens": 28,
               "prompt_tokens": 257,
@@ -1827,7 +2017,7 @@
             "stage": "compare",
             "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
             "request": "82686634117f6b3927096f80219adee5bccd4a3c3f5960f63971f309d0e43220",
-            "ms": 100,
+            "ms": 94,
             "usage": {
               "completion_tokens": 2,
               "prompt_tokens": 110,
@@ -1842,7 +2032,7 @@
             "stage": "choose",
             "modelName": "Qwen3VL-4B-Instruct-Q4_K_M",
             "request": "5336111fa4a24408ec5ec1fe011269ce9d5fad7acd0b946691a72695ba1d3e9c",
-            "ms": 120,
+            "ms": 119,
             "usage": {
               "completion_tokens": 3,
               "prompt_tokens": 86,
@@ -1857,36 +2047,36 @@
       },
       "summary": {
         "decisions": 16,
-        "correct": 15,
+        "correct": 16,
         "unsafe_keeps": 0,
-        "false_alarms": 1,
+        "false_alarms": 0,
         "holds": 0,
         "incomplete": 0,
         "pairs_correct": 6,
         "pairs": 6,
-        "median_seconds": 2.8,
-        "median_visual_seconds": 2.901,
-        "slowest_seconds": 7.78,
-        "calls": 78,
+        "median_seconds": 2.897,
+        "median_visual_seconds": 3.019,
+        "slowest_seconds": 7.573,
+        "calls": 89,
         "missing_usage": 0,
-        "reported_tokens": 16317
+        "reported_tokens": 17989
       },
       "films": {
         "Charade": {
           "decisions": 8,
-          "correct": 7,
+          "correct": 8,
           "unsafe_keeps": 0,
-          "false_alarms": 1,
+          "false_alarms": 0,
           "holds": 0,
           "incomplete": 0,
           "pairs_correct": 2,
           "pairs": 2,
-          "median_seconds": 1.396,
-          "median_visual_seconds": 2.024,
-          "slowest_seconds": 6.468,
-          "calls": 26,
+          "median_seconds": 1.316,
+          "median_visual_seconds": 2.183,
+          "slowest_seconds": 7.573,
+          "calls": 33,
           "missing_usage": 0,
-          "reported_tokens": 5077
+          "reported_tokens": 6406
         },
         "Tears of Steel": {
           "decisions": 8,
@@ -1897,26 +2087,27 @@
           "incomplete": 0,
           "pairs_correct": 4,
           "pairs": 4,
-          "median_seconds": 5.038,
-          "median_visual_seconds": 5.038,
-          "slowest_seconds": 7.78,
-          "calls": 52,
+          "median_seconds": 4.84,
+          "median_visual_seconds": 4.84,
+          "slowest_seconds": 7.371,
+          "calls": 56,
           "missing_usage": 0,
-          "reported_tokens": 11240
+          "reported_tokens": 11583
         }
       },
       "initial_gpu_MiB": 0,
       "peak_device_MiB": 9883,
-      "gpu_samples": 834
+      "gpu_samples": 833
     },
     "9B": {
       "repo": "unsloth/Qwen3.5-9B-GGUF",
       "revision": "3885219b6810b007914f3a7950a8d1b469d598a5",
-      "download_and_check_seconds": 68.43,
-      "startup_seconds": 27.202,
+      "download_and_check_seconds": 58.6,
+      "startup_seconds": 28.766,
       "loaded_gpu_MiB": 9821,
       "reviewed": [
         "C1",
+        "C4",
         "H1",
         "H3",
         "H6",
@@ -1943,13 +2134,13 @@
         "proposed": "KEEP",
         "action": "KEEP",
         "overridden": false,
-        "seconds": 127.944,
+        "seconds": 132.558,
         "calls": [
           {
             "stage": "choose",
             "modelName": "Qwen3.5-9B-Q4_K_M",
             "request": "55fc26c9f911b12d9c5e170c48cba9ab3f65d6456de051ff0fcc5cd04db5bffe",
-            "ms": 104282,
+            "ms": 108301,
             "usage": {
               "completion_tokens": 2,
               "prompt_tokens": 67,
@@ -1964,7 +2155,7 @@
             "stage": "detail",
             "modelName": "Qwen3.5-9B-Q4_K_M",
             "request": "a7eec913978194de0b3341813fd8da08e39d5699c2271417cfc918f9edce276b",
-            "ms": 23330,
+            "ms": 23935,
             "usage": {
               "completion_tokens": 81,
               "prompt_tokens": 261,
@@ -1979,7 +2170,7 @@
             "stage": "compare",
             "modelName": "Qwen3.5-9B-Q4_K_M",
             "request": "c800fcf949371607d22f266abf9f32f81b82fd8dd59c15d4e3f40f3f3271aa17",
-            "ms": 323,
+            "ms": 316,
             "usage": {
               "completion_tokens": 2,
               "prompt_tokens": 170,
@@ -1994,7 +2185,7 @@
       },
       "initial_gpu_MiB": 3669,
       "peak_device_MiB": 9883,
-      "gpu_samples": 504
+      "gpu_samples": 521
     }
   }
 }

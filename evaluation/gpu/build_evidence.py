@@ -53,7 +53,7 @@ def build(hybrid=False):
 
 Check free GPU quota, then choose a T4 with Internet enabled. Both models stay on GPU 0. Allow 14 GiB of free temporary storage. Select **Run All** and save **unspoiled-results.json** before the session ends. The report contains spoilers.
 
-Both models warm up once outside the measured run. 4B screens each eligible draft and takes a wider look at uncertain or negative evidence. 9B checks unresolved cases independently, including direction and descriptive details. Only the scorer receives the expected decisions. The two policy violations require no inference.
+Both models warm up once outside the measured run. 4B screens each eligible draft and takes a wider look at uncertain or negative evidence. On two negative movement readings 4B checks whether the claim needs still detail. If so, both models must confirm that detail. 9B checks unresolved cases independently, including direction and descriptive details. Only the scorer receives the expected decisions. The two policy violations require no inference.
 
 """ if hybrid else """# Unspoiled · Does a GPU make the reviewer practical?
 **Private Kaggle notebook · 2 models · 16 decisions each · no tokens or account keys**

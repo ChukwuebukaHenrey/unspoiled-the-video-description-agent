@@ -22,7 +22,11 @@ const url=process.env.APP_URL||'http://127.0.0.1:4317/'
    assert((await p.textContent('#trace')).includes(review.trace))
    assert.equal(await p.innerText('#visual-state'),action==='REWRITE'?'CHECK ACTION':'MATCH')
    assert.equal(await p.isDisabled('#approve'),action==='REWRITE')
-   assert.equal(await p.locator('#inspections dd').count(),review.inspections.length*3)
+   assert.equal(await p.locator('#inspections section').count(),review.inspections.length)
+   for(const [index,reading] of review.inspections.entries()){
+    const values=await p.locator('#inspections section').nth(index).locator('dd').allTextContents()
+    assert.deepEqual(values.slice(0,3),[reading.first,reading.last,reading.action])
+   }
    await p.locator('video').evaluate(v=>v.play())
    await p.waitForFunction(()=>document.querySelector('video').currentTime>0)
    await p.locator('video').evaluate(v=>v.pause())

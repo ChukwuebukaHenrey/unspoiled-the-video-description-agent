@@ -167,6 +167,7 @@ export async function agentReview(cue,line,seconds,{
     'review.action':result.action,'review.overridden':result.overridden,
     'review.protocol':hybrid?'hybrid':controller===decide?'evidence':'original','review.reason':result.reason??'original',
     'review.escalated':invoked.includes('second_opinion'),
+    'review.scope':result.inspections?.find(i=>i.scope)?.scope||'none',
     'review.events':result.inspections?.map(i=>i.event).filter(Boolean).join(',')||'none',
     'review.qualifiers':result.inspections?.at(-1)?.qualifiers||'none',
     'review.verdicts':result.inspections?.map(i=>i.verdict).join(',')||'none'})

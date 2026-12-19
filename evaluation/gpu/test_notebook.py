@@ -59,7 +59,7 @@ class TestNotebook(unittest.TestCase):
             for n in range(14):
                 replies('4B',['motion',notes,'NO' if n<2 else 'YES'])
                 if n<2:
-                    replies('4B',[notes,'NO' if n==0 else 'YES'])
+                    replies('4B',[notes,'NO','SEQUENCE'] if n==0 else [notes,'YES'])
             replies('9B',[notes,'YES','YES'])
             def replay(models,repeats,hybrid):
                 self.assertTrue(hybrid)

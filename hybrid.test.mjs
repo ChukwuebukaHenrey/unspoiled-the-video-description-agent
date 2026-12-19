@@ -38,11 +38,26 @@ test('Hybrid hard limits and positive first reads never spend the secondary mode
  assert.deepEqual(calls.map(r=>r.model),['4B','4B','4B'])
 })
 test('Only a corroborated negative ends a hybrid review after the wide view',async()=>{
- const {result,calls}=await review(['motion',narrow,'NO',scene,'NO'],[],'She closes the door.')
+ const {result,calls}=await review(['motion',narrow,'NO',scene,'NO','SEQUENCE'],[],'She closes the door.')
  assert.equal(result.action,'REWRITE')
  assert.deepEqual(result.steps,['limits','motion','wide'])
  assert.deepEqual(result.inspections.map(i=>i.verdict),['UNKNOWN','NO'])
- assert.equal(calls.length,5)
+ assert.equal(calls.length,6)
+})
+test('A stationary scene needs detail evidence when movement cannot establish the claim',async()=>{
+ for(const opinion of ['YES','NO','UNKNOWN']){
+  const primary=['motion',narrow,'NO',scene,'NO','STILL',scene,opinion]
+  const {result,calls}=await review(primary,opinion==='YES'?[fresh,'YES','YES']:[fresh,'YES'],'The woman stands in a doorway.')
+  assert.equal(result.action,opinion==='YES'?'KEEP':'HOLD')
+  assert.equal(result.inspections[1].sequence,'NO')
+  assert.equal(result.inspections[1].scope,'STILL')
+  assert.equal(calls[5].stage,'scope')
+  assert.equal(calls[6].prompt,calls[8].prompt)
+  assert.notEqual(calls[6].model,calls[8].model)
+  assert.deepEqual(result.steps,['limits','motion','wide','detail','second_opinion'])
+ }
+ const {result}=await review(['motion',narrow,'NO',scene,'NO','bad scope'])
+ assert.equal(result.action,'HOLD')
 })
 test('The second observer is independent and must verify the event and its qualifiers',async()=>{
  const {result,calls}=await review(['motion',narrow,'NO',scene,'YES'],[fresh,'YES','YES'])

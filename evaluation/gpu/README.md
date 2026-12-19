@@ -52,3 +52,31 @@ node evaluation/gpu/hybrid-browser.cjs OUTPUT_DIR/Unspoiled-Hybrid-review.html O
 ```
 
 The comparison uses archived stills and reference decisions. No project or hosted model access is required to read the results. Individual frame notes can include spoilers.
+
+## Run history and checks
+
+The single-model baseline is stored in `runs/individual.json`. The first combined run is stored in `runs/first-hybrid.json` and was verified with the controller in commit `a29a37c`. It had 15 correct decisions, one false alarm and no unsafe accepts. It missed a stationary gaze because neither movement reading described the eyes. The second pass adds a model-selected check of whether a still image is sufficient after two negative motion readings. If so, 4B and 9B inspect that detail independently. The agent never receives a case number, film label or reference answer in its prompts.
+
+Reproduce the current report from the repository root with the following commands.
+
+```sh
+python -B evaluation/gpu/compare_hybrid.py evaluation/gpu/runs/hybrid.json evaluation/gpu/runs/individual.json .local/review
+python -B evaluation/gpu/test_hybrid.py
+python -B evaluation/gpu/test_notebook.py
+node --test --test-isolation=none
+```
+
+The first pass and the follow-up reuse all eight known scenes. The labels were already available during development. They measure regressions on these cases. They cannot establish accuracy on unseen films, consistency across repeated GPU runs, or suitability for blind and low-vision listeners.
+
+The [first combined collection](https://github.com/ChukwuebukaHenrey/unspoiled-gpu/actions/runs/50444907709) used notebook commit `2ff269e`. The [final collection](https://github.com/ChukwuebukaHenrey/unspoiled-gpu/actions/runs/50446010667) used notebook commit `5f22af2`. Both workflows are private. The final notebook's SHA-256 is `dabf1415a96a922c2d85336c0e072926ef7295973fea2721c302832b53528523`.
+
+| Kaggle pass | Correct | Valid lines flagged | Visual mistakes caught | Correct pairs | Median visual review |
+|---|---:|---:|---:|---:|---:|
+| 4B alone | 11/16 | 5/8 | 6/6 | 2/6 | 0.945 s |
+| 9B alone | 12/16 | 4/8 | 6/6 | 3/6 | 2.095 s |
+| First combined | 15/16 | 1/8 | 6/6 | 6/6 | 2.901 s |
+| Combined with still-detail check | 16/16 | 0/8 | 6/6 | 6/6 | 3.019 s |
+
+Only C4 changed between the combined passes. The original motion and wide notes missed a downward gaze. Both focused detail checks supported it. Six of 14 visual decisions used 9B in the second run. The two rule violations were blocked without inference. Median referral time was 6.971 s. Total measured decision time was 59.182 s. The two models ran on one Tesla T4 with a sampled combined peak of 9,883 MiB. The timings exclude downloads, startup, warm-ups, voice generation and playback. The Kaggle jobs did not send hosted Sentry traces. The editor and trace audits ran locally.
+
+The verdict and the evidence can still disagree. On H1 the wide view recognized a rising carton, while 9B mentioned little vertical motion and still endorsed the line. Preserve the human approval step. Evaluate a new set of films before estimating field accuracy.
