@@ -73,11 +73,12 @@ for line in Path('.local/traces.jsonl').open():
         for span in envelope['items']:
             local.setdefault(span['trace_id'], []).append(span)
 result = {}
+diagnostics = {}
 clips = [('a', 'bowl'), ('b', 'telephone')]
 if movement:
     clips.append(('c', 'meadow'))
 if wide:
-    clips = [('a', 'bowl')]
+    clips = [('a', 'bowl'), ('b', 'telephone')]
     folder = folder.parent/'movement-wide'
 for k, label in clips:
     project = folder/k
@@ -96,6 +97,11 @@ for k, label in clips:
           sum(x['cacheHits'] for x in refs.values()), 'cache hits')
     if quick:
         continue
+    if movement and (project/'diagnose.json').exists():
+        diag = read(project/'diagnose.json')
+        tid = diag['trace']
+        diagnostics[label] = dict(rejected=diag['rejected'],
+                                  trace=audit(local[tid],tid,'diagnose',meta['run'],project))
     trials = {name: read(project/(name+'.json')) for name in stages}
     if movement:
         assert len(refs) == 9
@@ -184,4 +190,6 @@ for k, label in clips:
     result[label] = dict(sourceSeconds=frames/24, decisions=decisions, objects=trials['recheck']['records'],
                          correctionsByHuman=0, rendered=mix, audioCheck=audio, hashes=proven, traces=refs)
 if not quick:
+    if diagnostics:
+        (dest/'writer-checks.json').write_text(json.dumps(diagnostics,indent=2)+'\n')
     (dest/('wide.json' if wide else 'first.json' if first else 'linked.json' if linked else 'results.json')).write_text(json.dumps(result, indent=2, ensure_ascii=False)+'\n')

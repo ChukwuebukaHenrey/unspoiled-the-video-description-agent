@@ -8,11 +8,13 @@ import sys
 project = sys.argv[1]
 if not re.fullmatch(r"[a-zA-Z0-9_.-]+/[a-zA-Z0-9_.-]+", project):
     raise ValueError('Use organization/project')
-movement = '--movement' in sys.argv
+movement = '--movement' in sys.argv and '--wide' not in sys.argv
 for letter in (['a', 'b', 'c'] if movement else ['a', 'b']):
     version = 'actions' if '--actions' in sys.argv else '' if '--first' in sys.argv else 'linked' if '--linked' in sys.argv else 'followup'
     folder = Path('.local/continuity')/('movement' if movement else version)/letter
-    for stage in 'input observed detail contacts drafts recheck review final mix'.split():
+    if '--wide' in sys.argv:
+        folder = Path('.local/continuity/movement-wide')/letter
+    for stage in 'input observed detail contacts drafts recheck review final mix diagnose'.split():
         path = folder/(stage+'.json')
         if not path.exists() or (stage == 'review' and not (folder/'final.json').exists()):
             continue

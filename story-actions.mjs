@@ -200,9 +200,14 @@ export function faithfulLine(text,facts,source,seen){
     end===4&&tokens.at(-1)===item)&&tokens[1]!==item
  }
  if(action==='LIFT_EXTEND'){
+  // Coordinated verbs can share one object. In that construction there
+  // must be no second object, recipient, or dangling pronoun.
+  const noun=facts.label||item
+  const shared=predicate.match(/^(lifts|raises|picks up) and (holds out|extends|presents) (the|an?) (.+)$/)
+  if(shared)return shared[4]===noun
   const [lift,offer,...rest]=predicate.split(' and ')
-  return !rest.length&&/^(lifts|raises|picks up) (the|an?) /.test(lift)&&
-    lift.endsWith(' '+(facts.label||item))&&/^(holds it (out|forward)|extends it( forward| out)?|presents it|offers it)$/.test(offer||'')
+  const direct=lift.match(/^(lifts|raises|picks up) (the|an?) (.+)$/)
+  return !rest.length&&direct?.[3]===noun&&/^(holds it (out|forward)|extends it( forward| out)?|presents it|offers it)$/.test(offer||'')
  }
  if(action==='EXTEND'){
   const extended=tokens.some(t=>['extends','offers','presents'].includes(t))||

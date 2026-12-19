@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Fresh imports and observations. No old observation cache or script.
+# Fresh imports and observations. Only exact visual requests on familiar
+# clips are eligible for reuse after a completed survey.
 set -eu
 mkdir -p .local/continuity/movement
 exec 8>.local/continuity/movement/compute.lock

@@ -91,6 +91,21 @@ test('Two independent views can establish sitting or standing earlier, without m
   assert.equal(e.line,sit.line)
  }
 })
+test('A lift and an extension can share a single object with no dangling pronoun or second object',async()=>{
+ const facts={actor:'woman',item:'box',label:'tool box',action:'LIFT_EXTEND'}
+ for(const text of ['The woman lifts and holds out the tool box.','The woman raises and extends a tool box.',
+   'The woman picks up the tool box and holds it forward.'])assert(faithfulLine(text,facts,source,8),text)
+ for(const text of ['The woman lifts and holds out the tool box and it.','The woman holds out and lifts a tool box.',
+   'The woman picks up the tool box and holds it forward and it.','The woman lifts and holds out the box.',
+   'The woman lifts the woman the tool box and holds it out.'])assert(!faithfulLine(text,facts,source,8),text)
+ const text='The woman lifts and holds out the book.'
+ const attempt=await inspectMovement(context(lift,null,null,{ask:async(r,role)=>{
+  if(r.images)return view('RAISED')
+  return role==='review'?text.replace('.',' and it.'):text
+ }}))
+ assert.equal(attempt.line,text)
+ assert.equal(attempt.contact.origin,'movement_primary')
+})
 test('Short or invalid windows and sampling failures cannot produce earlier speech',async()=>{
  for(const kind of ['approach','lift','posture']){
   assert(!movementFrames(shot,5.35,kind))
