@@ -2,19 +2,19 @@ import http from 'node:http'
 import fs from 'node:fs'
 import {cues} from './policy.mjs'
 import {createHash} from 'node:crypto'
-import {agentReview,reportFailure,evaluate,valid,hosted,verifyVisual} from './pipeline.mjs'
+import {agentReview,reportFailure,evaluate,valid,hosted,verifyVisual,importProject,voices} from './pipeline.mjs'
 const send=(res,code,data)=>{res.writeHead(code,{'Content-Type':'application/json'});res.end(JSON.stringify(data))}
-import {ingest,project,Invalid,maxBytes} from './uploads.mjs'
+import {project,Invalid,maxBytes} from './uploads.mjs'
 let busy=0,importing=false
 // Bind a recommendation to the actual measured render, never to a client duration.
 // Keep no narration text or user-supplied filenames in this bounded index.
 const renders=new Map()
 const fingerprint=(cue,line)=>createHash('sha256').update(JSON.stringify([cue.project,cue.id,line])).digest('hex')
 function manifest(list){
- return {hosted,protectedName:!!list[0].name,cues:list.map(({name,reveal,appearance,project,...c})=>c)}
+ return {hosted,voices,protectedName:!!list[0].name,cues:list.map(({name,reveal,appearance,project,...c})=>c)}
 }
 http.createServer(async(req,res)=>{
- res.setHeader('Content-Security-Policy',"default-src 'self'; frame-ancestors 'none'; base-uri 'none'")
+ res.setHeader('Content-Security-Policy',"default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'")
  res.setHeader('X-Content-Type-Options','nosniff')
  const path=req.url
  res.setHeader('Cache-Control','no-store')
@@ -22,7 +22,7 @@ http.createServer(async(req,res)=>{
   if(importing)return send(res,429,{error:'Another video is processing. Try again shortly.'})
   if(Number(req.headers['content-length'])>maxBytes)return send(res,413,{error:'Choose a file under 40 MiB.'})
   importing=true
-  try{return send(res,201,{id:await ingest(req)})}
+  try{return send(res,201,await importProject(req))}
   catch(e){return send(res,422,{error:e instanceof Invalid?e.message:'Cannot read this MP4. Try another video.'})}
   finally{importing=false}
  }
@@ -37,7 +37,7 @@ http.createServer(async(req,res)=>{
   }
  }
  if(req.method==='GET'){
-  if(path==='/cues')return send(res,200,{hosted,cues:cues.map(({name,reveal,appearance,...c})=>c)})
+  if(path==='/cues')return send(res,200,manifest(cues))
   let file
   if(path==='/comparison')file='public/comparison.html'
   if(path==='/hybrid')file='public/hybrid.html'
@@ -50,7 +50,13 @@ http.createServer(async(req,res)=>{
   const frame=/^\/evidence\/(?:(?:([a-f0-9]{32})\/(C\d{1,2}))|V(\d{1,2}))-([012])\.jpg$/.exec(path)
   if(frame)file=(frame[1]?'.local/'+frame[1]+'/'+frame[2]:'data/frames/'+frame[3])+'-'+frame[4]+'.jpg'
   if(match&&match[2])file='.local/'+match[1]+'/'+match[2].replace('.jpg','-1.jpg')
-  if(['/','/app.js','/export.js','/style.css'].includes(path))file=path==='/'?'public/index.html':'public'+path
+  if(path==='/')file='public/home.html'
+  if(path==='/studio')file='public/index.html'
+  if(path==='/listen')file='public/listen.html'
+  if(['/listen.css','/listen.js'].includes(path))file='public'+path
+  if(['/sample/original.mp4','/sample/described.mp4','/sample/descriptions.vtt','/sample/narrated.m4a'].includes(path))file='data'+path
+  if(['/app.js','/export.js','/style.css','/home.css','/home.js','/skydive.svg','/legacy.js'].includes(path)||
+     /^\/home\/[a-zA-Z0-9_-]+\.(?:woff2|svg|png|jpg|webp|mp4|avif)$/.test(path))file='public'+path
   if(/^\/V\d{1,2}\.jpg$/.test(path))file='data/frames/'+path.slice(2,-4)+'-1.jpg'
   if(/^\/[a-f0-9]{32}\.mp4$/.test(path))file='.local'+path
   if(!file||!fs.existsSync(file))return send(res,404,{})
@@ -59,7 +65,7 @@ http.createServer(async(req,res)=>{
   const start=range?Number(range[1]):0,end=Math.min(bytes.length-1,range?.[2]?Number(range[2]):Infinity)
   if(start>end)return send(res,416,{})
   if(range)res.setHeader('Content-Range','bytes '+start+'-'+end+'/'+bytes.length)
-  res.writeHead(range?206:200,{'Content-Type':{js:'text/javascript',json:'application/json',css:'text/css',html:'text/html',jpg:'image/jpeg',mp4:'video/mp4'}[file.split('.').pop()],'Accept-Ranges':'bytes','Content-Length':end-start+1})
+  res.writeHead(range?206:200,{'Content-Type':{js:'text/javascript',json:'application/json',css:'text/css',html:'text/html',jpg:'image/jpeg',mp4:'video/mp4',woff2:'font/woff2',svg:'image/svg+xml',png:'image/png',webp:'image/webp',avif:'image/avif',vtt:'text/vtt',m4a:'audio/mp4'}[file.split('.').pop()],'Accept-Ranges':'bytes','Content-Length':end-start+1})
   return res.end(bytes.subarray(start,end+1))
  }
  if(!['/evaluate','/review','/agent'].includes(path)||req.method!=='POST'||req.headers['content-type']!=='application/json')return send(res,400,{})
@@ -69,7 +75,8 @@ http.createServer(async(req,res)=>{
   let body=''
   req.setEncoding('utf8')
   for await(const chunk of req){body+=chunk;if(body.length>3000)return send(res,413,{})}
-  const {id,text,live,project:pid,trace}=JSON.parse(body)
+  const {id,text,live,project:pid,trace,voice='classic'}=JSON.parse(body)
+  if(!voices.includes(voice))return send(res,400,{})
   const cue=(pid?project(pid)||[]:cues).find(c=>c.id===id)
   if(!cue||(!valid(text)&&(live!==true||path!=='/evaluate')))return send(res,400,{})
   if(path==='/agent'){
@@ -78,7 +85,7 @@ http.createServer(async(req,res)=>{
    const advice=await agentReview(cue,text,render.seconds)
    return send(res,200,advice)
   }
-  const result=path==='/review'?await verifyVisual(cue,text):await evaluate(cue,text,live===true)
+  const result=path==='/review'?await verifyVisual(cue,text):await evaluate(cue,text,live===true,voice)
   if(path==='/evaluate'){
    renders.set(result.trace,{hash:fingerprint(cue,result.text),seconds:result.seconds})
    if(renders.size>128)renders.delete(renders.keys().next().value)

@@ -5,7 +5,7 @@ const assert=require('node:assert/strict')
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/bin/chromium',headless:true})
  try{
   const p=await browser.newPage()
-  const url=process.env.APP_URL||'http://127.0.0.1:4317/'
+  const url=new URL('/studio',process.env.APP_URL||'http://127.0.0.1:4317/').href
   const errors=[]
   p.on('pageerror',e=>errors.push(e.message))
   p.setDefaultTimeout(30000)

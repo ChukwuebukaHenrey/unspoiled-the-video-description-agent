@@ -7,7 +7,7 @@ const assert=require('node:assert/strict')
  const errors=[]
  p.on('pageerror',e=>errors.push(e.message))
  p.setDefaultTimeout(120000)
- await p.goto(process.env.APP_URL||'http://127.0.0.1:3000/')
+ await p.goto(new URL('/studio',process.env.APP_URL||'http://127.0.0.1:3000/').href)
  const ready=()=>p.waitForFunction(()=>!document.querySelector('#evidence').hidden && document.querySelector('#visual-state').textContent!=='CHECKING…')
  for(const title of ['The telephone','On the ledge','The struggle']){
   await p.getByTitle(title).click()

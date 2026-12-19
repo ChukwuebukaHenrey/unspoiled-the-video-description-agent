@@ -38,6 +38,9 @@ def render(summary,table,raw,offline=True):
     app=ROOT/'public'
     styles=''.join(('<style>'+(app/name).read_text()+'</style>') if offline else
                    f'<link rel="stylesheet" href="/{name}">' for name in ['comparison.css','hybrid.css'])
+    if offline:
+        styles=styles.replace('/home/dm-sans.woff2','data:font/woff2;base64,'+base64.b64encode((app/'home/dm-sans.woff2').read_bytes()).decode())
+    brand='<span class="brand">Unspoiled</span>' if offline else '<a class="brand" href="/"><img src="/skydive.svg" alt="" width="36" height="36">Unspoiled</a>'
     link='' if offline else '<a href="/comparison">Earlier CPU comparison</a>'
     groups=[summary['previous'][k] for k in ['4B','9B']]+[summary['hybrid']]
     n=len(summary['referrals'])
@@ -51,7 +54,7 @@ def render(summary,table,raw,offline=True):
     lines=[f'''<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Unspoiled · Two-stage GPU review</title>{styles}</head><body>
-<header><div class="wrap bar"><span class="brand">Unspoiled</span>{link}</div></header>
+<header><div class="wrap bar">{brand}{link}</div></header>
 <main class="wrap"><p class="label">KAGGLE &nbsp; / &nbsp; RECORDED REVIEW</p>
 <h1>When does a second look help?</h1>
 <p class="lead">4B checked the whole shot again on {w} of 14 visual reviews and referred {n} to 9B. The combined reviewer flagged {stats["false_alarms"]} of 8 accurate lines and requested a rewrite for {bad} of 6 visual mistakes.</p>

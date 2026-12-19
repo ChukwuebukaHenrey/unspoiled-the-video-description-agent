@@ -30,8 +30,8 @@ const url=process.env.APP_URL||'http://127.0.0.1:4317/'
    await page.locator('#H8 summary').press('Enter')
    assert.ok(await page.locator('#H8 .review').first().isVisible())
    await page.locator('details').evaluateAll(nodes=>nodes.forEach(el=>el.open=true))
-   assert.equal(await page.locator('img').count(),48)
-   await page.waitForFunction(()=>[...document.images].every(img=>img.complete&&img.naturalWidth===320&&img.alt))
+   assert.equal(await page.locator('.strip img').count(),48)
+   await page.waitForFunction(()=>[...document.querySelectorAll('.strip img')].every(img=>img.complete&&img.naturalWidth===320&&img.alt))
    for(const width of [320,390,768,1280]){
     await page.setViewportSize({width,height:840})
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))

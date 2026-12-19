@@ -127,6 +127,9 @@ def write(bundle,out):
     html=(app/'comparison.html').read_text()
     html=html.replace('<a href="/hybrid" id="hybrid">View the combined GPU review ↗</a>','')
     html=html.replace('<link rel="stylesheet" href="/comparison.css">','<style>'+(app/'comparison.css').read_text()+'</style>')
+    html=html.replace('<a class="brand" href="/"><img src="/skydive.svg" alt="" width="36" height="36">Unspoiled</a>',
+                      '<span class="brand">Unspoiled</span>')
+    html=html.replace('/home/dm-sans.woff2','data:font/woff2;base64,'+base64.b64encode((app/'home/dm-sans.woff2').read_bytes()).decode())
     frames={}
     for r in bundle['rows']:
         scene=r['scene']

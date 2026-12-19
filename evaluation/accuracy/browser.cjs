@@ -5,7 +5,7 @@ const assert=require('node:assert/strict')
  try{
   const p=await browser.newPage()
   p.setDefaultTimeout(120000)
-  await p.goto(process.env.APP_URL||'http://127.0.0.1:3000/')
+  await p.goto(new URL('/studio',process.env.APP_URL||'http://127.0.0.1:3000/').href)
   await p.waitForSelector('#line')
   const check=async line=>{
    await p.fill('#line',line)

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Listen to a scene · Unspoiled</title>
+<link rel="icon" href="/skydive.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/listen.css">
+</head>
+<body>
+<header>
+ <a class="brand" href="/" aria-label="Unspoiled home"><img src="/skydive.svg" alt="" width="40" height="40">Unspoiled</a>
+ <div class="head-actions"><a class="open" href="/studio">Open studio</a></div>
+</header>
+<main>
+ <div class="intro"><h1>By the fire.</h1><p>40 seconds from <cite>Sintel</cite> · English</p></div>
+ <section class="screen" aria-label="Film with optional narration">
+  <video controls playsinline preload="metadata" aria-label="By the fire, audio description on" src="/sample/described.mp4"></video>
+  <div class="rail">
+   <button id="audio" type="button" role="switch" aria-label="Audio description" aria-checked="true">
+    <span class="switch" aria-hidden="true"></span>Audio description <b>on</b>
+   </button>
+   <button id="back" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 1 8"/></svg>Back 5s</button>
+  </div>
+ </section>
+ <p id="notice" role="status">Play the scene, then switch off audio description to compare at the same point.</p>
+ <div class="downloads">
+  <a href="/sample/narrated.m4a" download="Unspoiled-Sintel.m4a">Audio only</a>
+  <a href="/sample/described.mp4" download="Unspoiled-Sintel.mp4">Described video</a>
+  <a href="/sample/descriptions.vtt" download="Unspoiled-Sintel.vtt">Description text (VTT)</a>
+ </div>
+ <footer>Excerpt from <a href="https://archive.org/details/Sintel">Sintel</a> © 2010 Blender Foundation, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Unspoiled trimmed and resized the film, edited the descriptions and mixed a Kokoro voice into four pauses. The sample is awaiting listener feedback.</footer>
+</main>
+<script type="module" src="/listen.js"></script>
+</body>
+</html>

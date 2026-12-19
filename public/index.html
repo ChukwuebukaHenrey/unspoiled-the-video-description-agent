@@ -1,7 +1,23 @@
 <!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Unspoiled · Charade</title><link rel="stylesheet" href="/style.css">
-<header><strong><svg width="34" height="30" viewBox="0 0 34 30" aria-hidden="true"><path d="M3 13v5m7-11v16M17 3v24m7-20v16m7-10v5" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>Unspoiled</strong><span>Audio description studio</span><button id="upload">↑ &nbsp; Upload video</button><button id="export" disabled>↓ &nbsp; Export VTT</button></header>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unspoiled · Charade</title>
+<link rel="icon" href="/skydive.svg"><link rel="stylesheet" href="/style.css">
+<link rel="preload" href="/home/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+</head>
+<body>
+<a class="skip" href="#line">Skip to description</a>
+<header>
+<a class="brand" href="/" aria-label="Unspoiled home"><img src="/skydive.svg" alt="" width="40" height="40">Unspoiled</a>
+<div class="head-actions">
+<nav id="examples" aria-label="Examples and evaluation">
+<a id="phone-demo" href="/studio#telephone" target="_blank" rel="noopener noreferrer" aria-label="Try telephone demo in a new tab">Telephone demo</a>
+<a href="/comparison" target="_blank" rel="noopener noreferrer" aria-label="Compare models in a new tab">Compare models</a>
+</nav>
+<button id="upload"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg>Upload<span> video</span></button>
+</div>
+</header>
 <dialog aria-labelledby="import-title">
 <form id="import">
 <div class="row"><h2 id="import-title">Upload video</h2><button id="close" type="button" aria-label="Close">×</button></div>
@@ -13,46 +29,71 @@
 <p id="status" role="status"></p>
 <button id="analyze" class="primary">Find narration windows</button>
 </form></dialog>
+
 <main>
-<nav id="projects" hidden><a href="/">Charade demo</a><span id="history"></span><button id="remove" hidden>Delete this upload</button></nav>
-<div class="title"><div><small id="workspace">REVIEW WORKSPACE</small><h1>Charade <i>1963</i></h1></div><div class="tools">
-<div id="progress"></div>
-<nav id="examples" aria-label="Examples and evaluation">
-<a id="phone-demo" href="/#telephone" target="_blank" rel="noopener noreferrer" aria-label="Try telephone demo in a new tab">Try telephone demo <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><path d="M2 10L10 2M3 2h7v7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
-<a href="/comparison" target="_blank" rel="noopener noreferrer" aria-label="Compare models in a new tab">Compare models <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><path d="M2 10L10 2M3 2h7v7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
-</nav></div></div>
+<nav id="projects" hidden><a href="/studio">Charade demo</a><span id="history"></span><button id="remove" hidden>Delete this upload</button></nav>
+<div class="topline">
+<div class="project-name"><h1>Charade <i>1963</i></h1><span id="workspace">Demo project</span></div>
+<div class="project-actions"><span id="progress" role="status"></span>
+<button id="export" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v13m-5-5 5 5 5-5M4 16v3q0 2 2 2h12q2 0 2-2v-3"/></svg>Export VTT</button></div>
+</div>
 <div class="grid">
-<section class="screen">
+<section class="screen" aria-labelledby="scene">
 <video playsinline controls aria-label="Film excerpt with narration"></video>
-<div class="rail"><button id="prev" aria-label="Previous scene">←</button><div><small id="position"></small><h2 id="scene"></h2></div><button id="next" aria-label="Next scene">→</button></div>
-<div class="strip" aria-label="Scene selector"></div>
+<div class="rail">
+<div class="scene-name"><span id="number"></span><div><h2 id="scene"></h2><small id="position"></small></div></div>
+<div class="arrows">
+<button id="prev" aria-label="Previous scene"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+<button id="next" aria-label="Next scene"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+</div></div>
+</section>
 <section id="phone-drafts" hidden aria-labelledby="drafts-label">
  <p id="drafts-label">Choose a draft for review. Press play to hear it. Approvals in this demo are temporary.</p>
  <button aria-pressed="false"><span>A</span> <span>Regina Lampert answers the phone.</span></button>
  <button aria-pressed="false"><span>B</span> <span>She puts down the telephone receiver.</span></button>
 </section>
-<section id="evidence" hidden>
+
+<section class="timeline" aria-labelledby="timeline-title">
+<div class="row"><h2 id="timeline-title">Scenes <span id="cue-count"></span></h2><span id="timeline-hint">Select a scene to review</span></div>
+<div class="strip" role="group" aria-label="Scene selector"></div>
+</section>
+<section class="editor" aria-labelledby="editor-title">
+<div class="row">
+<h2 id="editor-title">Narration</h2>
+<button id="generate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4c0 5-2 8-8 9 6 1 8 4 8 9 1-6 3-8 9-9-6-1-8-4-9-9Zm9-2v6m-3-3h6" /></svg>Generate live</button>
+</div>
+<div class="inputs"><div id="source"><label for="take">Source</label><select id="take"><option value="short">Short rewrite · saved</option><option value="scoped">Identity restricted · saved</option><option value="baseline">Full record · spoiler risk</option><option value="custom" disabled>Edited draft</option><option value="live" disabled>Live model</option></select></div>
+<div id="voice-field"><label for="voice">Voice</label><select id="voice"><option value="classic">Classic</option><option value="heart">Heart</option></select></div></div>
+<div class="copy">
+<label for="line">Audio description</label><textarea id="line" rows="2" maxlength="360" spellcheck="true"></textarea>
+</div>
+<div class="playline"><button id="render"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m6 4 13 8-13 8Z"/></svg>Render &amp; play</button>
+<div id="message" role="status"></div></div>
+<div id="results"></div>
+<div class="row decision">
+<button type="button" id="show-review" hidden aria-controls="evidence">View checks</button>
+<button id="undo" hidden>Remove approval</button>
+<button class="primary" id="approve" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg>Approve cue</button></div>
+</section>
+<section id="evidence" hidden tabindex="-1" aria-label="Visual evidence">
 <div class="row"><h2>Visual check</h2><small id="visual-state" role="status"></small></div>
 <div id="samples"></div>
 <p id="explanation"></p>
+<p id="duplicate" role="status" hidden>This line repeats a nearby cue. Check whether the action happens twice or leave one pause quiet.</p>
 <div id="replacement" hidden><p id="suggested"></p><button id="apply">Try correction</button></div>
 <label id="confirm" hidden><input type="checkbox" id="override"> I checked the footage and confirm this line is accurate.</label>
 </section>
-</section>
-<section class="editor"><div class="row"><h2>Narration</h2><button id="generate">✧ Generate live</button></div>
-<label for="take">Source</label><select id="take"><option value="short">Short rewrite · saved</option><option value="scoped">Identity restricted · saved</option><option value="baseline">Full record · spoiler risk</option><option value="custom" disabled>Edited draft</option><option value="live" disabled>Live model</option></select>
-<label for="line">Description</label><textarea id="line" rows="3" maxlength="360"></textarea>
-<button id="render">▶ &nbsp; Render &amp; play</button>
-<div id="message" role="status"></div>
-<div id="results"></div>
-<section id="agent" hidden aria-labelledby="agent-title">
+<section id="agent" tabindex="-1" hidden aria-labelledby="agent-title">
  <div class="row"><h2 id="agent-title">Agent review</h2><button id="ask-agent">Ask agent</button></div>
  <p id="agent-message" role="status"></p>
  <ol id="tool-list"></ol>
  <div id="inspections"></div>
 </section>
-<div class="row decision"><button id="undo">Remove approval</button><button class="primary" id="approve" disabled>Approve cue</button></div>
-<details><summary>Run details</summary><p id="trace"></p></details></section>
+
 </div>
-<footer>Check each action against the footage before approval. Saved examples may contain spoilers. Approvals stay in this browser.</footer>
-</main><script type="module" src="/app.js"></script></html>
+<nav class="small-nav" aria-label="More tools"><a href="/listen">Listen to a scene</a><a href="/studio#telephone">Telephone demo</a><a href="/comparison">Compare models</a></nav>
+<details class="details"><summary>Run details</summary><p id="trace"></p></details>
+<footer>Watch the clip before approving. Saved examples can contain spoilers. Approvals stay in this browser.</footer>
+</main>
+<script type="module" src="/app.js"></script>
+</body></html>

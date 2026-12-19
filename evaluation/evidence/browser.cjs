@@ -43,7 +43,7 @@ const expected=(film,filter)=>rows.filter(r=>{
    for(const r of rows){
     await page.selectOption('#draft',r.id)
     assert.equal(await page.innerText('#line'),'“'+r.line+'”')
-    await page.waitForFunction(()=>[...document.images].every(i=>i.complete&&i.naturalWidth===320&&i.alt.length>18))
+    await page.waitForFunction(()=>[...document.querySelectorAll('#frames img')].every(i=>i.complete&&i.naturalWidth===320&&i.alt.length>18))
     assert.equal(await page.locator('#frames img').count(),3)
     for(const link of await page.locator('.links a').all()){
      const id=(await link.getAttribute('href')).split('/').at(-2)

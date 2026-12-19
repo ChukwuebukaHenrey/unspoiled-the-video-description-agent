@@ -5,11 +5,11 @@ h2{margin-top:1.2em}
 h3{font-size:1.4rem;margin-top:1.3em}
 table{white-space:normal;font-size:clamp(.82rem,3.8vw,1rem)}
 td,th{padding:10px clamp(4px,1vw,10px)}
-tbody td:last-child,thead th:last-child{background:#1d302d;color:var(--mint);font-weight:600}
+tbody td:last-child,thead th:last-child{background:#d4e700;color:#1d1d1d;font-weight:600}
 details{margin:0;border-top:1px solid var(--rule);padding:0 1px}
 details[open]{padding-bottom:1em}
 summary{padding:1em 0}
-summary strong{display:block;color:#fff8e8;font-size:1.06rem;margin-top:.2rem}
+summary strong{display:block;color:#1d1d1d;font-size:1.06rem;margin-top:.2rem}
 summary:focus-visible{outline-offset:0}
 .review{padding:1em;background:var(--paper);border-radius:10px;margin-top:10px;overflow-wrap:anywhere}
 .review dl{grid-template-columns:4em 1fr}
