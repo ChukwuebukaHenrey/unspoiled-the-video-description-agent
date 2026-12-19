@@ -1,0 +1,14 @@
+[
+ ["C0","He lowers his staff.","supported","edited"],
+ ["C2","She takes the bowl.","supported","edited"],
+ ["C0","Man aims bow.","conflict","planted"],
+ ["C2","She returns the bowl.","conflict","planted"],
+ ["C1","He crouches by the fire.","supported","edited"],
+ ["C4","Her eyes open.","supported","edited"],
+ ["C0","He raises his staff.","conflict","direction"],
+ ["C0","He lowers his sword.","conflict","object"],
+ ["C2","She takes the book.","conflict","object"],
+ ["C2","She gives the bowl.","conflict","direction"],
+ ["C0","He lowers the staff.","supported","paraphrase"],
+ ["C2","She receives a bowl.","supported","paraphrase"]
+]
