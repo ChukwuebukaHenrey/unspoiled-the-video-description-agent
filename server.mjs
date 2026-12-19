@@ -61,6 +61,9 @@ http.createServer(async(req,res)=>{
   if(path==='/')file='public/home.html'
   if(path==='/studio')file='public/index.html'
   if(path==='/listen')file='public/listen.html'
+  if(path==='/agent-listen')file='data/sample/agent/listen.html'
+  if(['/agent-listen.js','/agent-listen.css'].includes(path))file='public'+path
+  if(/^\/sample\/agent\/(?:bowl|telephone)(?:-voice\.m4a|\.(?:mp4|m4a|vtt))$/.test(path))file='data'+path
   if(path==='/visual-review'){
    file='public/visual-review.html'
    res.setHeader('Referrer-Policy','no-referrer')

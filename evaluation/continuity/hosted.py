@@ -9,7 +9,7 @@ project = sys.argv[1]
 if not re.fullmatch(r"[a-zA-Z0-9_.-]+/[a-zA-Z0-9_.-]+", project):
     raise ValueError('Use organization/project')
 for letter in ['a', 'b']:
-    folder = Path('.local/continuity')/letter
+    folder = Path('.local/continuity')/('' if '--first' in sys.argv else 'followup')/letter
     for stage in 'input observed detail contacts drafts recheck review final mix'.split():
         path = folder/(stage+'.json')
         if not path.exists() or (stage == 'review' and not (folder/'final.json').exists()):

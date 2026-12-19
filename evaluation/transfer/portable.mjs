@@ -13,7 +13,7 @@ media.plan=plan
 const styles=(read('public/style.css')+read('public/listen.css')).replace('/home/dm-sans.woff2',encode('public/home/dm-sans.woff2','font/woff2'))
 const js=read('public/listen.js')
 const html=read('public/listen.html')
- .replace(/<a id="(?:case-study|try-story)"[^>]*>[^<]+<\/a>/g,'')
+ .replace(/<a id="(?:case-study|try-story|agent-listen)"[^>]*>[^<]+<\/a>/g,'')
  .replace(/<link rel="stylesheet".+/,()=>'<style>'+styles+'</style>')
  .replace(/<header>[\s\S]*?<\/header>/,'<header><span class="brand"><img src="/skydive.svg" alt="" width="40" height="40">Unspoiled</span></header>')
  .replaceAll('/skydive.svg',mark)

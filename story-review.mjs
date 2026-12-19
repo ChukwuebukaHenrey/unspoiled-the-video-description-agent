@@ -56,7 +56,7 @@ export async function reviewStory(dir,survey,drafts,{progress=()=>{},stop=()=>fa
    if(stop())throw Error('Stopped')
    progress('check',event.index,drafts.events.length)
    const record=contacts?.records.find(r=>r.index===event.index)
-   const request={event,shot:survey.shots[event.index],source,ask,images:f=>ordered(dir,f),invoke:tool,stop}
+   const request={event,shot:survey.shots[event.index],source,ask,images:(f,view)=>ordered(dir,f,view),invoke:tool,stop}
    const focus=n=>[...ordered(dir,[n]),...ordered(dir,[n],'detail')]
    const revised=record?await reviewContact({...request,record,focus,prior:survey.shots[event.index-1]}):await inspectDraft(request)
    const prior=result.events.at(-1)

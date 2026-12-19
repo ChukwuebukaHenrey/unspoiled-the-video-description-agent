@@ -1,0 +1,113 @@
+"""Check Sentry's copy of the traces and export only public clip results."""
+from collections import Counter
+from hashlib import sha256
+from pathlib import Path
+import json
+import sys
+
+folder = Path('.local/continuity')
+stages = 'input observed detail contacts drafts recheck review final mix'.split()
+dest = Path('evaluation/continuity')
+quick = '--partial' in sys.argv
+first = '--first' in sys.argv
+if not first:
+    folder = folder/'followup'
+
+
+def read(path):
+    return json.loads(path.read_text())
+
+
+def remote_spans(nodes):
+    for node in nodes:
+        yield node
+        yield from remote_spans(node.get('children', []))
+
+
+def audit(spans, tid, name, run, project):
+    segment, = [s for s in spans if s.get('is_segment')]
+    ids = {s['span_id'] for s in spans}
+    assert len(ids) == len(spans)
+    assert all(s is segment or s.get('parent_span_id') in ids for s in spans)
+    attrib = segment['attributes']
+    if name != 'input':
+        assert attrib['story.run']['value'] == run
+    calls = [s['attributes'] for s in spans if s['name'].startswith('chat ')]
+    tokens = {}
+    for kind in ['input', 'output']:
+        counts = [int(c['gen_ai.usage.'+kind+'_tokens']['value']) for c in calls]
+        assert all(n > 0 for n in counts)
+        tokens[kind] = sum(counts)
+    remote = read(project/('hosted-'+name+'.json'))
+    hosted = list(remote_spans(remote['spans']))
+    assert remote['traceId'] == tid and remote['spanCount'] == len(hosted) == len(spans), (tid, len(hosted), len(spans))
+    assert ids == {s['span_id'] for s in hosted}
+    for kind, total in tokens.items():
+        assert sum(int(s['data'].get('gen_ai.usage.'+kind+'_tokens', 0)) for s in hosted) == total
+    payload = json.dumps([spans, hosted]).lower()
+    for marker in ['input_messages', 'output_messages', 'data:image', '.mp4', 'sintel', 'elephants dream',
+                   'young person', 'the hammer', 'telephone receiver', 'a woman reaches', 'a ladle',
+                   'a bowl', '.wav', 'image_url', read(project/'input.json')['id']]:
+        assert marker not in payload, (tid, 'unexpected media, text or project key')
+    return dict(trace=tid, remoteMatched=True, spans=len(spans),
+                seconds=round(segment['end_timestamp']-segment['start_timestamp'],2),
+                models=dict(Counter(c['gen_ai.request.model']['value'] for c in calls)),
+                tokens=tokens, cacheHits=sum(s['attributes'].get('cache.hit',{}).get('value') is True for s in spans),
+                tools=sum(s['name'].startswith('execute_tool ') for s in spans))
+
+
+local = {}
+for line in Path('.local/traces.jsonl').open():
+    for _, envelope in json.loads(line)[1]:
+        for span in envelope['items']:
+            local.setdefault(span['trace_id'], []).append(span)
+result = {}
+for k, label in [('a', 'bowl'), ('b', 'telephone')]:
+    project = folder/k
+    meta = read(project/'input.json')
+    refs = {}
+    for name in stages:
+        if quick and not (project/('hosted-'+name+'.json')).exists():
+            continue
+        tid = read(project/(name+'.json'))['trace']
+        refs[name] = audit(local[tid], tid, name, meta['run'], project)
+    print(label, len(refs), 'verified traces',
+          sum(x['spans'] for x in refs.values()), 'spans',
+          sum(sum(x['models'].values()) for x in refs.values()), 'model calls',
+          sum(x['cacheHits'] for x in refs.values()), 'cache hits')
+    if quick:
+        continue
+    trials = {name: read(project/(name+'.json')) for name in stages}
+    if not first:
+        for stage in stages[:6]:
+            assert trials[stage] == read(folder.parent/k/(stage+'.json'))
+    assert all(len(trials[s]['events']) == len(trials['observed']['shots']) for s in ['drafts', 'review', 'final'])
+    assert trials['recheck']['ledger'] == refs['contacts']['trace']
+    assert trials['review']['director'] == refs['drafts']['trace']
+    assert trials['final']['review'] == refs['review']['trace']
+    mix = trials['mix']
+    assert mix['origin'] == 'agent_audition' and mix['mode'] == 'adaptive' and mix['voice'] == 'heart'
+    assert all('approved' not in e for e in trials['final']['events'])
+    assert all(c['line'] == trials['final']['events'][c['index']]['line'] for c in mix['cues'])
+    audio = read(project/'audio.json')
+    assert audio['spoken'] == len(mix['cues']) and audio['detectedOverlaps'] == 0
+    proven = read(project/'provenance.json')
+    assert proven['source'] == meta['digest']
+    assert proven['events'] == sha256((project/'final.json').read_bytes()).hexdigest()
+    for suffix, digest in proven['hashes'].items():
+        assert sha256((project/('agent'+suffix)).read_bytes()).hexdigest() == digest
+    frames = trials['observed']['frames']
+    decisions = []
+    for s in trials['observed']['shots']:
+        i = s['index']
+        item = dict(shot=i, start=s['start']/24, end=s['end']/24,
+                    initialObservation=s.get('observation', {}).get('action', s.get('issue')))
+        for step in ['drafts', 'review', 'final']:
+            e = trials[step]['events'][i]
+            item[step] = {key:e[key] for key in ['line','seen','reason','contact','decision','steps'] if key in e}
+        decisions.append(item)
+    print(label, 'spoken', [c['index'] for c in mix['cues']], 'skipped', mix['skipped'])
+    result[label] = dict(sourceSeconds=frames/24, decisions=decisions, objects=trials['recheck']['records'],
+                         correctionsByHuman=0, rendered=mix, audioCheck=audio, hashes=proven, traces=refs)
+if not quick:
+    (dest/('first.json' if first else 'results.json')).write_text(json.dumps(result, indent=2, ensure_ascii=False)+'\n')

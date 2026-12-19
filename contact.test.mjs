@@ -58,13 +58,13 @@ test('Audition mode cannot select held or edited lines and does not authorize ed
  assert(!('approved' in event))
 })
 
-import {disputedPair,evidenceFor,reviewContact} from './story-objects.mjs'
+import {disputedPair,evidenceFor,isolatedMotion,reviewContact} from './story-objects.mjs'
 import {reconcileScene} from './story-continuity.mjs'
 import {contactGrammar,secondLook} from './story-contact.mjs'
 const mapTransfer=make('TRANSFER','map','A bystander takes the map from another person.')
 const invoke=async(_name,fn)=>fn()
 const event={steps:[],decision:'PROPOSE',index:1,begin:1,end:4,seen:3.834,priority:'main',line:'Bad draft.'}
-const review=(record,options={})=>reviewContact({record,event,shot:sample,invoke,source,ask:async()=>null,...options})
+const review=(record,options={})=>reviewContact({record,event,shot:sample,invoke,source,images:f=>f,ask:async()=>null,...options})
 test('A missing item slot can only be rescued by two matching direct objects',async()=>{
  const absent={...mapTransfer,item:'none',line:'She receives a map.'}
  const result=await review(view(absent,mapTransfer))
@@ -119,11 +119,26 @@ test('A disputed implement triggers one isolated identification with no suggeste
  assert.equal(result.line,first.line)
  assert.equal(result.contact.item,'parcel')
  assert.equal(result.seen,2.85)
- const uncertain=await review(record,{focus,ask:async r=>r.stage==='identify_held_item'?'unknown':'A person uses a stamp.'})
+ const uncertain=await review(record,{focus,ask:async(r,role)=>{
+  if(r.stage==='identify_held_item')return 'unknown'
+  assert.equal(r.stage,'observe_implement')
+  assert.equal(role,'review')
+  assert.deepEqual(r.images,[27,41,59])
+  assert(!/folder|parcel/.test(r.prompt))
+  return 'A person uses a stamp.'
+ }})
  assert.equal(uncertain.line,'A person uses a stamp.')
  assert.equal(uncertain.contact.item,undefined)
  const invented=await review(record,{focus,ask:async r=>r.stage==='identify_held_item'?'unknown':'A person holds a folder and stamp.'})
  assert.equal(invented.decision,'HOLD')
+})
+test('Isolated motion rejects a plausible use with an unsupported target or contents',()=>{
+ assert(isolatedMotion('A person lifts a brush.','brush'))
+ assert(isolatedMotion('Someone moves the brush down.','brush'))
+ for(const text of ['He dips a brush into paint.','He drops a pen.','He hands over a brush.',
+  'He lifts a brush and lowers it.', 'Someone moves a brush across the wall.', 'Elise holds a brush.', 'HOLD']){
+  assert(!isolatedMotion(text,'brush'))
+ }
 })
 test('No prompt for a constrained record contains a predetermined prop or film name',()=>{
  for(const kind of ['inventory','extension','exchange']){
