@@ -1,7 +1,9 @@
 import {runInference} from './inference-queue.mjs'
-import {decide,complete} from './agent.mjs'
+import {decide,complete,parseObservation} from './agent.mjs'
 import {frames,model} from './visual.mjs'
-import {review} from './review.mjs'
+import {review,cached} from './review.mjs'
+import {objectClaim,clearReading,trackingImages,trackingRequests,parseTrack,reconcile,measurableHeight,measureHeight,
+ postureClaim,peopleRequest,checkPosture,reconcilePosture} from './tracking.mjs'
 import * as S from '@sentry/node'
 import pkg from './package.json' with {type:'json'}
 import fs from 'node:fs'
@@ -113,8 +115,9 @@ export async function verifyVisual(c,line){
    span.setAttribute('visual.cached',!!r.cached)
    if(!r.cached)span.setAttributes({'gen_ai.request.model':model,'gen_ai.usage.input_tokens':r.usage.prompt_tokens,'gen_ai.usage.output_tokens':r.usage.completion_tokens})
    return r
-  }))
-  root.setAttributes({'visual.status':assessment.status,'visual.suggestion':!!assessment.suggestion,'visual.withheld':!!assessment.withheld})
+  }),reviewerMode==='hybrid'?tracker(c,line):undefined)
+  root.setAttributes({'visual.status':assessment.status,'visual.suggestion':!!assessment.suggestion,'visual.withheld':!!assessment.withheld,
+   'visual.tracked':!!assessment.tracked,'visual.tracking_unavailable':!!assessment.trackingUnavailable})
   return {...assessment,trace:root.spanContext().traceId}
  }))
 }
@@ -133,6 +136,81 @@ export function reportFailure(operation,error){
 const reviewerMode=process.env.UNSPOILED_AGENT_MODEL||'hybrid'
 const largerReviewer=reviewerMode==='9B'
 const secondaryName='Qwen3.5-9B-Q4_K_M'
+function noteObservation(span,cached,stage){
+ span.setAttribute('visual.cached',!!cached)
+ if(!cached)return
+ S.updateSpanName(span,'Reuse '+stage+' observation')
+ span.setAttribute(S.SEMANTIC_ATTRIBUTE_SENTRY_OP,'cache.get')
+ span.setAttribute('cache.hit',true)
+ for(const field of ['operation.name','provider.name','request.model'])span.setAttribute('gen_ai.'+field,undefined)
+}
+// Cache only blind observations of these exact images. The decision for each
+// line is recomputed. A cache hit must not contribute a second token count.
+function tracker(cue,line){
+ const claim=objectClaim(cue,line)??postureClaim(cue,line)
+ if(!claim)return
+ return async (positive,notes,invoke=tool)=>{
+  const people=claim.axis==='posture'
+  if(positive&&clearReading(claim,notes))return null
+  const inspections=[]
+  const read=async(req,secondary=false)=>{
+   const name=secondary?secondaryName:model
+   const key=[name,complete.toString(),req]
+   const fetchReading=async()=>{
+    const result=await complete(req,name,secondary?18742:18821)
+    if(!result.value)throw Error('Incomplete tracking observation')
+    return result
+   }
+   return S.startSpan({op:'gen_ai.chat',name:'chat '+name,attributes:{
+    'gen_ai.request.model':name,'gen_ai.operation.name':'chat','gen_ai.provider.name':'llama.cpp',
+    'review.stage':req.stage,'review.role':secondary?'secondary':'primary'
+   }},async span=>{
+    const answer=req.images?await cached(cue,'tracking',key,fetchReading):await runInference(fetchReading)
+    noteObservation(span,answer.cached,req.stage)
+    if(!answer.cached)span.setAttributes({'gen_ai.usage.input_tokens':answer.usage.prompt_tokens,
+     'gen_ai.usage.output_tokens':answer.usage.completion_tokens})
+    return answer.value
+   })
+  }
+  try{
+   const images=await trackingImages(cue)
+   if(people){
+    const request=peopleRequest(images)
+    for(const name of ['track_people','posture_opinion']){
+     const result=await invoke(name,async()=>{
+      const secondary=name==='posture_opinion'
+      const reading=parseObservation(await read(request,secondary))
+      if(!reading)return null
+      const event=await read(checkPosture(claim,reading),secondary)
+      return {tool:name,...reading,event,verdict:'UNKNOWN'}
+     })
+     if(!result)return {people,inspections,verdict:'UNKNOWN'}
+     inspections.push(result)
+    }
+    const verdict=reconcilePosture(claim,...inspections)
+    inspections[1].verdict=verdict
+    return {people,inspections,verdict}
+   }
+   const [prop,axis,trajectory]=trackingRequests(images,claim.axis)
+   const [noun,direction]=await invoke('track_object',async()=>[await read(prop),await read(axis)])
+   inspections.push({tool:'track_object',object:noun,movement:direction,verdict:'UNKNOWN'})
+   const reading=parseTrack(await invoke('track_opinion',()=>read(trajectory,true)))
+   if(!reading)return {inspections,verdict:'UNKNOWN'}
+   const height=measurableHeight(claim,reading)?await invoke('measure_height',async span=>{
+    const result=await measureHeight(cue,cached)
+    span.setAttributes({'visual.cached':!!result.cached,'review.edge_direction':result.direction,
+     'review.edge_frames':result.tracked??0,'review.edge_pixels':result.pixels??0})
+    return result
+   }):undefined
+   const verdict=reconcile(claim,noun,direction,reading,height)
+   inspections.push({tool:'track_opinion',object:reading.object,first:reading.first,last:reading.last,
+    action:reading.change,verdict,height})
+   return {inspections,verdict}
+  }catch{
+   return {people,inspections,verdict:'UNKNOWN',unavailable:true}
+  }
+ }
+}
 export async function agentReview(cue,line,seconds,{
  port=largerReviewer?18742:18821,
  modelName=largerReviewer?secondaryName:model,
@@ -142,6 +220,7 @@ export async function agentReview(cue,line,seconds,{
  return S.startNewTrace(()=>S.startSpan({name:'invoke_agent Narration reviewer',op:'gen_ai.invoke_agent',
   attributes:{'gen_ai.agent.name':'Narration reviewer','gen_ai.operation.name':'invoke_agent','cue.id':cue.id,
    'cue.source':source,'gen_ai.request.model':modelName}},async root=>{
+   const trackClaim=hybrid?tracker(cue,line):undefined
    const client=(name,endpoint,role)=>req=>S.startSpan({op:'gen_ai.chat',name:'chat '+name,
     attributes:{'gen_ai.operation.name':'chat','gen_ai.provider.name':'llama.cpp','gen_ai.request.model':name,
      'review.role':role,'review.stage':req.stage}},async span=>{
@@ -149,7 +228,17 @@ export async function agentReview(cue,line,seconds,{
      const meta={stage:req.stage,role,modelName:name}
      let reply
      try{
-      reply=await runInference(()=>inference(req,name,endpoint))
+      // Two edits of the same shot share the draft-blind screen,
+      // never the tool choice, comparison or final recommendation.
+      if(trackClaim&&inference===complete&&['motion','detail'].includes(req.stage)){
+       reply=await cached(cue,'agent_screen',[name,complete.toString(),req],async()=>{
+        const result=await inference(req,name,endpoint)
+        if(!result.value)throw Error('Incomplete agent response')
+        return result
+       })
+       noteObservation(span,reply.cached,req.stage)
+       if(reply.cached)return reply.value
+      }else reply=await runInference(()=>inference(req,name,endpoint))
      }catch(err){
       if(err.name==='TimeoutError'){
        span.setAttribute('review.timeout',true)
@@ -176,7 +265,7 @@ export async function agentReview(cue,line,seconds,{
    }
    let result
    try{
-    result=await controller({cue,line,seconds,chat,secondOpinion,images,runTool})
+    result=await controller({cue,line,seconds,chat,secondOpinion,images,runTool,trackClaim})
    }catch(err){
     const offline=err.message==='Reviewer unavailable'
     if(err.name!=='TimeoutError'&&err.message!=='Incomplete agent response'&&!offline)throw err
@@ -188,7 +277,8 @@ export async function agentReview(cue,line,seconds,{
    root.setAttributes({'review.steps':result.steps.join(','),'review.proposed':result.proposed,
     'review.action':result.action,'review.overridden':result.overridden,
     'review.protocol':hybrid?'hybrid':controller===decide?'evidence':'original','review.reason':result.reason??'original',
-    'review.escalated':invoked.includes('second_opinion'),'review.object_unclear':!!result.inspections?.some(i=>i.objectUnclear),
+    'review.escalated':invoked.some(s=>s.endsWith('_opinion')),
+    'review.tracked':invoked.includes('track_object')||invoked.includes('track_people'),'review.object_unclear':!!result.inspections?.some(i=>i.objectUnclear),
     'review.scope':result.inspections?.find(i=>i.scope)?.scope||'none',
     'review.events':result.inspections?.map(i=>i.event).filter(Boolean).join(',')||'none',
     'review.qualifiers':result.inspections?.at(-1)?.qualifiers||'none',

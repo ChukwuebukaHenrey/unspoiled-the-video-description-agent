@@ -68,7 +68,7 @@ export function guard(proposed,checks,inspections){
  return 'HOLD'
 }
 
-export async function decide({cue,line,seconds,chat,secondOpinion,images,runTool=(_name,fn)=>fn()}){
+export async function decide({cue,line,seconds,chat,secondOpinion,images,trackClaim,runTool=(_name,fn)=>fn()}){
  if(!Number.isFinite(seconds)||seconds<=0)throw Error('Missing measured speech length')
  const steps=[],inspections=[]
  const invoke=(name,fn)=>{
@@ -174,6 +174,15 @@ export async function decide({cue,line,seconds,chat,secondOpinion,images,runTool
   const prompt=judge(notes.join('\nAdditional view of the same frames:\n'),line)
   const verdict=await chat({stage:'compare',prompt,choices:verdicts})
   if(!verdicts.includes(verdict))return finish('incomplete')
+  if(secondOpinion&&trackClaim){
+   const tracked=await trackClaim(verdict==='YES',text,invoke)
+   if(tracked){
+    inspections.push({tool,...observation,screen:verdict,verdict:'UNKNOWN'},...tracked.inspections)
+    if(tracked.verdict==='YES')return finish('supported','KEEP')
+    if(tracked.verdict==='NO')return finish('conflict','REWRITE')
+    return finish(tracked.unavailable?'unavailable':'uncertain')
+   }
+  }
   if(secondOpinion&&verdict!=='YES')return reconsider(observation,verdict)
   inspections.push({tool,...observation,verdict})
   if(verdict==='YES')return finish('supported','KEEP')

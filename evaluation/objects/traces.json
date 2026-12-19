@@ -1,0 +1,442 @@
+[
+  {
+    "batch": "checks",
+    "cue": "C1",
+    "stage": "evaluate",
+    "trace": "b70307698f244feab17346603078abec",
+    "indexed": true,
+    "spans": 4,
+    "model_calls": 0,
+    "tokens": 0
+  },
+  {
+    "batch": "checks",
+    "cue": "C1",
+    "stage": "review",
+    "trace": "d5d76bf748bc4cecb1ff139919a422ed",
+    "indexed": true,
+    "spans": 9,
+    "model_calls": 4,
+    "tokens": 1279
+  },
+  {
+    "batch": "checks",
+    "cue": "C1",
+    "stage": "agent",
+    "trace": "552fe871a10d45999f38f00958f4726f",
+    "indexed": true,
+    "spans": 13,
+    "model_calls": 5,
+    "tokens": 838
+  },
+  {
+    "batch": "checks",
+    "cue": "C0",
+    "stage": "evaluate",
+    "trace": "0b3e61fe14e04c5db9c9aabb9b1d3252",
+    "indexed": true,
+    "spans": 4,
+    "model_calls": 0,
+    "tokens": 0
+  },
+  {
+    "batch": "checks",
+    "cue": "C0",
+    "stage": "review",
+    "trace": "2bd47d5cee424395b0b38c7555c86f6f",
+    "indexed": true,
+    "spans": 9,
+    "model_calls": 0,
+    "tokens": 0
+  },
+  {
+    "batch": "checks",
+    "cue": "C0",
+    "stage": "agent",
+    "trace": "34dcfc6a552b4b3ab19771d73ff5255b",
+    "indexed": true,
+    "spans": 13,
+    "model_calls": 2,
+    "tokens": 175
+  },
+  {
+    "batch": "checks",
+    "cue": "C2",
+    "stage": "evaluate",
+    "trace": "a53559240c5243c1bf36504aa8e38f58",
+    "indexed": true,
+    "spans": 4,
+    "model_calls": 0,
+    "tokens": 0
+  },
+  {
+    "batch": "checks",
+    "cue": "C2",
+    "stage": "review",
+    "trace": "79f4ad37982c48799fcbab10215872b7",
+    "indexed": true,
+    "spans": 8,
+    "model_calls": 0,
+    "tokens": 0
+  },
+  {
+    "batch": "checks",
+    "cue": "C2",
+    "stage": "agent",
+    "trace": "406e00c804504d69ba30d4201e9c3ec5",
+    "indexed": true,
+    "spans": 12,
+    "model_calls": 2,
+    "tokens": 172
+  },
+  {
+    "batch": "checks",
+    "cue": "C0",
+    "stage": "evaluate",
+    "trace": "e631035e90cc4bad8c2b37538620c356",
+    "indexed": true,
+    "spans": 4,
+    "model_calls": 0,
+    "tokens": 0
+  },
+  {
+    "batch": "checks",
+    "cue": "C0",
+    "stage": "review",
+    "trace": "5478937d3d88445f8c935897c11ac177",
+    "indexed": true,
+    "spans": 8,
+    "model_calls": 0,
+    "tokens": 0
+  },
+  {
+    "batch": "checks",
+    "cue": "C0",
+    "stage": "agent",
+    "trace": "5f20a9bf4e0447cea94cb9e26fd296dc",
+    "indexed": true,
+    "spans": 11,
+    "model_calls": 6,
+    "tokens": 1094
+  },
+  {
+    "batch": "checks",
+    "cue": "C2",
+    "stage": "evaluate",
+    "trace": "092dcbffac774972a47aa9c7d047e54c",
+    "indexed": true,
+    "spans": 4,
+    "model_calls": 0,
+    "tokens": 0
+  },
+  {
+    "batch": "checks",
+    "cue": "C2",
+    "stage": "review",
+    "trace": "d96a8cb22dc541b2a5b21372ddff0a32",
+    "indexed": true,
+    "spans": 8,
+    "model_calls": 0,
+    "tokens": 0
+  },
+  {
+    "batch": "checks",
+    "cue": "C2",
+    "stage": "agent",
+    "trace": "5e347d751f954d2abd304fadd1567ee2",
+    "indexed": true,
+    "spans": 12,
+    "model_calls": 2,
+    "tokens": 172
+  },
+  {
+    "batch": "checks",
+    "cue": "C4",
+    "stage": "evaluate",
+    "trace": "85c452a909df447c9768ae026b01cd71",
+    "indexed": true,
+    "spans": 4,
+    "model_calls": 0,
+    "tokens": 0
+  },
+  {
+    "batch": "checks",
+    "cue": "C4",
+    "stage": "review",
+    "trace": "316e9db8af054e398a3fed1003522f16",
+    "indexed": true,
+    "spans": 3,
+    "model_calls": 0,
+    "tokens": 0
+  },
+  {
+    "batch": "checks",
+    "cue": "C4",
+    "stage": "agent",
+    "trace": "331e172ca8f8427ebfdb53c4c0f9d945",
+    "indexed": true,
+    "spans": 7,
+    "model_calls": 3,
+    "tokens": 526
+  },
+  {
+    "batch": "checks",
+    "cue": "C0",
+    "stage": "evaluate",
+    "trace": "451aa098dcf84ccda945d63683ddff0a",
+    "indexed": true,
+    "spans": 4,
+    "model_calls": 0,
+    "tokens": 0
+  },
+  {
+    "batch": "checks",
+    "cue": "C0",
+    "stage": "review",
+    "trace": "0ad83c184d2c41b497d7f33eb1ec9647",
+    "indexed": true,
+    "spans": 9,
+    "model_calls": 0,
+    "tokens": 0
+  },
+  {
+    "batch": "checks",
+    "cue": "C0",
+    "stage": "agent",
+    "trace": "d61838cefec84658a887912458c31b14",
+    "indexed": true,
+    "spans": 13,
+    "model_calls": 2,
+    "tokens": 175
+  },
+  {
+    "batch": "checks",
+    "cue": "C0",
+    "stage": "evaluate",
+    "trace": "13e17b406bab4409924d2d352fb14070",
+    "indexed": true,
+    "spans": 4,
+    "model_calls": 0,
+    "tokens": 0
+  },
+  {
+    "batch": "checks",
+    "cue": "C0",
+    "stage": "review",
+    "trace": "ca24128b06314e019ab28ed36b984327",
+    "indexed": true,
+    "spans": 9,
+    "model_calls": 0,
+    "tokens": 0
+  },
+  {
+    "batch": "checks",
+    "cue": "C0",
+    "stage": "agent",
+    "trace": "8a36676c33d84883bfaf7a65e165c6ca",
+    "indexed": true,
+    "spans": 13,
+    "model_calls": 2,
+    "tokens": 175
+  },
+  {
+    "batch": "checks",
+    "cue": "C2",
+    "stage": "evaluate",
+    "trace": "ab35b33f79cc4ad9bed7fb1aabc95dc3",
+    "indexed": true,
+    "spans": 4,
+    "model_calls": 0,
+    "tokens": 0
+  },
+  {
+    "batch": "checks",
+    "cue": "C2",
+    "stage": "review",
+    "trace": "af19c8e236c4485880f8b3d5d2c5ff05",
+    "indexed": true,
+    "spans": 8,
+    "model_calls": 0,
+    "tokens": 0
+  },
+  {
+    "batch": "checks",
+    "cue": "C2",
+    "stage": "agent",
+    "trace": "bea9da6aa9a24b7aad45e565e39575f8",
+    "indexed": true,
+    "spans": 12,
+    "model_calls": 2,
+    "tokens": 172
+  },
+  {
+    "batch": "checks",
+    "cue": "C2",
+    "stage": "evaluate",
+    "trace": "bb32e5ceaf624315a394cea42513069b",
+    "indexed": true,
+    "spans": 4,
+    "model_calls": 0,
+    "tokens": 0
+  },
+  {
+    "batch": "checks",
+    "cue": "C2",
+    "stage": "review",
+    "trace": "60afb120ad644531aa1b4ee3a2fdf764",
+    "indexed": true,
+    "spans": 8,
+    "model_calls": 0,
+    "tokens": 0
+  },
+  {
+    "batch": "checks",
+    "cue": "C2",
+    "stage": "agent",
+    "trace": "cff55f51de924dc58bcefc59b53e1ed5",
+    "indexed": true,
+    "spans": 12,
+    "model_calls": 2,
+    "tokens": 172
+  },
+  {
+    "batch": "checks",
+    "cue": "C0",
+    "stage": "evaluate",
+    "trace": "a67b5b977032490cbf310d4bc939cd93",
+    "indexed": true,
+    "spans": 4,
+    "model_calls": 0,
+    "tokens": 0
+  },
+  {
+    "batch": "checks",
+    "cue": "C0",
+    "stage": "review",
+    "trace": "e9c22a05168344b4bb402e6ed4ec961e",
+    "indexed": true,
+    "spans": 9,
+    "model_calls": 0,
+    "tokens": 0
+  },
+  {
+    "batch": "checks",
+    "cue": "C0",
+    "stage": "agent",
+    "trace": "4a5afcf49c6c4b08982f42c663606433",
+    "indexed": true,
+    "spans": 13,
+    "model_calls": 2,
+    "tokens": 175
+  },
+  {
+    "batch": "checks",
+    "cue": "C2",
+    "stage": "evaluate",
+    "trace": "75f8a78e818f4f8f9532a13f6a0725f2",
+    "indexed": true,
+    "spans": 4,
+    "model_calls": 0,
+    "tokens": 0
+  },
+  {
+    "batch": "checks",
+    "cue": "C2",
+    "stage": "review",
+    "trace": "f36568d6043f43a79736d125d71f6a8d",
+    "indexed": true,
+    "spans": 8,
+    "model_calls": 0,
+    "tokens": 0
+  },
+  {
+    "batch": "checks",
+    "cue": "C2",
+    "stage": "agent",
+    "trace": "5d0dd54aed624173bb678fa141008a90",
+    "indexed": true,
+    "spans": 12,
+    "model_calls": 2,
+    "tokens": 172
+  },
+  {
+    "batch": "checks",
+    "cue": "C0",
+    "stage": "evaluate",
+    "trace": "4e1e04314fd84e5d807e9786849e5326",
+    "indexed": true,
+    "spans": 4,
+    "model_calls": 0,
+    "tokens": 0
+  },
+  {
+    "batch": "checks",
+    "cue": "C0",
+    "stage": "agent",
+    "trace": "55c71fa289f94bb598202e625e730fdb",
+    "indexed": true,
+    "spans": 3,
+    "model_calls": 0,
+    "tokens": 0
+  },
+  {
+    "batch": "checks",
+    "cue": "C1",
+    "stage": "evaluate",
+    "trace": "842285539502437c82b3c92a376d48ca",
+    "indexed": true,
+    "spans": 4,
+    "model_calls": 0,
+    "tokens": 0
+  },
+  {
+    "batch": "checks",
+    "cue": "C1",
+    "stage": "agent",
+    "trace": "03ab648a163142899c3b45d0298c0bca",
+    "indexed": true,
+    "spans": 3,
+    "model_calls": 0,
+    "tokens": 0
+  },
+  {
+    "batch": "swap",
+    "cue": "C1",
+    "stage": "evaluate",
+    "trace": "bb57b43401fe4f868ec2c687c2d9e248",
+    "indexed": true,
+    "spans": 4,
+    "model_calls": 0,
+    "tokens": 0
+  },
+  {
+    "batch": "swap",
+    "cue": "C1",
+    "stage": "review",
+    "trace": "601a9778375d469d8ae4caf2fae13362",
+    "indexed": true,
+    "spans": 9,
+    "model_calls": 3,
+    "tokens": 562
+  },
+  {
+    "batch": "swap",
+    "cue": "C1",
+    "stage": "agent",
+    "trace": "71dd0b0dc00f41a78e488e1519671851",
+    "indexed": true,
+    "spans": 13,
+    "model_calls": 4,
+    "tokens": 548
+  },
+  {
+    "batch": "upload",
+    "cue": null,
+    "stage": "import",
+    "trace": "2a86340636664755a658e1b85ad5d1e6",
+    "indexed": true,
+    "spans": 11,
+    "model_calls": 0,
+    "tokens": 0
+  }
+]

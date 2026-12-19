@@ -47,12 +47,17 @@ http.createServer(async(req,res)=>{
   if(example)file='data/examples/'+example[1]
   const still=/^\/stills\/([A-D]-[012]\.jpg)$/.exec(path)
   if(still)file='evaluation/evidence/holdout/'+still[1]
-  const frame=/^\/evidence\/(?:(?:([a-f0-9]{32})\/(C\d{1,2}))|V(\d{1,2}))-([012])\.jpg$/.exec(path)
+  const frame=/^\/evidence\/(?:(?:([a-f0-9]{32})\/(C\d{1,2}(?:-track)?))|V(\d{1,2}))-([012])\.jpg$/.exec(path)
   if(frame)file=(frame[1]?'.local/'+frame[1]+'/'+frame[2]:'data/frames/'+frame[3])+'-'+frame[4]+'.jpg'
   if(match&&match[2])file='.local/'+match[1]+'/'+match[2].replace('.jpg','-1.jpg')
   if(path==='/')file='public/home.html'
   if(path==='/studio')file='public/index.html'
   if(path==='/listen')file='public/listen.html'
+  if(path==='/visual-review'){
+   file='public/visual-review.html'
+   res.setHeader('Referrer-Policy','no-referrer')
+   res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; frame-ancestors 'none'; base-uri 'none'")
+  }
   if(['/listen.css','/listen.js'].includes(path))file='public'+path
   if(['/sample/original.mp4','/sample/described.mp4','/sample/descriptions.vtt','/sample/narrated.m4a'].includes(path))file='data'+path
   if(['/app.js','/export.js','/style.css','/home.css','/home.js','/skydive.svg','/legacy.js'].includes(path)||

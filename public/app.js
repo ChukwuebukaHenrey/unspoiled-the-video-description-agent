@@ -148,7 +148,10 @@ $('#show-review').onclick=()=>{
  target.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})
 }
 const toolNames={limits:'Checked protected names and available time',motion:'Examined changes across frames',detail:'Inspected poses and objects',
- wide:'4B checked the whole shot',second_opinion:'Requested an independent 9B review'}
+ wide:'4B checked the whole shot',second_opinion:'Requested an independent 9B review',
+ track_object:'4B checked the object and its movement separately',track_opinion:'9B followed the object from start to end',
+ track_people:'4B checked each person’s posture',posture_opinion:'9B checked who moved in the shot',
+ measure_height:'Measured vertical motion after compensating for camera movement'}
 const adviceText={
  KEEP:'The observations support this line. Check the clip before approving.',
  REDACT:'Remove the early name.',
@@ -156,7 +159,10 @@ const adviceText={
  REWRITE:'The agent found a mismatch. Watch the action before rewriting.',
  HOLD:'Evidence is incomplete. Review the clip manually.'
 }
-const inspectionLabels={motion:'Movement',detail:'Visual detail',wide:'4B · Whole shot',second_opinion:'9B · Second opinion'}
+const inspectionLabels={motion:'Movement',detail:'Visual detail',wide:'4B · Whole shot',second_opinion:'9B · Second opinion',
+ track_object:'4B · Object and motion',track_opinion:'9B · Object in context',
+ track_people:'4B · People in the shot',posture_opinion:'9B · Who moved'}
+const movementLabels={LOWER:'Lowered',HIGHER:'Raised',RECEIVES:'Received',GIVES:'Given away',SAME:'No change',UNCLEAR:'Unclear'}
 const verdictLabels={YES:'Supports draft',NO:'Conflicts with draft',UNKNOWN:'Uncertain'}
 const evidenceLabels={YES:'Supported',NO:'Conflict',UNKNOWN:'Unverified'}
 const scopeLabels={STILL:'Check a still detail',SEQUENCE:'Check the movement'}
@@ -165,25 +171,34 @@ function showInspections(inspections){
  const root=$('#inspections')
  const warning=document.createElement('p')
  warning.textContent='Model observations can be wrong. Compare them with the clip.'+
-  (inspections.some(i=>i.tool==='second_opinion')?' 9B read the same frames independently.':'')
+  (inspections.some(i=>['track_opinion','posture_opinion'].includes(i.tool))?' The extra checks used frames closer to the start and end of this pause.':
+   inspections.some(i=>i.tool==='second_opinion')?' 9B read the same frames independently.':'')
  root.append(warning)
  for(const inspection of inspections){
   const card=document.createElement('section'),title=document.createElement('h3')
   const verdict=document.createElement('span'),list=document.createElement('dl')
   verdict.dataset.verdict=inspection.verdict
-  verdict.textContent=verdictLabels[inspection.verdict]||'Uncertain'
+  verdict.textContent=['track_object','track_people'].includes(inspection.tool)?'Observation':verdictLabels[inspection.verdict]||'Uncertain'
   title.append(inspectionLabels[inspection.tool]||'Inspection',verdict)
-  for(const [key,label] of [['first','Start'],['last','End'],['action','Action'],
+  for(const [key,label] of [['object','Object'],['movement','Movement'],['first','Start'],['last','End'],['action','Action'],
    ['screen',inspection.tool==='detail'?'Pose check':'First check'],['sequence','Movement'],
    ['scope','Evidence needed'],['event','Action check'],['qualifiers','Detail check']]){
    if(!Object.hasOwn(inspection,key))continue
    const term=document.createElement('dt'),value=document.createElement('dd')
    term.textContent=label
-   value.textContent=key==='scope'?scopeLabels[inspection[key]]:['screen','sequence','event','qualifiers'].includes(key)?
+   value.textContent=key==='movement'?movementLabels[inspection[key]]||'Unclear':key==='scope'?scopeLabels[inspection[key]]:['screen','sequence','event','qualifiers'].includes(key)?
     evidenceLabels[inspection[key]]||'Unverified':inspection[key]||'Unclear'
    list.append(term,value)
   }
   card.append(title,list)
+  if(inspection.height){
+   const {direction,pixels,tracked,frames}=inspection.height
+   const note=document.createElement('p')
+   note.textContent=direction==='UNCLEAR'?'No consistent movement could be measured.':
+    'The height labels matched, so the agent checked the footage. A central edge moved '+
+    (direction==='LOWER'?'down':'up')+' '+pixels+' pixels across '+tracked+' of '+frames+' frames after camera correction.'
+   card.append(note)
+  }
   if(inspection.direction){
    const direction=document.createElement('p')
    direction.textContent={OPPOSITE:'The movement appears reversed.',COMPATIBLE:'The direction fits, but the object is unverified.',UNCLEAR:'The direction is unclear.'}[inspection.direction]
@@ -218,8 +233,15 @@ async function consultAgent(){
   if(!Object.hasOwn(adviceText,advice.action))throw Error()
   const last=advice.inspections?.at(-1)
   const still=advice.inspections?.some(i=>i.scope==='STILL')
+  const tracked=advice.steps.includes('track_object')
   if(advice.action==='KEEP'&&(last?.verdict!=='YES'||
    advice.inspections.some(i=>i.verdict==='NO'||i.event==='NO')||
+   (advice.steps.includes('track_people')&&(!advice.steps.includes('posture_opinion')||last.tool!=='posture_opinion'||
+    last.event!=='YES'||!advice.inspections.some(i=>i.tool==='track_people'&&i.event==='YES')))||
+   (tracked&&(!advice.steps.includes('track_opinion')||last.tool!=='track_opinion'||
+    (advice.steps.includes('measure_height')&&(!['HIGHER','LOWER'].includes(last.height?.direction)||
+     last.height.direction!==advice.inspections.find(i=>i.tool==='track_object')?.movement))||
+    !advice.inspections.some(i=>i.tool==='track_object'&&i.object&&['LOWER','HIGHER','RECEIVES','GIVES'].includes(i.movement))))||
    (still&&(!advice.inspections.some(i=>i.tool==='detail'&&i.screen==='YES')||!advice.steps.includes('second_opinion')))||
    (advice.steps.includes('second_opinion')&&
     (last.tool!=='second_opinion'||last.event!=='YES'||last.qualifiers!=='YES'))))throw Error()
@@ -234,7 +256,8 @@ async function consultAgent(){
   const recommendation=advice.reason==='sentence'?'Finish the sentence and render it again.':adviceText[advice.action]
   if(advice.proposed==='NOT_RUN')note.textContent=recommendation+' The agent stopped before visual inspection.'
   else if(advice.reason==='unavailable'){
-   note.textContent='9B is unavailable. Try again or review the clip manually before approving.'
+   note.textContent=tracked?'Object tracking is unavailable. Retry or check the clip manually.':
+    '9B is unavailable. Try again or review the clip manually before approving.'
    button.hidden=button.disabled=false
   }
   else if(last?.event==='YES'&&last.qualifiers&&last.qualifiers!=='YES')
@@ -255,6 +278,16 @@ async function consultAgent(){
 }
 $('#ask-agent').onclick=consultAgent
 $('#override').onchange=updateApproval
+function showFrames(tracked){
+ $('#samples').replaceChildren(...[0,1,2].map(i=>{
+  const img=new Image()
+  img.alt=['Beginning','Middle','End'][i]+' of the selected cue'+(tracked?', enhanced brightness':'')
+  img.src='/evidence/'+(project?project+'/':'')+cue.id+(tracked?'-track':'')+'-'+i+'.jpg'
+  return img
+ }))
+ $('#switch-frames').textContent=tracked?'Show original frames':'Show tracking frames'
+ $('#switch-frames').onclick=()=>showFrames(!tracked)
+}
 async function verify(current,text,live,eligible){
  if(phoneDemo&&eligible){
   $('#agent').hidden=false
@@ -263,17 +296,14 @@ async function verify(current,text,live,eligible){
  }
  const card=$('#evidence')
  card.hidden=false
- $('#samples').replaceChildren(...[0,1,2].map(i=>{
-  const img=new Image()
-  img.alt=['Beginning','Middle','End'][i]+' of the selected cue'
-  img.src='/evidence/'+(project?project+'/':'')+cue.id+'-'+i+'.jpg'
-  return img
- }))
+ $('#switch-frames').hidden=true
+ showFrames(false)
  // The agent can explain a failed policy check without giving the draft to a model.
  let data={status:'blocked'}
  if(eligible){
   $('#visual-state').textContent='CHECKING…'
-  $('#explanation').textContent='Comparing the narration with a separate reading of these frames.'
+  $('#explanation').textContent='Comparing the narration with a separate reading of these frames.'+
+   (project?' A second look at the action can take a few minutes.':'')
   try{
    const r=await fetch('/review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({project,id:cue.id,text})})
    if(!r.ok)throw Error()
@@ -290,7 +320,16 @@ async function verify(current,text,live,eligible){
   unavailable:['OFFLINE','No visual result. Review the footage manually or render again to retry.']
  }[visualState]
  $('#visual-state').textContent=title
- $('#explanation').textContent=data.contextMatch
+ if(data.tracked&&!data.trackingUnavailable&&project){
+  $('#switch-frames').hidden=false
+  showFrames(true)
+ }
+ $('#explanation').textContent=data.trackingUnavailable?'The extra check could not finish. Watch the full clip before approving.':
+  data.people&&data.status==='supported'?'Both readings support the posture of the person described. Check the full clip before approving.':
+  data.people&&data.status==='conflict'?'Check which person moved. Both readings disagree with the description.':
+  data.tracked&&data.status==='supported'?'The extra frames support the object and its movement. Check the full clip before approving.':
+  data.tracked&&data.status==='conflict'?'Check the object and which way it moves. The new frames show a different action or object.':
+  data.contextMatch
   ? 'The wider scene supports this line. The first check flagged it, so verify the full clip.'
   : reason+(data.contextUnavailable?' The second check was unavailable.':'')+(data.withheld?' A suggested rewrite could not be verified within this pause.':'')
  if(data.trace)$('#trace').textContent+=' · Visual review '+data.trace

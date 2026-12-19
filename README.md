@@ -4,7 +4,7 @@ A single-editor prototype for writing and auditioning audio descriptions against
 
 ## Studio and listener demo
 
-[New-film findings](evaluation/transfer/REPORT.md) · [First-pass protocol](evaluation/transfer/PROTOCOL.md) · [Motion reference](public/home/MOTION.md)
+[Visual review rerun](evaluation/objects/REPORT.md) · [New-film findings](evaluation/transfer/REPORT.md) · [First-pass protocol](evaluation/transfer/PROTOCOL.md) · [Motion reference](public/home/MOTION.md)
 
 The listener page switches between original and described audio at the same time in the film. This is an edited example from a licensed 40-second excerpt of *Sintel*. It plays without running the models. The studio still exports WebVTT. The sample builder is a separate development tool that renders that VTT into a video.
 
@@ -64,6 +64,7 @@ The running Cloud preview has the detector installed. For a fresh checkout, run 
 
 ```sh
 python -m pip install --target .deps numpy==2.5.5 onnxruntime==1.32.0
+python -m pip install --target .deps --no-deps opencv-python-headless==4.14.0.94
 curl -fL https://raw.githubusercontent.com/snakers4/silero-vad/master/src/silero_vad/data/silero_vad.onnx -o .deps/vad.onnx
 echo 'f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31  .deps/vad.onnx' | sha256sum -c
 ```
@@ -139,11 +140,15 @@ For eligible lines, Qwen3-VL 4B chooses a motion or detail inspection. The obser
 
 If the readings disagree or leave a question open, Qwen3.5 9B reads the three frames independently. It checks the action and direction first, then any additional descriptive claims. A missing or conflicting detail cannot clear the line. The editor shows the observations, the first check and the individual verdicts. A person must verify the footage and listen before approving. The independent visual warning remains in force. Sparse frames cannot establish the director's intent or reveal schedule.
 
+On uploads, the hybrid reviewer can inspect a short claim about a held object, a handoff or a person's posture. If the first view lacks clear support, it checks brighter frames near the start and end of that pause. The image models receive a neutral question. They must agree on the relevant details. For a long prop with identical height labels the reviewer requires a consistent camera-corrected motion measurement. Missing OpenCV, ambiguous movement or a failed extra review leaves the decision with a person. Use **Show original frames** to compare the two views. The visual check and the agent can share these observations. The studio preserves approvals as a separate editorial step.
+
+Open `/visual-review` from the listener page to compare the original and enhanced frames, the recorded decisions and the trace links. The [rerun notes](evaluation/objects/REPORT.md) describe the limits of this development set.
+
 Use the normal 4B llama.cpp server with `npm start` as above. The optional `npm run demo` launcher starts that same service if it is offline and all three artifacts are installed locally. Place the llama.cpp distribution in `.local/demo-model/runtime/` and the 4B model and vision encoder under `.local/demo-model/` using their original names from [runner.py](evaluation/gpu/runner.py). Verify their SHA-256 values. This command does not download any weights. It falls back to the recorded demo if the files are absent.
 
 The default editor uses 4B on port 18821 and contacts 9B on port 18742 only for uncertain reviews. To enable the second opinion, start another llama.cpp server on port 18742 with the same flags, Qwen3.5-9B-Q4_K_M and its F16 vision encoder. Alternatively place the verified 9B weights and encoder beside the 4B pair. The demo launcher starts both local servers on machines with at least 14 GiB of system memory. This is a conservative CPU launcher default for two models. A separately managed secondary server can run on any machine that can accommodate it. If 9B is offline, referred lines are held for review and can be retried.
 
-A private Kaggle benchmark session ends after scoring and provides no ongoing service to the editor. Set `UNSPOILED_AGENT_MODEL=4B` or `UNSPOILED_AGENT_MODEL=9B` to reproduce the earlier single-reviewer path. Generation and the independent visual check continue to use 4B.
+A private Kaggle benchmark session ends after scoring and provides no ongoing service to the editor. Set `UNSPOILED_AGENT_MODEL=4B` or `UNSPOILED_AGENT_MODEL=9B` to reproduce the earlier single-reviewer path. In these modes, generation and visual checks use 4B. The additional tracking tools require hybrid mode.
 
 For regression tests, run `npm test` after installing dependencies. The browser tests use Playwright with Chromium, a running editor, and optional APP_URL and CHROMIUM environment variables. The first one mocks model responses. The second exercises recorded results. The third uses real inference on the default 4B configuration.
 

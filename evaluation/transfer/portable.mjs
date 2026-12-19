@@ -10,6 +10,7 @@ const media=Object.fromEntries(['described.mp4','original.mp4','descriptions.vtt
 const styles=(read('public/style.css')+read('public/listen.css')).replace('/home/dm-sans.woff2',encode('public/home/dm-sans.woff2','font/woff2'))
 const js=read('public/listen.js').replace("player.src=described?'/sample/described.mp4':'/sample/original.mp4'","player.src=media[described?'/sample/described.mp4':'/sample/original.mp4']")
 const html=read('public/listen.html')
+ .replace(/<a id="case-study"[^>]*>[^<]+<\/a>/,'')
  .replace(/<link rel="stylesheet".+/,()=>'<style>'+styles+'</style>')
  .replace(/<header>[\s\S]*?<\/header>/,'<header><span class="brand"><img src="/skydive.svg" alt="" width="40" height="40">Unspoiled</span></header>')
  .replaceAll('/skydive.svg',mark)

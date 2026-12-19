@@ -104,6 +104,7 @@ textarea{resize:vertical;min-height:78px;font-size:19px;letter-spacing:-.5px;pad
 #agent{grid-area:agent;align-self:start;width:100%}
 #samples{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:16px 0}
 #samples img{width:100%;border-radius:4px 18px 18px}
+#switch-frames{font-size:15px;margin-bottom:14px;background:var(--lilac)}
 #visual-state{font-size:12px}
 #replacement,#confirm,#agent-message,#tool-list:not(:empty),#inspections>p{margin-top:14px}
 #replacement{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--mist);padding:12px;border-radius:20px}
@@ -112,6 +113,7 @@ textarea{resize:vertical;min-height:78px;font-size:19px;letter-spacing:-.5px;pad
 input[type=checkbox]{width:21px;height:21px;accent-color:var(--ink);flex:none}
 #tool-list{padding-left:20px}
 #inspections section{background:var(--mist);padding:14px;border-radius:4px 22px 22px;margin-top:12px}
+#inspections dd{min-width:0;overflow-wrap:anywhere}
 #inspections h3{display:flex;justify-content:space-between;gap:8px;align-items:center}
 #inspections span{font-size:13px;color:#6e4200}
 #inspections [data-verdict=YES]{color:#146440}

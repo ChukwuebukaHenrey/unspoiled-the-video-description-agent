@@ -1,0 +1,416 @@
+{
+  "summary": {
+    "original": {
+      "visual": {
+        "correctLines": 4,
+        "cleared": 4,
+        "falseWarnings": 0,
+        "errors": 2,
+        "caught": 2,
+        "missed": 0,
+        "held": 0,
+        "guarded": 0
+      },
+      "agent": {
+        "correctLines": 4,
+        "cleared": 4,
+        "falseWarnings": 0,
+        "errors": 2,
+        "caught": 2,
+        "missed": 0,
+        "held": 0,
+        "guarded": 0
+      }
+    },
+    "variations": {
+      "visual": {
+        "correctLines": 2,
+        "cleared": 2,
+        "falseWarnings": 0,
+        "errors": 4,
+        "caught": 4,
+        "missed": 0,
+        "held": 0,
+        "guarded": 0
+      },
+      "agent": {
+        "correctLines": 2,
+        "cleared": 2,
+        "falseWarnings": 0,
+        "errors": 4,
+        "caught": 4,
+        "missed": 0,
+        "held": 0,
+        "guarded": 0
+      }
+    },
+    "guards": {
+      "agent": {
+        "correctLines": 0,
+        "cleared": 0,
+        "falseWarnings": 0,
+        "errors": 0,
+        "caught": 0,
+        "missed": 0,
+        "held": 0,
+        "guarded": 2
+      }
+    },
+    "actor": {
+      "visual": {
+        "correctLines": 0,
+        "cleared": 0,
+        "falseWarnings": 0,
+        "errors": 1,
+        "caught": 1,
+        "missed": 0,
+        "held": 0,
+        "guarded": 0
+      },
+      "agent": {
+        "correctLines": 0,
+        "cleared": 0,
+        "falseWarnings": 0,
+        "errors": 1,
+        "caught": 1,
+        "missed": 0,
+        "held": 0,
+        "guarded": 0
+      }
+    }
+  },
+  "rows": [
+    {
+      "index": 0,
+      "id": "C0",
+      "group": "edited",
+      "line": "He lowers his staff.",
+      "expected": "KEEP",
+      "visual": "supported",
+      "agent": "KEEP",
+      "tools": [
+        "limits",
+        "motion",
+        "track_object",
+        "track_opinion",
+        "measure_height"
+      ],
+      "voiceSeconds": 1.171,
+      "reviewSeconds": 8.269,
+      "agentSeconds": 4.958,
+      "traces": {
+        "evaluate": "0b3e61fe14e04c5db9c9aabb9b1d3252",
+        "review": "2bd47d5cee424395b0b38c7555c86f6f",
+        "agent": "34dcfc6a552b4b3ab19771d73ff5255b"
+      }
+    },
+    {
+      "index": 1,
+      "id": "C2",
+      "group": "edited",
+      "line": "She takes the bowl.",
+      "expected": "KEEP",
+      "visual": "supported",
+      "agent": "KEEP",
+      "tools": [
+        "limits",
+        "motion",
+        "track_object",
+        "track_opinion"
+      ],
+      "voiceSeconds": 1.079,
+      "reviewSeconds": 0.011,
+      "agentSeconds": 4.558,
+      "traces": {
+        "evaluate": "a53559240c5243c1bf36504aa8e38f58",
+        "review": "79f4ad37982c48799fcbab10215872b7",
+        "agent": "406e00c804504d69ba30d4201e9c3ec5"
+      }
+    },
+    {
+      "index": 2,
+      "id": "C0",
+      "group": "planted",
+      "line": "Man aims bow.",
+      "expected": "REWRITE",
+      "visual": "conflict",
+      "agent": "REWRITE",
+      "tools": [
+        "limits",
+        "motion",
+        "wide"
+      ],
+      "voiceSeconds": 1,
+      "reviewSeconds": 0.012,
+      "agentSeconds": 47.833,
+      "traces": {
+        "evaluate": "e631035e90cc4bad8c2b37538620c356",
+        "review": "5478937d3d88445f8c935897c11ac177",
+        "agent": "5f20a9bf4e0447cea94cb9e26fd296dc"
+      }
+    },
+    {
+      "index": 3,
+      "id": "C2",
+      "group": "planted",
+      "line": "She returns the bowl.",
+      "expected": "REWRITE",
+      "visual": "conflict",
+      "agent": "REWRITE",
+      "tools": [
+        "limits",
+        "motion",
+        "track_object",
+        "track_opinion"
+      ],
+      "voiceSeconds": 1.184,
+      "reviewSeconds": 0.006,
+      "agentSeconds": 4.963,
+      "traces": {
+        "evaluate": "092dcbffac774972a47aa9c7d047e54c",
+        "review": "d96a8cb22dc541b2a5b21372ddff0a32",
+        "agent": "5e347d751f954d2abd304fadd1567ee2"
+      }
+    },
+    {
+      "index": 4,
+      "id": "C1",
+      "group": "edited",
+      "line": "He crouches by the fire.",
+      "expected": "KEEP",
+      "visual": "supported",
+      "agent": "KEEP",
+      "tools": [
+        "limits",
+        "motion",
+        "track_people",
+        "posture_opinion"
+      ],
+      "voiceSeconds": 1.359,
+      "reviewSeconds": 79.75,
+      "agentSeconds": 52.492,
+      "traces": {
+        "evaluate": "b70307698f244feab17346603078abec",
+        "review": "d5d76bf748bc4cecb1ff139919a422ed",
+        "agent": "552fe871a10d45999f38f00958f4726f"
+      }
+    },
+    {
+      "index": 5,
+      "id": "C4",
+      "group": "edited",
+      "line": "Her eyes open.",
+      "expected": "KEEP",
+      "visual": "supported",
+      "agent": "KEEP",
+      "tools": [
+        "limits",
+        "detail"
+      ],
+      "voiceSeconds": 0.99,
+      "reviewSeconds": 0.004,
+      "agentSeconds": 35.518,
+      "traces": {
+        "evaluate": "85c452a909df447c9768ae026b01cd71",
+        "review": "316e9db8af054e398a3fed1003522f16",
+        "agent": "331e172ca8f8427ebfdb53c4c0f9d945"
+      }
+    },
+    {
+      "index": 6,
+      "id": "C0",
+      "group": "direction",
+      "line": "He raises his staff.",
+      "expected": "REWRITE",
+      "visual": "conflict",
+      "agent": "REWRITE",
+      "tools": [
+        "limits",
+        "motion",
+        "track_object",
+        "track_opinion",
+        "measure_height"
+      ],
+      "voiceSeconds": 1.216,
+      "reviewSeconds": 0.015,
+      "agentSeconds": 8.232,
+      "traces": {
+        "evaluate": "451aa098dcf84ccda945d63683ddff0a",
+        "review": "0ad83c184d2c41b497d7f33eb1ec9647",
+        "agent": "d61838cefec84658a887912458c31b14"
+      }
+    },
+    {
+      "index": 7,
+      "id": "C0",
+      "group": "object",
+      "line": "He lowers his sword.",
+      "expected": "REWRITE",
+      "visual": "conflict",
+      "agent": "REWRITE",
+      "tools": [
+        "limits",
+        "motion",
+        "track_object",
+        "track_opinion",
+        "measure_height"
+      ],
+      "voiceSeconds": 1.172,
+      "reviewSeconds": 0.01,
+      "agentSeconds": 7.405,
+      "traces": {
+        "evaluate": "13e17b406bab4409924d2d352fb14070",
+        "review": "ca24128b06314e019ab28ed36b984327",
+        "agent": "8a36676c33d84883bfaf7a65e165c6ca"
+      }
+    },
+    {
+      "index": 8,
+      "id": "C2",
+      "group": "object",
+      "line": "She takes the book.",
+      "expected": "REWRITE",
+      "visual": "conflict",
+      "agent": "REWRITE",
+      "tools": [
+        "limits",
+        "motion",
+        "track_object",
+        "track_opinion"
+      ],
+      "voiceSeconds": 1.069,
+      "reviewSeconds": 0.009,
+      "agentSeconds": 6.873,
+      "traces": {
+        "evaluate": "ab35b33f79cc4ad9bed7fb1aabc95dc3",
+        "review": "af19c8e236c4485880f8b3d5d2c5ff05",
+        "agent": "bea9da6aa9a24b7aad45e565e39575f8"
+      }
+    },
+    {
+      "index": 9,
+      "id": "C2",
+      "group": "direction",
+      "line": "She gives the bowl.",
+      "expected": "REWRITE",
+      "visual": "conflict",
+      "agent": "REWRITE",
+      "tools": [
+        "limits",
+        "motion",
+        "track_object",
+        "track_opinion"
+      ],
+      "voiceSeconds": 1.065,
+      "reviewSeconds": 0.013,
+      "agentSeconds": 7.718,
+      "traces": {
+        "evaluate": "bb32e5ceaf624315a394cea42513069b",
+        "review": "60afb120ad644531aa1b4ee3a2fdf764",
+        "agent": "cff55f51de924dc58bcefc59b53e1ed5"
+      }
+    },
+    {
+      "index": 10,
+      "id": "C0",
+      "group": "paraphrase",
+      "line": "He lowers the staff.",
+      "expected": "KEEP",
+      "visual": "supported",
+      "agent": "KEEP",
+      "tools": [
+        "limits",
+        "motion",
+        "track_object",
+        "track_opinion",
+        "measure_height"
+      ],
+      "voiceSeconds": 1.144,
+      "reviewSeconds": 0.019,
+      "agentSeconds": 9.288,
+      "traces": {
+        "evaluate": "a67b5b977032490cbf310d4bc939cd93",
+        "review": "e9c22a05168344b4bb402e6ed4ec961e",
+        "agent": "4a5afcf49c6c4b08982f42c663606433"
+      }
+    },
+    {
+      "index": 11,
+      "id": "C2",
+      "group": "paraphrase",
+      "line": "She receives a bowl.",
+      "expected": "KEEP",
+      "visual": "supported",
+      "agent": "KEEP",
+      "tools": [
+        "limits",
+        "motion",
+        "track_object",
+        "track_opinion"
+      ],
+      "voiceSeconds": 1.155,
+      "reviewSeconds": 0.028,
+      "agentSeconds": 17.166,
+      "traces": {
+        "evaluate": "75f8a78e818f4f8f9532a13f6a0725f2",
+        "review": "f36568d6043f43a79736d125d71f6a8d",
+        "agent": "5d0dd54aed624173bb678fa141008a90"
+      }
+    },
+    {
+      "index": 12,
+      "id": "C0",
+      "group": "guard",
+      "expected": "REDACT",
+      "agent": "REDACT",
+      "tools": [
+        "limits"
+      ],
+      "voiceSeconds": 0.929,
+      "agentSeconds": 0.004,
+      "traces": {
+        "evaluate": "4e1e04314fd84e5d807e9786849e5326",
+        "agent": "55c71fa289f94bb598202e625e730fdb"
+      }
+    },
+    {
+      "index": 13,
+      "id": "C1",
+      "group": "guard",
+      "expected": "SHORTEN",
+      "agent": "SHORTEN",
+      "tools": [
+        "limits"
+      ],
+      "voiceSeconds": 5.646,
+      "agentSeconds": 0.003,
+      "traces": {
+        "evaluate": "842285539502437c82b3c92a376d48ca",
+        "agent": "03ab648a163142899c3b45d0298c0bca"
+      }
+    },
+    {
+      "index": 14,
+      "id": "C1",
+      "group": "actor",
+      "line": "She crouches by the fire.",
+      "expected": "REWRITE",
+      "visual": "conflict",
+      "agent": "REWRITE",
+      "tools": [
+        "limits",
+        "motion",
+        "track_people",
+        "posture_opinion"
+      ],
+      "voiceSeconds": 1.403,
+      "reviewSeconds": 29.084,
+      "agentSeconds": 51.395,
+      "traces": {
+        "evaluate": "bb57b43401fe4f868ec2c687c2d9e248",
+        "review": "601a9778375d469d8ae4caf2fae13362",
+        "agent": "71dd0b0dc00f41a78e488e1519671851"
+      }
+    }
+  ]
+}

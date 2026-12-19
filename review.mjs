@@ -45,7 +45,7 @@ export async function corroborate(cue,text,readScene,compareScene){
   return verdict(reply.text)==='supported'
  }catch{return false}
 }
-export async function review(c,line,stage=(_name,fn)=>fn()){
+export async function review(c,line,stage=(_name,fn)=>fn(),trackClaim){
  const invoke=(name,input,fn)=>stage(name,()=>cached(c,name,input,fn))
  const observed=c.project?await invoke('observe',[shotNotes.toString(),frames(c)],()=>shotNotes(c)):
   await invoke('observe',frames(c),()=>observe(c))
@@ -55,6 +55,13 @@ export async function review(c,line,stage=(_name,fn)=>fn()){
  const judge=async proposal=>verdict((await invoke('compare',[notes,proposal],()=>compare(notes,proposal))).text)
  const status=await judge(line)
  const result={status,suggestion:null}
+ if(trackClaim){
+  const tracked=await trackClaim(status==='supported',notes)
+  if(tracked){
+   const status={YES:'supported',NO:'conflict',UNKNOWN:'uncertain'}[tracked.verdict]??'uncertain'
+   return {status,suggestion:null,tracked:true,people:tracked.people,trackingUnavailable:tracked.unavailable}
+  }
+ }
  const scene=()=>invoke('wide',[wide.toString(),frames(c)],()=>wide(c))
  const compareScene=(notes,proposal)=>invoke('compare',[notes,proposal],()=>compare(notes,proposal))
  if(status==='supported'){
