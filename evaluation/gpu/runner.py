@@ -1,5 +1,5 @@
 """GPU runner. Expects the notebook's probe functions and embedded frames."""
-import hashlib, shutil, subprocess, tempfile, threading, socket, platform
+import hashlib, os, shutil, subprocess, tempfile, threading, socket, platform
 
 RUNTIME = 'https://github.com/ggml-org/llama.cpp/releases/download/b13435/'
 ARCHIVES = [
@@ -17,8 +17,15 @@ MODELS = {
 
 def fetch(url, target, digest):
     print('Downloading',target.name,flush=True)
-    subprocess.run(['curl','-fsSL','--proto','=https','--proto-redir','=https','--retry','3',
-        '--connect-timeout','25','--max-time','1800','-o',str(target),url],check=True)
+    command=['curl','-fsSL','--proto','=https','--proto-redir','=https','--retry','3',
+        '--connect-timeout','25','--max-time','1800','-o',str(target)]
+    try:
+        subprocess.run([*command,url],check=True)
+    except subprocess.CalledProcessError as exc:
+        if not url.startswith('https://huggingface.co/') or exc.returncode not in (18,22,28,52,56):
+            raise
+        print('Retrying the same pinned file using the direct download link',flush=True)
+        subprocess.run([*command,url+'?download=true'],check=True)
     h=hashlib.sha256()
     with target.open('rb') as f:
         for block in iter(lambda:f.read(4*1024*1024),b''):
@@ -28,8 +35,26 @@ def fetch(url, target, digest):
     return target
 
 def device(fields):
-    return subprocess.check_output(['nvidia-smi','-i','0','--query-gpu='+fields,
-        '--format=csv,noheader,nounits'],text=True,timeout=10).strip()
+    # Some notebook images expose the NVIDIA driver without the CLI utility.
+    smi = shutil.which('nvidia-smi')
+    if smi:
+        try:
+            return subprocess.check_output([smi,'-i','0','--query-gpu='+fields,
+                '--format=csv,noheader,nounits'],text=True,timeout=10,stderr=subprocess.DEVNULL).strip()
+        except (OSError,subprocess.SubprocessError):
+            pass
+    try:
+        import torch
+    except ImportError as error:
+        raise RuntimeError('No working nvidia-smi or PyTorch to verify the GPU') from error
+    if not torch.cuda.is_available():
+        print('GPU probe: nvidia-smi usable=False, torch CUDA build=', torch.version.cuda,
+              'visible devices=', torch.cuda.device_count(), 'device node=',os.path.exists('/dev/nvidia0'),flush=True)
+        raise RuntimeError('The session exposes no usable CUDA device. No model downloads started.')
+    free,total = torch.cuda.mem_get_info(0)
+    if fields=='memory.used':
+        return str((total-free)//2**20)
+    return f'{torch.cuda.get_device_name(0)}, {total//2**20}, torch CUDA {torch.version.cuda}'
 
 def run_model(which, directory, server, env, result, save, repeats):
     repo,rev,*files=MODELS[which]
@@ -89,8 +114,6 @@ def run_model(which, directory, server, env, result, save, repeats):
 
 def benchmark(models, repeats):
     assert models and all(key in MODELS for key in models) and 1<=repeats<=5
-    if not shutil.which('nvidia-smi'):
-        raise RuntimeError('GPU unavailable. Enable a Kaggle GPU accelerator before running.')
     gpu=device('name,memory.total,driver_version')
     print('GPU 0, MiB, driver:',gpu)
     if shutil.disk_usage('/tmp').free<10*1024**3:
