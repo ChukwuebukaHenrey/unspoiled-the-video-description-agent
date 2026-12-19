@@ -13,6 +13,7 @@ first = '--first' in sys.argv
 linked = '--linked' in sys.argv
 actions = '--actions' in sys.argv
 movement = '--movement' in sys.argv
+wide = movement and '--wide' in sys.argv
 if movement:
     folder = folder/'movement'
     dest = Path('evaluation/movement')
@@ -75,6 +76,9 @@ result = {}
 clips = [('a', 'bowl'), ('b', 'telephone')]
 if movement:
     clips.append(('c', 'meadow'))
+if wide:
+    clips = [('a', 'bowl')]
+    folder = folder.parent/'movement-wide'
 for k, label in clips:
     project = folder/k
     if quick and not (project/'input.json').exists():
@@ -180,4 +184,4 @@ for k, label in clips:
     result[label] = dict(sourceSeconds=frames/24, decisions=decisions, objects=trials['recheck']['records'],
                          correctionsByHuman=0, rendered=mix, audioCheck=audio, hashes=proven, traces=refs)
 if not quick:
-    (dest/('first.json' if first else 'linked.json' if linked else 'results.json')).write_text(json.dumps(result, indent=2, ensure_ascii=False)+'\n')
+    (dest/('wide.json' if wide else 'first.json' if first else 'linked.json' if linked else 'results.json')).write_text(json.dumps(result, indent=2, ensure_ascii=False)+'\n')

@@ -146,3 +146,42 @@ test('The movement tools reject invented identities, directions, and duplicate f
  const req=actionRequest(facts)
  assert(!req.prompt.includes(before)&&!req.responseGrammar.includes(before))
 })
+
+test('Only a matching end pose from two closer views can settle a disputed descent',async()=>{
+ const close='ACTOR: WOMAN\nFIRST: BENT\nLAST: SEATED'
+ for(const other of [close,close.replace('SEATED','BENT'),close.replace('WOMAN','MAN'),
+    close.replace('BENT','SEATED'),close.replace('SEATED','CROUCHED'),null]){
+  let count=0
+  const result=await inspectMovement(context(sit,null,null,{
+   focus:async ids=>{
+    assert.deepEqual(ids,movementFrames(shot,sit.seen,'posture'))
+    return {box:[10,40,200,320],images:['start','during','end']}
+   },
+   ask:async(req,role)=>{
+    if(req.stage==='inspect_posture')return role==='review'?view('SIT'):view('BEND','PERSON')
+    if(req.stage==='compare_body_positions'){
+     count++
+     const data=JSON.stringify(req.images)
+     assert(!data.includes('during'))
+     assert(data.includes('start')&&data.includes('end'))
+     return role==='primary'?close:other
+    }
+    return 'The woman sits down.'
+   }
+  }))
+  assert.equal(count,2)
+  assert.equal(result.motion.verified,other===close)
+  assert.equal(result.seen<sit.seen,other===close)
+  assert.equal(result.line,other===close?'The woman sits down.':sit.line)
+ }
+})
+test('A crop cannot be used to overturn agreement, missing evidence or opposite directions',async()=>{
+ for(const other of [view('STAND'),null,view('BEND')]){
+  const result=await inspectMovement(context(sit,null,null,{
+   focus:async()=>{throw Error('must not be called')},
+   ask:async(req,role)=>role==='primary'?other:(other===view('BEND')?view('BEND'):view('SIT'))
+  }))
+  assert(!result.motion.focus)
+  assert.equal(result.seen,sit.seen)
+ }
+})

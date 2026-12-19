@@ -25,7 +25,9 @@ def warm(key):
     for f in frames[0]:
         for kind in ['frame', 'detail']:
             file = f'{kind}-{f}.jpg'
-            assert (src/file).read_bytes() == (dest/file).read_bytes()
+            if (src/file).read_bytes() != (dest/file).read_bytes():
+                print(key, 'normalized frames differ, running without previous cache')
+                return
     count = 0
     for p in src.glob('observation-*.json'):
         if re.fullmatch(r'observation-[0-9a-f]{64}\.json', p.name) and not (dest/p.name).exists():

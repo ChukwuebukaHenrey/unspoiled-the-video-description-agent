@@ -103,8 +103,13 @@ export async function inspectMovement(ctx,previous){
   }
   const images=ctx.images(frames)
   const views=await readPair(ctx,why,role=>movementRequest(task,images,role),text=>parseMotion(text,task.kind))
-  const facts=motionFacts(task,views)
-  const motion={kind:task.kind,frames,views,verified:!!facts}
+  const motion={kind:task.kind,frames,views}
+  let facts=motionFacts(task,views)
+  if(!facts&&task.kind==='posture'){
+   facts=await revisitPosture(ctx,task,motion)
+   if(motion.focus)base.steps.push('compare_body_positions')
+  }
+  motion.verified=!!facts
   base.motion=motion
   span?.setAttributes({'story.verified':!!facts,'story.evidence_frame':frames.at(-1)})
   if(!facts)return base
@@ -132,3 +137,45 @@ export async function inspectMovement(ctx,previous){
 // approved/rendered timeline expands to multiple independently timed lines.
 export const actionBeats=events=>events.flatMap(event=>
  event.decision==='PROPOSE'&&event.lead?.decision==='PROPOSE'?[event.lead,event]:[event])
+
+// Re-examine an ambiguous descent or rise in a stabilized region. A close
+// view may settle a disagreement, but never reverse two negative readings.
+const poseStates=['UPRIGHT','BENT','SEATED','CROUCHED','KNEELING','UNCLEAR']
+export function parsePoses(value){
+ const m=/^ACTOR: (MAN|WOMAN|PERSON|UNKNOWN)\nFIRST: ([A-Z]+)\nLAST: ([A-Z]+)$/.exec(value||'')
+ if(!m||!poseStates.includes(m[2])||!poseStates.includes(m[3]))return
+ return {actor:m[1].toLowerCase(),first:m[2],last:m[3],action:m[3]}
+}
+export function resolvePoses(task,wide,close){
+ if(task.kind!=='posture'||!['SIT','STAND'].includes(task.action))return
+ if(wide.length!==2||!wide.some(v=>v?.action===task.action)||
+    !wide.every(v=>[task.action,'BEND','CROUCH','UNCLEAR'].includes(v?.action)))return
+ if(close.length!==2||!close.every(p=>p&&p.actor!=='unknown'))return
+ const identified=new Set([...wide,...close].map(v=>v.actor).filter(v=>['woman','man'].includes(v)))
+ if(identified.size>1)return
+ const match=task.action==='SIT'?
+  close.every(p=>['UPRIGHT','BENT','CROUCHED','KNEELING'].includes(p.first)&&p.last==='SEATED'):
+  close.every(p=>p.first==='SEATED'&&p.last==='UPRIGHT')
+ if(match)return {actor:close[0].actor===close[1].actor?close[0].actor:'person',action:task.action}
+}
+async function revisitPosture(ctx,task,motion){
+ const {views,frames}=motion
+ if(!ctx.focus||!views.some(v=>v?.action===task.action)||
+    !views.some(v=>['BEND','CROUCH','UNCLEAR'].includes(v?.action)))return
+ let roi
+ try{roi=await ctx.focus(frames)}
+ catch{if(ctx.stop())throw Error('Stopped');return}
+ if(!roi?.box||roi.images?.length!==3)return
+ const images=[roi.images[0],roi.images[2]].flatMap((jpg,i)=>[
+  {type:'text',text:i?'Last position':'First position'},
+  {type:'image_url',image_url:{url:'data:image/jpeg;base64,'+jpg}}])
+ const responseGrammar=['root ::= "ACTOR: " actor "\\nFIRST: " pose "\\nLAST: " pose',actor,
+  'pose ::= '+poseStates.map(v=>JSON.stringify(v)).join(' | ')].join('\n')
+ const reads=await readPair(ctx,'compare_body_positions',role=>({
+  stage:'compare_body_positions',responseGrammar,images,
+  prompt:(role==='primary'?'Describe the central person in each picture. ':'Judge each image independently. Check what is supporting the person’s weight. ')+
+   'Identify the person and their posture in each view. SEATED if resting with their bottom on a surface, including the ground. UPRIGHT for standing. BENT for leaning while standing. CROUCHED if balanced low on feet. KNEELING for weight on knees. UNCLEAR if you cannot tell. Ignore other people.'
+ }),parsePoses)
+ motion.focus={box:roi.box,views:reads}
+ return resolvePoses(task,views,reads)
+}
