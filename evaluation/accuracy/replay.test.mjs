@@ -1,4 +1,5 @@
-// Replay the original model replies through the real decision function, offline.
+// Replay historical observations through the current decision logic, offline.
+// New upload observation prompts require live tests, see evaluation/transfer.
 // These fixtures evaluate flagging only. Stop before requesting replacement text.
 import {test} from 'node:test'
 import assert from 'node:assert/strict'

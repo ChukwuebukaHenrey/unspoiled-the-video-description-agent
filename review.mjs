@@ -1,8 +1,10 @@
-import {eligible,wide} from './context-review.mjs'
+import {eligible,wide,shotNotes} from './context-review.mjs'
 import {createHash} from 'node:crypto'
 import fs from 'node:fs'
 import {observe,compare,repair,grounded,pose,frames,endpoints,model} from './visual.mjs'
 import {check} from './policy.mjs'
+import {wordBudget} from './narration.mjs'
+import {runInference} from './inference-queue.mjs'
 
 // Keep upload-specific model outputs inside the deletable project folder.
 // Keys include all model input bytes, prompt code and the model identifier.
@@ -12,12 +14,11 @@ export async function cached(c,stage,input,compute){
  const key=createHash('sha256').update(JSON.stringify([version,model,stage,input])).digest('hex')
  const path='.local/'+(c.project?c.project+'/':'')+'vision-'+key+'.json'
  if(fs.existsSync(path))return {...JSON.parse(fs.readFileSync(path)),cached:true}
- if(!pending.has(path)){
-  pending.set(path,Promise.resolve().then(compute).then(value=>{
+ if(pending.has(path))return {...await pending.get(path),cached:true}
+ pending.set(path,runInference(compute).then(value=>{
    fs.writeFileSync(path,JSON.stringify(value),{mode:0o600})
    return value
-  }).finally(()=>pending.delete(path)))
- }
+ }).finally(()=>pending.delete(path)))
  return pending.get(path)
 }
 export function verdict(answer){
@@ -33,15 +34,29 @@ export function repeatsInference(notes,line){
  const action=notes.match(/^ACTION:[ \t]*(.+)$/mi)?.[1]
  return !!action&&normalize(action)===normalize(line)
 }
+// A hand-focused witness can invent an object. Rewording its notes and
+// checking against those same notes cannot establish that object exists.
+export async function corroborate(cue,text,readScene,compareScene){
+ if(text.trim().split(/\s+/).length>wordBudget(cue))return false
+ try{
+  const scene=await readScene()
+  if(scene.stop!=='stop'||!scene.text?.trim())return false
+  const reply=await compareScene(scene.text,text)
+  return verdict(reply.text)==='supported'
+ }catch{return false}
+}
 export async function review(c,line,stage=(_name,fn)=>fn()){
  const invoke=(name,input,fn)=>stage(name,()=>cached(c,name,input,fn))
- const observed=await invoke('observe',frames(c),()=>observe(c))
+ const observed=c.project?await invoke('observe',[shotNotes.toString(),frames(c)],()=>shotNotes(c)):
+  await invoke('observe',frames(c),()=>observe(c))
  if(observed.stop!=='stop')throw Error('Truncated observation')
  const notes=observed.text
  endpoints(notes)
  const judge=async proposal=>verdict((await invoke('compare',[notes,proposal],()=>compare(notes,proposal))).text)
  const status=await judge(line)
  const result={status,suggestion:null}
+ const scene=()=>invoke('wide',[wide.toString(),frames(c)],()=>wide(c))
+ const compareScene=(notes,proposal)=>invoke('compare',[notes,proposal],()=>compare(notes,proposal))
  if(status==='supported'){
   // If a richer claim depends on an inferred action despite identical
   // endpoint notes, require separate support from the positions alone.
@@ -55,7 +70,7 @@ export async function review(c,line,stage=(_name,fn)=>fn()){
  // Keep identity, timing and rewrite checks separate from this second reading.
  if(eligible(line)){
   try{
-   const broad=await invoke('wide',[wide.toString(),frames(c)],()=>wide(c))
+   const broad=await scene()
    if(broad.stop==='stop'&&broad.text.trim()){
     const answer=await invoke('compare',[broad.text,line],()=>compare(broad.text,line))
     if(verdict(answer.text)==='supported')return {status:'supported',suggestion:null,contextMatch:true}
@@ -73,11 +88,16 @@ export async function review(c,line,stage=(_name,fn)=>fn()){
   const text=candidate.text
   if(candidate.stop!=='stop'||text===line||text.length>180||/[\x00-\x1f<>\[\]]/.test(text))continue
   const checks=check(c,text,0)
-  if(!checks.identity||!checks.sentence)continue
+  if(!checks.identity||!checks.sentence||repeatsInference(notes,text))continue
+  if(c.project&&!(await corroborate(c,text,scene,compareScene))){
+   result.withheld=true
+   continue
+  }
   const evidence=await invoke('ground',[endpoints(notes),text],()=>grounded(notes,text))
   if(verdict(evidence.text)==='supported'&&await judge(text)==='supported'){
    // A rewrite that just repeats the witness's inference is not corroboration.
-   if(!repeatsInference(notes,text))result.suggestion=text
+   result.suggestion=text
+   delete result.withheld
    break
   }
  }

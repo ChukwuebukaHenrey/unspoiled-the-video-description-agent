@@ -20,3 +20,9 @@ export function eligible(line){
  const predicate=phrase.replace(subject,'')
  return posture.test(predicate)||gaze.test(predicate)||/^straightens? up$/.test(predicate)
 }
+
+// A hand-only question routinely describes fingers in a close-up of a face.
+// Keep the witness blind to the draft and ask what this shot actually shows.
+export const shotNotes=c=>ask([{type:'text',text:
+ 'Study three movie frames in time order. Describe the main visible change in this shot for a blind viewer. In close-ups focus on the face, eyes and gaze. Otherwise follow each person, their posture and any object they handle. Identify visible objects precisely when clear. Say who ends up holding an object. Never invent hands or an action. No names. One short sentence per field.\nFIRST: initial visible facts\nLAST: final visible facts\nACTION: what visibly changes or stays still.'},
+ ...frames(c).flatMap((image,i)=>[{type:'text',text:['First frame','Middle frame','Last frame'][i]},image])],140)

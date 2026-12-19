@@ -12,7 +12,24 @@ export function project(id){
  if(!fs.existsSync(dir+'/project.json'))return null
  return JSON.parse(fs.readFileSync(dir+'/project.json'))
 }
-export function gaps(duration,segments){
+// Each selected pause describes a single continuous shot. Round the new
+// start inwards so a line cannot be heard before a reveal at the cut.
+export function withinShot(window,cuts){
+ const end=window.start+window.gap
+ const inside=cuts.filter(t=>t>window.start&&t<end)
+ if(!inside.length)return window
+ const edges=[window.start,...inside,end]
+ let best
+ for(let i=1;i<edges.length;i++){
+  const start=Math.ceil(edges[i-1]*1000-1e-6)/1000
+  const gap=Math.floor((edges[i]-start)*1000+1e-6)/1000
+  if(gap<1.5||best&&gap<best.gap)continue
+  const speech=window.speech===undefined?undefined:+(window.start+window.speech-start).toFixed(3)
+  best={start,gap,speech,trimmed:true}
+ }
+ return best
+}
+export function gaps(duration,segments,cuts=[]){
  const result=[]
  let cursor=0
  for(const [a,b] of [...segments,[duration+.2,duration]]){
@@ -20,7 +37,8 @@ export function gaps(duration,segments){
   while(end-cursor>=1.5 && result.length<12){
    const length=end-cursor
    const gap=Math.floor((length>6&&length<7.5?length/2:Math.min(6,length))*1000)/1000
-   result.push({start:cursor,gap,speech:a>=duration?undefined:+(a-cursor).toFixed(3)})
+   const window=withinShot({start:cursor,gap,speech:a>=duration?undefined:+(a-cursor).toFixed(3)},cuts)
+   if(window)result.push(window)
    cursor=+(cursor+gap).toFixed(3)
   }
   cursor=Math.max(cursor,+(b+.2).toFixed(3))
@@ -28,7 +46,7 @@ export function gaps(duration,segments){
  return result
 }
 export class Invalid extends Error{}
-export async function ingest(req){
+export async function ingest(req,stage=(_name,fn)=>fn()){
  const id=randomBytes(16).toString('hex'),dir='.local/'+id
  const input=dir+'/input.mp4',normalized=dir+'/film.mp4'
  fs.mkdirSync(dir,{mode:0o700})
@@ -46,27 +64,32 @@ export async function ingest(req){
    }
   }finally{await handle.close()}
   const source=['-protocol_whitelist','file','-f','mov','-enable_drefs','0','-i',input]
-  const {stdout}=await exec('ffprobe',['-v','error',...source,'-show_entries','format=duration:stream=codec_type,width,height,duration','-of','json'],{timeout:8000})
+  const {stdout}=await stage('inspect_media',()=>exec('ffprobe',['-v','error',...source,'-show_entries','format=duration:stream=codec_type,width,height,duration','-of','json'],{timeout:8000}))
   const {format,streams}=JSON.parse(stdout)
   const video=streams.find(x=>x.codec_type==='video')
   const duration=Number(video?.duration||format?.duration)
   if(!video||!streams.some(x=>x.codec_type==='audio'))throw new Invalid('Include both video and an audio track.')
   if(!(duration>=1.5&&duration<=60&&Number(format.duration)<=60.1))throw new Invalid('Choose a clip between 1.5 and 60 seconds.')
   if(video.width*video.height>2073600)throw new Invalid('Use 1080p or smaller.')
-  await ff(...source,'-map','0:v:0','-map','0:a:0','-map_metadata','-1','-map_chapters','-1','-t',String(duration),
+  await stage('normalize',()=>ff(...source,'-map','0:v:0','-map','0:a:0','-map_metadata','-1','-map_chapters','-1','-t',String(duration),
    '-vf','fps=24,scale=960:540:force_original_aspect_ratio=decrease,pad=960:540:(ow-iw)/2:(oh-ih)/2,setsar=1',
-   '-c:v','libx264','-threads','2','-preset','veryfast','-pix_fmt','yuv420p','-af','aresample=async=1:first_pts=0,apad','-ac','2','-c:a','aac',normalized)
+   '-c:v','libx264','-threads','2','-preset','veryfast','-pix_fmt','yuv420p','-af','aresample=async=1:first_pts=0,apad','-ac','2','-c:a','aac',normalized))
   fs.unlinkSync(input)
-  const vad=await exec('python',['detect.py',normalized],{env:{PATH:process.env.PATH,PYTHONPATH:'.deps'},timeout:20000})
+  const vad=await stage('detect_speech',()=>exec('python',['detect.py',normalized],{env:{PATH:process.env.PATH,PYTHONPATH:'.deps'},timeout:20000}))
    .catch(()=>{throw new Invalid('Speech analysis is unavailable. Check the detector setup.')})
-  const windows=gaps(duration,JSON.parse(vad.stdout))
-  if(!windows.length)throw new Invalid('No speech-free pause of 1.5 seconds found. Try a quieter clip.')
+  const cuts=await stage('detect_cuts',async()=>{
+   const {stdout}=await ff('-i',normalized,'-an','-vf',
+    'scale=320:180,scdet=t=3.8,metadata=mode=print:key=lavfi.scd.time:file=-','-f','null','-')
+   return Array.from(stdout.matchAll(/^lavfi\.scd\.time=([\d.]+)$/gm),m=>Number(m[1]))
+  })
+  const windows=await stage('find_pauses',()=>gaps(duration,JSON.parse(vad.stdout),cuts))
+  if(!windows.length)throw new Invalid('No speech-free shot of 1.5 seconds found. Try a longer, quieter shot.')
   const cues=[]
   for(const [i,w] of windows.entries()){
    const base=dir+'/C'+i
-   await ff('-ss',String(w.start),'-i',normalized,'-t',String(w.gap+3),'-map','0:v','-map','0:a','-c:a','aac',
+   await stage('sample_pause',()=>ff('-ss',String(w.start),'-i',normalized,'-t',String(w.gap+3),'-map','0:v','-map','0:a','-c:a','aac',
     '-c:v','libx264','-threads','2','-preset','veryfast','-movflags','+faststart',base+'.mp4',
-    '-vf','fps='+3/w.gap+',scale=320:180','-frames:v','3','-start_number','0',base+'-%d.jpg')
+    '-vf','fps='+3/w.gap+',scale=320:180','-frames:v','3','-start_number','0',base+'-%d.jpg'))
    for(let j=0;j<3;j++)fs.accessSync(base+'-'+j+'.jpg')
    cues.push({...w,id:'C'+i,title:'Pause '+(i+1),appearance:'Describe the main visible action without guessing identities.',
      name,reveal:reveal??61,takes:{},project:id})

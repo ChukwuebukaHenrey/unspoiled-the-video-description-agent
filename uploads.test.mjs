@@ -18,3 +18,13 @@ test('project names stay isolated across films',()=>{
 test('invalid project IDs do not resolve files',()=>{
  for(const id of [null,{},'../data','', 'a'.repeat(33)])assert.equal(project(id),null)
 })
+import {withinShot} from './uploads.mjs'
+test('A camera cut cannot leak the following shot into the draft or its timing',()=>{
+ const p={start:8.232,gap:3.344,speech:3.544}
+ const later=withinShot(p,[3.33,9.833333,12.125])
+ assert.deepEqual(later,{start:9.834,gap:1.742,speech:1.942,trimmed:true})
+ assert.equal(withinShot({start:19.624,gap:1.552},[20.333333]),undefined)
+ assert.deepEqual(withinShot(p,[10.14533]),{...p,gap:1.913,trimmed:true})
+ assert.equal(withinShot(p,[1,12]),p)
+ assert.deepEqual(gaps(3,[],[.6,1.4,2.5]),[])
+})
