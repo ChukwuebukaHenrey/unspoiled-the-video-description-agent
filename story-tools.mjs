@@ -58,7 +58,7 @@ export function engine(dir,stop=()=>false){
     if(hash&&out.value)save(path,{value:out.value})
     return out.value
    })
-  })
+  },stop.signal)
  }
 }
 export function ordered(dir,frames,view='frame'){

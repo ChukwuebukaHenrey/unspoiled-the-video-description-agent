@@ -22,6 +22,9 @@ const abandon=(entry,decision,reason)=>{
 const posture=/^([a-z][a-z' -]{0,42}?)\s+(crouches|kneels|sits down|stands up|rises|squats|bends down)(?:,\s+\w+ing\b| and \w+\b)/i
 const tentative=/\b(tries|attempts|starts|begins|almost|about to|halfway|begins to)\b/i
 const incidental=/\b(?:turns?|tilts?|lifts?|moves?) (?:his |her |their |the )?head slightly\b|\bslight(?:ly)? (?:head movement|head tilt)\b/i
+// Describe a second action during speech, never just the act of talking.
+// Silent mouthing, reactions and gestures still need review in context.
+const talkingOnly=/^(?:(?:a|an|the) )?(?:[\w-]+ ){0,2}(?:man|woman|person|child|boy|girl|figure|he|she|they)(?:['’]s)? (?:(?:mouth|lips?) (?:moves?|open(?:s)? and close(?:s)?) (?:as|while) (?:he|she|they) )?(?:speaks?|talks?|(?:is|are) (?:speaking|talking))[.!]$/i
 
 // Only link adjacent, independently identified items. An implement used
 // with an item is a separate object. No earlier cue inherits a later noun.
@@ -72,6 +75,11 @@ export function reconcileScene({shots},drafts,review,source){
   }
   if(!shots[i].observation&&e.reason==='recovered'){
    abandon(e,'HOLD','single_view')
+   record(e,e.reason)
+   continue
+  }
+  if(e.dialogue&&talkingOnly.test(e.line)){
+   abandon(e,'QUIET','speech_only')
    record(e,e.reason)
    continue
   }

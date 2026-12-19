@@ -1,6 +1,7 @@
 // The controller selects a view. An observer gets only ordered images and
 // a fixed prompt. The judge sees the observations, never the answer key.
 import {check} from './policy.mjs'
+import {modelFetch as fetch} from './inference-queue.mjs'
 
 const prompts={
  motion:'These are consecutive film frames in chronological order. Focus on hands, posture, and change from first to last. Give one short literal sentence per field. No names or guesses. Format:\nFIRST: visible position at start\nLAST: visible position at end\nACTION: main visible action in 7 words or fewer.',

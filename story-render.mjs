@@ -11,17 +11,27 @@ const exec=promisify(execFile)
 const ff=(...args)=>exec('ffmpeg',['-nostdin','-v','error','-y','-filter_complex_threads','1',...args],{timeout:120000})
 const audio=(dir,voice,line)=>dir+'/speech-'+createHash('sha256').update(JSON.stringify([voice,line])).digest('hex')+'.wav'
 
-async function measure(dir,line,voice){
- const wav=audio(dir,voice,line)
- if(!fs.existsSync(wav)){
-  await python('natural.py',wav+'.tmp',line,voice)
-  fs.renameSync(wav+'.tmp',wav)
- }
+function waveLength(wav){
  // Kokoro writes a canonical 24 kHz mono PCM wave. Use sample count, not
  // rounded milliseconds or the number of words, for the dialogue check.
  const buf=fs.readFileSync(wav)
- if(buf.readUInt32LE(24)!==24000||buf.readUInt32LE(40)!==buf.length-44||buf.length<=44)throw Error('Bad narration')
+ if(buf.length<=44||buf.length%2||buf.toString('ascii',0,4)!=='RIFF'||buf.toString('ascii',8,16)!=='WAVEfmt '||
+    buf.readUInt16LE(20)!==1||buf.readUInt16LE(22)!==1||buf.readUInt32LE(24)!==24000||buf.readUInt16LE(34)!==16||
+    buf.toString('ascii',36,40)!=='data'||buf.readUInt32LE(40)!==buf.length-44)throw Error('Bad narration')
  return (buf.length-44)/48000
+}
+async function measure(dir,line,voice){
+ const wav=audio(dir,voice,line),tmp=wav+'.tmp'
+ if(fs.existsSync(wav)){
+  try{return waveLength(wav)}
+  catch{fs.rmSync(wav,{force:true})}
+ }
+ try{
+  await python('natural.py',tmp,line,voice)
+  const seconds=waveLength(tmp)
+  fs.renameSync(tmp,wav)
+  return seconds
+ }finally{fs.rmSync(tmp,{force:true})}
 }
 
 export function makeTrack(dir,events,options={}){

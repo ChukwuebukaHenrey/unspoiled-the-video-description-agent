@@ -2,6 +2,7 @@
 // of retries and publication apply regardless of the model's decision.
 import {check} from './policy.mjs'
 import {clock,parseScene} from './story-tools.mjs'
+import {investigate,prepareShot,rememberDraft,visibleNotes} from './story-memory.mjs'
 
 const lenses={
  HANDS:'Track the handled object, including its shape, contact, who initially holds it and who has it last. Distinguish reaching or offering from a completed handoff. Describe visible movement and direction. Leave uncertain object names out.',
@@ -35,23 +36,31 @@ export function permitted(source,line,at){
  const test=check({project:true,start:at,gap:6,name:source.name||'',reveal:source.reveal??61},line,1)
  return test.identity&&test.sentence
 }
-const safeState=entry=>entry?{ending:entry.ending,description:entry.line}:undefined
-export async function directShot({shot,previous,memory,source,ask,images,invoke,stop=()=>false}){
+export async function directShot({shot,previous,memory=[],source,ask,images,invoke,stop=()=>false}){
  const event={index:shot.index,begin:clock(shot.start),seen:Math.ceil(shot.frames.at(-1)*1000/24)/1000,
   end:clock(shot.end),dialogue:!!shot.dialogue,steps:[],decision:'HOLD'}
  const end=(decision,reason)=>Object.assign(event,{decision,reason})
  if(!shot.observation)return end('HOLD',shot.issue||'missing_evidence')
- const state={past:memory.slice(-2).map(safeState),current:shot.observation}
+ const current=visibleNotes(shot.observation,source,event.seen)
+ const history=memory.filter(m=>m.index<event.index&&m.seen<=event.begin&&permitted(source,m.line,m.seen))
+ const question=investigate(history,current)
+ // Keep the old draft out of an investigation. Only the current images
+ // can show whether an earlier attempt succeeded.
+ const past=question?[]:history.slice(-2).filter(m=>!m.view).map(m=>({description:m.line}))
+ const state={past,current}
  const run=(name,fn)=>{
   if(stop())throw Error('Stopped')
   event.steps.push(name)
   return invoke(name,fn,{'story.shot':shot.index})
  }
  try{
-  let allow=Object.keys(lenses).filter(k=>k!=='CONTEXT'||previous?.observation)
-  let attempts=0
+  const adjacent=previous?.observation&&previous.index+1===shot.index&&previous.end<=shot.start
+  let allow=Object.keys(lenses).filter(k=>k!=='CONTEXT'||adjacent)
+  let attempts=0,requested=question?.view
+  if(question)event.investigation=question
   while(attempts<2){
-   const draft=parseDraft(await ask(choices(state,allow,attempts)))
+   const draft=requested?{view:requested}:parseDraft(await ask(choices(state,allow,attempts)))
+   requested=undefined
    if(draft?.decision)return run(draft.decision==='QUIET'?'stay_quiet':'request_review',()=>end(draft.decision,'agent_choice'))
    if(draft?.view){
     const action=draft.view
@@ -59,11 +68,15 @@ export async function directShot({shot,previous,memory,source,ask,images,invoke,
     const view=await run(tools[action],async()=>{
      const f=shot.frames
      const indices=action==='CONTEXT'?[previous.frames.at(-1),f[0],f[2],f.at(-1)]:[f[0],f[1],f.at(-2),f.at(-1)]
+     if(indices.some((n,i)=>{
+      const from=action==='CONTEXT'&&i===0?previous:shot
+      return !Number.isInteger(n)||n<from.start||n>=from.end||n>f.at(-1)
+     }))return
      return parseScene(await ask({stage:tools[action],prompt:lenses[action]+' '+camera,images:images(indices)},'review'))
     })
     if(!view)return end('HOLD','incomplete_review')
-    event.witness=view
-    state.second=view
+    event.witness=visibleNotes(view,source,event.seen)
+    state.second=event.witness
     allow=[]
     continue
    }
@@ -71,7 +84,7 @@ export async function directShot({shot,previous,memory,source,ask,images,invoke,
    if(!draft){if(attempts===1)continue;return end('HOLD','invalid_draft')}
    const {line,priority}=draft
    if(!permitted(source,line,event.seen))return end('HOLD','protected_or_invalid')
-   if(memory.some(m=>m.line&&normalize(m.line)===normalize(line)))return end('QUIET','repeated')
+   if(history.some(m=>normalize(m.line)===normalize(line)))return end('QUIET','repeated')
    const verdict=await run(attempts===1?'verify_action':'verify_revision',()=>ask(audit(state,line)))
    if(verdict==='YES'){
     Object.assign(event,{priority,line})
@@ -89,20 +102,21 @@ export async function directShot({shot,previous,memory,source,ask,images,invoke,
 
 export async function directScene({survey,source,ask,images,invoke,progress=()=>{},stop=()=>false,onEvent=()=>{}}){
  const events=[],memory=[]
+ let previous
  for(const shot of survey.shots){
   if(stop())throw Error('Stopped')
   progress('direct',shot.index,survey.shots.length)
+  if(!prepareShot(memory,events.at(-1),shot))previous=undefined
   const event=await invoke('plan_action',async span=>{
-   const result=await directShot({shot,previous:survey.shots[shot.index-1],memory,source,ask,images,invoke,stop})
+   const result=await directShot({shot,previous,memory,source,ask,images,invoke,stop})
    span?.setAttributes({'story.decision':result.decision,'story.reason':result.reason,'story.priority':result.priority||'none',
-    'story.during_speech':!!shot.dialogue,'story.steps':result.steps.join(','),'story.memory':memory.length})
+    'story.during_speech':!!shot.dialogue,'story.steps':result.steps.join(','),'story.memory':memory.length,
+    'story.memory_view':result.investigation?.view||'none','story.memory_from':result.investigation?.previousIndex??-1})
    return result
   },{'story.shot':shot.index})
   events.push(event)
-  // Missing or contradictory footage breaks continuity. An unconfirmed
-  // action cannot become a fact about a later shot.
-  if(event.decision==='HOLD')memory.length=0
-  else memory.push({ending:event.witness?.last??shot.observation?.last,line:event.line})
+  rememberDraft(memory,event)
+  previous=shot
   onEvent(event,events)
  }
  return events

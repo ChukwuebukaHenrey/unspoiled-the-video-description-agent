@@ -1,6 +1,8 @@
 import {linkTransfer} from './story-link.mjs'
 import {readPreparation,describeParticipants} from './story-actions.mjs'
 import {inspectMovement} from './story-movement.mjs'
+import {clarifyActor} from './story-speaker.mjs'
+import {inspectTrajectory,checkManipulation} from './story-facts.mjs'
 // A plausible transcript can be wrong about the picture. Give the reviewer
 // actual frames, without the primary model's notes, title or future context.
 import {parseDraft,permitted} from './story-agent.mjs'
@@ -62,6 +64,7 @@ export async function reviewStory(dir,survey,drafts,{progress=()=>{},stop=()=>fa
    const shot=survey.shots[event.index]
    const request={event,shot,shots:survey.shots,record,source,ask,
     sample:frames=>python('sample_motion.py',dir,String(shot.start),String(shot.end),...frames.map(String)),
+    scanPath:async (start,end)=>JSON.parse(await python('trace_prop.py',dir,String(start),String(end))),
     focus:async frames=>JSON.parse(await python('focus_posture.py',dir,...frames.map(String))),
     images:(f,view)=>ordered(dir,f,view),invoke:tool,stop,
     track:async frames=>JSON.parse(await python('track_action.py',dir,...frames.map(String)))}
@@ -74,7 +77,10 @@ export async function reviewStory(dir,survey,drafts,{progress=()=>{},stop=()=>fa
     revised=await linkTransfer({...request,event:revised,previous:prior,prior:survey.shots[event.index-1],
      record:contacts?.records.find(r=>r.index===prior?.index)})
    }
+   revised=await checkManipulation({...request,event:revised})
+   revised=await inspectTrajectory({...request,event:revised,draft:event})
    revised=await inspectMovement({...request,event:revised},prior)
+   revised=await clarifyActor({...request,event:revised,draft:event},prior)
    if(revised.line&&prior?.line?.toLowerCase()===revised.line.toLowerCase()){
     delete revised.line
     delete revised.priority
@@ -86,6 +92,10 @@ export async function reviewStory(dir,survey,drafts,{progress=()=>{},stop=()=>fa
    onEvent(revised,result)
   }
   root.setAttributes({'story.checked':drafts.events.filter(e=>e.line).length,
+   'story.speaker_checks':result.events.filter(e=>e.speaker).length,
+   'story.path_checks':result.events.filter(e=>e.trajectory).length,
+   'story.path_verified':result.events.filter(e=>e.fact?.verified).length,
+   'story.speakers_distinguished':result.events.filter(e=>e.speaker?.verified).length,
    'story.movement_checks':result.events.filter(e=>e.motion).length,
    'story.lead_ins':result.events.filter(e=>e.lead).length,
    'story.object_checks':contacts?.records.length||0,

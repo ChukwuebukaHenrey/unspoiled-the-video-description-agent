@@ -46,14 +46,34 @@ export function gaps(duration,segments,cuts=[]){
  return result
 }
 export class Invalid extends Error{}
+function readPolicy(encoded){
+ const invalid=()=>new Invalid('Check the protected name and reveal time.')
+ let data
+ try{data=JSON.parse(decodeURIComponent(encoded??'{}'))}
+ catch{throw invalid()}
+ if(!data||typeof data!=='object'||Array.isArray(data)||
+    Object.keys(data).some(key=>key!=='name'&&key!=='reveal'))throw invalid()
+ const {name:raw='',reveal=null}=data
+ if(typeof raw!=='string'||raw.length>60)throw invalid()
+ const name=raw.trim().normalize('NFC')
+ if(name&&(!/\p{L}/u.test(name)||!/^[\p{L} .’'-]+$/u.test(name))||
+    reveal!==null&&(!name||!Number.isFinite(reveal)||reveal<0||reveal>60))throw invalid()
+ return {name,reveal}
+}
+function speechIntervals(text,duration){
+ const intervals=JSON.parse(text)
+ if(!Array.isArray(intervals)||intervals.some((pair,i)=>
+  !Array.isArray(pair)||pair.length!==2||!pair.every(Number.isFinite)||
+  pair[0]<(i?intervals[i-1][1]:0)||pair[1]<=pair[0]||pair[1]>duration+.25))
+  throw Error('Invalid detector result')
+ return intervals
+}
 export async function ingest(req,stage=(_name,fn)=>fn(),continuous=false){
+ const {name,reveal}=readPolicy(req.headers['x-policy'])
  const id=randomBytes(16).toString('hex'),dir='.local/'+id
  const input=dir+'/input.mp4',normalized=dir+'/film.mp4'
  fs.mkdirSync(dir,{mode:0o700})
  try{
-  const {name='',reveal=null}=JSON.parse(decodeURIComponent(req.headers['x-policy']||'{}'))
-  if(typeof name!=='string'||name.length>60||name&&!/^[\p{L} .’'-]+$/u.test(name)||
-    reveal!==null&&(!Number.isFinite(reveal)||reveal<0||reveal>60))throw new Invalid('Check the protected name and reveal time.')
   let size=0
   const handle=await fs.promises.open(input,'wx')
   try{
@@ -75,8 +95,10 @@ export async function ingest(req,stage=(_name,fn)=>fn(),continuous=false){
    '-vf','fps=24,scale=960:540:force_original_aspect_ratio=decrease,pad=960:540:(ow-iw)/2:(oh-ih)/2,setsar=1',
    '-c:v','libx264','-threads','2','-preset','veryfast','-pix_fmt','yuv420p','-af','aresample=async=1:first_pts=0,apad','-ac','2','-c:a','aac',normalized))
   fs.unlinkSync(input)
-  const vad=await stage('detect_speech',()=>exec('python',['detect.py',normalized],{env:{PATH:process.env.PATH,PYTHONPATH:'.deps'},timeout:20000}))
-   .catch(()=>{throw new Invalid('Speech analysis is unavailable. Check the detector setup.')})
+  const speech=await stage('detect_speech',async()=>{
+   const {stdout}=await exec('python',['detect.py',normalized],{env:{PATH:process.env.PATH,PYTHONPATH:'.deps'},timeout:20000})
+   return speechIntervals(stdout,duration)
+  }).catch(()=>{throw new Invalid('Speech analysis is unavailable. Check the detector setup.')})
   const cuts=await stage('detect_cuts',async()=>{
    const {stdout}=await ff('-i',normalized,'-an','-vf',
     'scale=320:180,scdet=t=3.8,metadata=mode=print:key=lavfi.scd.time:file=-','-f','null','-')
@@ -85,10 +107,10 @@ export async function ingest(req,stage=(_name,fn)=>fn(),continuous=false){
   if(continuous){
    // This explicitly selected mode needs the original timeline, including
    // dialogue. Only the normalized copy is retained until project deletion.
-   fs.writeFileSync(dir+'/source.json',JSON.stringify({duration,speech:JSON.parse(vad.stdout),cuts,name,reveal:reveal??61}),{mode:0o600})
+   fs.writeFileSync(dir+'/source.json',JSON.stringify({duration,speech,cuts,name,reveal:reveal??61}),{mode:0o600})
    return id
   }
-  const windows=await stage('find_pauses',()=>gaps(duration,JSON.parse(vad.stdout),cuts))
+  const windows=await stage('find_pauses',()=>gaps(duration,speech,cuts))
   if(!windows.length)throw new Invalid('No speech-free shot of 1.5 seconds found. Try a longer, quieter shot.')
   const cues=[]
   for(const [i,w] of windows.entries()){
