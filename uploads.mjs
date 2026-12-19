@@ -46,7 +46,7 @@ export function gaps(duration,segments,cuts=[]){
  return result
 }
 export class Invalid extends Error{}
-export async function ingest(req,stage=(_name,fn)=>fn()){
+export async function ingest(req,stage=(_name,fn)=>fn(),continuous=false){
  const id=randomBytes(16).toString('hex'),dir='.local/'+id
  const input=dir+'/input.mp4',normalized=dir+'/film.mp4'
  fs.mkdirSync(dir,{mode:0o700})
@@ -82,6 +82,12 @@ export async function ingest(req,stage=(_name,fn)=>fn()){
     'scale=320:180,scdet=t=3.8,metadata=mode=print:key=lavfi.scd.time:file=-','-f','null','-')
    return Array.from(stdout.matchAll(/^lavfi\.scd\.time=([\d.]+)$/gm),m=>Number(m[1]))
   })
+  if(continuous){
+   // This explicitly selected mode needs the original timeline, including
+   // dialogue. Only the normalized copy is retained until project deletion.
+   fs.writeFileSync(dir+'/source.json',JSON.stringify({duration,speech:JSON.parse(vad.stdout),cuts,name,reveal:reveal??61}),{mode:0o600})
+   return id
+  }
   const windows=await stage('find_pauses',()=>gaps(duration,JSON.parse(vad.stdout),cuts))
   if(!windows.length)throw new Invalid('No speech-free shot of 1.5 seconds found. Try a longer, quieter shot.')
   const cues=[]

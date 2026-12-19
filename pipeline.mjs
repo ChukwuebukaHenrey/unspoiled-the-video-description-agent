@@ -43,13 +43,17 @@ S.init({dsn:process.env.SENTRY_DSN||'https://local@example.invalid/1',environmen
   },flush:ms=>upstream?.flush(ms)??Promise.resolve(true)}
  }})
 const tool=(name,fn)=>S.startSpan({op:'gen_ai.execute_tool',name:'execute_tool '+name,attributes:{'gen_ai.tool.name':name}},fn)
-export async function importProject(req){
+export async function importProject(req,continuous=false){
  return S.startNewTrace(()=>S.startSpan({name:'Prepare narration windows',op:'media.import'},async root=>{
   const id=await ingest(req,(name,fn)=>S.startSpan({op:'media.'+name,name},async span=>{
    const value=await fn()
    if(name==='detect_cuts')span.setAttribute('media.shot_changes',value.length)
    return value
-  }))
+  }),continuous)
+  if(continuous){
+   root.setAttribute('media.whole_clip',true)
+   return {id,trace:root.spanContext().traceId}
+  }
   const cues=project(id)
   root.setAttributes({'media.pauses':cues.length,'media.adjusted_pauses':cues.filter(c=>c.trimmed).length})
   return {id,trace:root.spanContext().traceId}
