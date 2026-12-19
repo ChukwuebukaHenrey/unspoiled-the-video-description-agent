@@ -204,9 +204,9 @@ export async function decide({cue,line,seconds,chat,secondOpinion,images,trackCl
  return finish('uncertain')
 }
 
-export async function complete({prompt,choices,images=[]}, model, port){
+export async function complete({prompt,choices,images=[],responseGrammar}, model, port){
   const content=[{type:'text',text:prompt},...images]
-  const grammar=choices?'root ::= '+choices.map(x=>JSON.stringify(x)).join(' | '):undefined
+  const grammar=choices?'root ::= '+choices.map(x=>JSON.stringify(x)).join(' | '):responseGrammar
   const start=performance.now()
   const response=await fetch('http://127.0.0.1:'+port+'/v1/chat/completions',{
     method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(180000),

@@ -3,12 +3,19 @@
 export const modes=['adaptive','standard','extended']
 const fps=24
 const ticks=t=>Math.ceil(t*fps-1e-8)
-export function schedule({frames,speech},events,mode='adaptive'){
+export function schedule(source,events,mode='adaptive'){
+ return place(source,events.filter(e=>e.approved===true),mode)
+}
+// Evaluation only. Do not turn a machine decision into a user approval.
+export function scheduleProposals(source,events,mode='adaptive'){
+ return place(source,events.filter(e=>e.decision==='PROPOSE'&&e.approved===undefined),mode)
+}
+function place({frames,speech},list,mode){
  if(!modes.includes(mode)||!Number.isInteger(frames)||frames<1||!Array.isArray(speech)||
   speech.some(([a,b])=>!Number.isFinite(a)||!Number.isFinite(b)||a<0||b<a))throw Error('Invalid timeline')
  const cues=[],skipped=[]
  let cursor=0,extra=0
- const list=events.filter(e=>e.approved===true).sort((a,b)=>a.seen-b.seen)
+ list.sort((a,b)=>a.seen-b.seen)
  for(const [i,e] of list.entries()){
   const {index,seen,seconds,priority,line}=e
   if(!Number.isFinite(seen)||seen<0||seen>=frames/fps||!Number.isFinite(seconds)||seconds<=0||

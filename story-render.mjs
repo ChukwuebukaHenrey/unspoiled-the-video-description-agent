@@ -3,7 +3,7 @@ import {createHash} from 'node:crypto'
 import {promisify} from 'node:util'
 import {execFile} from 'node:child_process'
 import {time} from './public/export.js'
-import {schedule,modes} from './story-timing.mjs'
+import {schedule,scheduleProposals,modes} from './story-timing.mjs'
 import {tool,trace,python,read} from './story-tools.mjs'
 import {permitted} from './story-agent.mjs'
 const exec=promisify(execFile)
@@ -23,7 +23,19 @@ async function measure(dir,line,voice){
  return (buf.length-44)/48000
 }
 
-export async function makeTrack(dir,events,{mode='adaptive',voice='heart',out,credit='',input=dir+'/film.mp4',stop=()=>false,origin='editor'}={}){
+export function makeTrack(dir,events,options={}){
+ return buildTrack(dir,events.filter(e=>e.approved===true),options,false)
+}
+
+// Offline research only, no HTTP route. The caller cannot pass an edited
+// script, a list of shot IDs, an alternate soundtrack or hand-set timings.
+export function auditionAgent(dir,out,credit){
+ const {events}=read(dir+'/suggestions.json')
+ if(events.some(e=>'approved' in e))throw Error('Edited events cannot enter a raw audition')
+ return buildTrack(dir,events.filter(e=>e.decision==='PROPOSE'),{out,credit,origin:'agent_audition'},true)
+}
+
+async function buildTrack(dir,events,{mode='adaptive',voice='heart',out,credit='',input=dir+'/film.mp4',stop=()=>false,origin='editor'},raw){
  if(!modes.includes(mode)||!['heart','michael'].includes(voice))throw Error('Unknown preference')
  const source=read(dir+'/source.json')
  const {frames}=read(dir+'/survey.json')
@@ -32,12 +44,12 @@ export async function makeTrack(dir,events,{mode='adaptive',voice='heart',out,cr
   const measured=[]
   for(const e of events){
    check()
-   if(e.approved!==true)continue
    if(!permitted(source,e.line,e.seen))throw Error('Invalid or protected description')
    const seconds=await tool('measure_voice',()=>measure(dir,e.line,voice))
    measured.push({...e,seconds})
   }
-  const plan=await tool('find_gaps',()=>schedule({frames,speech:source.speech},measured,mode))
+  const plan=await tool('find_gaps',()=>(raw?scheduleProposals:schedule)({frames,speech:source.speech},measured,mode))
+  plan.origin=origin
   plan.trace=root.spanContext().traceId
   plan.voice=voice
   for(const cue of plan.cues){
@@ -48,12 +60,12 @@ export async function makeTrack(dir,events,{mode='adaptive',voice='heart',out,cr
   root.setAttributes({'story.mode':mode,'story.voice':voice,'story.origin':origin,'story.lines':plan.cues.length,
    'story.skipped':plan.skipped.length,'story.added_frames':plan.extra,'story.render':!!out})
   check()
-  if(out&&plan.cues.length)await tool('render_track',()=>render(input,dir,plan,out,credit))
+  if(out&&plan.cues.length)await tool('render_track',()=>render(input,dir,plan,out,credit,raw))
   return plan
  })
 }
 
-async function render(input,dir,{frames,cues,voice,extra},out,credit){
+async function render(input,dir,{frames,cues,voice,extra},out,credit,raw){
  const args=['-i',input],filters=[],pieces=[],sounds=[],vtt=[]
  const holds=[]
  for(const {at,pause} of cues){
@@ -96,5 +108,13 @@ async function render(input,dir,{frames,cues,voice,extra},out,credit){
  if(Number(streams.find(s=>s.codec_type==='video')?.nb_frames)!==frames+extra||
    !(Math.abs(Number(streams.find(s=>s.codec_type==='audio')?.duration)-(frames+extra)/24)<.01))throw Error('Render length mismatch')
  await ff('-i',out+'.mp4','-vn','-c:a','copy',...media,out+'.m4a')
+ if(raw){
+  // Isolate the same measured takes on the listening clock. Nothing is
+  // re-synthesized or moved relative to playback in the movie.
+  const tracks=cues.map((c,i)=>'['+(i+1)+':a]aresample=48000,volume=-6dB,adelay='+Math.round(c.start*48000)+'S:all=1[cue'+i+']')
+  tracks.push('[0:a]'+cues.map((_,i)=>'[cue'+i+']').join('')+'amix=duration=first:normalize=0:inputs='+(cues.length+1)+'[voice]')
+  await ff('-f','lavfi','-i','anullsrc=r=48000:cl=mono:d='+(frames+extra)/24,...args.slice(2),
+    '-filter_complex',tracks.join(';'),'-map','[voice]','-c:a','aac','-b:a','96k',...media,out+'-voice.m4a')
+ }
  fs.writeFileSync(out+'.vtt','WEBVTT\n\n'+vtt.join('\n\n')+'\n')
 }

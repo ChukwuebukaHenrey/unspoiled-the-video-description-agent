@@ -61,9 +61,10 @@ export function engine(dir,stop=()=>false){
   })
  }
 }
-export function ordered(dir,frames){
+export function ordered(dir,frames,view='frame'){
+ if(!['frame','detail'].includes(view))throw Error('Invalid view')
  return frames.flatMap((f,i)=>[{type:'text',text:i===0?'Start':i===frames.length-1?'End':'Middle '+i},
-  {type:'image_url',image_url:{url:'data:image/jpeg;base64,'+fs.readFileSync(dir+'/frame-'+f+'.jpg','base64')}}])
+  {type:'image_url',image_url:{url:'data:image/jpeg;base64,'+fs.readFileSync(dir+'/'+view+'-'+f+'.jpg','base64')}}])
 }
 const observe='Three consecutive movie images in time order. Track every visible person. Compare their posture, movement and any objects they handle. Include who reaches, gives or receives an object if visible. Report only what is seen. No names, motives, offscreen events or guesses. Use exactly three short lines.\nFIRST: position and contact at the start\nLAST: position and contact at the end\nACTION: main physical change or no change.'
 export async function survey(dir,{progress=()=>{},stop=()=>false}={}){

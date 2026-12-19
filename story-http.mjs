@@ -1,8 +1,9 @@
 import fs from 'node:fs'
-import {randomBytes} from 'node:crypto'
+import {randomBytes,randomUUID} from 'node:crypto'
 import {importProject} from './pipeline.mjs'
 import {Invalid,maxBytes} from './uploads.mjs'
-import {read,save,survey} from './story-tools.mjs'
+import {read,save,survey,withRun} from './story-tools.mjs'
+import {inspectObjects,inspectDisputes} from './story-contact.mjs'
 import {direct} from './story.mjs'
 import {permitted} from './story-agent.mjs'
 import {finalizeStory} from './story-final.mjs'
@@ -66,17 +67,21 @@ async function start(req,res,send){
   const dir='.local/'+id
   if(res.destroyed){remove(dir);return}
   save(state(dir),{stage:'scan',traces:[trace]})
-  launch(dir,'scan',async(progress,stop,status)=>{
+  launch(dir,'scan',(progress,stop,status)=>withRun(randomUUID(),async()=>{
    const observation=await survey(dir,{progress,stop})
    status.traces.push(observation.trace)
+   const ledger=await inspectObjects(dir,observation,{progress,stop})
+   status.traces.push(ledger.trace)
    const planned=await direct(dir,observation,{progress,stop})
    status.traces.push(planned.trace)
-   const checked=await reviewStory(dir,observation,planned,{progress,stop})
+   const contacts=await inspectDisputes(dir,observation,ledger,{progress,stop})
+   status.traces.push(contacts.trace)
+   const checked=await reviewStory(dir,observation,planned,{progress,stop,contacts})
    status.traces.push(checked.trace)
    if(stop())return
    const final=await finalizeStory(dir,observation,planned,checked)
    status.traces.push(final.trace)
-  })
+  }))
   return send(res,202,{id})
  }catch(e){
   return send(res,422,{error:e instanceof Invalid?e.message:'Cannot read this clip. Check the format and audio.'})

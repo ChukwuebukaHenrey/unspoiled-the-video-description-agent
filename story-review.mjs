@@ -1,6 +1,7 @@
 // A plausible transcript can be wrong about the picture. Give the reviewer
 // actual frames, without the primary model's notes, title or future context.
 import {parseDraft,permitted} from './story-agent.mjs'
+import {reviewContact} from './story-objects.mjs'
 import {engine,ordered,read,save,trace,tool} from './story-tools.mjs'
 
 export function reviewRequest(line,images){
@@ -46,7 +47,7 @@ export async function inspectDraft({event,shot,source,ask,images,invoke,stop=()=
  },{'story.shot':event.index})
 }
 
-export async function reviewStory(dir,survey,drafts,{progress=()=>{},stop=()=>false,onEvent=()=>{}}={}){
+export async function reviewStory(dir,survey,drafts,{progress=()=>{},stop=()=>false,onEvent=()=>{},contacts}={}){
  const source=read(dir+'/source.json')
  return trace('Action review',async root=>{
   const result={trace:root.spanContext().traceId,director:drafts.trace,events:[]}
@@ -54,7 +55,10 @@ export async function reviewStory(dir,survey,drafts,{progress=()=>{},stop=()=>fa
   for(const event of drafts.events){
    if(stop())throw Error('Stopped')
    progress('check',event.index,drafts.events.length)
-   const revised=await inspectDraft({event,shot:survey.shots[event.index],source,ask,images:f=>ordered(dir,f),invoke:tool,stop})
+   const record=contacts?.records.find(r=>r.index===event.index)
+   const request={event,shot:survey.shots[event.index],source,ask,images:f=>ordered(dir,f),invoke:tool,stop}
+   const focus=n=>[...ordered(dir,[n]),...ordered(dir,[n],'detail')]
+   const revised=record?await reviewContact({...request,record,focus,prior:survey.shots[event.index-1]}):await inspectDraft(request)
    const prior=result.events.at(-1)
    if(revised.line&&prior?.line?.toLowerCase()===revised.line.toLowerCase()){
     delete revised.line
@@ -66,6 +70,7 @@ export async function reviewStory(dir,survey,drafts,{progress=()=>{},stop=()=>fa
    onEvent(revised,result)
   }
   root.setAttributes({'story.checked':drafts.events.filter(e=>e.line).length,
+   'story.object_checks':contacts?.records.length||0,
    'story.revised':result.events.filter(e=>e.reason==='reviewer_edit').length,
    'story.proposed':result.events.filter(e=>e.line).length})
   save(dir+'/reviewed-drafts.json',result)

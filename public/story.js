@@ -52,6 +52,14 @@ function showEvents(events){
   }
   const label={PROPOSE:'Suggested line. Check the action before mixing.',QUIET:'The agent chose silence.',HOLD:'Needs review. No line selected.'}
   const reason={
+   observed_contact:'Check which person holds the item at the end.',
+   missing_observer:'There was no usable second view of this object.',
+   unconfirmed_release:'Check whether the first person let go.',
+   repeated_transfer:'Check whether the same exchange is shown twice.',
+   no_movement:'The reviewers could not confirm a new action.',
+   different_state:'The views disagree on whether the item changed hands.',
+   unsupported_line:'The object description needs a second look.',
+   different_implement:'Check which object was used and which was held.',
    single_view:'Only one model could read the shot. Please check the film.',
    camera_only:'Only a camera movement was reported.',
    cosmetic_revision:'The second view repeated an unverified claim.',
@@ -95,6 +103,7 @@ async function poll(){
   $('#traces').textContent=(traces||[]).join(' · ')
   rendering=stage==='render'
   status.textContent={scan:'Looking for movement…',observe:'Inspecting shot '+(i+1)+' of '+n+'…',
+   track:'Tracking objects, view '+(i+1)+' of '+n+'…',resolve:'Checking who holds each item, view '+(i+1)+' of '+n+'…',
    direct:'Choosing tools for shot '+(i+1)+' of '+n+'…',ready:'Review the suggestions before mixing.',
    check:'Checking draft against film, shot '+(i+1)+' of '+n+'…',render:'Measuring speech and mixing descriptions…',failed:error}[stage]
   update()

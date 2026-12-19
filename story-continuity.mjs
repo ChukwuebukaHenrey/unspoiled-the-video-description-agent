@@ -22,6 +22,31 @@ const posture=/^([a-z][a-z' -]{0,42}?)\s+(crouches|kneels|sits down|stands up|ri
 const tentative=/\b(tries|attempts|starts|begins|almost|about to|halfway|begins to)\b/i
 const incidental=/\b(?:turns?|tilts?|lifts?|moves?) (?:his |her |their |the )?head slightly\b|\bslight(?:ly)? (?:head movement|head tilt)\b/i
 
+// Only link adjacent, independently identified items. An implement used
+// with an item is a separate object. No earlier cue inherits a later noun.
+function connectContact(previous,current,record){
+ const a=previous?.contact,b=current.contact
+ if(!b)return
+ b.holder=b.state==='TRANSFER'?'recipient':b.state==='SHARE'?'both':'original'
+ if(!a||!previous.line||previous.decision!=='PROPOSE'||current.begin-previous.end>=.25)return
+ if(!b.item||!a.item)return
+ if(a.item!==b.item){
+  if(a.state==='EXTEND'&&b.state==='TRANSFER'){
+   abandon(previous,'HOLD','different_object')
+   record(previous,previous.reason)
+  }
+  return
+ }
+ b.previousIndex=previous.index
+ if(b.state==='TRANSFER'&&a.state==='TRANSFER'){
+  // A second cut on the same exchange is not evidence of a return pass.
+  abandon(current,'HOLD','repeated_transfer')
+  record(current,current.reason)
+  return
+ }
+ record(current,'same_object')
+}
+
 // Only remove unsupported words from a proposed line. Never move information
 // from a later shot into an earlier description, even if it resolves a prop.
 export function reconcileScene({shots},drafts,review,source){
@@ -92,6 +117,10 @@ export function reconcileScene({shots},drafts,review,source){
    continue
   }
   const prior=events[i-1]
+  connectContact(prior,e,record)
+  // Typed exchanges already have two witnesses and a release check.
+  // A text regex can confuse a determiner or an adjective with an item.
+  if(prior?.contact&&e.contact)continue
   const grip=objectWords(prior?.line,held),release=objectWords(e.line,released)
   if(grip.length&&release.length&&e.begin-prior.end<.25&&!grip.some(w=>release.includes(w))){
    abandon(prior,'HOLD','unconfirmed_prop')

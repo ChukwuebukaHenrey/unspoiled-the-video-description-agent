@@ -55,5 +55,11 @@ for i in range(n):
         ok, frame = cap.retrieve()
         if not ok or not cv.imwrite(str(root/f'frame-{i}.jpg'), cv.LUT(cv.resize(frame, (640,360)),lut)):
             raise ValueError('Frame unavailable')
+        # A second view for object tracking. Center on the working area
+        # below face height and leave enough width for a second hand.
+        height, width = frame.shape[:2]
+        roi = frame[int(.29*height):int(.89*height), int(.2*width):int(.8*width)]
+        if not cv.imwrite(str(root/f'detail-{i}.jpg'), cv.LUT(cv.resize(roi,(640,360)),lut)):
+            raise ValueError('Detail unavailable')
 cap.release()
 print(json.dumps(dict(frames=n, shots=shots)))
