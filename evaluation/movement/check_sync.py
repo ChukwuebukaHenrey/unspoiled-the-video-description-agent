@@ -7,6 +7,7 @@ import cv2 as cv
 import numpy as np
 
 cv.setNumThreads(1)
+study = 'delivery' if '--delivery' in sys.argv else 'movement'
 
 
 def read(path):
@@ -30,7 +31,7 @@ def pictures(file, wanted):
 
 
 def verify(letter):
-    path = Path('.local/continuity/movement')/letter
+    path = Path('.local/continuity')/study/letter
     project = Path('.local')/read(path/'input.json')['id']
     cues = read(path/'mix.json')['cues']
     shots = read(path/'observed.json')['shots']
@@ -60,8 +61,9 @@ def verify(letter):
     return checks
 
 
-letters = sys.argv[1:] or ['a','b','c']
-assert set(letters)<=set('abc')
+all_letters = 'abcd' if study == 'delivery' else 'abc'
+letters = [arg for arg in sys.argv[1:] if arg != '--delivery'] or list(all_letters)
+assert set(letters)<=set(all_letters)
 reports = {key:verify(key) for key in letters}
-if set(letters)==set('abc'):
-    Path('evaluation/movement/sync.json').write_text(json.dumps(reports,indent=2)+'\n')
+if set(letters)==set(all_letters):
+    (Path('evaluation')/study/'sync.json').write_text(json.dumps(reports,indent=2)+'\n')

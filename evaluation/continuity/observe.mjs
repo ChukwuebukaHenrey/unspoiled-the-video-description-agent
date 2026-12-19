@@ -8,7 +8,7 @@ import {importProject} from '../../pipeline.mjs'
 import {save,survey,withRun} from '../../story-tools.mjs'
 
 const [path,dest]=process.argv.slice(2)
-if(!/^\.local\/continuity\/[a-z0-9-]+$/.test(dest)||fs.existsSync(dest))throw Error('Choose a fresh directory')
+if(!/^\.local\/continuity\/(?:[a-z0-9-]+|delivery\/d)$/.test(dest)||fs.existsSync(dest))throw Error('Choose a fresh directory')
 fs.mkdirSync(dest,{recursive:true,mode:0o700})
 const run=randomUUID()
 try{

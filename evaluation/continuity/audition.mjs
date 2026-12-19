@@ -12,23 +12,31 @@ import {time} from '../../public/export.js'
 
 const credits={
  e29a767fd1235bb69cc50914e4c89d4b4aaf030fee6bb037da03741993430655:
-  ['Big-Buck-Bunny','Big Buck Bunny (2008), Blender Foundation | https://archive.org/details/BigBuckBunny'],
+  ['Big-Buck-Bunny','Big Buck Bunny © copyright 2008, Blender Foundation / www.bigbuckbunny.org | https://archive.org/details/BigBuckBunny','3.0'],
  af65f4c9b1a694d5dfee3924da46f0aaf14b8e7db9c582725bdfdbf2bdc601df:
-  ['Sintel','Sintel (2010), Blender Foundation | https://archive.org/details/Sintel'],
+  ['Sintel','Sintel (2010) © copyright Blender Foundation | durian.blender.org | https://archive.org/details/Sintel','3.0'],
  '6e9f3af9179e45914c627a3b18e0d5515e6394bab3bc77d0e72543b75aee53b4':
-  ['Elephants-Dream','Elephants Dream (2006), Orange Open Movie Project Studio | https://archive.org/details/ElephantsDream']
+  ['Elephants-Dream','Elephants Dream © copyright 2006, Blender Foundation / Netherlands Media Art Institute / www.elephantsdream.org | https://archive.org/details/ElephantsDream','2.5'],
+ '10b05a9d4c8e117e5dcb10295e1c054ac9dfda86bd952a1c134866cb9b030ce2':
+  ['Caminandes-3-Llamigos','Caminandes 3 – Llamigos (2016) © Blender Foundation | https://archive.org/details/CaminandesLlamigos','4.0']
 }
 const checksum=file=>createHash('sha256').update(fs.readFileSync(file)).digest('hex')
 
 try{
- for(const dest of process.argv.slice(2)){
+ const delivery=process.argv.includes('--delivery')
+ const targets=process.argv.slice(2).filter(arg=>arg!=='--delivery')
+ if(delivery&&!targets.length)targets.push('a','b','c','d')
+ for(const target of targets){
+  const dest=delivery&&/^[abcd]$/.test(target)?'.local/continuity/delivery/'+target:target
+  if(delivery)assert(/^\.local\/continuity\/delivery\/[abcd]$/.test(dest),'Choose delivery clip a, b, c or d')
   const {id,digest,run}=read(dest+'/input.json')
   const dir='.local/'+id
-  const [title,attribution]=credits[digest]
+  assert(Object.hasOwn(credits,digest),'No licensed excerpt matches this input')
+  const [title,attribution,license]=credits[digest]
   const out=dest+'/agent'
   const original=read(dir+'/suggestions.json')
   assert.deepEqual(original,read(dest+'/final.json'))
-  const credit=attribution+' | CC BY 3.0 | https://creativecommons.org/licenses/by/3.0/ | Trimmed, resized, with unedited automatic audio description and pauses by Unspoiled.'
+  const credit=attribution+' | CC BY '+license+' | https://creativecommons.org/licenses/by/'+license+'/ | Trimmed, resized, with unedited automatic audio description and pauses by Unspoiled.'
   const plan=await withRun(run,()=>auditionAgent(dir,out,credit))
   save(dest+'/mix.json',plan)
   const proposed=actionBeats(original.events).filter(e=>e.decision==='PROPOSE')

@@ -168,3 +168,26 @@ test('unconfirmed landings and split phrasal pickups are held',async()=>{
   assert.equal(result.line,undefined)
  }
 })
+
+test('when activity is localized, both pose readers get only the same crop and its own time',async()=>{
+ const calls=[]
+ const result=await checkManipulation({event:{...event,line:'The man pours liquid.'},
+  shot:{...shot,observation:{first:'One person crouches near a table.',last:'He remains crouched.',action:'He tilts a cup.'}},
+  source:{},stop:()=>false,invoke:(stage,fn)=>fn(),images:()=>assert.fail('wide view not expected'),
+  focus:async(frames,subject)=>{
+   assert.deepEqual(frames,[28,39,66])
+   assert.equal(subject,true)
+   return {images:['early','middle','prefix-end'],box:[4,0,380,360]}
+  },
+  ask:async (req,role)=>{
+   calls.push(role)
+   assert.deepEqual(req.images,[{type:'image_url',image_url:{url:'data:image/jpeg;base64,prefix-end'}}])
+   return 'A man crouches.'
+  }})
+ assert.deepEqual(calls,['primary','review'])
+ assert.equal(result.reason,'posture_only')
+ assert.equal(result.seen,66/24)
+ assert.equal(result.bounded,true)
+ assert.equal(result.line,'A man crouches.')
+ assert(!JSON.stringify(result).includes('prefix-end'))
+})

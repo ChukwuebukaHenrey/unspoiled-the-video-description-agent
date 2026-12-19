@@ -65,7 +65,7 @@ export async function reviewStory(dir,survey,drafts,{progress=()=>{},stop=()=>fa
    const request={event,shot,shots:survey.shots,record,source,ask,
     sample:frames=>python('sample_motion.py',dir,String(shot.start),String(shot.end),...frames.map(String)),
     scanPath:async (start,end)=>JSON.parse(await python('trace_prop.py',dir,String(start),String(end))),
-    focus:async frames=>JSON.parse(await python('focus_posture.py',dir,...frames.map(String))),
+    focus:async (frames,subject=false)=>JSON.parse(await python('focus_posture.py',dir,...frames.map(String),...(subject?['--subject']:[]))),
     images:(f,view)=>ordered(dir,f,view),invoke:tool,stop,
     track:async frames=>JSON.parse(await python('track_action.py',dir,...frames.map(String)))}
    const focus=n=>[...ordered(dir,[n]),...ordered(dir,[n],'detail')]

@@ -48,11 +48,38 @@ def moving_box(images):
     return left, top, right, bottom
 
 
-def focus(root, frames):
+def activity_band(images):
+    """Keep the floor under the dominant moving person in a wider shot.
+    Only select a region if the camera is stable and one half accounts
+    for substantially more change than the rest of the picture."""
+    if len(images)!=3 or any(im is None or im.shape!=images[0].shape for im in images):
+        return
+    base,*later = [cv.GaussianBlur(cv.cvtColor(im,cv.COLOR_BGR2GRAY),(5,5),0) for im in images]
+    h,w = base.shape
+    deltas = []
+    for image in later:
+        transform = compensate(base,image)
+        if transform is None or np.linalg.norm(transform[:2,2])>w*.04:
+            return
+        corrected = cv.warpAffine(image,transform[:2],(w,h),borderMode=cv.BORDER_REPLICATE)
+        deltas.append(cv.absdiff(corrected,base))
+    activity = (np.maximum.reduce(deltas)>24)
+    if not .01<activity.mean()<.25:
+        return
+    width = w//2
+    mass = activity.sum(axis=0)
+    windows = np.convolve(mass,np.ones(width),mode='valid')
+    x = int(np.argmax(windows))
+    if windows[x] < .68*mass.sum():
+        return
+    return max(0,x-w//20),0,min(w,x+width+w//20),h
+
+
+def focus(root, frames, subject=False):
     if len(frames)!=3 or frames[0]<0 or frames!=sorted(set(frames)):
         raise ValueError('Expected three ordered frames')
     images = [cv.imread(str(root / f'frame-{i}.jpg')) for i in frames]
-    box = moving_box(images)
+    box = activity_band(images) if subject else moving_box(images)
     if not box:
         return {}
     x,y,r,b = box
@@ -69,4 +96,5 @@ def focus(root, frames):
 
 
 if __name__ == '__main__':
-    print(json.dumps(focus(Path(sys.argv[1]), list(map(int,sys.argv[2:])))))
+    subject = sys.argv[-1]=='--subject'
+    print(json.dumps(focus(Path(sys.argv[1]), list(map(int,sys.argv[2:-1] if subject else sys.argv[2:])),subject)))

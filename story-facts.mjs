@@ -211,8 +211,9 @@ export async function checkManipulation(ctx){
   const seen=Math.ceil(frame*1000/24)/1000
   if(choices?.length!==1||/\b(not|before|seems|almost|tries|begins|starts|maybe)\b/i.test(initial)||
     !Number.isInteger(frame)||frame<shot.start||frame>=shot.end||seen>event.seen||seen<event.begin)return hold
-  const read=async role=>{
-   const result=await ctx.ask({stage:'read_opening_posture',images:ctx.images([frame]),
+  const read=async (role,crop)=>{
+   const images=crop?[{type:'image_url',image_url:{url:'data:image/jpeg;base64,'+crop}}]:ctx.images([frame])
+   const result=await ctx.ask({stage:'read_opening_posture',images,
     responseGrammar:'root ::= "HOLD" | ("A " | "The ") ("man" | "woman" | "person" | "figure") " " ("sits" | "stands" | "kneels" | "crouches" | "squats" | "lies down") "."',
     prompt:(role==='primary'?'Describe the posture of the person working near the ground. ':'Look at the legs and balance of the person at work. ')+
      'Use a single sentence in present tense. Standing on bent legs with hips low is a crouch. Kneeling requires a knee on the ground. Sitting means resting on the buttocks. If their pose cannot be seen choose HOLD. Sentence:'},role)
@@ -222,10 +223,16 @@ export async function checkManipulation(ctx){
   }
   try{
    const views=[]
+   const prefix=shot.frames.filter(f=>f>=shot.start&&f<=frame)
+   let roi
+   if(stays&&ctx.focus&&prefix.length>=3){
+    steps.push('focus_active_subject')
+    roi=await ctx.invoke('focus_active_subject',()=>ctx.focus(prefix.slice(-3),true))
+   }
    steps.push('read_opening_posture')
    for(const role of ['primary','review']){
     if(stop())throw Error('Stopped')
-    const view=await read(role)
+    const view=await read(role,roi?.images?.at(-1))
     if(!view)return hold
     views.push(view)
    }
@@ -235,7 +242,7 @@ export async function checkManipulation(ctx){
    if(!chosen||!permitted(source,chosen.line,seen))return hold
    span?.setAttribute('story.posture_retained',true)
    return {...event,steps,line:chosen.line,seen,bounded:true,reason:stays?'posture_only':'opening_posture',
-    posture:{frame,views:views.map(({actor,action})=>({actor,action}))}}
+    posture:{frame,box:roi?.box,views:views.map(({actor,action})=>({actor,action}))}}
   }catch{
    if(stop())throw Error('Stopped')
    return hold

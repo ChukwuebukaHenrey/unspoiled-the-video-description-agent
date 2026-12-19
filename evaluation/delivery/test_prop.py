@@ -4,11 +4,27 @@ import sys
 import unittest
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]))
 from trace_prop import candidate, patches
+from focus_posture import activity_band
+from unittest.mock import patch
 import cv2 as cv
 import numpy as np
 
 
 class Paths(unittest.TestCase):
+    @patch('focus_posture.compensate',return_value=np.eye(3))
+    def test_pose_crop_keeps_the_ground_and_rejects_distributed_movement(self, transform):
+        still = np.zeros((360,640,3),np.uint8)
+        motion = still.copy()
+        motion[100:300,455:555]=200
+        x,top,end,bottom=activity_band([still,motion,motion])
+        self.assertTrue(x<=455 and end>=555)
+        self.assertEqual((top,bottom),(0,360))
+        motion[100:300,85:185]=200
+        self.assertIsNone(activity_band([still,motion,motion]))
+        self.assertIsNone(activity_band([still]*3))
+        transform.return_value[0,2]=60
+        self.assertIsNone(activity_band([still,motion,motion]))
+
     def test_fall(self):
         track = {i:(101, y, 90) for i,y in enumerate([10,49,112,139,141,142,144,143])}
         _, result = candidate(track)
