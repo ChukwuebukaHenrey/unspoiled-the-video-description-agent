@@ -248,3 +248,14 @@ test('Endpoint recovery matches independent confirmed roles only after an establ
  await describeParticipants({...give,event:offered,ask:async r=>{stages.push(r.stage);return transfer}},previous)
  assert(!stages.includes('compare_holders_at_endpoints'))
 })
+test('Generation constrains phrases while leaving the complete line to the model',()=>{
+ const {responseGrammar,prompt}=actionRequest(prep)
+ assert(responseGrammar.includes('determiner')&&responseGrammar.includes('HOLD'))
+ assert(!responseGrammar.includes(first)&&!prompt.includes(first))
+ for(const line of ['The woman pours FROM the pitcher INTO the glass.','The woman pours from pitcher into glass.',
+  'Woman pours from the pitcher into a glass.','The woman pours from a pitcher into glass.']){
+  assert(!faithfulLine(line,prep,source,4))
+ }
+ assert(faithfulLine('The woman pours from the pitcher into the glass.',prep,source,4))
+ assert(faithfulLine('The woman uses a pitcher to fill the glass.',prep,source,4))
+})

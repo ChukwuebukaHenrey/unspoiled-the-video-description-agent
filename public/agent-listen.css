@@ -33,3 +33,6 @@ footer{max-width:80ch;margin:32px auto 0;text-align:center;line-height:1.65}
  .actions button{flex:auto}
 }
 @media(prefers-reduced-motion:reduce){section{animation:none!important}}
+.jump{width:100%;justify-content:space-between;min-height:48px;background:var(--lime);font-size:16px}
+section:nth-child(2) .jump{background:var(--sky)}
+.jump span:last-child{font-variant-numeric:tabular-nums;font-size:14px}

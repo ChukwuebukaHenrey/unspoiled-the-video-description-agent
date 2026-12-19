@@ -4,7 +4,7 @@ A single-editor prototype for writing and auditioning audio descriptions against
 
 ## Action-aware narration
 
-Open **/agent-listen** for two unedited agent recordings. Switch between the film mix and narration alone, skip to the first line or replay a sentence in the transcript. The [continuity report](evaluation/continuity/REPORT.md) records the model disagreements, missed actions and hosted trace checks. The offline audition code never grants editor approval.
+Open **/agent-listen** for two unedited agent recordings. Choose **Play from the action** to hear the pour and handoff in *Sintel* or the receiver held out in *Elephants Dream*. Switch between the film mix and narration alone, skip to the first line or replay a sentence in the transcript. The [action report](evaluation/actions/REPORT.md) compares the new speech with the [earlier continuity study](evaluation/continuity/REPORT.md) and links to the Sentry traces. The offline audition code never grants editor approval.
 
 Open **/listen** for the reviewed *Sintel* sample. Adaptive is the default. Standard keeps the original runtime. Adaptive can extend gaps for key actions and Extended can also accommodate detail. Change modes or voices during playback. All six mixes and the original work offline in the portable version.
 

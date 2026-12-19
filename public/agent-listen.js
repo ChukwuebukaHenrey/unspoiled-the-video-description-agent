@@ -7,6 +7,7 @@ for(const section of document.querySelectorAll('section')){
  const status=section.querySelector('[role=status]')
  const toggle=section.querySelector('[role=switch]')
  const start=section.querySelector('[data-first]')
+ const action=section.querySelector('[data-action-at]')
  const active=()=>streams.find(a=>!a.hidden)
  const listen=async(player,at,play=true)=>{
   status.textContent=''
@@ -26,6 +27,7 @@ for(const section of document.querySelectorAll('section')){
   listen(next,was.ended?0:was.currentTime,playing)
  }
  start.onclick=()=>listen(active(),Number(start.dataset.first)-.2)
+ if(action)action.onclick=()=>listen(active(),Number(action.dataset.actionAt)-.25)
  for(const cue of section.querySelectorAll('[data-time]')){
   cue.onclick=()=>listen(active(),Number(cue.dataset.time)-.2)
  }

@@ -2,12 +2,7 @@
 
 **Object continuity improved, with one unresolved transition.** The agent distinguished a bowl being taken from a receiver being held out. It did not say the woman took the ladle or that anyone accepted the receiver. It still could not explain the preparation and offer clearly enough for someone following the story by sound alone.
 
-Open **/agent-listen** on the running server to play both scenes. The earlier **/listen** sample has human edits and remains separate.
-
-| Scene | Soundtrack and narration | Voice on the same timeline | Video | Text |
-|---|---|---|---|---|
-| By the fire, 46.42 seconds | [Mix](../../data/sample/agent/bowl.m4a) | [Voice](../../data/sample/agent/bowl-voice.m4a) | [MP4](../../data/sample/agent/bowl.mp4) | [VTT](../../data/sample/agent/bowl.vtt) |
-| The telephone, 19.67 seconds | [Mix](../../data/sample/agent/telephone.m4a) | [Voice](../../data/sample/agent/telephone-voice.m4a) | [MP4](../../data/sample/agent/telephone.mp4) | [VTT](../../data/sample/agent/telephone.vtt) |
+This report describes the archived study at commit `d88d3c8`. Its two recordings are in `data/sample/agent/` at that revision. See [the connected action study](../actions/REPORT.md) for the current **/agent-listen** recordings. The **/listen** sample has human edits and remains separate.
 
 ## Listening notes
 

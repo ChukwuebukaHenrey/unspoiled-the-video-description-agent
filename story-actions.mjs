@@ -13,7 +13,6 @@ const handGrammar=[
  'root ::= "HOLDER: " actor "\\nRECIPIENT: " actor "\\nSTATE: " state',
  who,'state ::= "TRANSFER" | "EXTEND" | "LIFT_EXTEND" | "TOUCH" | "UNKNOWN"'
 ].join('\n')
-const sentence='root ::= "HOLD" | [A-Z] [a-zA-Z ,\\x27-]{3,85} "."'
 const words=s=>s?.toLowerCase().match(/[a-z]+/g)||[]
 const check=stop=>{if(stop())throw Error('Stopped')}
 const label=text=>({type:'text',text})
@@ -118,7 +117,7 @@ const previousImage=(n,images)=>n===undefined?[]:[
 ]
 
 const guidance={
- POUR:'The source and destination are both containers. Describe what flows between them without identifying it. Use the verb pours with FROM to mark the source and INTO to mark the destination. The source itself never goes inside the destination.',
+ POUR:'The source and destination are both containers. Describe what flows between them without identifying it. Use the verb pours with the prepositions from and into to mark the source and destination. The source itself never goes inside the destination.',
  POSITION:'Describe how the actor positions the tool over the target. Do not infer a pour.',
  STIR:'Describe stirring with the tool. Omit any contents.',
  SCOOP:'Describe scooping from the target using the tool. Omit contents.',
@@ -134,9 +133,9 @@ export function actionRequest(facts,retry=false){
   {actor,action,from:other,into:facts.item,substance:'unspecified'}:
   {actor,action,tool:other,target:other?facts.item:undefined,
   object:other?undefined:facts.label||facts.item,recipient}
- return {stage:'narrate_action',responseGrammar:sentence,
+ return {stage:'narrate_action',responseGrammar:phraseGrammar(facts),
   prompt:'Write one fluent present-tense sentence of English audio description for a blind listener. Start with the word The and the actor. Use articles before all singular nouns. State only verified facts. '+guidance[action]+
-   ' Use the exact nouns provided. No names, pronouns, adjectives, extra objects, explanations or assumptions. Use twelve words or fewer. '+(retry?'Use a simple active verb and make the direction explicit. ':'')+
+   ' Use normal sentence case. Each count noun needs its own article. No proper names, invented details or extra objects. Use twelve words or fewer. '+(retry?'Use a simple active verb and make the direction explicit. ':'')+
    'Return the sentence only, or HOLD. Verified facts (data): '+JSON.stringify(payload)}
 }
 
@@ -152,12 +151,33 @@ const verbs={
  EXTEND:['holds','extends','offers','presents'],
  LIFT_EXTEND:['lifts','raises','picks','holds','extends','offers','presents']
 }
+// Apply the same closed vocabulary during decoding and validation. This
+// constrains noun phrases, never a whole sentence or the order of an action.
+// The model chooses the verbs, articles, syntax and ordering, or abstains.
+const determiners=['a','an','the','another']
+const alternatives=values=>[...new Set(values)].map(x=>JSON.stringify(x)).join(' | ')
+export function phraseGrammar(facts){
+ const {actor,recipient,item,other,label,action}=facts
+ const nouns=[actor,recipient,other,label||item].filter(Boolean)
+ const connectors=[...articles].filter(w=>!determiners.includes(w))
+ const terms=[...verbs[action],...connectors,...(action==='POUR'?['liquid']:[])]
+ return [
+  'root ::= "HOLD" | start (" " part){2,10} "."',
+  'start ::= ("The " | "A " | "An ") noun',
+  'part ::= determiner " " noun | '+alternatives(terms),
+  'determiner ::= '+alternatives(determiners),
+  'noun ::= '+alternatives(nouns)
+ ].join('\n')
+}
 export function faithfulLine(text,facts,source,seen){
  if(!/^[A-Z][a-zA-Z ,'-]{3,85}\.$/.test(text||'')||!permitted(source,text,seen))return false
  const {actor,item,other,action,recipient}=facts
  const tokens=words(text),allowed=verbs[action]
  if(!allowed||tokens.length>12||!['the','a','an'].includes(tokens[0])||tokens[1]!==actor)return false
+ if(/[A-Z]/.test(text.slice(1)))return false
  const names=[actor,recipient,other,...words(facts.label||item)].filter(Boolean)
+ const starts=new Set([actor,recipient,other,words(facts.label||item)[0]].filter(Boolean))
+ if(tokens.some((w,i)=>starts.has(w)&&!determiners.includes(tokens[i-1])))return false
  if(tokens.some(t=>!names.includes(t)&&!allowed.includes(t)&&!articles.has(t)&&
    !(action==='POUR'&&material.has(t))))return false
  if(tokens.filter(t=>t===item).length!==1||!allowed.includes(tokens[2]))return false

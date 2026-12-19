@@ -1,0 +1,1384 @@
+{
+  "bowl": {
+    "sourceSeconds": 40.0,
+    "decisions": [
+      {
+        "shot": 0,
+        "start": 0.0,
+        "end": 3.3333333333333335,
+        "initialObservation": "The hammer is lowered and moved toward the anvil.",
+        "drafts": {
+          "line": "The hammer is lowered toward the anvil.",
+          "seen": 3.167,
+          "reason": "verified_draft",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_revision"
+          ]
+        },
+        "review": {
+          "line": "A hammer is lowered toward the anvil.",
+          "seen": 3.167,
+          "reason": "reviewer_edit",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_revision",
+            "compare_draft_to_film"
+          ]
+        },
+        "final": {
+          "seen": 3.167,
+          "reason": "cosmetic_revision",
+          "decision": "HOLD",
+          "steps": [
+            "verify_revision",
+            "compare_draft_to_film",
+            "check_continuity_rules"
+          ]
+        }
+      },
+      {
+        "shot": 1,
+        "start": 3.3333333333333335,
+        "end": 6.583333333333333,
+        "initialObservation": "Man shifts grip slightly, bringing his hands closer to the spear’s head.",
+        "drafts": {
+          "line": "Man adjusts grip on spear, bringing hands closer to head.",
+          "seen": 6.417,
+          "reason": "verified_draft",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action"
+          ]
+        },
+        "review": {
+          "line": "Man tightens grip on spear shaft with both hands.",
+          "seen": 6.417,
+          "reason": "reviewer_edit",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film"
+          ]
+        },
+        "final": {
+          "seen": 6.417,
+          "reason": "unconfirmed_prop",
+          "decision": "HOLD",
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film",
+            "check_continuity_rules"
+          ]
+        }
+      },
+      {
+        "shot": 2,
+        "start": 6.583333333333333,
+        "end": 9.833333333333334,
+        "initialObservation": "The hand releases the staff, which is placed down.",
+        "drafts": {
+          "line": "Hand releases staff.",
+          "seen": 9.667,
+          "reason": "verified_draft",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action"
+          ]
+        },
+        "review": {
+          "line": "A hand releases a staff onto the ground.",
+          "seen": 9.667,
+          "reason": "reviewer_edit",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film"
+          ]
+        },
+        "final": {
+          "line": "A hand releases a staff onto the ground.",
+          "seen": 9.667,
+          "reason": "reviewer_edit",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film"
+          ]
+        }
+      },
+      {
+        "shot": 3,
+        "start": 9.833333333333334,
+        "end": 12.125,
+        "initialObservation": "The muscular figure leans forward, lowering the stick into the pot.",
+        "drafts": {
+          "line": "Muscular figure leans forward, lowering stick into pot.",
+          "seen": 12,
+          "reason": "verified_draft",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action"
+          ]
+        },
+        "review": {
+          "line": "Muscular figure crouches, stirring pot with stick.",
+          "seen": 12,
+          "reason": "reviewer_edit",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film"
+          ]
+        },
+        "final": {
+          "line": "A muscular figure crouches.",
+          "seen": 9.917,
+          "reason": "opening_posture",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film",
+            "check_continuity_rules"
+          ]
+        }
+      },
+      {
+        "shot": 4,
+        "start": 12.125,
+        "end": 14.041666666666666,
+        "initialObservation": "eyes open, head slightly turned.",
+        "drafts": {
+          "seen": 13.917,
+          "reason": "invalid_draft",
+          "decision": "HOLD",
+          "steps": []
+        },
+        "review": {
+          "line": "She turns her head slightly to the right.",
+          "seen": 13.917,
+          "reason": "recovered",
+          "decision": "PROPOSE",
+          "steps": [
+            "recover_action"
+          ]
+        },
+        "final": {
+          "seen": 13.917,
+          "reason": "incidental_motion",
+          "decision": "QUIET",
+          "steps": [
+            "recover_action",
+            "check_continuity_rules"
+          ]
+        }
+      },
+      {
+        "shot": 5,
+        "start": 14.041666666666666,
+        "end": 17.166666666666668,
+        "initialObservation": "The bearded person lowers the ladle and shifts focus to the object in hand.",
+        "drafts": {
+          "seen": 17,
+          "reason": "invalid_draft",
+          "decision": "HOLD",
+          "steps": []
+        },
+        "review": {
+          "line": "The man pours from the ladle into the bowl.",
+          "seen": 14.792,
+          "reason": "observed_work",
+          "contact": {
+            "state": "USE",
+            "actor": "man",
+            "item": "bowl",
+            "other": "ladle",
+            "action": "POUR",
+            "origin": "work_review",
+            "history": false
+          },
+          "decision": "PROPOSE",
+          "steps": [
+            "follow_work",
+            "read_preparation",
+            "match_active_person",
+            "narrate_action"
+          ]
+        },
+        "final": {
+          "line": "The man pours from the ladle into the bowl.",
+          "seen": 14.792,
+          "reason": "observed_work",
+          "contact": {
+            "state": "USE",
+            "actor": "man",
+            "item": "bowl",
+            "other": "ladle",
+            "action": "POUR",
+            "origin": "work_review",
+            "history": false,
+            "holder": "original"
+          },
+          "decision": "PROPOSE",
+          "steps": [
+            "follow_work",
+            "read_preparation",
+            "match_active_person",
+            "narrate_action"
+          ]
+        }
+      },
+      {
+        "shot": 6,
+        "start": 17.166666666666668,
+        "end": 20.333333333333332,
+        "initialObservation": "The young person’s hand closes around a reddish bowl, which was previously held by the hairy hand.",
+        "drafts": {
+          "line": "The young person closes their hand around the bowl.",
+          "seen": 20.167,
+          "reason": "verified_draft",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action"
+          ]
+        },
+        "review": {
+          "line": "The man gives the bowl to the woman.",
+          "seen": 18.75,
+          "reason": "observed_participants",
+          "contact": {
+            "state": "TRANSFER",
+            "item": "bowl",
+            "history": true,
+            "origin": "participants_review",
+            "actor": "man",
+            "action": "TRANSFER",
+            "recipient": "woman"
+          },
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action",
+            "track_contact",
+            "check_contact",
+            "inspect_dispute",
+            "compare_holders",
+            "identify_participants",
+            "compare_holders_at_endpoints",
+            "narrate_action"
+          ]
+        },
+        "final": {
+          "line": "The man gives the bowl to the woman.",
+          "seen": 18.75,
+          "reason": "observed_participants",
+          "contact": {
+            "state": "TRANSFER",
+            "item": "bowl",
+            "history": true,
+            "origin": "participants_review",
+            "actor": "man",
+            "action": "TRANSFER",
+            "recipient": "woman",
+            "holder": "recipient",
+            "previousIndex": 5
+          },
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action",
+            "track_contact",
+            "check_contact",
+            "inspect_dispute",
+            "compare_holders",
+            "identify_participants",
+            "compare_holders_at_endpoints",
+            "narrate_action",
+            "check_continuity_rules"
+          ]
+        }
+      },
+      {
+        "shot": 7,
+        "start": 20.333333333333332,
+        "end": 25.0,
+        "initialObservation": "The standing person sits down and places the object in their lap.",
+        "drafts": {
+          "line": "The standing person sits down and places the object in their lap.",
+          "seen": 24.792,
+          "reason": "verified_draft",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action"
+          ]
+        },
+        "review": {
+          "line": "The standing person sits down and places the object in their lap.",
+          "seen": 24.792,
+          "reason": "reviewer_edit",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film"
+          ]
+        },
+        "final": {
+          "line": "The standing person sits down.",
+          "seen": 24.792,
+          "reason": "posture_only",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film",
+            "check_continuity_rules"
+          ]
+        }
+      },
+      {
+        "shot": 8,
+        "start": 25.0,
+        "end": 28.041666666666668,
+        "initialObservation": "incomplete",
+        "drafts": {
+          "seen": 27.875,
+          "reason": "incomplete",
+          "decision": "HOLD",
+          "steps": []
+        },
+        "review": {
+          "line": "The woman lowers her head and closes her eyes.",
+          "seen": 27.875,
+          "reason": "recovered",
+          "decision": "PROPOSE",
+          "steps": [
+            "recover_action"
+          ]
+        },
+        "final": {
+          "seen": 27.875,
+          "reason": "single_view",
+          "decision": "HOLD",
+          "steps": [
+            "recover_action",
+            "check_continuity_rules"
+          ]
+        }
+      },
+      {
+        "shot": 9,
+        "start": 28.041666666666668,
+        "end": 32.125,
+        "initialObservation": "No movement or change in handling.",
+        "drafts": {
+          "seen": 31.917,
+          "reason": "agent_choice",
+          "decision": "HOLD",
+          "steps": [
+            "request_review"
+          ]
+        },
+        "review": {
+          "seen": 31.917,
+          "reason": "agent_choice",
+          "decision": "HOLD",
+          "steps": [
+            "request_review"
+          ]
+        },
+        "final": {
+          "seen": 31.917,
+          "reason": "agent_choice",
+          "decision": "HOLD",
+          "steps": [
+            "request_review"
+          ]
+        }
+      },
+      {
+        "shot": 10,
+        "start": 32.125,
+        "end": 35.0,
+        "initialObservation": "slight head movement upward and eyes opening.",
+        "drafts": {
+          "line": "Man lifts head and opens eyes.",
+          "seen": 34.834,
+          "reason": "verified_draft",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_revision"
+          ]
+        },
+        "review": {
+          "line": "Man lifts head, opens eyes, and looks forward.",
+          "seen": 34.834,
+          "reason": "reviewer_edit",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_revision",
+            "compare_draft_to_film"
+          ]
+        },
+        "final": {
+          "line": "Man lifts head, opens eyes, and looks forward.",
+          "seen": 34.834,
+          "reason": "reviewer_edit",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_revision",
+            "compare_draft_to_film",
+            "check_continuity_rules"
+          ]
+        }
+      },
+      {
+        "shot": 11,
+        "start": 35.0,
+        "end": 40.0,
+        "initialObservation": "head tilts downward and eyes close slightly.",
+        "drafts": {
+          "seen": 39.75,
+          "reason": "invalid_draft",
+          "decision": "HOLD",
+          "steps": []
+        },
+        "review": {
+          "line": "The camera zooms in on the woman's face.",
+          "seen": 39.75,
+          "reason": "recovered",
+          "decision": "PROPOSE",
+          "steps": [
+            "recover_action"
+          ]
+        },
+        "final": {
+          "seen": 39.75,
+          "reason": "camera_only",
+          "decision": "QUIET",
+          "steps": [
+            "recover_action",
+            "check_continuity_rules"
+          ]
+        }
+      }
+    ],
+    "objects": [
+      {
+        "index": 5,
+        "kind": "inventory",
+        "views": [
+          {
+            "role": "review",
+            "frames": [
+              340,
+              355
+            ],
+            "seen": 14.792,
+            "facts": {
+              "item": "bowl",
+              "other": "ladle",
+              "state": "USE",
+              "line": "A person holds a bowl in one hand and uses a ladle in the other to pour liquid into it."
+            }
+          },
+          {
+            "role": "primary",
+            "frames": [
+              340,
+              340,
+              355
+            ],
+            "seen": 14.792,
+            "facts": {
+              "item": "ladle",
+              "other": "pot",
+              "state": "USE",
+              "line": "A hand holds a ladle over a pot, stirring its contents."
+            }
+          }
+        ],
+        "attempts": [
+          [
+            {
+              "frames": [
+                340,
+                355,
+                374
+              ],
+              "seen": 15.584,
+              "role": "review",
+              "facts": {
+                "item": "bowl",
+                "other": "ladle",
+                "state": "USE",
+                "line": "A person holds a bowl while using a ladle."
+              }
+            },
+            {
+              "frames": [
+                340,
+                355,
+                374
+              ],
+              "seen": 15.584,
+              "role": "primary",
+              "facts": {
+                "item": "pot",
+                "other": "ladle",
+                "state": "USE",
+                "line": "Hand holds pot while ladle moves over it."
+              }
+            }
+          ],
+          [
+            {
+              "role": "review",
+              "frames": [
+                340,
+                355
+              ],
+              "seen": 14.792,
+              "facts": {
+                "item": "bowl",
+                "other": "ladle",
+                "state": "USE",
+                "line": "A person holds a bowl in one hand and uses a ladle in the other to pour liquid into it."
+              }
+            },
+            {
+              "role": "primary",
+              "frames": [
+                340,
+                340,
+                355
+              ],
+              "seen": 14.792,
+              "facts": {
+                "item": "ladle",
+                "other": "pot",
+                "state": "USE",
+                "line": "A hand holds a ladle over a pot, stirring its contents."
+              }
+            }
+          ]
+        ],
+        "initialIssue": "different_item"
+      },
+      {
+        "index": 6,
+        "kind": "exchange",
+        "views": [
+          {
+            "role": "review",
+            "frames": [
+              415,
+              431,
+              450
+            ],
+            "seen": 18.75,
+            "facts": {
+              "item": "bowl",
+              "other": "woman",
+              "state": "TRANSFER",
+              "line": "A woman reaches out and takes a bowl from a large hand."
+            }
+          },
+          {
+            "role": "primary",
+            "frames": [
+              415,
+              431,
+              450
+            ],
+            "seen": 18.75,
+            "facts": {
+              "item": "none",
+              "other": "none",
+              "state": "TRANSFER",
+              "line": "A hand reaches out and takes a bowl from another hand."
+            }
+          }
+        ],
+        "attempts": [
+          [
+            {
+              "frames": [
+                415,
+                431,
+                450
+              ],
+              "seen": 18.75,
+              "role": "review",
+              "facts": null
+            },
+            {
+              "frames": [
+                415,
+                431,
+                450
+              ],
+              "seen": 18.75,
+              "role": "primary",
+              "facts": null
+            }
+          ],
+          [
+            {
+              "role": "review",
+              "frames": [
+                415,
+                431,
+                450
+              ],
+              "seen": 18.75,
+              "facts": {
+                "item": "bowl",
+                "other": "woman",
+                "state": "TRANSFER",
+                "line": "A woman reaches out and takes a bowl from a large hand."
+              }
+            },
+            {
+              "role": "primary",
+              "frames": [
+                415,
+                431,
+                450
+              ],
+              "seen": 18.75,
+              "facts": {
+                "item": "none",
+                "other": "none",
+                "state": "TRANSFER",
+                "line": "A hand reaches out and takes a bowl from another hand."
+              }
+            }
+          ]
+        ],
+        "initialIssue": "missing_observer"
+      }
+    ],
+    "correctionsByHuman": 0,
+    "rendered": {
+      "mode": "adaptive",
+      "frames": 960,
+      "extra": 171,
+      "duration": 47.125,
+      "cues": [
+        {
+          "index": 2,
+          "priority": "main",
+          "line": "A hand releases a staff onto the ground.",
+          "seconds": 2.2047083333333335,
+          "seen": 9.667,
+          "at": 233,
+          "pause": 53,
+          "start": 9.833333333333334,
+          "end": 12.038041666666668
+        },
+        {
+          "index": 3,
+          "priority": "main",
+          "line": "A muscular figure crouches.",
+          "seconds": 1.5895833333333333,
+          "seen": 9.917,
+          "at": 239,
+          "pause": 8,
+          "start": 12.291666666666666,
+          "end": 13.88125
+        },
+        {
+          "index": 5,
+          "priority": "main",
+          "line": "The man pours from the ladle into the bowl.",
+          "seconds": 2.03875,
+          "seen": 14.792,
+          "at": 356,
+          "pause": 45,
+          "start": 17.5,
+          "end": 19.53875
+        },
+        {
+          "index": 6,
+          "priority": "main",
+          "line": "The man gives the bowl to the woman.",
+          "seconds": 1.8465,
+          "seen": 18.75,
+          "at": 451,
+          "pause": 49,
+          "start": 23.333333333333332,
+          "end": 25.17983333333333
+        },
+        {
+          "index": 7,
+          "priority": "main",
+          "line": "The standing person sits down.",
+          "seconds": 1.6999583333333332,
+          "seen": 24.792,
+          "at": 617,
+          "pause": 16,
+          "start": 32.291666666666664,
+          "end": 33.991625
+        }
+      ],
+      "skipped": [
+        {
+          "index": 10,
+          "reason": "no_gap"
+        }
+      ],
+      "origin": "agent_audition",
+      "trace": "84396b3d5f3c45e285d1e5f5a0f33117",
+      "voice": "heart"
+    },
+    "audioCheck": {
+      "spoken": 5,
+      "holds": 5,
+      "detectedSpeech": 20,
+      "detectedOverlaps": 0,
+      "sourceCorrMin": 0.99845,
+      "voiceCorrMin": 0.99492
+    },
+    "hashes": {
+      "source": "af65f4c9b1a694d5dfee3924da46f0aaf14b8e7db9c582725bdfdbf2bdc601df",
+      "events": "89a27f597729e79ca730c92c0043ff96e899f27eae2eb94df6e64de73f0d9f8d",
+      "hashes": {
+        ".mp4": "01020b653efc4c42b228c2add00ddd7bd61000d877ba7912377c922511417931",
+        ".m4a": "9613d5c5e710767edebaea003b6080ade5760227b2005541a9b2bb9037f8387b",
+        "-voice.m4a": "9239b7a5acb995ec46a19811c0b5f3f97c5808f94444e12d15dfb651a97ef72d",
+        ".vtt": "86736df34c873cb9195b3b8bb253893ee1cc3c3012385c5f65a54134ec0403ad"
+      }
+    },
+    "traces": {
+      "input": {
+        "trace": "c0240795bbc843029fd705ad84e261cc",
+        "remoteMatched": true,
+        "spans": 5,
+        "seconds": 5.45,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        },
+        "cacheHits": 0,
+        "tools": 0
+      },
+      "observed": {
+        "trace": "92f2b81910284dd49e80fb034922de72",
+        "remoteMatched": true,
+        "spans": 26,
+        "seconds": 265.34,
+        "models": {
+          "Qwen3-VL-4B-Instruct-Q4_K_M": 12
+        },
+        "tokens": {
+          "input": 4536,
+          "output": 672
+        },
+        "cacheHits": 0,
+        "tools": 13
+      },
+      "detail": {
+        "trace": "c43cd584512e402aa63831603f363f43",
+        "remoteMatched": true,
+        "spans": 2,
+        "seconds": 1.48,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        },
+        "cacheHits": 0,
+        "tools": 1
+      },
+      "contacts": {
+        "trace": "b1a5d98045ed4e91a8f5e9bf1cd3e199",
+        "remoteMatched": true,
+        "spans": 9,
+        "seconds": 125.97,
+        "models": {
+          "Qwen3.5-9B-Q4_K_M": 2,
+          "Qwen3-VL-4B-Instruct-Q4_K_M": 2
+        },
+        "tokens": {
+          "input": 1976,
+          "output": 124
+        },
+        "cacheHits": 0,
+        "tools": 4
+      },
+      "drafts": {
+        "trace": "c49582eefb6a404dbf50f0088b7b5cd1",
+        "remoteMatched": true,
+        "spans": 44,
+        "seconds": 150.75,
+        "models": {
+          "Qwen3-VL-4B-Instruct-Q4_K_M": 23
+        },
+        "tokens": {
+          "input": 5208,
+          "output": 215
+        },
+        "cacheHits": 0,
+        "tools": 20
+      },
+      "recheck": {
+        "trace": "2601a2c16f9e492bbf5a25941f3e31f9",
+        "remoteMatched": true,
+        "spans": 9,
+        "seconds": 0.02,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        },
+        "cacheHits": 4,
+        "tools": 4
+      },
+      "review": {
+        "trace": "1bd857201e6c4789b42a7ed04de81ef0",
+        "remoteMatched": true,
+        "spans": 38,
+        "seconds": 18.73,
+        "models": {
+          "Qwen3.5-9B-Q4_K_M": 2
+        },
+        "tokens": {
+          "input": 303,
+          "output": 22
+        },
+        "cacheHits": 17,
+        "tools": 18
+      },
+      "final": {
+        "trace": "1aaa40baa3db43bc8a3f50d2721634b6",
+        "remoteMatched": true,
+        "spans": 11,
+        "seconds": 0.0,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        },
+        "cacheHits": 0,
+        "tools": 10
+      },
+      "mix": {
+        "trace": "84396b3d5f3c45e285d1e5f5a0f33117",
+        "remoteMatched": true,
+        "spans": 15,
+        "seconds": 8.58,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        },
+        "cacheHits": 0,
+        "tools": 14
+      }
+    }
+  },
+  "telephone": {
+    "sourceSeconds": 15.0,
+    "decisions": [
+      {
+        "shot": 0,
+        "start": 0.0,
+        "end": 2.6666666666666665,
+        "initialObservation": "The person is absent; the microphone remains stationary.",
+        "drafts": {
+          "seen": 2.5,
+          "reason": "agent_choice",
+          "decision": "HOLD",
+          "steps": [
+            "request_review"
+          ]
+        },
+        "review": {
+          "seen": 2.5,
+          "reason": "agent_choice",
+          "decision": "HOLD",
+          "steps": [
+            "request_review"
+          ]
+        },
+        "final": {
+          "seen": 2.5,
+          "reason": "agent_choice",
+          "decision": "HOLD",
+          "steps": [
+            "request_review"
+          ]
+        }
+      },
+      {
+        "shot": 1,
+        "start": 2.6666666666666665,
+        "end": 3.4583333333333335,
+        "initialObservation": "The person leaning over extends their arm toward the table object.",
+        "drafts": {
+          "line": "The person leaning over places their hand on the table object.",
+          "seen": 3.375,
+          "reason": "verified_draft",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action"
+          ]
+        },
+        "review": {
+          "seen": 3.375,
+          "reason": "not_confirmed",
+          "decision": "HOLD",
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film"
+          ]
+        },
+        "final": {
+          "seen": 3.375,
+          "reason": "not_confirmed",
+          "decision": "HOLD",
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film"
+          ]
+        }
+      },
+      {
+        "shot": 2,
+        "start": 3.4583333333333335,
+        "end": 5.083333333333333,
+        "initialObservation": "Head tilts further, eyes widen slightly.",
+        "drafts": {
+          "line": "Head tilts further, eyes widen slightly.",
+          "seen": 4.959,
+          "reason": "verified_draft",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action"
+          ]
+        },
+        "review": {
+          "line": "Head tilts further, eyes widen slightly.",
+          "seen": 4.959,
+          "reason": "reviewer_edit",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film"
+          ]
+        },
+        "final": {
+          "seen": 4.959,
+          "reason": "cosmetic_revision",
+          "decision": "HOLD",
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film",
+            "check_continuity_rules",
+            "check_continuity_rules"
+          ]
+        }
+      },
+      {
+        "shot": 3,
+        "start": 5.083333333333333,
+        "end": 9.333333333333334,
+        "initialObservation": "Person raises right hand to phone receiver, then lowers it.",
+        "drafts": {
+          "line": "Person raises right hand to phone receiver.",
+          "seen": 9.125,
+          "reason": "verified_draft",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action"
+          ]
+        },
+        "review": {
+          "line": "Person moves away from phone, arms outstretched.",
+          "seen": 9.125,
+          "reason": "reviewer_edit",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film"
+          ]
+        },
+        "final": {
+          "line": "Person moves away from phone, arms outstretched.",
+          "seen": 9.125,
+          "reason": "reviewer_edit",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film"
+          ]
+        }
+      },
+      {
+        "shot": 4,
+        "start": 9.333333333333334,
+        "end": 13.291666666666666,
+        "initialObservation": "The bald man moves the receiver from his ear to extend it toward the seated person.",
+        "drafts": {
+          "line": "Bald man extends receiver toward seated person.",
+          "seen": 13.084,
+          "reason": "verified_draft",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action"
+          ]
+        },
+        "review": {
+          "line": "A hand reaches out and holds the telephone receiver forward.",
+          "seen": 13.084,
+          "reason": "observed_contact",
+          "contact": {
+            "state": "EXTEND",
+            "item": "receiver",
+            "history": false,
+            "origin": "primary"
+          },
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action",
+            "track_contact",
+            "check_contact",
+            "inspect_dispute",
+            "compare_holders",
+            "identify_participants"
+          ]
+        },
+        "final": {
+          "line": "A hand reaches out and holds the telephone receiver forward.",
+          "seen": 13.084,
+          "reason": "observed_contact",
+          "contact": {
+            "state": "EXTEND",
+            "item": "receiver",
+            "history": false,
+            "origin": "primary",
+            "holder": "original"
+          },
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action",
+            "track_contact",
+            "check_contact",
+            "inspect_dispute",
+            "compare_holders",
+            "identify_participants"
+          ]
+        }
+      },
+      {
+        "shot": 5,
+        "start": 13.291666666666666,
+        "end": 15.0,
+        "initialObservation": "object's surface texture and surrounding elements change subtly, with more leaf-like structures becoming visible.",
+        "drafts": {
+          "line": "Camera zooms into the object’s opening, revealing fleshy tendrils inside.",
+          "seen": 14.875,
+          "reason": "verified_draft",
+          "decision": "PROPOSE",
+          "steps": [
+            "check_continuity",
+            "verify_action"
+          ]
+        },
+        "review": {
+          "seen": 14.875,
+          "reason": "not_confirmed",
+          "decision": "HOLD",
+          "steps": [
+            "check_continuity",
+            "verify_action",
+            "compare_draft_to_film"
+          ]
+        },
+        "final": {
+          "seen": 14.875,
+          "reason": "not_confirmed",
+          "decision": "HOLD",
+          "steps": [
+            "check_continuity",
+            "verify_action",
+            "compare_draft_to_film"
+          ]
+        }
+      }
+    ],
+    "objects": [
+      {
+        "index": 4,
+        "kind": "extension",
+        "views": [
+          {
+            "role": "review",
+            "frames": [
+              219,
+              248,
+              288,
+              314
+            ],
+            "seen": 13.084,
+            "facts": {
+              "item": "telephone receiver",
+              "other": "table",
+              "state": "EXTEND",
+              "line": "A person holds a telephone receiver out toward the viewer."
+            }
+          },
+          {
+            "role": "primary",
+            "frames": [
+              219,
+              248,
+              288,
+              314
+            ],
+            "seen": 13.084,
+            "facts": {
+              "item": "telephone receiver",
+              "other": "none",
+              "state": "EXTEND",
+              "line": "A hand reaches out and holds the telephone receiver forward."
+            }
+          }
+        ],
+        "attempts": [
+          [
+            {
+              "frames": [
+                228,
+                288,
+                314
+              ],
+              "seen": 13.084,
+              "role": "review",
+              "facts": null
+            },
+            {
+              "frames": [
+                228,
+                288,
+                314
+              ],
+              "seen": 13.084,
+              "role": "primary",
+              "facts": null
+            }
+          ],
+          [
+            {
+              "role": "review",
+              "frames": [
+                219,
+                248,
+                288,
+                314
+              ],
+              "seen": 13.084,
+              "facts": {
+                "item": "telephone receiver",
+                "other": "table",
+                "state": "EXTEND",
+                "line": "A person holds a telephone receiver out toward the viewer."
+              }
+            },
+            {
+              "role": "primary",
+              "frames": [
+                219,
+                248,
+                288,
+                314
+              ],
+              "seen": 13.084,
+              "facts": {
+                "item": "telephone receiver",
+                "other": "none",
+                "state": "EXTEND",
+                "line": "A hand reaches out and holds the telephone receiver forward."
+              }
+            }
+          ]
+        ],
+        "initialIssue": "missing_observer"
+      }
+    ],
+    "correctionsByHuman": 0,
+    "rendered": {
+      "mode": "adaptive",
+      "frames": 360,
+      "extra": 112,
+      "duration": 19.666666666666668,
+      "cues": [
+        {
+          "index": 3,
+          "priority": "main",
+          "line": "Person moves away from phone, arms outstretched.",
+          "seconds": 2.7091666666666665,
+          "seen": 9.125,
+          "at": 220,
+          "pause": 62,
+          "start": 9.291666666666666,
+          "end": 12.000833333333333
+        },
+        {
+          "index": 4,
+          "priority": "main",
+          "line": "A hand reaches out and holds the telephone receiver forward.",
+          "seconds": 3.3959166666666665,
+          "seen": 13.084,
+          "at": 315,
+          "pause": 50,
+          "start": 15.833333333333334,
+          "end": 19.22925
+        }
+      ],
+      "skipped": [],
+      "origin": "agent_audition",
+      "trace": "ec11b333cd6a406faf831eb7b9fdcae4",
+      "voice": "heart"
+    },
+    "audioCheck": {
+      "spoken": 2,
+      "holds": 2,
+      "detectedSpeech": 7,
+      "detectedOverlaps": 0,
+      "sourceCorrMin": 0.9997,
+      "voiceCorrMin": 0.92372
+    },
+    "hashes": {
+      "source": "6e9f3af9179e45914c627a3b18e0d5515e6394bab3bc77d0e72543b75aee53b4",
+      "events": "ec381c01828d3666d74249eda98e5f5135cea9b93ac158341be7d054aaea93ef",
+      "hashes": {
+        ".mp4": "8606a93ad43d12a7a0c9933696b653f0562ad2c1bff60a3336f01ec9c8b9bfac",
+        ".m4a": "0b500d525aa8d2e8c58ac439c0bc46eeb032b5d5c4af975adb1c7de0ed06565b",
+        "-voice.m4a": "22f2f372dcc9d00e4bcb70d0827658941fd11ed664b932a366b4c5d882eacba9",
+        ".vtt": "8325bb065d587614287f6783b0e3645c8cf8fa84f89dae7d96f5bc4a9cfb18b9"
+      }
+    },
+    "traces": {
+      "input": {
+        "trace": "2a3d664fc8e74a7da0af128c845d55c4",
+        "remoteMatched": true,
+        "spans": 5,
+        "seconds": 2.57,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        },
+        "cacheHits": 0,
+        "tools": 0
+      },
+      "observed": {
+        "trace": "08b30500c5124787a706b4a43088aa1e",
+        "remoteMatched": true,
+        "spans": 14,
+        "seconds": 134.78,
+        "models": {
+          "Qwen3-VL-4B-Instruct-Q4_K_M": 6
+        },
+        "tokens": {
+          "input": 2268,
+          "output": 350
+        },
+        "cacheHits": 0,
+        "tools": 7
+      },
+      "detail": {
+        "trace": "7687300d67ed40618b92f99fd0f1a6ef",
+        "remoteMatched": true,
+        "spans": 2,
+        "seconds": 1.13,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        },
+        "cacheHits": 0,
+        "tools": 1
+      },
+      "contacts": {
+        "trace": "34efce2648c44f2d947528273804bc6c",
+        "remoteMatched": true,
+        "spans": 5,
+        "seconds": 0.01,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        },
+        "cacheHits": 2,
+        "tools": 2
+      },
+      "drafts": {
+        "trace": "aac2fcd7fdde4a5eb09262e1630db2d9",
+        "remoteMatched": true,
+        "spans": 27,
+        "seconds": 79.11,
+        "models": {
+          "Qwen3-VL-4B-Instruct-Q4_K_M": 12
+        },
+        "tokens": {
+          "input": 2796,
+          "output": 84
+        },
+        "cacheHits": 1,
+        "tools": 13
+      },
+      "recheck": {
+        "trace": "c0bb79a113a34fc8a97684012af86794",
+        "remoteMatched": true,
+        "spans": 5,
+        "seconds": 0.0,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        },
+        "cacheHits": 2,
+        "tools": 2
+      },
+      "review": {
+        "trace": "8ac1a57a088e47e5bfd460e2ef418f0e",
+        "remoteMatched": true,
+        "spans": 14,
+        "seconds": 0.01,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        },
+        "cacheHits": 6,
+        "tools": 7
+      },
+      "final": {
+        "trace": "bc6e1390923c4ac192307cf2cb7ad357",
+        "remoteMatched": true,
+        "spans": 4,
+        "seconds": 0.0,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        },
+        "cacheHits": 0,
+        "tools": 3
+      },
+      "mix": {
+        "trace": "ec11b333cd6a406faf831eb7b9fdcae4",
+        "remoteMatched": true,
+        "spans": 7,
+        "seconds": 2.3,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        },
+        "cacheHits": 0,
+        "tools": 6
+      }
+    }
+  }
+}

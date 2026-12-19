@@ -6,8 +6,8 @@ import assert from 'node:assert/strict'
 import {time} from '../../public/export.js'
 const folder='data/sample/agent/'
 const output=process.argv[2]
-const version=process.argv.includes('--linked')?'linked':'followup'
-const tag=version==='linked'?'-linked':'-agent'
+const version=process.argv.includes('--actions')?'actions':process.argv.includes('--linked')?'linked':'followup'
+const tag=version==='actions'?'-actions':version==='linked'?'-linked':'-agent'
 const read=p=>fs.readFileSync(p,'utf8')
 const sha=p=>createHash('sha256').update(fs.readFileSync(p)).digest('hex')
 const safe=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -21,6 +21,11 @@ const cards=clips.map(([letter,key,title,film,digest],i)=>{
  const {source,hashes}=JSON.parse(read(dir+'provenance.json'))
  const plan=JSON.parse(read(dir+'mix.json'))
  const {cues,extra,duration}=plan
+ const {events}=JSON.parse(read(dir+'final.json'))
+ const keyAction=cues.find(c=>events[c.index]?.contact)
+ const jump=keyAction&&keyAction!==cues[0]
+  ?'<button type="button" class="jump" data-action-at="'+keyAction.start+'" aria-label="Play from the object action, '+title+'"><span>Play from the action</span><span aria-hidden="true">'+time(Math.floor(keyAction.start)).slice(3,8)+'</span></button>':''
+
  assert.equal(source,digest)
  assert.equal(plan.origin,'agent_audition')
  assert.equal(plan.voice,'heart')
@@ -44,6 +49,7 @@ const cards=clips.map(([letter,key,title,film,digest],i)=>{
   <button role="switch" aria-checked="false" aria-label="Voice only, ${title}">Voice only <b aria-hidden="true">Off</b></button>
   <button data-first="${cues[0].start}" aria-label="Play from first line, ${title}">Play from first line</button>
  </div>
+ ${jump}
  <p role="status"></p>
  <details><summary>Read or replay each line</summary><ol>${transcript}</ol></details>
  <div class="save">Download ${files.map(([suffix,label])=>`<a download="Unspoiled-${key}-agent${suffix}" href="${base}${suffix}" aria-label="Download ${label.toLowerCase()}, ${title}">${label}</a>`).join(' ')}</div>

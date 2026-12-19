@@ -1,0 +1,215 @@
+{
+  "bowl": {
+    "sampledFrames": 60,
+    "before": [
+      {
+        "index": 2,
+        "line": "A hand releases a staff onto the ground.",
+        "evidence": 9.667,
+        "source": 9.708,
+        "player": 9.833,
+        "afterCut": false,
+        "contact": {}
+      },
+      {
+        "index": 3,
+        "line": "A muscular figure crouches.",
+        "evidence": 9.917,
+        "source": 9.958,
+        "player": 12.292,
+        "afterCut": false,
+        "contact": {}
+      },
+      {
+        "index": 5,
+        "line": "The ladle moves.",
+        "evidence": 15.584,
+        "source": 17.208,
+        "player": 19.75,
+        "afterCut": true,
+        "contact": {
+          "state": "USE",
+          "other": "ladle",
+          "history": false,
+          "origin": "motion_review",
+          "holder": "original"
+        }
+      },
+      {
+        "index": 6,
+        "line": "A woman reaches out and takes a bowl from a large hand.",
+        "evidence": 18.75,
+        "source": 18.792,
+        "player": 21.458,
+        "afterCut": false,
+        "contact": {
+          "state": "TRANSFER",
+          "item": "bowl",
+          "history": false,
+          "origin": "review",
+          "holder": "recipient"
+        }
+      },
+      {
+        "index": 7,
+        "line": "The standing person sits down.",
+        "evidence": 24.792,
+        "source": 25.708,
+        "player": 31.583,
+        "afterCut": true,
+        "contact": {}
+      }
+    ],
+    "after": [
+      {
+        "index": 2,
+        "line": "A hand releases a staff onto the ground.",
+        "evidence": 9.667,
+        "source": 9.708,
+        "player": 9.833,
+        "afterCut": false,
+        "contact": {}
+      },
+      {
+        "index": 3,
+        "line": "A muscular figure crouches.",
+        "evidence": 9.917,
+        "source": 9.958,
+        "player": 12.292,
+        "afterCut": false,
+        "contact": {}
+      },
+      {
+        "index": 5,
+        "line": "The man pours from the ladle into the bowl.",
+        "evidence": 14.792,
+        "source": 14.833,
+        "player": 17.5,
+        "afterCut": false,
+        "contact": {
+          "state": "USE",
+          "actor": "man",
+          "item": "bowl",
+          "other": "ladle",
+          "action": "POUR",
+          "origin": "work_review",
+          "history": false,
+          "holder": "original"
+        }
+      },
+      {
+        "index": 6,
+        "line": "The man gives the bowl to the woman.",
+        "evidence": 18.75,
+        "source": 18.792,
+        "player": 23.333,
+        "afterCut": false,
+        "contact": {
+          "state": "TRANSFER",
+          "item": "bowl",
+          "history": true,
+          "origin": "participants_review",
+          "actor": "man",
+          "action": "TRANSFER",
+          "recipient": "woman",
+          "holder": "recipient",
+          "previousIndex": 5
+        }
+      },
+      {
+        "index": 7,
+        "line": "The standing person sits down.",
+        "evidence": 24.792,
+        "source": 25.708,
+        "player": 32.292,
+        "afterCut": true,
+        "contact": {}
+      }
+    ],
+    "tracks": {
+      "duration": 47.125,
+      "holds": 5,
+      "added": 7.125,
+      "overlaps": 0
+    },
+    "telemetry": {
+      "hosted": 9,
+      "models": 41,
+      "tools": 84,
+      "cacheHits": 21,
+      "spans": 159,
+      "inputTokens": 12023,
+      "outputTokens": 1033
+    }
+  },
+  "telephone": {
+    "sampledFrames": 30,
+    "before": [
+      {
+        "index": 3,
+        "line": "Person moves away from phone, arms outstretched.",
+        "evidence": 9.125,
+        "source": 9.167,
+        "player": 9.292,
+        "afterCut": false,
+        "contact": {}
+      },
+      {
+        "index": 4,
+        "line": "A hand reaches out and holds the telephone receiver forward.",
+        "evidence": 13.084,
+        "source": 13.125,
+        "player": 15.833,
+        "afterCut": false,
+        "contact": {
+          "state": "EXTEND",
+          "item": "receiver",
+          "history": false,
+          "origin": "primary",
+          "holder": "original"
+        }
+      }
+    ],
+    "after": [
+      {
+        "index": 3,
+        "line": "Person moves away from phone, arms outstretched.",
+        "evidence": 9.125,
+        "source": 9.167,
+        "player": 9.292,
+        "afterCut": false,
+        "contact": {}
+      },
+      {
+        "index": 4,
+        "line": "A hand reaches out and holds the telephone receiver forward.",
+        "evidence": 13.084,
+        "source": 13.125,
+        "player": 15.833,
+        "afterCut": false,
+        "contact": {
+          "state": "EXTEND",
+          "item": "receiver",
+          "history": false,
+          "origin": "primary",
+          "holder": "original"
+        }
+      }
+    ],
+    "tracks": {
+      "duration": 19.667,
+      "holds": 2,
+      "added": 4.667,
+      "overlaps": 0
+    },
+    "telemetry": {
+      "hosted": 9,
+      "models": 18,
+      "tools": 41,
+      "cacheHits": 11,
+      "spans": 83,
+      "inputTokens": 5064,
+      "outputTokens": 434
+    }
+  }
+}

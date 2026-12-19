@@ -11,7 +11,11 @@ dest = Path('evaluation/continuity')
 quick = '--partial' in sys.argv
 first = '--first' in sys.argv
 linked = '--linked' in sys.argv
-if not first:
+actions = '--actions' in sys.argv
+if actions:
+    folder = folder/'actions'
+    dest = Path('evaluation/actions')
+elif not first:
     folder = folder/('linked' if linked else 'followup')
 
 
@@ -79,7 +83,26 @@ for k, label in [('a', 'bowl'), ('b', 'telephone')]:
     if quick:
         continue
     trials = {name: read(project/(name+'.json')) for name in stages}
-    if not first:
+    if actions:
+        baseline = folder.parent/k
+        assert trials['input']['digest'] == read(baseline/'input.json')['digest']
+        assert trials['input']['id'] != read(baseline/'input.json')['id']
+        assert all(trials[step]['trace'] != read(baseline/(step+'.json'))['trace'] for step in stages)
+        assert refs['observed']['models'] and refs['drafts']['models']
+        if not refs['review']['models']:
+            # A later writing-only pass can reuse the entire visual review
+            # if the control had no qualifying rewrites. Require its first
+            # live, verified two-model review of the same frames and plan.
+            original = read(dest/'initial.json')[label]
+            assert original['hashes']['source'] == trials['input']['digest']
+            assert all(original['traces'][s]['trace'] == refs[s]['trace'] for s in stages[:6])
+            previous = original['traces']['review']
+            assert previous['remoteMatched'] and len(previous['models']) == 2
+            assert refs['review']['cacheHits'] >= previous['cacheHits'] + sum(previous['models'].values())
+            assert original['rendered']['cues'] == trials['mix']['cues']
+            for ext in ['.m4a','-voice.m4a','.vtt']:
+                assert original['hashes']['hashes'][ext] == read(project/'provenance.json')['hashes'][ext]
+    elif not first:
         for stage in stages[:6]:
             assert trials[stage] == read(folder.parent/k/(stage+'.json'))
     assert all(len(trials[s]['events']) == len(trials['observed']['shots']) for s in ['drafts', 'review', 'final'])
