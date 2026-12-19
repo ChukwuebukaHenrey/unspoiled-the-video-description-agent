@@ -8,30 +8,33 @@
 <body>
 <header>
  <a class="brand" href="/" aria-label="Unspoiled home"><img src="/skydive.svg" alt="" width="40" height="40">Unspoiled</a>
- <div class="head-actions"><a class="open" href="/listen">Listen to a sample</a></div>
+ <div class="head-actions"><a class="open" href="/agent-listen">Hear the agent</a></div>
 </header>
 <main>
  <div class="intro"><h1>Describe a clip.</h1><p>Follow the action even when someone is speaking.</p></div>
  <form id="upload-clip" class="card">
   <h2>Choose a scene</h2>
-  <p>Use a clip you have permission to process. The agent checks motion throughout the film and compares selected frames. Expect several minutes, even for short clips.</p>
+  <p>Use a clip you have permission to process. The agent compares frames and suggests lines for you to review. You decide what to narrate and which voice to use. Allow several minutes for analysis.</p>
   <label for="file">MP4 with sound · 1.5–60 seconds · up to 40 MiB and 1080p</label>
   <input id="file" required type="file" accept="video/mp4,.mp4">
   <details><summary>Keep an identity hidden</summary>
    <label for="protected">Protected name</label><input id="protected" maxlength="60">
-   <label for="reveal">First safe time in seconds</label><input id="reveal" type="number" min="0" max="60" step="0.001" placeholder="Leave blank to hide throughout">
+   <label for="reveal">First safe time in seconds</label><input id="reveal" type="number" min="0" max="60" step="0.001" aria-describedby="reveal-help">
+   <p id="reveal-help">Leave the time blank to hide this name throughout the clip.</p>
   </details>
   <p>This workspace retains a processed copy, frames and descriptions until you delete them. The private project link grants access to the clip. Traces record timing and decisions without the film or script.</p>
   <button class="primary">Follow the action</button>
  </form>
- <p id="status" role="status"></p>
+ <p id="status" role="status" tabindex="-1"></p>
+ <button id="retry-progress" type="button" hidden>Check progress again</button>
  <section id="project" hidden>
   <div class="row"><h2>Original clip</h2><button id="erase">Delete clip</button></div>
   <video id="film" playsinline controls preload="metadata" aria-label="Original clip"></video>
   <details><summary>Processing trace IDs</summary><p id="traces"></p></details>
-  <form id="review" hidden>
+  <form id="review" novalidate hidden>
    <h2>What should the listener hear?</h2>
-   <p>Check each line against the film, including who acts and who receives. Most suggestions use the last frame checked. A pose visible from the start can use the first frame. Move it earlier only if the action is already clear. Leave ordinary conversation quiet.</p>
+   <p>Play each shot and check who acts and who receives. Only move a line earlier if the action is already clear. End it with punctuation and check its box to include it. An edit clears that check.</p>
+   <p>Choose up to 24 lines. Reloading restores the agent’s suggestions. Download your mix before making another.</p>
    <div id="events"></div>
    <div class="card">
     <h2>Listening preferences</h2>
@@ -41,11 +44,11 @@
     </div>
     <p id="rules">Adaptive can pause for key actions. Standard uses gaps only. Extended can also pause for details. All modes skip a line if there is no safe break nearby.</p>
     <button class="primary" id="make" disabled>Mix checked lines</button>
-    <p id="message" role="status"></p>
+    <p id="message" role="status" tabindex="-1"></p>
    </div>
   </form>
   <section id="result" hidden>
-   <h2>Last mix</h2>
+   <h2 tabindex="-1">Last mix</h2>
    <p id="summary" role="status"></p>
    <video id="output" controls playsinline aria-label="Reviewed audio description"></video>
    <div class="downloads">
@@ -62,10 +65,10 @@
  </section>
 </template>
 <template id="cue">
- <div class="cue">
-  <label>Description<input class="line" type="text" maxlength="150" placeholder="Leave empty for silence"></label>
+ <div class="cue" role="group">
+  <label><span class="line-label">Description</span><input class="line" type="text" maxlength="150" placeholder="Leave empty for silence"></label>
   <div class="row">
-   <label>First visible (s)<input class="seen" type="number" step="0.001"></label>
+   <label>First visible (seconds)<input class="seen" type="number" required step="0.001"></label>
    <label>Importance<select class="priority"><option value="main">Key action</option><option value="detail">Detail</option></select></label>
    <label class="confirm"><input type="checkbox"> I checked this line</label>
   </div>

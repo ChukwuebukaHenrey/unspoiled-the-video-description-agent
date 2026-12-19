@@ -8,6 +8,23 @@ const source={frames:120,duration:5,name:'Elise',reveal:4,speech:[[.3,2.1]]}
 const shot={index:0,begin:0,end:2,seen:1.4,line:'She stands up.',priority:'main',bounded:true}
 const row={index:0,seen:1.3,line:'She rises.',priority:'main',approved:true}
 
+test('a short trajectory line may finish in a free gap beyond a cut without breaking music',()=>{
+ const confirmed={...shot,fact:{action:'FALL',verified:true},line:'A stone falls.'}
+ const clip={...source,speech:[]}
+ const [entry]=reviewed(clip,[confirmed],[{...row,seen:shot.seen,line:confirmed.line}])
+ const play=(items,overrides={})=>schedule({...clip,...overrides},items.map(e=>({...e,seconds:1.8})))
+ const [cue]=play([entry]).cues
+ assert.equal(cue.pause,0)
+ assert(cue.at/24<shot.end&&cue.end>shot.end)
+ assert(play([entry],{speech:[[2.2,3.5]]}).cues[0].pause>0)
+ assert(play([entry,{...row,index:1,seen:2.1}]).cues[0].pause>0)
+ assert(play([{...entry,phase:'lead'}]).cues[0].pause>0)
+ assert(!play([entry],{speech:[[1,2.12]]}).cues.length)
+ const [edited]=reviewed(clip,[confirmed],[{...row,fact:confirmed.fact}])
+ assert(!edited.fact)
+ assert(play([edited]).cues[0].pause>0)
+})
+
 test('Editing the words or time of a verified movement cannot move it into the next shot',()=>{
  for(const kind of [{bounded:true},{contact:{state:'USE'}},{reason:'posture_only'}]){
   const event={...shot,bounded:false,...kind}

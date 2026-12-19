@@ -1,6 +1,8 @@
 main{max-width:1060px;padding:0 20px 36px}
 .intro{max-width:56ch;margin:36px auto 32px;font-size:17px;text-align:center}
 .intro p{margin-top:12px;color:var(--muted)}
+nav{display:flex;justify-content:center;flex-wrap:wrap;gap:0 16px;margin:-10px 0 16px}
+nav a{display:flex;align-items:center;min-height:44px;font-size:16px;font-weight:600}
 h1{font-size:clamp(35px,5vw,54px);letter-spacing:-.055em}
 .scenes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
 section{background:#fff;border-radius:32px 32px 32px 10px;padding:clamp(16px,3vw,28px);animation:enter var(--move) both}
@@ -8,29 +10,35 @@ section:nth-child(2){border-radius:32px 32px 10px 32px;animation-delay:.1s}
 .top{display:flex;align-items:center;gap:14px}
 .top span{display:grid;place-items:center;flex:none;border-radius:24px 24px 7px;width:48px;height:48px;font-size:19px;background:var(--lime);font-weight:600}
 section:nth-child(2) .top span{background:var(--sky)}
-h2{font-size:clamp(23px,3vw,32px);letter-spacing:-.05em;line-height:1.12;margin:4px 0}
+h2{font-size:clamp(23px,3vw,32px);letter-spacing:-.05em;line-height:1.12;margin:4px 0;scroll-margin-top:88px}
 .top p,.stats{color:var(--muted);font-size:15px}
 .stats{margin:18px 0 8px}
 audio{display:block;width:100%;min-height:54px}
+[role=status]:not(:empty){margin-top:12px;color:#802f00;font-size:16px}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
 .actions button{font-size:15px;padding:0 14px}
 [role=switch]{background:var(--ink);color:white}
 [role=switch] b{font-size:13px;color:var(--ink);font-weight:600;background:white;border-radius:24px;padding:4px 9px}
 [role=switch][aria-checked=true] b{background:var(--lime)}
 details{border-block:1px solid #dedede;margin:16px 0}
-summary{padding:13px 0;font-size:17px;font-weight:600}
+summary{display:list-item;padding:13px 0;font-size:17px;font-weight:600}
 ol{padding:0 0 10px;list-style:none}
 li button{width:100%;text-align:left;border-radius:12px;justify-content:start;font-weight:400;line-height:1.45;gap:14px;background:white;padding:10px 8px}
 li button:enabled:hover{background:var(--mist);border-radius:12px}
 li span{font-weight:600;font-variant-numeric:tabular-nums;color:#245299}
 .save{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;font-size:15px;font-weight:500}
 .save a{padding:10px 0}
-footer{max-width:80ch;margin:32px auto 0;text-align:center;line-height:1.65}
+footer{max-width:80ch;margin:32px auto 0;text-align:center;line-height:1.65;overflow-wrap:anywhere}
+footer p+p{margin-top:10px}
 @media(max-width:780px){
  .scenes{grid-template-columns:minmax(0,1fr)}
  main{max-width:580px;padding-inline:12px}
  .intro{margin:20px auto 22px;padding-inline:6px}
  .actions button{flex:auto}
+}
+@media(max-width:525px){
+ nav{display:grid;grid-template-columns:repeat(2,auto);gap:0 24px}
+ nav a{justify-content:center;font-size:15px}
 }
 @media(prefers-reduced-motion:reduce){section{animation:none!important}}
 .jump{width:100%;justify-content:space-between;min-height:48px;background:var(--lime);font-size:16px}
@@ -38,11 +46,13 @@ section:nth-child(2) .jump{background:var(--sky)}
 .jump span:last-child{font-variant-numeric:tabular-nums;font-size:14px}
 section:nth-child(3){border-radius:32px 32px 10px 32px;animation-delay:.2s}
 section:nth-child(3) .top span,section:nth-child(3) .jump{background:#ffbb95}
+section:nth-child(4){animation-delay:.3s}
+section:nth-child(4) .top span,section:nth-child(4) .jump{background:var(--lilac)}
 @media(min-width:1080px){
- main:has(section:nth-child(3)){max-width:1320px}
- .scenes:has(section:nth-child(3)){grid-template-columns:repeat(3,minmax(0,1fr))}
- .scenes:has(section:nth-child(3)) .actions button{flex:auto}
+ main:has(section:nth-child(3):last-child){max-width:1320px}
+ .scenes:has(section:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+ .scenes:has(section:nth-child(3):last-child) .actions button{flex:auto}
 }
 @media(min-width:781px) and (max-width:1079px){
- section:nth-child(3){grid-column:1/-1;width:calc(50% - 9px);justify-self:center}
+ section:nth-child(3):last-child{grid-column:1/-1;width:calc(50% - 9px);justify-self:center}
 }

@@ -52,6 +52,7 @@ export function reviewed(source,events,rows){
   const beat=lead?shot.lead:shot
   const bounded=lead||beat.bounded||beat.contact?.state==='USE'||beat.reason==='posture_only'
   const entry={index,seen,line:line.trim(),priority,approved:true,
+   ...(beat.fact?.verified&&beat.line===line.trim()&&beat.seen===seen?{fact:beat.fact}:{}),
    ...(bounded?{end:beat.end,bounded:true}:{}),...(lead?{phase:'lead'}:{})}
   if(role){
    const pair=pairs.get(index)||{}

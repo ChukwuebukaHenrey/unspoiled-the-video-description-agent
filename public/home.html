@@ -13,6 +13,7 @@
 </head>
 <body>
 <a class="skip" href="/studio">Skip to the studio</a>
+<a class="skip-listen" href="/agent-listen">Hear the agent’s unedited scenes</a>
 <header class="nav" data-theme="light">
   <nav aria-label="Main">
     <div class="bar">
@@ -20,7 +21,8 @@
       <div class="links">
         <a href="#steps">How it works</a>
         <a href="#examples">Examples</a>
-        <a href="/listen">Listen</a>
+        <a href="/listen" aria-label="Listen to an edited scene">Listen</a>
+        <a href="/story">Describe a clip</a>
         <a class="action small" href="/studio" aria-label="Open studio"><span><svg aria-hidden="true"><use href="/home/marks.svg#headphones"/></svg><span class="desktop">Open studio</span><span class="mobile">Open</span></span></a>
         <button type="button" class="mobile" aria-label="Menu" aria-controls="menu" aria-expanded="false"><i></i><i></i></button>
       </div>
@@ -29,7 +31,9 @@
       <div>
         <a href="#steps">How it works</a>
         <a href="#examples">Examples</a>
-        <a href="/listen">Listen</a>
+        <a href="/agent-listen">Hear the agent</a>
+        <a href="/listen">Listen to an edited scene</a>
+        <a href="/story">Describe a clip</a>
         <a href="/studio">Open studio</a>
       </div>
     </div>
@@ -41,8 +45,8 @@
       <div class="words">
         <p class="kicker">Audio description studio</p>
         <h1 id="title" aria-label="Hear the story unfold."><span>Hear the</span> <button class="mood" aria-label="Change the character’s expression" type="button"><span class="face"><i></i></span></button> <span>story unfold.</span></h1>
-        <p class="lead">Describe what’s on screen without giving away the next scene.</p>
-        <a class="action" href="/studio"><span><svg aria-hidden="true"><use href="/home/marks.svg#headphones"/></svg>Open studio</span></a>
+        <p class="lead">The agent follows the action and fits spoken descriptions around dialogue.</p>
+        <a class="action" href="/agent-listen" aria-label="Hear the agent’s unedited scenes"><span><svg aria-hidden="true"><use href="/home/marks.svg#headphones"/></svg>Hear the agent</span></a>
       </div>
       <div class="loader" aria-hidden="true"></div>
     </section>
@@ -80,7 +84,7 @@
         <div class="step-copy">
           <strong>01</strong>
           <h3>Choose a scene</h3>
-          <p>Upload an MP4 with sound, up to a minute long. Pick a pause between lines of dialogue.</p>
+          <p>Upload an MP4 with sound, up to a minute long. The agent looks for movement and gaps in speech.</p>
         </div>
         <div class="device"><img loading="lazy" src="/home/scene3.webp" alt=""></div>
         <span class="friend" aria-hidden="true" data-say="Found a gap."><i></i></span>
@@ -98,7 +102,7 @@
         <div class="step-copy">
           <strong>03</strong>
           <h3>Check the action</h3>
-          <p>Generate a draft or write your own. Watch the clip to catch any details the agent missed.</p>
+          <p>The agent compares frames to follow hands and changes in posture. Play each shot and correct its draft.</p>
         </div>
         <div class="device"><img loading="lazy" src="/home/scene4.webp" alt=""></div>
         <span class="friend" aria-hidden="true" data-say="Look again."><i></i></span>
@@ -107,7 +111,7 @@
         <div class="step-copy">
           <strong>04</strong>
           <h3>Listen and approve</h3>
-          <p>Play the mix. Approve the lines that sound right, then export them as timed WebVTT text.</p>
+          <p>Check the lines you want to hear. Play the mix and download the video, audio or timed text.</p>
         </div>
         <div class="device"><img loading="lazy" src="/home/scene5.webp" alt=""></div>
         <span class="friend" aria-hidden="true" data-say="Ready."><i></i></span>
@@ -179,7 +183,7 @@
     <div class="stats">
       <div><strong>60s</strong><p>Maximum video length</p></div>
       <div><strong>40</strong><p>File size limit in MiB</p></div>
-      <div><strong>1.5s</strong><p>Minimum pause for narration</p></div>
+      <div><strong>1.5s</strong><p>Minimum clip length</p></div>
     </div>
   </section>
   <section class="options pad" id="start" data-nav="light">
@@ -192,8 +196,8 @@
       </article>
       <article>
         <h3>Bring your own</h3>
-        <p>Open the studio and choose Upload video. Pick a clip you have permission to use.</p>
-        <a class="action" href="/studio"><span>Open studio</span></a>
+        <p>Let the agent follow the action in your clip. Review each line before you mix it with the film.</p>
+        <a class="action" href="/story"><span>Describe a clip</span></a>
       </article>
     </div>
   </section>
@@ -206,7 +210,7 @@
       <span aria-hidden="true" class="friend" data-say="Ask me anything"><i></i></span>
       <div>
         <h3><button aria-expanded="true" aria-controls="a1">What is audio description?</button></h3>
-        <div id="a1"><p>Short spoken lines describe what is happening on screen for blind and low-vision viewers. They fit into pauses so you can still hear the film’s dialogue.</p></div>
+        <div id="a1"><p>Short spoken lines describe what happens on screen for blind and low-vision viewers. The agent compares frames to spot movement, then looks for room between voices. Adaptive mode can pause the film for a key action.</p></div>
       </div>
       <div>
         <h3><button aria-expanded="false" aria-controls="a2">How does name protection work?</button></h3>
@@ -222,7 +226,7 @@
       </div>
       <div>
         <h3><button aria-expanded="false" aria-controls="a5">What can I export?</button></h3>
-        <div id="a5" inert><p>You can export your approved cues as a WebVTT file with timestamps and text. The studio plays the voice preview alongside the film.</p></div>
+        <div id="a5" inert><p>Choose Describe a clip to download a narrated video, audio or timed WebVTT text after review. The studio lets you preview one pause at a time and export approved text as WebVTT.</p></div>
       </div>
     </div>
   </section>
@@ -234,7 +238,7 @@
   <div class="foot-links">
     <h2>Leave room<br> for the reveal.</h2>
     <nav aria-label="More links">
-      <div><span>Studio</span><a href="/studio">Open studio</a><a href="/story">Describe a clip</a><a href="/studio#telephone">Telephone demo</a><a href="/listen">Listen to a scene</a></div>
+      <div><span>Studio</span><a href="/studio">Open studio</a><a href="/story">Describe a clip</a><a href="/studio#telephone">Telephone demo</a><a href="/agent-listen">Hear the agent</a><a href="/listen">Edited scene</a></div>
       <div><span>Guide</span><a href="#steps">How it works</a><a href="#limits">Upload limits</a><a href="#questions">Questions</a></div>
       <div><span>Research</span><a href="/comparison">Two models</a><a href="/hybrid">Review results</a><a href="#notes">Review checklist</a></div>
     </nav>

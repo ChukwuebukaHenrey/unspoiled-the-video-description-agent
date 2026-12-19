@@ -27,9 +27,16 @@ function place({frames,speech},list,mode){
   const key=e.phase==='lead'?{index,phase:e.phase}:{index}
   const bounded=e.bounded||e.contact?.state==='USE'||e.reason==='posture_only'
   const lastFrame=bounded&&Number.isFinite(e.end)?Math.round(e.end*fps)-1:frames-1
-  const deadline=Math.min(frames,lastFrame+1,next?ticks(next.seen):frames)
-  const latest=Math.min(frames-1,lastFrame,ticks(seen)+2*fps)
+  // A short, verified movement sentence can finish across a cut when
+  // there is no competing line or dialogue. Start it on the visible
+  // action. Never carry a lead-in over the outcome or delay disclosure.
   const clear=(a,b,pad)=>!speech.some(([s,t])=>s-pad<b/fps&&t+pad>a/fps)
+  const nextLimit=Math.min(frames,next?ticks(next.seen):frames)
+  const atCut=lastFrame+1
+  const natural=bounded&&e.phase!=='lead'&&e.fact?.verified&&first<=lastFrame&&
+   first+length<=Math.min(nextLimit,atCut+36)&&clear(first,first+length,.2)
+  const deadline=Math.min(nextLimit,natural?atCut+36:atCut)
+  const latest=Math.min(frames-1,lastFrame,ticks(seen)+2*fps)
   let at=first,pause=0
   while(at<=latest&&at+length<=deadline&&!clear(at,at+length,.2))at++
   if(at>latest||at+length>deadline){

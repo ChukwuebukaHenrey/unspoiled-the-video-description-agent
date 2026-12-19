@@ -12,13 +12,24 @@ for(const section of document.querySelectorAll('section')){
  const start=section.querySelector('[data-first]')
  const action=section.querySelector('[data-action-at]')
  const active=()=>streams.find(a=>!a.hidden)
+ const failed=player=>{
+  if(player!==active())return
+  const alternative=player===streams[0]?'turn Voice only on':'turn Voice only off'
+  status.textContent='Audio unavailable. Retry a line, '+alternative+' or download the video below.'
+ }
+ for(const player of streams){
+  player.addEventListener('error',()=>failed(player))
+  if(player.error)failed(player)
+ }
  const listen=async(player,at,play=true)=>{
   status.textContent=''
+  if(player.error)player.load()
   player.currentTime=Math.max(0,at)
   if(!play)return
   pauseOthers(player)
   try{await player.play()}catch(error){
-   if(error.name==='AbortError'&&player.paused)return
+   if(player!==active()||error.name==='AbortError'&&player.paused)return
+   if(player.error)return failed(player)
    status.textContent='Press play or download the audio below.'
   }
  }
@@ -28,6 +39,9 @@ for(const section of document.querySelectorAll('section')){
   was.pause()
   was.hidden=true
   next.hidden=false
+  next.muted=was.muted
+  next.volume=was.volume
+  next.playbackRate=was.playbackRate
   toggle.setAttribute('aria-checked',String(next===streams[1]))
   toggle.querySelector('b').textContent=next===streams[1]?'On':'Off'
   listen(next,was.ended?0:was.currentTime,playing)
