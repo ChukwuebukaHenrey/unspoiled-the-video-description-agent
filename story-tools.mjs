@@ -1,4 +1,5 @@
 import fs from 'node:fs'
+import {AsyncLocalStorage} from 'node:async_hooks'
 import {createHash} from 'node:crypto'
 import {promisify} from 'node:util'
 import {execFile} from 'node:child_process'
@@ -8,6 +9,13 @@ import {complete,parseObservation} from './agent.mjs'
 import {runInference} from './inference-queue.mjs'
 
 const exec=promisify(execFile)
+// Correlate the separate, potentially long observation, decision and audio
+// traces using a random run tag unrelated to the video's access key.
+const context=new AsyncLocalStorage()
+export function withRun(run,fn){
+ if(!/^[0-9a-f]{8}-[0-9a-f-]{27}$/.test(run))throw Error('Invalid run tag')
+ return context.run(run,fn)
+}
 export const clock=frame=>Math.round(frame/24*1000)/1000
 export function parseScene(text){
  if(typeof text!=='string'||text.length>1500)return null
@@ -24,7 +32,8 @@ export const save=(file,data)=>{
 export const tool=(name,fn,fields={})=>S.startSpan({op:'gen_ai.execute_tool',name:'execute_tool '+name,
  attributes:{'gen_ai.tool.name':name,...fields}},fn)
 export const trace=(name,fn)=>S.startNewTrace(()=>S.startSpan({op:'gen_ai.invoke_agent',name:'invoke_agent '+name,
- attributes:{'gen_ai.agent.name':name,'gen_ai.operation.name':'invoke_agent','story.version':2}},fn))
+ attributes:{'gen_ai.agent.name':name,'gen_ai.operation.name':'invoke_agent','story.version':3,
+  ...(context.getStore()?{'story.run':context.getStore()}:{})}},fn))
 export const python=async(...args)=>(await exec('python',['-B',...args],
  {env:{PATH:process.env.PATH,PYTHONPATH:'.deps',OPENBLAS_NUM_THREADS:'1'},timeout:60000})).stdout
 const models={primary:[model,18821],review:['Qwen3.5-9B-Q4_K_M',18742]}
