@@ -96,7 +96,7 @@ export function resolveHands(views,contact,prior){
  }
 }
 
-async function readPair(ctx,stage,make,parse){
+export async function readPair(ctx,stage,make,parse){
  return ctx.invoke(stage,async span=>{
   const reads=[]
   for(const role of ['primary','review']){
@@ -125,7 +125,10 @@ const guidance={
  CUT:'Describe cutting the target with the tool.',
  TRANSFER:'Describe the single completed handoff from the holder to the recipient. Use one verb of giving. Name both people, in that order. Do not repeat the receipt.',
  EXTEND:'The original holder keeps the item and holds it out. No recipient or destination is established.',
- LIFT_EXTEND:'Combine lifting and holding out in that order. The original holder keeps the item. No recipient or destination is established.'
+ LIFT_EXTEND:'Combine lifting and holding out in that order. Use one sentence with two verbs joined by and. Refer to the object as it after naming it. The holder keeps the item. No recipient or destination is established.',
+ APPROACH:'Describe the holder bringing the item closer. Mention the holder and the item. Say only what moves closer. No walking, receiving, contact, release or future action.',
+ SIT:'Describe only the change in posture into a seated position. Use an active verb. Do not add a seat, place or object.',
+ STAND:'Describe only the change in posture to standing. Do not add a seat, place or object.'
 }
 export function actionRequest(facts,retry=false){
  const {actor,recipient,action,other}=facts
@@ -149,8 +152,11 @@ const verbs={
  SCOOP:['scoops','uses','scoop'],STIR:['stirs','uses','stir'],APPLY:['applies','uses','apply'],CUT:['cuts','uses','cut'],
  TRANSFER:['hands','gives','passes'],
  EXTEND:['holds','extends','offers','presents'],
- LIFT_EXTEND:['lifts','raises','picks','holds','extends','offers','presents']
+ LIFT_EXTEND:['lifts','raises','picks','holds','extends','offers','presents'],
+ APPROACH:['moves','brings','draws','carries','holds'],
+ SIT:['sits','settles','lowers'],STAND:['stands','rises','gets']
 }
+const modifiers={APPROACH:['closer','nearer'],LIFT_EXTEND:['it'],SIT:['down','himself','herself','themself'],STAND:['up']}
 // Apply the same closed vocabulary during decoding and validation. This
 // constrains noun phrases, never a whole sentence or the order of an action.
 // The model chooses the verbs, articles, syntax and ordering, or abstains.
@@ -160,9 +166,9 @@ export function phraseGrammar(facts){
  const {actor,recipient,item,other,label,action}=facts
  const nouns=[actor,recipient,other,label||item].filter(Boolean)
  const connectors=[...articles].filter(w=>!determiners.includes(w))
- const terms=[...verbs[action],...connectors,...(action==='POUR'?['liquid']:[])]
+ const terms=[...verbs[action],...connectors,...(action==='POUR'?['liquid']:[]),...(modifiers[action]||[])]
  return [
-  'root ::= "HOLD" | start (" " part){2,10} "."',
+  'root ::= "HOLD" | start (" " part){'+(['SIT','STAND'].includes(action)?1:2)+',10} "."',
   'start ::= ("The " | "A " | "An ") noun',
   'part ::= determiner " " noun | '+alternatives(terms),
   'determiner ::= '+alternatives(determiners),
@@ -175,23 +181,33 @@ export function faithfulLine(text,facts,source,seen){
  const tokens=words(text),allowed=verbs[action]
  if(!allowed||tokens.length>12||!['the','a','an'].includes(tokens[0])||tokens[1]!==actor)return false
  if(/[A-Z]/.test(text.slice(1)))return false
+ const predicate=tokens.slice(2).join(' ')
+ if(action==='SIT')return /^(sits( down)?|settles down)$/.test(predicate)
+ if(action==='STAND')return /^(stands up|gets up|rises)$/.test(predicate)
  const names=[actor,recipient,other,...words(facts.label||item)].filter(Boolean)
  const starts=new Set([actor,recipient,other,words(facts.label||item)[0]].filter(Boolean))
  if(tokens.some((w,i)=>starts.has(w)&&!determiners.includes(tokens[i-1])))return false
- if(tokens.some(t=>!names.includes(t)&&!allowed.includes(t)&&!articles.has(t)&&
+ if(tokens.some(t=>!names.includes(t)&&!allowed.includes(t)&&!articles.has(t)&&!modifiers[action]?.includes(t)&&
    !(action==='POUR'&&material.has(t))))return false
  if(tokens.filter(t=>t===item).length!==1||!allowed.includes(tokens[2]))return false
  if(facts.label&&!(' '+tokens.join(' ')+' ').includes(' '+facts.label+' '))return false
+ if(action==='APPROACH')return ['brings','moves','carries','draws'].includes(tokens[2])&&
+   tokens.length===6&&['a','an','the'].includes(tokens[3])&&tokens[4]===item&&['closer','nearer'].includes(tokens[5])
  if(action==='TRANSFER'){
   const end=tokens.lastIndexOf(recipient)
   return end>2&&tokens.filter(t=>allowed.includes(t)).length===1&&
    (end===tokens.length-1&&tokens[end-2]==='to'&&tokens[end-3]===item||
     end===4&&tokens.at(-1)===item)&&tokens[1]!==item
  }
- if(['EXTEND','LIFT_EXTEND'].includes(action)){
+ if(action==='LIFT_EXTEND'){
+  const [lift,offer,...rest]=predicate.split(' and ')
+  return !rest.length&&/^(lifts|raises|picks up) (the|an?) /.test(lift)&&
+    lift.endsWith(' '+(facts.label||item))&&/^(holds it (out|forward)|extends it( forward| out)?|presents it|offers it)$/.test(offer||'')
+ }
+ if(action==='EXTEND'){
   const extended=tokens.some(t=>['extends','offers','presents'].includes(t))||
    tokens.includes('holds')&&tokens.some(t=>['out','forward'].includes(t))
-  return extended&&(action==='EXTEND'||['lifts','raises','picks'].includes(tokens[2])&&tokens.includes('and'))
+  return extended
  }
  if(!other||other===item||tokens.filter(t=>t===other).length!==1)return false
  const target=tokens.indexOf(item),tool=tokens.indexOf(other)
@@ -216,7 +232,7 @@ export function faithfulLine(text,facts,source,seen){
  return after(target,...allowed.filter(v=>v!=='uses'))&&after(tool,'with','using','uses')
 }
 
-async function writeAction(ctx,facts,seen){
+export async function writeAction(ctx,facts,seen){
  return ctx.invoke('narrate_action',async span=>{
   for(const role of ['review','primary']){
    check(ctx.stop)

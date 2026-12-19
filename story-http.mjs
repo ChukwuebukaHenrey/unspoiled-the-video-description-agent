@@ -31,8 +31,10 @@ export function reviewed(source,events,rows){
    throw new Invalid('Check the repeated time or line.')
   // An editor may recover missed actions after watching the shot. Only use
   // explicitly submitted text. Never substitute a model draft on a blank row.
-  const unchanged=shot.contact?.state==='USE'&&shot.line===line.trim()&&shot.seen===seen
-  approved.push({index,seen,line:line.trim(),priority,approved:true,...(unchanged?{end:shot.end,contact:shot.contact}:{})})
+  const match=[shot.lead,shot].find(e=>e&&e.line===line.trim()&&e.seen===seen)
+  const bounded=match&&(match.bounded||match.contact?.state==='USE'||match.reason==='posture_only')
+  approved.push({index,seen,line:line.trim(),priority,approved:true,...(bounded?{end:match.end,bounded:true,
+   ...(match.phase?{phase:match.phase}:{}),...(match.contact?{contact:match.contact}:{})}:{})})
  }
  return approved
 }
@@ -130,7 +132,8 @@ export async function handleStory(req,res,send){
   if(!active.has(dir)&&!['failed','ready'].includes(status.stage))
    return send(res,200,{stage:'failed',error:'Analysis was interrupted. Delete and retry this clip.'})
   if(status.stage==='ready')status.events=read(dir+'/suggestions.json').events.map(
-   ({index,begin,end,seen,line,priority,steps,decision,reason})=>({index,begin,end,seen,line,priority,steps,decision,reason}))
+   ({index,begin,end,seen,line,priority,steps,decision,reason,lead})=>({index,begin,end,seen,line,priority,steps,decision,reason,
+    ...(lead?{lead:{index,begin,end:lead.end,seen:lead.seen,line:lead.line,priority:lead.priority}}:{})}))
   return send(res,200,status)
  }
  return send(res,405,{})

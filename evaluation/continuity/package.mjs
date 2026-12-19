@@ -1,4 +1,4 @@
-// Package only the two licensed excerpts. Reuse the exact bytes from the
+// Package only the licensed excerpts. Reuse the exact bytes from the
 // audition and derive the transcript, jumps and durations from its plan.
 import fs from 'node:fs'
 import {createHash} from 'node:crypto'
@@ -6,8 +6,9 @@ import assert from 'node:assert/strict'
 import {time} from '../../public/export.js'
 const folder='data/sample/agent/'
 const output=process.argv[2]
-const version=process.argv.includes('--actions')?'actions':process.argv.includes('--linked')?'linked':'followup'
-const tag=version==='actions'?'-actions':version==='linked'?'-linked':'-agent'
+const moving=process.argv.includes('--movement')
+const version=moving?'movement':process.argv.includes('--actions')?'actions':process.argv.includes('--linked')?'linked':'followup'
+const tag=version==='followup'?'-agent':'-'+version
 const read=p=>fs.readFileSync(p,'utf8')
 const sha=p=>createHash('sha256').update(fs.readFileSync(p)).digest('hex')
 const safe=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
@@ -15,6 +16,7 @@ const clips=[
  ['a','bowl','By the fire','Sintel','af65f4c9b1a694d5dfee3924da46f0aaf14b8e7db9c582725bdfdbf2bdc601df'],
  ['b','telephone','The telephone','Elephants Dream','6e9f3af9179e45914c627a3b18e0d5515e6394bab3bc77d0e72543b75aee53b4']
 ]
+if(moving)clips.push(['c','meadow','In the meadow','Big Buck Bunny','e29a767fd1235bb69cc50914e4c89d4b4aaf030fee6bb037da03741993430655'])
 fs.mkdirSync(folder,{recursive:true})
 const cards=clips.map(([letter,key,title,film,digest],i)=>{
  const dir='.local/continuity/'+version+'/'+letter+'/'
@@ -22,7 +24,7 @@ const cards=clips.map(([letter,key,title,film,digest],i)=>{
  const plan=JSON.parse(read(dir+'mix.json'))
  const {cues,extra,duration}=plan
  const {events}=JSON.parse(read(dir+'final.json'))
- const keyAction=cues.find(c=>events[c.index]?.contact)
+ const keyAction=cues.find(c=>c.phase==='lead')||cues.find(c=>events[c.index]?.contact)
  const jump=keyAction&&keyAction!==cues[0]
   ?'<button type="button" class="jump" data-action-at="'+keyAction.start+'" aria-label="Play from the object action, '+title+'"><span>Play from the action</span><span aria-hidden="true">'+time(Math.floor(keyAction.start)).slice(3,8)+'</span></button>':''
 
@@ -65,13 +67,13 @@ const html=`<!doctype html>
 <body>
 <header><a class="brand" href="/" aria-label="Unspoiled home"><img src="/skydive.svg" alt="" width="40" height="40">Unspoiled</a></header>
 <main>
- <div class="intro"><h1>Before the edit.</h1><p>Two scenes described by the agent using Adaptive timing and the Heart voice. Every line and pause is automatic. You may hear mistakes.</p></div>
+ <div class="intro"><h1>Before the edit.</h1><p>${moving?'Three':'Two'} scenes described by the agent using Adaptive timing and the Heart voice. Every line and pause is automatic. You may hear mistakes.</p></div>
  <div class="scenes">
 ${cards}
  </div>
  <footer><p>Voice only keeps the gaps between lines. Switch it on or off while listening to stay at the same point.</p>
  <p><a href="/listen">Compare the edited version of By the fire</a></p>
- <p>Excerpts from <a href="https://archive.org/details/Sintel">Sintel</a> © 2010 Blender Foundation and <a href="https://archive.org/details/ElephantsDream">Elephants Dream</a> © 2006 Orange Open Movie Project Studio, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Unspoiled trimmed and resized both clips and added Kokoro narration and pauses.</p></footer>
+ <p>Excerpts from <a href="https://archive.org/details/Sintel">Sintel</a> © 2010 Blender Foundation${moving?', <a href="https://archive.org/details/BigBuckBunny">Big Buck Bunny</a> © 2008 Blender Foundation':''} and <a href="https://archive.org/details/ElephantsDream">Elephants Dream</a> © 2006 Orange Open Movie Project Studio, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Unspoiled trimmed and resized the clips and added Kokoro narration and pauses.</p></footer>
 </main>
 <script src="/agent-listen.js"></script>
 </body></html>

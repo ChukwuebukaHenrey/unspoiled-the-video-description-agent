@@ -5,6 +5,7 @@ const {chromium}=require('playwright')
 const port=Number(process.env.PORT||4317)
 const host='http://127.0.0.1:'+port
 const urls=[host+'/agent-listen']
+const keys=process.argv.includes('--movement')?['bowl','telephone','meadow']:['bowl','telephone']
 if(process.argv[2])urls.push(process.argv[2])
 ;(async()=>{
  const browser=await chromium.launch({executablePath:'/usr/bin/chromium'})
@@ -20,18 +21,18 @@ if(process.argv[2])urls.push(process.argv[2])
    else await p.goto(url)
    await p.waitForFunction(()=>[...document.querySelectorAll('audio')].every(e=>e.readyState>=1))
    const sections=await p.locator('section').all()
-   assert.equal(sections.length,2)
-   assert.equal(await p.locator('audio').count(),4)
+   assert.equal(sections.length,keys.length)
+   assert.equal(await p.locator('audio').count(),keys.length*2)
    const fits=async()=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
    await fits()
    if(!local)await p.screenshot({path:'.local/continuity/desktop.png',fullPage:true})
-   for(const width of [320,390,781]){
+   for(const width of [320,390,781,1080,1101,1360]){
     await p.setViewportSize({width,height:820})
     await fits()
    }
    await p.setViewportSize({width:360,height:800})
    for(const [i,s] of sections.entries()){
-    const key=['bowl','telephone'][i]
+    const key=keys[i]
     const base='data/sample/agent/'+key
     const vtt=fs.readFileSync(base+'.vtt','utf8').trim().split('\n\n').slice(1)
     const playback=s.locator('audio')
@@ -91,7 +92,7 @@ if(process.argv[2])urls.push(process.argv[2])
     await p.screenshot({path:'.local/continuity/mobile.png',fullPage:true})
    }
    assert.deepEqual(errors,[])
-   console.log(local?'Offline':'Hosted', 'both clips, switches, time jumps, transcripts, keyboard and 320px layout passed')
+   console.log(local?'Offline':'Hosted', keys.length,'clips, switches, time jumps, transcripts, keyboard and 320px layout passed')
    await p.close()
   }
  }finally{await browser.close()}

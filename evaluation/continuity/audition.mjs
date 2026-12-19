@@ -7,9 +7,12 @@ import * as S from '@sentry/node'
 import '../../pipeline.mjs'
 import {read,save,withRun} from '../../story-tools.mjs'
 import {auditionAgent} from '../../story-render.mjs'
+import {actionBeats} from '../../story-movement.mjs'
 import {time} from '../../public/export.js'
 
 const credits={
+ e29a767fd1235bb69cc50914e4c89d4b4aaf030fee6bb037da03741993430655:
+  ['Big-Buck-Bunny','Big Buck Bunny (2008), Blender Foundation | https://archive.org/details/BigBuckBunny'],
  af65f4c9b1a694d5dfee3924da46f0aaf14b8e7db9c582725bdfdbf2bdc601df:
   ['Sintel','Sintel (2010), Blender Foundation | https://archive.org/details/Sintel'],
  '6e9f3af9179e45914c627a3b18e0d5515e6394bab3bc77d0e72543b75aee53b4':
@@ -28,13 +31,16 @@ try{
   const credit=attribution+' | CC BY 3.0 | https://creativecommons.org/licenses/by/3.0/ | Trimmed, resized, with unedited automatic audio description and pauses by Unspoiled.'
   const plan=await withRun(run,()=>auditionAgent(dir,out,credit))
   save(dest+'/mix.json',plan)
-  const proposed=original.events.filter(e=>e.decision==='PROPOSE')
-  const indices=[...plan.cues,...plan.skipped].map(c=>c.index)
-  assert.deepEqual(indices.sort((a,b)=>a-b),proposed.map(e=>e.index))
+  const proposed=actionBeats(original.events).filter(e=>e.decision==='PROPOSE')
+  const key=e=>e.index+'-'+(e.phase||'main')
+  const indices=[...plan.cues,...plan.skipped].map(key)
+  assert.deepEqual(indices.sort(),proposed.map(key).sort())
   const src=read(dir+'/source.json')
   let last=0,extra=0
   for(const c of plan.cues){
-   const matched=original.events[c.index]
+   const matched=proposed.find(e=>key(e)===key(c))
+   assert(matched)
+   if(matched.bounded)assert(c.at<Math.round(matched.end*24))
    for(const key of ['line','priority','seen'])assert.equal(c[key],matched[key])
    assert(c.at>=c.seen*24-1e-6&&c.start>=last&&c.end<=plan.duration)
    if(c.pause)assert(!src.speech.some(([a,b])=>a<=c.at/24&&b>=c.at/24))

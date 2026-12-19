@@ -14,6 +14,7 @@ const objectWords=(line,pattern)=>{
  return tokens(object).filter(w=>!['the','his','her','their','an','a','it','this','that','something','object'].includes(w))
 }
 const abandon=(entry,decision,reason)=>{
+ delete entry.lead
  delete entry.line
  delete entry.priority
  Object.assign(entry,{decision,reason})
@@ -123,6 +124,12 @@ export function reconcileScene({shots},drafts,review,source){
   }
   const prior=events[i-1]
   connectContact(prior,e,record)
+  if(e.lead&&(e.contact?.previousIndex!==prior?.index||prior?.decision!=='PROPOSE'||
+   prior?.contact?.state!=='USE'||e.contact?.state!=='TRANSFER'||!e.contact?.history||
+   prior.contact.item!==e.contact.item||prior.contact.actor!==e.contact.actor)){
+   delete e.lead
+   record(e,'unlinked_approach')
+  }
   // Typed exchanges already have two witnesses and a release check.
   // A text regex can confuse a determiner or an adjective with an item.
   if(prior?.contact&&e.contact)continue

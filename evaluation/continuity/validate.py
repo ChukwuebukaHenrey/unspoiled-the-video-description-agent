@@ -12,7 +12,11 @@ quick = '--partial' in sys.argv
 first = '--first' in sys.argv
 linked = '--linked' in sys.argv
 actions = '--actions' in sys.argv
-if actions:
+movement = '--movement' in sys.argv
+if movement:
+    folder = folder/'movement'
+    dest = Path('evaluation/movement')
+elif actions:
     folder = folder/'actions'
     dest = Path('evaluation/actions')
 elif not first:
@@ -52,7 +56,8 @@ def audit(spans, tid, name, run, project):
     payload = json.dumps([spans, hosted]).lower()
     for marker in ['input_messages', 'output_messages', 'data:image', '.mp4', 'sintel', 'elephants dream',
                    'young person', 'the hammer', 'telephone receiver', 'a woman reaches', 'a ladle',
-                   'a bowl', '.wav', 'image_url', read(project/'input.json')['id']]:
+                   'a bowl', 'big buck bunny', 'the rabbit', 'the butterfly', 'the man lifts',
+                   'the man brings', 'the man sits', '.wav', 'image_url', read(project/'input.json')['id']]:
         assert marker not in payload, (tid, 'unexpected media, text or project key')
     return dict(trace=tid, remoteMatched=True, spans=len(spans),
                 seconds=round(segment['end_timestamp']-segment['start_timestamp'],2),
@@ -67,8 +72,13 @@ for line in Path('.local/traces.jsonl').open():
         for span in envelope['items']:
             local.setdefault(span['trace_id'], []).append(span)
 result = {}
-for k, label in [('a', 'bowl'), ('b', 'telephone')]:
+clips = [('a', 'bowl'), ('b', 'telephone')]
+if movement:
+    clips.append(('c', 'meadow'))
+for k, label in clips:
     project = folder/k
+    if quick and not (project/'input.json').exists():
+        continue
     meta = read(project/'input.json')
     refs = {}
     for name in stages:
@@ -83,7 +93,18 @@ for k, label in [('a', 'bowl'), ('b', 'telephone')]:
     if quick:
         continue
     trials = {name: read(project/(name+'.json')) for name in stages}
-    if actions:
+    if movement:
+        assert len(refs) == 9
+        assert refs['observed']['models'] and refs['drafts']['models'] and refs['review']['models']
+        assert not refs['observed']['cacheHits']
+        if k in ['a', 'b']:
+            baseline = folder.parent/'actions'/k
+            assert meta['digest'] == read(baseline/'input.json')['digest']
+            assert meta['id'] != read(baseline/'input.json')['id']
+            assert all(trials[step]['trace'] != read(baseline/(step+'.json'))['trace'] for step in stages)
+        else:
+            assert meta['digest'] == 'e29a767fd1235bb69cc50914e4c89d4b4aaf030fee6bb037da03741993430655'
+    elif actions:
         baseline = folder.parent/k
         assert trials['input']['digest'] == read(baseline/'input.json')['digest']
         assert trials['input']['id'] != read(baseline/'input.json')['id']
@@ -112,7 +133,32 @@ for k, label in [('a', 'bowl'), ('b', 'telephone')]:
     mix = trials['mix']
     assert mix['origin'] == 'agent_audition' and mix['mode'] == 'adaptive' and mix['voice'] == 'heart'
     assert all('approved' not in e for e in trials['final']['events'])
-    assert all(c['line'] == trials['final']['events'][c['index']]['line'] for c in mix['cues'])
+    proposals = {}
+    for e in trials['final']['events']:
+        if e['decision'] != 'PROPOSE':
+            assert 'lead' not in e
+            continue
+        if 'lead' in e:
+            lead = e['lead']
+            assert lead['seen'] < e['seen'] and lead['end'] == e['seen']
+            assert e['contact']['previousIndex'] == e['index'] - 1
+            assert e['contact']['state'] == 'TRANSFER' and e['contact']['history']
+            assert 'approved' not in lead and lead['decision'] == 'PROPOSE'
+            proposals[e['index'], 'lead'] = lead
+        proposals[e['index'], 'main'] = e
+    def beat_key(c):
+        return c['index'], c.get('phase', 'main')
+    assert sorted(proposals) == sorted(map(beat_key, mix['cues'] + mix['skipped']))
+    for c in mix['cues']:
+        event = proposals[beat_key(c)]
+        assert all(c[k] == event[k] for k in ['line', 'seen', 'priority'])
+        assert event['begin'] <= event['seen'] <= c['at']/24 + 1e-6
+        if event.get('bounded'):
+            assert c['at'] < round(event['end'] * 24)
+        if event.get('reason') in ['observed_posture', 'observed_approach', 'observed_lift']:
+            movement_read = trials['final']['events'][c['index']]['motion']
+            assert movement_read['verified']
+            assert movement_read['frames'][-1] / 24 <= c['seen']
     audio = read(project/'audio.json')
     assert audio['spoken'] == len(mix['cues']) and audio['detectedOverlaps'] == 0
     proven = read(project/'provenance.json')
@@ -128,7 +174,7 @@ for k, label in [('a', 'bowl'), ('b', 'telephone')]:
                     initialObservation=s.get('observation', {}).get('action', s.get('issue')))
         for step in ['drafts', 'review', 'final']:
             e = trials[step]['events'][i]
-            item[step] = {key:e[key] for key in ['line','seen','reason','contact','decision','steps'] if key in e}
+            item[step] = {key:e[key] for key in ['line','seen','reason','contact','decision','steps','motion','lead','bounded'] if key in e}
         decisions.append(item)
     print(label, 'spoken', [c['index'] for c in mix['cues']], 'skipped', mix['skipped'])
     result[label] = dict(sourceSeconds=frames/24, decisions=decisions, objects=trials['recheck']['records'],

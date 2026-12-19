@@ -6,6 +6,7 @@ import {time} from './public/export.js'
 import {schedule,scheduleProposals,modes} from './story-timing.mjs'
 import {tool,trace,python,read} from './story-tools.mjs'
 import {permitted} from './story-agent.mjs'
+import {actionBeats} from './story-movement.mjs'
 const exec=promisify(execFile)
 const ff=(...args)=>exec('ffmpeg',['-nostdin','-v','error','-y','-filter_complex_threads','1',...args],{timeout:120000})
 const audio=(dir,voice,line)=>dir+'/speech-'+createHash('sha256').update(JSON.stringify([voice,line])).digest('hex')+'.wav'
@@ -30,7 +31,7 @@ export function makeTrack(dir,events,options={}){
 // Offline research only, no HTTP route. The caller cannot pass an edited
 // script, a list of shot IDs, an alternate soundtrack or hand-set timings.
 export function auditionAgent(dir,out,credit){
- const {events}=read(dir+'/suggestions.json')
+ const events=actionBeats(read(dir+'/suggestions.json').events)
  if(events.some(e=>'approved' in e))throw Error('Edited events cannot enter a raw audition')
  return buildTrack(dir,events.filter(e=>e.decision==='PROPOSE'),{out,credit,origin:'agent_audition'},true)
 }
@@ -54,7 +55,7 @@ async function buildTrack(dir,events,{mode='adaptive',voice='heart',out,credit='
   plan.voice=voice
   for(const cue of plan.cues){
    tool(cue.pause?'extend_pause':'use_gap',()=>{},{
-    'story.index':cue.index,'story.priority':cue.priority,'story.pause_frames':cue.pause,'story.at_frame':cue.at})
+    'story.index':cue.index,'story.phase':cue.phase||'main','story.priority':cue.priority,'story.pause_frames':cue.pause,'story.at_frame':cue.at})
   }
   for(const item of plan.skipped)tool('leave_quiet',()=>{},{'story.index':item.index,'story.reason':item.reason})
   root.setAttributes({'story.mode':mode,'story.voice':voice,'story.origin':origin,'story.lines':plan.cues.length,

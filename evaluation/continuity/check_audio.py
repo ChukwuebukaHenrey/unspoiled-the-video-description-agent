@@ -40,6 +40,20 @@ def verify(folder):
         x, y = original[a:b], mixed[a+sample(delay):b+sample(delay)]
         if np.std(x) > .0001:
             correlations.append(float(np.corrcoef(x, y)[0, 1]))
+    # A nonverbal soundtrack may have no detected dialogue. In that case,
+    # compare half-second stretches outside all narration and pause edges.
+    if not speech:
+        for i in range(0, plan['frames'] - 12, 12):
+            start, end = i/24, (i+12)/24
+            if any(start <= when <= end for when, _ in holds):
+                continue
+            delay = sum(duration for when, duration in holds if when < start)
+            if any(c['start'] < end+delay and c['end'] > start+delay for c in plan['cues']):
+                continue
+            a, b = sample(start)+768, sample(end)-768
+            x, y = original[a:b], mixed[a+sample(delay):b+sample(delay)]
+            if np.std(x) > .001:
+                correlations.append(float(np.corrcoef(x, y)[0, 1]))
     assert correlations and min(correlations) > .94, correlations
     # Each isolated take must occur in the final soundtrack, with no
     # additional spoken lines between the recorded take intervals.

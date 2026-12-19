@@ -36,3 +36,13 @@ footer{max-width:80ch;margin:32px auto 0;text-align:center;line-height:1.65}
 .jump{width:100%;justify-content:space-between;min-height:48px;background:var(--lime);font-size:16px}
 section:nth-child(2) .jump{background:var(--sky)}
 .jump span:last-child{font-variant-numeric:tabular-nums;font-size:14px}
+section:nth-child(3){border-radius:32px 32px 10px 32px;animation-delay:.2s}
+section:nth-child(3) .top span,section:nth-child(3) .jump{background:#ffbb95}
+@media(min-width:1080px){
+ main:has(section:nth-child(3)){max-width:1320px}
+ .scenes:has(section:nth-child(3)){grid-template-columns:repeat(3,minmax(0,1fr))}
+ .scenes:has(section:nth-child(3)) .actions button{flex:auto}
+}
+@media(min-width:781px) and (max-width:1079px){
+ section:nth-child(3){grid-column:1/-1;width:calc(50% - 9px);justify-self:center}
+}

@@ -55,6 +55,8 @@ function showEvents(events){
    observed_contact:'Check which person holds the item at the end.',
    observed_work:'Check the tool, what it acts on and the direction of the movement.',
    observed_participants:'Check who started the action and who still holds the object.',
+   observed_posture:'Check when the new posture becomes visible.',
+   observed_lift:'Check that the object rises before the holder extends it.',
    missing_observer:'There was no usable second view of this object.',
    unconfirmed_release:'Check whether the first person let go.',
    repeated_transfer:'Check whether the same exchange is shown twice.',
@@ -76,6 +78,10 @@ function showEvents(events){
   }[e.reason]||''
   const steps=e.steps.map(s=>s.replaceAll('_',' ')).join(', ')
   card.querySelector('.action').textContent=label[e.decision]+' '+reason+(steps?' Tools used — '+steps+'.':'')
+  if(e.lead){
+   card.querySelector('.action').textContent+=' Review the approach and handoff separately.'
+   insert(card,e.lead)
+  }
   insert(card,e)
   card.querySelector('.add').onclick=()=>insert(card,e,true)
   $('#events').append(card)

@@ -22,9 +22,11 @@ function place({frames,speech},list,mode){
    !['main','detail'].includes(priority)||!line)throw Error('Invalid event')
   const length=ticks(seconds),first=Math.max(cursor,ticks(seen))
   const next=list.slice(i+1).find(c=>c.priority==='main'||priority==='detail')
-  // A tool action can turn into a different action at the cut. Do not
-  // begin describing the earlier one on the far side of the cut.
-  const lastFrame=e.contact?.state==='USE'&&Number.isFinite(e.end)?Math.round(e.end*fps)-1:frames-1
+  // End a lead-in before the outcome. Never start a timed body or tool
+  // action after the cut just because the next scene has a break.
+  const key=e.phase==='lead'?{index,phase:e.phase}:{index}
+  const bounded=e.bounded||e.contact?.state==='USE'||e.reason==='posture_only'
+  const lastFrame=bounded&&Number.isFinite(e.end)?Math.round(e.end*fps)-1:frames-1
   const deadline=Math.min(frames,lastFrame+1,next?ticks(next.seen):frames)
   const latest=Math.min(frames-1,lastFrame,ticks(seen)+2*fps)
   const clear=(a,b,pad)=>!speech.some(([s,t])=>s-pad<b/fps&&t+pad>a/fps)
@@ -32,7 +34,7 @@ function place({frames,speech},list,mode){
   while(at<=latest&&at+length<=deadline&&!clear(at,at+length,.2))at++
   if(at>latest||at+length>deadline){
    if(mode==='standard'||(mode==='adaptive'&&priority!=='main')){
-    skipped.push({index,reason:'no_gap'})
+    skipped.push({...key,reason:'no_gap'})
     continue
    }
    // Hold only long enough to make up the shortfall. The last part of a
@@ -44,7 +46,7 @@ function place({frames,speech},list,mode){
     while(at<=latest&&!clear(at,at,.12))at++
    }
    if(at>latest||priority==='detail'&&at>deadline){
-    skipped.push({index,reason:'no_safe_break'})
+    skipped.push({...key,reason:'no_safe_break'})
     continue
    }
    let available=0
@@ -52,7 +54,7 @@ function place({frames,speech},list,mode){
    pause=Math.max(8,length+6-available)
   }
   const start=(at+extra+(pause?3:0))/fps
-  cues.push({index,priority,line,seconds,seen,at,pause,start,end:start+seconds})
+  cues.push({...key,priority,line,seconds,seen,at,pause,start,end:start+seconds})
   cursor=at+(pause?Math.max(0,length+5-pause):length+2)
   extra+=pause
  }

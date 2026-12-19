@@ -1,5 +1,6 @@
 import {linkTransfer} from './story-link.mjs'
 import {readPreparation,describeParticipants} from './story-actions.mjs'
+import {inspectMovement} from './story-movement.mjs'
 // A plausible transcript can be wrong about the picture. Give the reviewer
 // actual frames, without the primary model's notes, title or future context.
 import {parseDraft,permitted} from './story-agent.mjs'
@@ -58,7 +59,9 @@ export async function reviewStory(dir,survey,drafts,{progress=()=>{},stop=()=>fa
    if(stop())throw Error('Stopped')
    progress('check',event.index,drafts.events.length)
    const record=contacts?.records.find(r=>r.index===event.index)
-   const request={event,shot:survey.shots[event.index],shots:survey.shots,record,source,ask,
+   const shot=survey.shots[event.index]
+   const request={event,shot,shots:survey.shots,record,source,ask,
+    sample:frames=>python('sample_motion.py',dir,String(shot.start),String(shot.end),...frames.map(String)),
     images:(f,view)=>ordered(dir,f,view),invoke:tool,stop,
     track:async frames=>JSON.parse(await python('track_action.py',dir,...frames.map(String)))}
    const focus=n=>[...ordered(dir,[n]),...ordered(dir,[n],'detail')]
@@ -70,9 +73,11 @@ export async function reviewStory(dir,survey,drafts,{progress=()=>{},stop=()=>fa
     revised=await linkTransfer({...request,event:revised,previous:prior,prior:survey.shots[event.index-1],
      record:contacts?.records.find(r=>r.index===prior?.index)})
    }
+   revised=await inspectMovement({...request,event:revised},prior)
    if(revised.line&&prior?.line?.toLowerCase()===revised.line.toLowerCase()){
     delete revised.line
     delete revised.priority
+    delete revised.lead
     revised.decision='QUIET'
     revised.reason='repeated'
    }
@@ -80,6 +85,8 @@ export async function reviewStory(dir,survey,drafts,{progress=()=>{},stop=()=>fa
    onEvent(revised,result)
   }
   root.setAttributes({'story.checked':drafts.events.filter(e=>e.line).length,
+   'story.movement_checks':result.events.filter(e=>e.motion).length,
+   'story.lead_ins':result.events.filter(e=>e.lead).length,
    'story.object_checks':contacts?.records.length||0,
    'story.action_descriptions':result.events.filter(e=>e.contact?.action).length,
    'story.revised':result.events.filter(e=>e.reason==='reviewer_edit').length,

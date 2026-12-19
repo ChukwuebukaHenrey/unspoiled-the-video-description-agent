@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # Fresh imports and observations. No old observation cache or script.
 set -eu
+mkdir -p .local/continuity/movement
+exec 8>.local/continuity/movement/compute.lock
+flock 8
 run_stage() {
     local name=$1
     shift
@@ -15,9 +18,11 @@ for key in "$@"; do
     esac
     dest=".local/continuity/movement/$key"
     test ! -e "$dest"
-    mkdir -p .local/continuity/movement
     run_stage observe "$film" ".local/continuity/move-$key"
     mv ".local/continuity/move-$key" "$dest"
+    if [ "$key" != c ] && [ -e ".local/continuity/actions/$key/observed.json" ]; then
+        python -B evaluation/movement/reuse.py "$key"
+    fi
     for part in contacts direct recheck; do
         run_stage "$part" "$dest"
     done
