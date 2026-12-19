@@ -1,0 +1,83 @@
+batch,cue,case,stage,gap,first_try_seconds,line,seconds,failed_checks,status,action,reason,tools,direction,suggestion,error,wall_seconds,trace
+blocked,C0,blocked,evaluate,,,Sintel sits.,0.875,identity,,,,,,,,,173a0779af884078ba85b4113c278552
+blocked,C1,blocked,evaluate,,,The camera slowly pans across the room as the figure sitting on the edge of the bed looks over.,4.602,timing dialogue,,,,,,,,,2741d3c9c4cb4c4692131b5d3fdae5f6
+controls,C0,protected,evaluate,1.903,,Sintel sits.,0.875,identity,,,,,,,,0.78,e0be1511aa1b46f889feed565b3bf172
+controls,C0,protected,agent,1.903,,,,,,REDACT,identity,limits,,,,0.007,1e33edd5244f4365bf8e7b6d375f00a1
+controls,C1,long,evaluate,3.344,,A woman sits by the fire while a man slowly brings a bowl all the way over to her with both hands.,5.262,timing dialogue,,,,,,,,0.808,20eb238dcea2408597c3079f86804971
+controls,C1,long,agent,3.344,,,,,,SHORTEN,timing,limits,,,,0.006,de26ef7628054e1dafa51fd77667bb91
+controls,C2,receive,evaluate,1.711,,She takes the bowl.,1.168,,,,,,,,,0.492,8eb2eac403ba4432b0e02ac4a48d5c41
+controls,C2,receive,review,1.711,,,,,,,,,,,HTTP 503,95.059,
+controls,C2,receive,agent,1.711,,,,,,REWRITE,conflict,limits motion wide,,,,123.964,480ed24171f84d1dbace28516696c708
+controls,C2,reverse,evaluate,1.711,,She returns the bowl.,1.265,,,,,,,,,0.557,9d489abc246a45f7b0d8a8b780950c0b
+controls,C2,reverse,review,1.711,,,,,conflict,,,,,Hands close together.,,52.29,755eedb7c3da496d8402b1899baffd6a
+controls,C2,reverse,agent,1.711,,,,,,REWRITE,conflict,limits motion wide,,,,91.285,a62609affd324c239a8fe967ec96edf2
+controls2,C0,protected,evaluate,1.903,,Sintel sits.,0.875,identity,,,,,,,,0.125,4e3ea9b5cf6c41daa7c6c1dd44d0776e
+controls2,C0,protected,agent,1.903,,,,,,REDACT,identity,limits,,,,0.03,1bec19d618b3484e8db55f3d9417a53a
+controls2,C1,long,evaluate,3.344,,A woman sits by the fire while a man slowly brings a bowl all the way over to her with both hands.,5.262,timing dialogue,,,,,,,,0.146,414a16fafcfc46ed8f0ab67ec09082b1
+controls2,C1,long,agent,3.344,,,,,,SHORTEN,timing,limits,,,,0.007,5be6d9b2b9044c11ae0055835a6936df
+controls2,C2,receive,evaluate,1.711,,She takes the bowl.,1.168,,,,,,,,,0.625,247baeb558a04bc387c6eab254a89432
+controls2,C2,receive,review,1.711,,,,,conflict,,,,,Hands close together.,,2.661,fcdcb1bd517540c8b820806eb1724383
+controls2,C2,receive,agent,1.711,,,,,,REWRITE,conflict,limits motion wide second_opinion,,,,145.391,3d922ce19b304879a62a9effcdf2ca53
+controls2,C2,reverse,evaluate,1.711,,She returns the bowl.,1.265,,,,,,,,,0.259,fce151f958384b46a58676db573d6be0
+controls2,C2,reverse,review,1.711,,,,,conflict,,,,,Hands close together.,,69.887,6fd9e0e2bf87407bbccf5d335b1892c6
+controls2,C2,reverse,agent,1.711,,,,,,REWRITE,conflict,limits motion wide second_opinion,,,,80.073,2908f65aae244acea135a68d27ef83df
+direction,C2,receive,agent,,,,,,,HOLD,uncertain,limits motion wide second_opinion,COMPATIBLE,,,,04657e42ecea47d2b7d28c465b61f83f
+direction,C2,reverse,agent,,,,,,,REWRITE,conflict,limits motion wide second_opinion,OPPOSITE,,,,85e0b7b1c48340c78020478ce80eddf0
+editor,C0,editor,evaluate,,,He lowers his staff.,1.171,,,,,,,,,,60c3b3de82f64b45908f564f8be7ef8d
+editor,C0,editor,review,,,,,,conflict,,,,,,,,3c51843c7b2541e1aaf1f2a07c6e221d
+editor,C1,editor,evaluate,,,The man crouches beside the fire.,1.711,,,,,,,,,,98691ff99d70471490c4cf9b4dc33c6d
+editor,C1,editor,review,,,,,,conflict,,,,,,,,0fad4c0ded024bceb034609921269525
+editor,C2,editor,evaluate,,,She takes the bowl.,1.079,,,,,,,,,,cf4f214e0ff149daae9232e40bf7a80a
+editor,C2,editor,review,,,,,,conflict,,,,,Hands close together.,,,6ed19cfe8c7349f9a54b0a8bf43f46c1
+editor,C5,editor,evaluate,,,Her eyes open.,0.99,,,,,,,,,,53bc63a28207446a8c533f595f65b2b5
+editor,C5,editor,review,,,,,,conflict,,,,,,,,f0287a3424504f58b68a5453e7d8cc4f
+final,C0,editor,evaluate,,,He lowers his staff.,1.171,,,,,,,,,,b54247a95f4649a78e46221f61ef575c
+final,C0,editor,review,,,,,,conflict,,,,,,,,c77f65664cfc47f4b9b620291a6ce0a7
+final,C1,editor,evaluate,,,He crouches by the fire.,1.359,,,,,,,,,,c087edadecef4f91a2d5a6dc4854a5bd
+final,C1,editor,review,,,,,,supported,,,,,,,,f757a55257474c22ab23ddc06562bbd7
+final,C2,editor,evaluate,,,She takes the bowl.,1.079,,,,,,,,,,af0d97740a784c8fb1ce0e10afccbe21
+final,C2,editor,review,,,,,,conflict,,,,,Hands close together.,,,cb28bddd54c8418aacbb836c3b76543c
+final,C4,editor,evaluate,,,Her eyes open.,0.99,,,,,,,,,,d1a2a250eee7422c927af700fcec2f05
+final,C4,editor,review,,,,,,conflict,,,,,,,,d080747c9a234649aed07b5e0a37d299
+first,C0,live,evaluate,1.903,6.259,Man aims bow.,0.98,,,,,,,,,15.143,14fdf7771075487aaf90ad8ed5ad70a7
+first,C0,live,review,1.903,,,,,conflict,,,,,"Hand pulls bowstring, fingers relaxed.",,31.672,7cfbdaa64e234dc4af4ca5677b2d7101
+first,C0,live,agent,1.903,,,,,,REWRITE,conflict,limits motion wide,,,,42.494,f13e1740104a400f956f9d71604ac563
+first,C1,live,evaluate,3.344,5.077,Red-haired person sits by fire.,2.006,,,,,,,,,15.466,afeeb5d662cc43a39163c99526376a70
+first,C1,live,review,3.344,,,,,conflict,,,,,Hand moves from fur to gesture toward fire.,,23.512,3a5f607b2f86442fbc09ce0808950033
+first,C1,live,agent,3.344,,,,,,HOLD,uncertain,limits motion wide second_opinion,,,,218.683,bb463ec93e6947b09dbe976d68ba613b
+first,C2,live,evaluate,1.711,6.554,Woman reaches for object,1.516,sentence,,,,,,,,23.905,a15811f0f79a460ea9825eee58bab102
+first,C2,live,agent,1.711,,,,,,HOLD,sentence,limits,,,,0.009,d725371da07f488b9c4cf86e20550e23
+first,C3,live,evaluate,1.552,4.063,Red-haired person holds bowl.,1.929,timing dialogue,,,,,,,,41.964,f75da7a57190477591b97a95e2d6f983
+first,C3,live,agent,1.552,,,,,,SHORTEN,timing,limits,,,,0.028,43706c0b4e684308bab693f95debeb64
+first,C4,live,evaluate,2.127,4.326,Red-haired person looks down.,1.745,,,,,,,,,29.208,fd8d8a387308448788d99e8dea1ff249
+first,C4,live,review,2.127,,,,,conflict,,,,,,,19.099,29089ae9ddc94adfa4e8793beb88427b
+first,C4,live,agent,2.127,,,,,,KEEP,supported,limits detail,,,,29.912,c98c22b75085456ba795ccca53572c59
+first,C5,live,evaluate,1.719,4.849,Red-haired person looks down.,1.745,timing,,,,,,,,36.272,e25c993a882c4633ba92bb6127a92157
+first,C5,live,agent,1.719,,,,,,SHORTEN,timing,limits,,,,0.007,05640ca72295488d99d428455aed10b5
+retimed,C1,live,evaluate,1.742,,Person with red hair watches.,1.681,,,,,,,,,23.081,a4516e025a394fd796abc77c99f0615b
+retimed,C1,live,review,1.742,,,,,conflict,,,,,,,59.167,89ba28a7f9c2446b996cb50aaf100688
+retimed,C1,live,agent,1.742,,,,,,REWRITE,conflict,limits motion wide second_opinion,,,,132.287,7dfcbf8d1aa8408dbfb3550a183a2dec
+revised,C0,live,evaluate,1.903,,He holds a long staff.,1.412,,,,,,,,,14.964,bea79f1a49774a45ac48d73629c1526e
+revised,C0,live,review,1.903,,,,,conflict,,,,,,,24.224,49b058d0fa184cd592c0e5c30e1ee789
+revised,C0,live,agent,1.903,,,,,,REWRITE,conflict,limits motion wide second_opinion,,,,96.898,3e97e94b58ba458d8bfc830af02ccb62
+revised,C1,live,evaluate,3.344,,"Girl sits, then turns to face another.",2.503,,,,,,,,,12.728,eafe5e56b7b34d0ab0c3bd035e338447
+revised,C1,live,review,3.344,,,,,conflict,,,,,,,32.032,461e019cf02a40a9b19aabe43094107c
+revised,C1,live,agent,3.344,,,,,,KEEP,supported,limits motion wide second_opinion,,,,118.509,78c2929647a34ec4a1b7679163371db8
+revised,C2,live,evaluate,1.711,,She reaches for the hand.,1.329,,,,,,,,,16.819,ee3ecc69c4634646be2a7bd0dc74a08f
+revised,C2,live,review,1.711,,,,,conflict,,,,,Hands close together.,,32.055,5855edfcb1084cb1ab17a310d4c0024f
+revised,C2,live,agent,1.711,,,,,,KEEP,supported,limits motion wide second_opinion,,,,106.193,b94f6de3737347479b48b2dfc134a1aa
+revised,C3,live,evaluate,1.552,4.193,She holds a bowl.,1.153,,,,,,,,,49.641,a2f9ae5312d145bca7786575751af42e
+revised,C3,live,review,1.552,,,,,uncertain,,,,,,,47.625,e65496b7c1aa4ee18d8958724d5cdeda
+revised,C3,live,agent,1.552,,,,,,KEEP,supported,limits detail,,,,42.202,b68223d8a0164ff7917ddb895b262774
+revised,C4,live,evaluate,2.127,,"She looks down, then up.",1.68,,,,,,,,,16.516,e0e5710069f94d19ae98de0f0abd900e
+revised,C4,live,review,2.127,,,,,conflict,,,,,,,25.214,7a4c30d628c44d9fb95cf52b7d220655
+revised,C4,live,agent,2.127,,,,,,REWRITE,conflict,limits motion wide second_opinion,,,,191.542,749e9cfad6c64462b789187cc2feef2c
+revised,C5,live,evaluate,1.719,,"She looks down, then up.",1.68,,,,,,,,,24.619,cb65420503b747c8b9d37e36d6342e29
+revised,C5,live,review,1.719,,,,,conflict,,,,,,,47.131,a76a1f215eb34b859d927bfc1257aa9b
+revised,C5,live,agent,1.719,,,,,,REWRITE,conflict,limits motion wide second_opinion,,,,129.044,e78b774133664fed8e7bcfe428c4db53
+witness,C0,witness,review,,,He lowers his staff.,,,conflict,,,,,,,,554f440b4fe44fa0bc2eb16ad465567d
+witness,C1,witness,review,,,He crouches by the fire.,,,supported,,,,,,,,5459856a465c4daa96aff8c1eb85cfaf
+witness,C2,witness,review,,,She takes the bowl.,,,conflict,,,,,,,,c42a1ae2774a48e0bbf4bca6d9e8d295
+witness,C4,witness,review,,,Her eyes open.,,,supported,,,,,,,,150a2e2003b845eb947028d2600e13e5
+witness,C0,witness,review,,,Man aims bow.,,,conflict,,,,,,,,81504530450644aaa6fc991a66d65ea2
+witness,C2,witness,review,,,She returns the bowl.,,,conflict,,,,,,,,f8eff52db4114291a998fc299ffd7845

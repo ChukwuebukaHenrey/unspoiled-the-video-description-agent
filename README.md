@@ -2,6 +2,14 @@
 
 A single-editor prototype for writing and auditioning audio descriptions against real footage. Read [the implementation plan](PLAN.md) for the delivery schedule and release criteria.
 
+## Studio and listener demo
+
+[New-film findings](evaluation/transfer/REPORT.md) · [First-pass protocol](evaluation/transfer/PROTOCOL.md) · [Motion reference](public/home/MOTION.md)
+
+The listener page switches between original and described audio at the same time in the film. This is an edited example from a licensed 40-second excerpt of *Sintel*. It plays without running the models. The studio still exports WebVTT. The sample builder is a separate development tool that renders that VTT into a video.
+
+The app reimplements the selected Okayish design in HTML, CSS and JavaScript. It keeps a direct link to the editor for keyboard users. Pause motion or enable reduced motion at the system level to bypass the animated introduction. Use a private browser session when exercising approvals for a test.
+
 ## Run locally
 
 Tested on Linux x64 with Node 24, Python 3.12 and FFmpeg with AAC support. Run from the repository root. The server binds to loopback only.
@@ -13,9 +21,21 @@ npm test
 npm start
 ```
 
-Open http://127.0.0.1:4317. In the first cue, choose Full record to hear the early name. Choose Identity restricted to remove the name while retaining the overrun. Choose Short rewrite or edit the text and render again. Watch the entire action before approving. Export VTT writes approved descriptions with absolute film timestamps. The clips are previews starting at each cue and include extra footage. A long draft can run beyond the end of its preview. Trust the duration reported from the full WAV.
+Open http://127.0.0.1:4317 for the home page, /studio for the editor or /listen for a playable sample. In the first studio cue, choose Full record to see the early name blocked. Choose Identity restricted to remove the name while retaining the overrun. Choose Short rewrite or edit the text and render again. Watch the entire action before approving. Export VTT writes approved descriptions with absolute film timestamps. The clips are previews starting at each cue and include extra footage. A failed hard check leaves the original clip untouched. The duration reported is from the full WAV.
 
 Source selection and typing invalidate the selected approval. Decisions live in localStorage in this browser. Avoid simultaneous tabs. An unapproved edit is lost on navigation. The exported file is a timed text description track. It does not contain audio. This editor displays spoilers to the reviewer.
+
+## Optional natural voice
+
+Classic uses eSpeak NG. Uploaded clips default to Heart when the three local assets below are present. Saved examples keep Classic to preserve the original timing checks. Switching voices invalidates the current approval and measures the new WAV. The Kokoro adapter supports short US English lines. A failed synthesis keeps the cue unavailable. Use Classic for unsupported phonemes. Install the Python dependencies described in Custom uploads before enabling Heart.
+
+Place these assets in the ignored folder .local/voicesample and restart the server. The weights are separate from the source archive. Use [Kokoro-82M ONNX](https://huggingface.co/onnx-community/Kokoro-82M-v1.0-ONNX) and [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M). The vocabulary file is the Kokoro configuration with a vocab field.
+
+| Local filename | SHA-256 used here |
+| --- | --- |
+| model_quantized.onnx | fbae9257e1e05ffc727e951ef9b9c98418e6d79f1c9b6b13bd59f5c9028a1478 |
+| af_heart.bin | d583ccff3cdca2f7fae535cb998ac07e9fcb90f09737b9a41fa2734ec44a8f0b |
+| vocab.json | 5abb01e2403b072bf03d04fde160443e209d7a0dad49a423be15196b9b43c17f |
 
 ## Optional live inference
 
@@ -25,7 +45,7 @@ Saved model examples work without a model server. Generate live calls a local Op
 llama-server -m Qwen3VL-4B-Instruct-Q4_K_M.gguf --mmproj mmproj-Qwen3VL-4B-Instruct-Q8_0.gguf --host 127.0.0.1 --port 18821 -ngl 0 -c 4096 -t 4 -np 1 --reasoning off --no-cache-prompt --no-warmup --image-min-tokens 48 --image-max-tokens 96
 ```
 
-The model sees three frames, a human-supplied appearance, the available time and an eligible name. It receives no reference action. An overlong line without early names gets one text-only rewrite. The app synthesizes each attempt with eSpeak NG and checks the measured duration, first possible speech onset, name tokens and final punctuation. Speech data was precomputed with Silero VAD. Terminal punctuation cannot prove sentence completeness. When the measured draft passes policy, a separate visual check and an agent recommendation follow live generation. The telephone and ledge examples demonstrate why human review matters.
+The model sees three frames, a human-supplied appearance, the available time and an eligible name. It receives no reference action. A line that overruns or lacks punctuation gets one tighter attempt from the original three ordered frames. A protected name stops retries. The app synthesizes each attempt with the chosen voice and checks the measured duration, first possible speech onset, name tokens and final punctuation. Speech data was precomputed with Silero VAD. Terminal punctuation cannot prove sentence completeness. When the measured draft passes policy, a separate visual check and an agent recommendation follow live generation. The telephone and ledge examples demonstrate why human review matters.
 
 ## Diagnostics and tests
 
@@ -50,7 +70,7 @@ echo 'f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31  .deps/va
 
 Choose Upload video. The MP4 must have an audio track, last 1.5–60 seconds, be at most 40 MiB and contain at most 2,073,600 pixels per frame. Optional protection applies to one supplied name across the clip. The time is in seconds from the start of the uploaded video. Leave it blank to hide the name throughout. Without a name no registry check is possible. The agent is given the name after disclosure and may misattribute it, so review every description.
 
-The server normalizes video to 960×540 at 24 fps. A local detector finds runs of three or more consecutive 32 ms windows of probable speech. It reserves 200 ms margins around speech and selects up to twelve 1.5–6 second pauses. These are audio windows and may straddle cuts. Each audition clip includes up to three extra seconds. The model receives three frames from inside the pause. No qualifying pause means the upload is rejected. The app does not yet parse subtitles or offer manual boundary adjustments.
+The server normalizes video to 960×540 at 24 fps. A local detector finds runs of three or more consecutive 32 ms windows of probable speech. It reserves 200 ms margins around speech and selects up to twelve 1.5–6 second pauses. The detector estimates hard cuts on the normalized frames using FFmpeg scdet (3.8 threshold at 320×180). Inside each pause, only the longest continuous shot of at least 1.5 seconds is retained. A tie favors the later shot. Flashes can split one scene and subtle cuts can be missed. Existing uploads keep their previous timings. Each audition clip includes up to three extra seconds. The model receives three frames from inside the pause. No qualifying pause means the upload is rejected. The app does not yet parse subtitles or offer manual boundary adjustments.
 
 The original upload and normalized working file are removed after a successful import. Derived clips, images, protected name metadata and renders remain in .local until you delete the project. Browser storage indexes projects by filename and keeps approvals. A private project URL contains a random access key. Treat it as sensitive. Use the owner-only preview or loopback, never an open public server. The private Cloud preview uses the optional demo launcher to bring back the local 4B server on wake.
 
@@ -72,6 +92,10 @@ APP_URL=http://127.0.0.1:4317 node evaluation/browser.cjs
 ```
 
 The browser regression test checks for specific recorded behavior and can expose variation on a different model runtime. Generated cue results are cached per input and prompt code. Clear the vision cache when changing model weights. A cold review on CPU can take tens of seconds. This is a local single-editor prototype.
+
+Uploaded clips use a shot-level observation covering gaze, the main movement and object transfers. A proposed correction from this observation must fit a rough word budget and have support from a separate wide reading before it can be suggested. The two readings can still make the same mistake. Every suggested correction goes through speech measurement and review again. A repeated line on adjacent pauses within five seconds requires confirmation. Generated lines and visual warnings can still be wrong. Check each against the source.
+
+When two negative primary readings leave an object unidentified, the reviewer can request a second reading about contact and who holds it. A disputed action stays held even if the secondary model agrees with the draft. All local model calls share a queue inside the app process. A cache hit bypasses that queue. Running several copies of the app on the same hardware defeats this scheduling.
 
 ## Fewer false alarms · 0.4
 
@@ -107,7 +131,7 @@ On the 16 previously examined drafts, the 4B primary reviewer with selective 9B 
 
 [Two-film results](evaluation/evidence/REPORT.md) · [Test plan](evaluation/evidence/PROTOCOL.md) · [Previous eight-case benchmark](evaluation/agent/REPORT.md)
 
-For a quick demonstration, open [the telephone exercise](http://127.0.0.1:4317/#telephone) with the local model running. Listen to draft A. Inspect the model's description of the first and last frames, then choose draft B. The agent runs again on the same clip. The exercise never writes to saved approvals. Open [the recorded comparison](http://127.0.0.1:4317/comparison) to see the two models on 16 drafts, play the phone and ledge examples, filter mistakes and follow the Sentry links. Recorded results work with no model server. Sentry links require project membership.
+For a quick demonstration, open [the telephone exercise](http://127.0.0.1:4317/studio#telephone) with the local model running. Listen to draft A. Inspect the model's description of the first and last frames, then choose draft B. The agent runs again on the same clip. The exercise never writes to saved approvals. Open [the recorded comparison](http://127.0.0.1:4317/comparison) to see the two models on 16 drafts, play the phone and ledge examples, filter mistakes and follow the Sentry links. Recorded results work with no model server. Sentry links require project membership.
 
 Use **Ask agent** in the full editor to review a rendered draft. **Generate live** starts this review automatically. A name, timing, speech or punctuation failure stops the agent before model inference and pauses the editor's independent visual review. Each recommendation is bound to the actual measured render. The server remembers 128 renders and needs a new render after restarting.
 
