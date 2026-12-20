@@ -33,7 +33,7 @@ def build(hybrid=False):
     assert fingerprints == {r['id']:r['fingerprint'] for r in runs['9B']}
     # Use the project's actual JS modules. Takes are unused and need not be included.
     sources = {name:(ROOT/name).read_text() for name in
-               ['agent.mjs','policy.mjs','data/windows.json','data/voice-detection.json']}
+               ['agent.mjs','inference-queue.mjs','policy.mjs','data/windows.json','data/voice-detection.json']}
     sources['data/takes.json'] = '{}'
     sources['review.mjs'] = (HERE/'notebook-review.mjs').read_text()
     baseline = {m:[(r['action'], r['seconds']) for r in rows[1:]] for m,rows in runs.items()}
