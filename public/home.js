@@ -14,6 +14,7 @@ const menu = $('#menu')
 function openMenu(open) {
   menuToggle.setAttribute('aria-expanded',String(open))
   menu.inert = !open
+  menu.setAttribute('aria-hidden',String(!open))
 }
 menuToggle.addEventListener('click', () => openMenu(menu.inert))
 document.addEventListener('click', event => {
@@ -21,8 +22,8 @@ document.addEventListener('click', event => {
 })
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && !menu.inert) {
-    openMenu(false)
     menuToggle.focus()
+    openMenu(false)
   }
 })
 nav.addEventListener('focusout', event => {
@@ -36,12 +37,6 @@ for (const button of all('.action')) {
     button.prepend(friend)
   }
 }
-const moods = ['','calm','excited','flat']
-let mood = 0
-$('.mood').addEventListener('click', () => {
-  mood = (mood + 1) % moods.length
-  $('.mood .face').className = 'face ' + moods[mood]
-})
 const questions = all('.faq button')
 for (const button of questions) {
   button.addEventListener('click', () => {
@@ -319,6 +314,9 @@ $('footer').addEventListener('focusin',()=>{
     scrollTo({top:root.scrollHeight,behavior:'instant'})
 })
 window.addEventListener('scroll',()=>{navColor(); requestMotion()},{passive:true})
-window.addEventListener('resize',()=>{measure(); navColor(); requestMotion()})
+window.addEventListener('resize',()=>{
+  if (matchMedia('(min-width: 810px)').matches && !menu.inert) openMenu(false)
+  measure(); navColor(); requestMotion()
+})
 new ResizeObserver(()=>{measure(); navColor(); requestMotion()}).observe($('main'))
 syncMotion(paused)

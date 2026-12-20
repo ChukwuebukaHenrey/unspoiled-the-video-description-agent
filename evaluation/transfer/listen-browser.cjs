@@ -63,7 +63,7 @@ const url=process.env.APP_URL||'http://127.0.0.1:4317'
    assert.equal(await toggle.getAttribute('aria-checked'),'false')
    assert(await voice.isDisabled())
    assert(await mode.isDisabled())
-   await p.getByRole('button',{name:'Back 5s'}).click()
+   await p.getByRole('button',{name:'Back 5 seconds'}).click()
    assert(Math.abs(await timestamp()-12.5)<.1)
    await player.evaluate(v=>v.play())
    await p.waitForFunction(()=>document.querySelector('video').currentTime>12.7)

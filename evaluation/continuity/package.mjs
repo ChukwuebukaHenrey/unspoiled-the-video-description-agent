@@ -61,8 +61,9 @@ const cards=clips.map(([location,key,title,film,digest,retryReport],i)=>{
  // interval. The generated plan is the only source of jump times.
  const keyAction=cues.find(c=>c.phase==='lead')||cues.find(c=>events[c.index]?.contact)||
   cues.find((c,i)=>i>0&&c.start-cues[i-1].end>=4)
+ const actionTime=keyAction&&time(Math.floor(keyAction.start)).slice(3,8)
  const jump=keyAction&&keyAction!==cues[0]
-  ?'<button type="button" class="jump" data-action-at="'+keyAction.start+'" aria-label="Play from the action, '+title+'"><span>Play from the action</span><span aria-hidden="true">'+time(Math.floor(keyAction.start)).slice(3,8)+'</span></button>':''
+  ?'<button type="button" class="jump" data-action-at="'+keyAction.start+'" aria-label="Play from the action '+actionTime+', '+title+'"'+noteRef+'><span>Play from the action</span> <span>'+actionTime+'</span></button>':''
 
  assert.equal(source,digest)
  assert.equal(plan.origin,'agent_audition')
@@ -106,11 +107,13 @@ const cards=clips.map(([location,key,title,film,digest,retryReport],i)=>{
  return `<section aria-labelledby="${key}"${noteRef}>
  <div class="top"><span aria-hidden="true">0${i+1}</span><div><p>${film}</p><h2 id="${key}" tabindex="-1"${noteRef}>${title}</h2></div></div>${note?'\n '+note:''}
  <p class="stats">${duration.toFixed(1)}s · ${cues.length} spoken ${cues.length===1?'line':'lines'} · ${extra?(extra/24).toFixed(1)+'s of pauses':'No added pauses'}</p>
+ <button type="button" class="playback" data-playback hidden aria-label="Play from beginning, ${title}"${noteRef}>Play from beginning</button>
  <audio controls preload="metadata" src="${base}.m4a" aria-label="${title}, film with descriptions"${noteRef}></audio>
  <audio hidden controls preload="metadata" src="${base}-voice.m4a" aria-label="${title}, narration alone"${noteRef}></audio>
  <div class="actions">
   <button role="switch" aria-checked="false" aria-label="Voice only, ${title}" aria-describedby="voice-help">Voice only <b aria-hidden="true">Off</b></button>
-  <button data-first="${cues[0].start}" aria-label="Play from first line, ${title}">Play from first line</button>
+  <button data-first="${cues[0].start}" aria-label="Play from first line, ${title}"${noteRef}>Play from first line</button>
+  <button type="button" data-restart hidden aria-label="Restart from beginning, ${title}"${noteRef}>Restart from beginning</button>
  </div>${jump?'\n '+jump:''}
  <p role="status"></p>
  <details><summary aria-label="Read or replay each line, ${title}">Read or replay each line</summary><ol>${transcript}</ol></details>

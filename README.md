@@ -2,6 +2,12 @@
 
 A single-editor prototype for writing and auditioning audio descriptions against real footage. Read [the implementation plan](PLAN.md) for the delivery schedule and release criteria.
 
+## Listen with a screen reader
+
+From the home page choose **Skip to the described scene**, then **Skip to film playback** and **Play from beginning**. The first scene lasts about 40 seconds. It has edited English audio description on by default. Choose **Skip to unedited clips** on the home page to hear the agent's original recordings.
+
+The app uses the device's screen reader for navigation. The film's audio description switch affects the film alone. The [accessibility report and test instructions](evaluation/accessibility/REPORT.md) cover keyboard access, mobile controls, recovery, and checks that still need a device.
+
 ## GPU reviews and private uploads
 
 For a cold listen, open **/listen-check**. Play each saved GPU recording before opening its notes or the footage. This path plays the agent’s original audio and uses no inference time. No listening responses are collected.

@@ -4,6 +4,7 @@
   "description": "",
   "scripts": {
     "test": "node --test",
+    "test:accessibility": "npm --prefix evaluation/accessibility test",
     "demo": "node --env-file-if-exists=.env.sentry demo.mjs",
     "start": "node --env-file-if-exists=.env.sentry server.mjs"
   },

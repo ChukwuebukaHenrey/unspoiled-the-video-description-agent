@@ -6,7 +6,7 @@
 <link rel="icon" href="/skydive.svg"><link rel="stylesheet" href="/style.css">
 <link rel="preload" href="/home/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 </head>
-<body>
+<body class="studio">
 <a class="skip" href="#line">Skip to description</a>
 <header>
 <a class="brand" href="/" aria-label="Unspoiled home"><img src="/skydive.svg" alt="" width="40" height="40">Unspoiled</a>
@@ -40,6 +40,10 @@
 </div>
 <div class="grid">
 <section class="screen" aria-labelledby="scene">
+<div class="preview-controls" role="group" aria-label="Preview playback">
+<button type="button" id="preview-play" disabled>Play preview</button>
+<button type="button" id="preview-restart" disabled hidden>Restart preview</button>
+</div>
 <video playsinline controls aria-label="Film excerpt with narration"></video>
 <div class="rail">
 <div class="scene-name"><span id="number"></span><div><h2 id="scene"></h2><small id="position"></small></div></div>
@@ -79,7 +83,7 @@
 <section id="evidence" hidden tabindex="-1" aria-label="Visual evidence">
 <div class="row"><h2>Visual check</h2><small id="visual-state" role="status"></small></div>
 <div id="samples"></div>
-<button type="button" id="switch-frames" aria-controls="samples" hidden>Show tracking frames</button>
+<button type="button" id="switch-frames" aria-controls="samples" aria-pressed="false" hidden>Tracking frames</button>
 <p id="explanation"></p>
 <p id="duplicate" role="status" hidden>This line repeats a nearby cue. Check whether the action happens twice or leave one pause quiet.</p>
 <div id="replacement" hidden><p id="suggested"></p><button id="apply">Try correction</button></div>

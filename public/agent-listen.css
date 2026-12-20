@@ -2,7 +2,7 @@ main{max-width:1060px;padding:0 20px 36px}
 .intro{max-width:56ch;margin:36px auto 32px;font-size:17px;text-align:center}
 .intro p{margin-top:12px;color:var(--muted)}
 nav{display:flex;justify-content:center;flex-wrap:wrap;gap:0 16px;margin:-10px 0 16px}
-nav a{display:flex;align-items:center;min-height:44px;font-size:16px;font-weight:600}
+nav a{display:flex;align-items:center;min-height:48px;font-size:16px;font-weight:600}
 h1{font-size:clamp(35px,5vw,54px);letter-spacing:-.055em}
 .scenes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
 section{background:#fff;border-radius:32px 32px 32px 10px;padding:clamp(16px,3vw,28px);animation:enter var(--move) both}
@@ -16,6 +16,8 @@ h2{font-size:clamp(23px,3vw,32px);letter-spacing:-.05em;line-height:1.12;margin:
 .warning{margin-top:14px;padding:12px 16px;background:#fff1df;color:#802f00;border-radius:6px 20px 20px;font-size:16px}
 .warning strong{display:block}
 .retry-note{margin-top:14px;padding:12px 16px;background:#eef5ff;color:#193755;border-radius:6px 20px 20px;font-size:16px}
+.scenes button{min-height:48px}
+.playback{width:100%;margin-bottom:8px;background:var(--ink);color:white}
 audio{display:block;width:100%;min-height:54px}
 [role=status]:not(:empty){margin-top:12px;color:#802f00;font-size:16px}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
@@ -24,13 +26,13 @@ audio{display:block;width:100%;min-height:54px}
 [role=switch] b{font-size:13px;color:var(--ink);font-weight:600;background:white;border-radius:24px;padding:4px 9px}
 [role=switch][aria-checked=true] b{background:var(--lime)}
 details{border-block:1px solid #dedede;margin:16px 0}
-summary{display:list-item;padding:13px 0;font-size:17px;font-weight:600}
+summary{display:list-item;min-height:48px;padding:13px 0;font-size:17px;font-weight:600}
 ol{padding:0 0 10px;list-style:none}
 li button{width:100%;text-align:left;border-radius:12px;justify-content:start;font-weight:400;line-height:1.45;gap:14px;background:white;padding:10px 8px}
 li button:enabled:hover{background:var(--mist);border-radius:12px}
 li span{font-weight:600;font-variant-numeric:tabular-nums;color:#245299}
 .save{display:flex;flex-wrap:wrap;align-items:center;gap:0 16px;font-size:15px;font-weight:500}
-.save a{padding:10px 0}
+.save a{display:inline-flex;align-items:center;justify-content:center;min-width:48px;min-height:48px;padding:10px 0}
 footer{max-width:80ch;margin:32px auto 0;text-align:center;line-height:1.65;overflow-wrap:anywhere}
 footer p+p{margin-top:10px}
 @media(max-width:780px){

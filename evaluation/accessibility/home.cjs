@@ -1,0 +1,113 @@
+const { chromium, devices } = require('playwright')
+const assert = require('node:assert/strict')
+const base = process.env.APP_URL || 'http://127.0.0.1:3000/'
+
+;(async () => {
+  const browser = await chromium.launch({ headless: true, executablePath: process.env.CHROMIUM || '/usr/bin/chromium' })
+  try {
+    const desktop = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce', bypassCSP: true })
+    const page = await desktop.newPage()
+    const errors = []
+    page.on('pageerror', error => errors.push(error.message))
+    await page.route('**/*', route => new URL(route.request().url()).origin === new URL(base).origin ? route.continue() : route.abort())
+    await page.goto(base)
+    for (const [width, height] of [[320, 568], [360, 640], [390, 844], [768, 1024], [810, 586], [820, 730], [940, 740], [1200, 850], [1440, 900]]) {
+      await page.setViewportSize({ width, height })
+      const fits = await page.evaluate(() => {
+        const action = document.querySelector('.words>.action').getBoundingClientRect()
+        const bar = document.querySelector('.bar').getBoundingClientRect()
+        const covered = [...document.querySelectorAll('.columns>div>div')].some(node => {
+          const col = node.getBoundingClientRect()
+          return col.top <= action.bottom && col.right >= action.left && col.left <= action.right
+        })
+        return bar.right <= innerWidth && bar.left >= 0 && !covered && action.bottom <= innerHeight && document.documentElement.scrollWidth <= innerWidth
+      })
+      assert(fits, `Home action overlap at ${width}×${height}`)
+    }
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.keyboard.press('Tab')
+    assert(await page.locator('.skip-movie').evaluate(el => el === document.activeElement))
+    await page.keyboard.press('Tab')
+    assert(await page.locator('.skip-listen').evaluate(el => el === document.activeElement))
+    await page.keyboard.press('Tab')
+    assert(await page.locator('.skip').evaluate(el => el === document.activeElement))
+    assert.equal(await page.locator('.skip-movie').getAttribute('href'), '/listen')
+    const main = await page.locator('main').ariaSnapshot()
+    assert.match(main, /heading "Hear the story unfold\." \[level=1\]/)
+    assert.match(main, /link "Listen to a described scene"/)
+    assert.match(main, /link "Hear unedited scene clips"/)
+    assert.equal(await page.getByRole('link', { name: 'Listen to a described scene' }).first().getAttribute('href'), '/listen')
+    assert.equal(await page.getByRole('link', { name: 'Hear unedited scene clips' }).first().getAttribute('href'), '/agent-listen')
+    // Check the main entry text against its actual opaque backgrounds.
+    const contrasts = await page.evaluate(() => {
+      const rgb = value => value.match(/[\d.]+/g).map(Number)
+      const blend = (fg, bg) => fg.slice(0, 3).map((v, i) => v * (fg[3] ?? 1) + bg[i] * (1 - (fg[3] ?? 1)))
+      const luminance = color => color.map(v => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4 }).reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i], 0)
+      return [['.hero .lead', '.hero'], ['.words>.action>span', '.words>.action>span']].map(([text, background]) => {
+        const bg = rgb(getComputedStyle(document.querySelector(background)).backgroundColor)
+        const fg = blend(rgb(getComputedStyle(document.querySelector(text)).color), bg)
+        const values = [luminance(fg), luminance(bg)].sort((a, b) => b - a)
+        return (values[0] + .05) / (values[1] + .05)
+      })
+    })
+    assert(contrasts.every(ratio => ratio >= 4.5), `Entry contrast: ${contrasts}`)
+    assert.equal(await page.locator('html').getAttribute('data-paused'), '')
+    assert.equal(await page.getByRole('button', { name: 'Play motion' }).count(), 1)
+    assert.equal(await page.locator('.ticker [aria-hidden=true]').count(), 2)
+    assert(await page.locator('.ticker').evaluateAll(rows => rows.every(el => el.scrollWidth <= el.clientWidth)))
+    await page.addScriptTag({ path: require.resolve('axe-core/axe.min.js') })
+    const desktopViolations = await page.evaluate(async () => (await axe.run()).violations.map(({ id }) => id))
+    assert.deepEqual(desktopViolations, [])
+    await page.getByRole('button', { name: 'Play motion' }).click()
+    assert.deepEqual(await page.evaluate(async () => (await axe.run()).violations.map(({ id }) => id)), [])
+    await page.getByRole('button', { name: 'Pause motion' }).click()
+    const faq = page.getByRole('button', { name: 'How does name protection work?' })
+    await faq.focus()
+    await page.keyboard.press('Enter')
+    assert.equal(await faq.getAttribute('aria-expanded'), 'true')
+    assert.equal(await page.locator('#a2').evaluate(el => el.inert), false)
+    assert.equal(await page.locator('#a1').evaluate(el => el.inert), true)
+    assert.deepEqual(errors, [])
+    await desktop.close()
+
+    const mobile = await browser.newContext({ ...devices['Pixel 7'], reducedMotion: 'reduce', bypassCSP: true })
+    const p = await mobile.newPage()
+    await p.route('**/*', route => new URL(route.request().url()).origin === new URL(base).origin ? route.continue() : route.abort())
+    await p.goto(base)
+    const toggle = p.getByRole('button', { name: 'Menu' })
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'false')
+    assert.equal(await p.locator('#menu').evaluate(el => el.inert), true)
+    assert.equal(await p.locator('#menu').getAttribute('aria-hidden'), 'true')
+    assert.doesNotMatch(await p.getByRole('navigation', { name: 'Main' }).ariaSnapshot(), /Hear unedited scene clips/)
+    // Voice activation should resolve the visible action without matching
+    // the closed menu or the offscreen keyboard shortcuts.
+    for (const name of ['Listen to a described scene', 'Hear unedited scene clips']) {
+      const action = p.getByRole('link', { name, exact: true })
+      assert.equal(await action.count(), 1, name)
+      await action.tap({ trial: true })
+    }
+    await toggle.tap()
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'true')
+    assert.equal(await p.locator('#menu').getAttribute('aria-hidden'), 'false')
+    const navigation = await p.getByRole('navigation', { name: 'Main' }).ariaSnapshot()
+    assert.match(navigation, /link "Listen to a described scene"/)
+    assert.match(navigation, /link "Hear unedited scene clips"/)
+    await p.keyboard.press('Escape')
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'false')
+    assert(await toggle.evaluate(el => el === document.activeElement))
+    await toggle.tap()
+    await p.locator('h1').tap()
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'false')
+    assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true)
+    assert(await p.locator('.ticker').evaluateAll(rows => rows.every(el => el.scrollWidth <= el.clientWidth)))
+    await p.addScriptTag({ path: require.resolve('axe-core/axe.min.js') })
+    const mobileViolations = await p.evaluate(async () => (await axe.run()).violations.map(({ id }) => id))
+    assert.deepEqual(mobileViolations, [])
+    await p.getByRole('button', { name: 'Play motion' }).tap()
+    assert.deepEqual(await p.evaluate(async () => (await axe.run()).violations.map(({ id }) => id)), [])
+    await mobile.close()
+    console.log('Home desktop keyboard, accessibility tree, reduced motion, FAQ and mobile touch menu passed')
+  } finally {
+    await browser.close()
+  }
+})().catch(error => { console.error(error); process.exitCode = 1 })

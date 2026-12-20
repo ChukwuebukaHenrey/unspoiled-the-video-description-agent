@@ -1,0 +1,14 @@
+{
+  "name": "unspoiled-accessibility-checks",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Browser and virtual screen reader checks for the running Unspoiled app",
+  "scripts": {
+    "test": "node home.cjs && node video-player.cjs && node agent-player.cjs && node editor.cjs && node studio.cjs && node scan.cjs"
+  },
+  "devDependencies": {
+    "@guidepup/virtual-screen-reader": "0.33.0",
+    "axe-core": "4.14.1",
+    "playwright": "1.62.1"
+  }
+}

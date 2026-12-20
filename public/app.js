@@ -84,6 +84,30 @@ for(const [id,a] of Object.entries(approvals)){
  delete approvals[id]
 }
 const video=$('video'),line=$('#line'),take=$('#take'),message=$('#message')
+const previewPlay=$('#preview-play'),previewRestart=$('#preview-restart')
+function updatePlayback(){
+ const ready=video.readyState>=1&&!video.error&&!!video.getAttribute('src')
+ previewPlay.disabled=previewRestart.disabled=!ready
+ previewRestart.hidden=!ready||document.activeElement!==previewRestart&&(video.ended||video.paused&&!video.currentTime)
+ const action=!video.paused&&!video.ended?'Pause preview':video.ended?'Replay preview':video.currentTime>0?'Resume preview':'Play preview'
+ if(previewPlay.textContent!==action)previewPlay.textContent=action
+}
+previewRestart.onblur=updatePlayback
+for(const event of ['loadedmetadata','loadeddata','canplay','play','pause','ended','emptied','error','seeked'])video.addEventListener(event,updatePlayback)
+async function playPreview(){
+ const current=version
+ try{await video.play()}
+ catch(error){
+  if(current!==version||error.name==='AbortError')return
+  message.textContent='Preview could not play. Render the draft again to retry.'
+  updatePlayback()
+ }
+}
+previewPlay.onclick=()=>{
+ if(!video.paused&&!video.ended)video.pause()
+ else{if(video.ended)video.currentTime=0;playPreview()}
+}
+previewRestart.onclick=()=>{video.currentTime=0;playPreview()}
 const drafts=phoneDemo?[...document.querySelectorAll('#phone-drafts button')]:[]
 if(phoneDemo){
  document.title='Telephone demo · Unspoiled'
@@ -115,7 +139,7 @@ const buttons=cues.map((c,i)=>{
  button.onclick=()=>select(i)
  const image=new Image()
  image.src=media+c.id+'.jpg'
- image.alt=c.title
+ image.alt=''
  button.append(image,document.createElement('span'))
  $('.strip').append(button)
  return button
@@ -129,8 +153,15 @@ function refresh(){
  buttons.forEach((button,i)=>{
   button.setAttribute('aria-current',i===index)
   button.dataset.approved=!!approvals[cues[i].id]
-  button.setAttribute('aria-label',cues[i].title+', '+cues[i].gap.toFixed(2)+' seconds'+(approvals[cues[i].id]?', approved':''))
-  button.lastChild.textContent=(approvals[cues[i].id]?'✓ ':'')+String(i+1).padStart(2,'0')
+  const number=String(i+1).padStart(2,'0')
+  button.setAttribute('aria-label','Scene '+number+', '+cues[i].title+', '+cues[i].gap.toFixed(2)+' seconds'+(approvals[cues[i].id]?', approved':''))
+  button.lastChild.textContent=number
+  if(approvals[cues[i].id]){
+   const check=document.createElement('b')
+   check.setAttribute('aria-hidden','true')
+   check.textContent='✓ '
+   button.lastChild.prepend(check)
+  }
  })
 }
 const renderedLines=new Map()
@@ -295,7 +326,7 @@ function showFrames(tracked){
   img.src='/evidence/'+(project?project+'/':'')+cue.id+(tracked?'-track':'')+'-'+i+'.jpg'
   return img
  }))
- $('#switch-frames').textContent=tracked?'Show original frames':'Show tracking frames'
+ $('#switch-frames').setAttribute('aria-pressed',tracked)
  $('#switch-frames').onclick=()=>showFrames(!tracked)
 }
 async function verify(current,text,live,eligible){
@@ -380,6 +411,7 @@ function invalidate(){
  video.pause()
  video.removeAttribute('src')
  video.load()
+ updatePlayback()
  $('#approve').disabled=true
  $('#show-review').hidden=true
  $('#results').replaceChildren()
@@ -388,9 +420,11 @@ function invalidate(){
  $('#generate').disabled=$('#render').disabled=false
 }
 function select(i){
+ const navigationFocus=document.activeElement
  index=i
  cue=cues[i]
  $('#scene').textContent=cue.title
+ video.setAttribute('aria-label',cue.title+', film excerpt with narration')
  $('#number').textContent=String(i+1).padStart(2,'0')
  $('#position').textContent=time(cue.start).slice(0,8)+'  ·  '+cue.gap.toFixed(2)+'s pause'
  $('#position').title=cue.trimmed?'Adjusted for a camera cut':'Pause start and available time'
@@ -404,6 +438,7 @@ function select(i){
  refresh()
  const b=buttons[i]
  $('.strip').scrollLeft=b.offsetLeft-buttons[0].offsetLeft-100
+ if(navigationFocus?.matches('#prev:disabled, #next:disabled'))b.focus({preventScroll:true})
  if(project&&!line.value){
   invalidate()
   message.textContent='Play the original or generate a description.'

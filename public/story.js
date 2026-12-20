@@ -2,10 +2,85 @@ const $=s=>document.querySelector(s)
 const status=$('#status'),form=$('#upload-clip'),review=$('#review'),film=$('#film')
 const make=$('#make'),message=$('#message')
 const output=$('#output'),retry=$('#retry-progress')
+const playbackStatus=$('#playback-status')
+const preview=document.createElement('video')
+preview.id='shot-preview'
+preview.playsInline=true
+preview.setAttribute('aria-hidden','true') // The shot button controls this inline preview.
+const uploadButton=form.querySelector('button'),fileInput=$('#file')
 const compute=$('#compute-option'),gpu=$('#gpu'),remoteNote=$('#remote-note')
 const samples=$('#samples'),exampleButtons=[...samples.querySelectorAll('[data-example]')]
 const receiptForm=$('#receipt-form'),archive=$('#archive'),receiptMessage=$('#receipt-message')
-let id,loaded=false,timer,end,shotButton,rendering=false,pollRevision=0
+let id,loaded=false,timer,activeShot,rendering=false,pollRevision=0
+const blocked=button=>button.getAttribute('aria-disabled')==='true'
+function setBlocked(button,value){
+ if(value)button.setAttribute('aria-disabled','true')
+ else button.removeAttribute('aria-disabled')
+}
+function announce(region,text){
+ if(region.textContent!==text)region.textContent=text
+}
+function bindPlayback(video,button,notice,title,failure){
+ let rejected=false,revision=0
+ function sync(){
+  if(button.hidden)return
+  const action=rejected||video.error?'Retry':video.ended?'Replay':!video.paused?'Pause':video.currentTime>0?'Resume':'Play'
+  announce(button,action+' '+title)
+ }
+ function failed(){
+  if(button.hidden)return
+  rejected=true
+  sync()
+  announce(notice,failure)
+ }
+ for(const event of ['play','pause','ended','seeked','loadedmetadata','emptied'])video.addEventListener(event,sync)
+ video.addEventListener('error',failed)
+ video.addEventListener('playing',()=>{
+  if(button.hidden||video.paused||video.error)return
+  rejected=false
+  sync()
+  announce(notice,'')
+ })
+ button.onclick=async()=>{
+  if(button.hidden)return
+  const attempt=++revision
+  if(!video.paused&&!video.ended&&!video.error){
+   video.pause()
+   sync()
+   return
+  }
+  if(video.error)video.load()
+  try{
+   if(video.ended)video.currentTime=0
+   rejected=false
+   const starting=video.play()
+   sync()
+   await starting
+  }catch(error){
+   if(attempt===revision&&error.name!=='AbortError')failed()
+  }
+ }
+ return source=>{
+  if(video.getAttribute('src')===source)return
+  revision++
+  rejected=false
+  announce(notice,'')
+  button.hidden=video.hidden=!source
+  announce(button,'Play '+title)
+  if(source)video.src=source
+  else{
+   video.pause()
+   video.removeAttribute('src')
+   video.load()
+  }
+ }
+}
+const setOriginalSource=bindPlayback(film,$('#play-original'),$('#film-status'),'original clip','The original clip could not play. Try again.')
+const setMixSource=bindPlayback(output,$('#play-mix'),$('#output-status'),'reviewed mix','The reviewed mix could not play. Try again or use the download links.')
+$('.skip').onclick=e=>{
+ e.preventDefault()
+ $('#story-main').focus()
+}
 const base=()=>'/stories/'+id
 const json=async(path,options,allowEmptyAccepted=false)=>{
  const response=await fetch(path,options).catch(()=>{throw Error('Could not reach the workspace. Check your connection and try again.')})
@@ -18,9 +93,9 @@ const json=async(path,options,allowEmptyAccepted=false)=>{
 // listening preferences, including on a browser back/forward restoration.
 function clearCompute(){
  gpu.checked=false
- gpu.disabled=compute.hidden||!$('#file').files.length||form.querySelector('button').disabled
+ gpu.disabled=compute.hidden||!fileInput.files.length||blocked(uploadButton)
 }
-$('#file').addEventListener('change',clearCompute)
+fileInput.addEventListener('change',clearCompute)
 window.addEventListener('pageshow',clearCompute)
 json('/stories/compute').then(config=>{
  compute.hidden=config.kaggle!==true
@@ -30,21 +105,20 @@ json('/stories/compute').then(config=>{
  samples.hidden=!!id||exampleButtons.every(button=>button.hidden)
 }).catch(()=>{}) // Optional service. CPU analysis stays available.
 function busy(value){
- form.querySelector('button').disabled=value
- for(const button of exampleButtons)button.disabled=value
+ setBlocked(uploadButton,value)
+ for(const button of exampleButtons)setBlocked(button,value)
  clearCompute()
 }
 for(const button of exampleButtons)button.onclick=async()=>{
- if(id||button.disabled||button.hidden)return
+ if(id||blocked(button)||button.hidden)return
  busy(true)
- samples.after(status)
- status.textContent='Opening the saved example…'
+ announce(status,'Opening the saved example…')
  try{
   const data=await json('/stories/example/'+button.dataset.example,
    {method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})
   history.replaceState(null,'','#'+data.id)
-  open(data.id)
- }catch(e){status.textContent=e.message;busy(false)}
+  open(data.id,true)
+ }catch(e){announce(status,e.message);busy(false)}
 }
 for(const [field,key] of [['#mode','unspoiled.mode'],['#voice','unspoiled.narrator']]){
  const el=$(field)
@@ -53,38 +127,65 @@ for(const [field,key] of [['#mode','unspoiled.mode'],['#voice','unspoiled.narrat
 }
 const fragment=id=>$(id).content.firstElementChild.cloneNode(true)
 let cueNumber=0
+function describeCue(row){
+ const side=row.querySelector('.side-check'),lineError=row.querySelector('.line-error'),timeError=row.querySelector('.time-error')
+ for(const [field,notices] of [['.line',[lineError,side]],['.seen',[timeError]],['[type=checkbox]',[side]]]){
+  const control=row.querySelector(field)
+  const ids=notices.filter(notice=>!notice.hidden).map(notice=>notice.id).join(' ')
+  if(!ids)control.removeAttribute('aria-describedby')
+  else if(control.getAttribute('aria-describedby')!==ids)control.setAttribute('aria-describedby',ids)
+ }
+}
+function cueError(row,field,text){
+ const control=row.querySelector(field)
+ const notice=row.querySelector(field==='.line'?'.line-error':'.time-error')
+ notice.hidden=!text
+ notice.textContent=text
+ if(text)control.setAttribute('aria-invalid','true')
+ else control.removeAttribute('aria-invalid')
+ describeCue(row)
+ if(text){
+  if(document.activeElement===control)announce(message,text)
+  else control.focus()
+ }
+}
 function insert(section,e,blank=false,lead=false){
  const row=fragment('#cue'),time=row.querySelector('.seen'),line=row.querySelector('.line')
  const check=row.querySelector('[type=checkbox]')
  const action=lead?'approach':e.lead&&!blank?'handoff':'action '+(section.querySelectorAll('.cue').length+1)
  const label='Shot '+(e.index+1)+', '+action
  row.setAttribute('aria-label',label)
- check.setAttribute('aria-label','I checked this line, '+label)
  row.dataset.index=e.index
  if(lead)row.dataset.phase='lead'
  else if(e.lead&&!blank)row.dataset.phase='handoff'
  if(row.dataset.phase)row.querySelector('.line-label').textContent=lead?'Approach description':'Handoff description'
+ for(const control of row.querySelectorAll('input,select')){
+  control.setAttribute('aria-label',control.closest('label').querySelector('span').textContent+', '+label)
+ }
  time.min=e.begin
  time.max=(e.end-.001).toFixed(3)
  time.value=blank?e.begin:e.seen
  line.value=blank?'':e.line||''
  const side=row.querySelector('.side-check')
- side.id='side-check-'+(++cueNumber)
- const flagSide=()=>{
-  const warn=/\b(?:left|right)[ -](?:hand(?:ed)?|arm|palm|wrist|fingers?|fist|glove|elbow)\b|\b(?:switches|changes) hands\b|\b(?:other|opposite) hand\b/i.test(line.value)
-  side.hidden=!warn
-  for(const control of [line,check]){
-   if(warn)control.setAttribute('aria-describedby',side.id)
-   else control.removeAttribute('aria-describedby')
-  }
- }
+ const number=++cueNumber
+ side.id='side-check-'+number
+ row.querySelector('.line-error').id='line-error-'+number
+ row.querySelector('.time-error').id='time-error-'+number
+ const flagSide=()=>{side.hidden=!/\b(?:left|right)[ -](?:hand(?:ed)?|arm|palm|wrist|fingers?|fist|glove|elbow)\b|\b(?:switches|changes) hands\b|\b(?:other|opposite) hand\b/i.test(line.value)}
  flagSide()
+ describeCue(row)
  row.querySelector('.priority').value=e.priority||'main'
  for(const input of row.querySelectorAll('input:not([type=checkbox]),select'))input.oninput=()=>{
   if(input===line)flagSide()
-  line.setCustomValidity('')
-  if(check.checked)message.textContent=label+' changed. Check the line again to include it.'
+  cueError(row,'.line','')
+  cueError(row,'.seen','')
+  if(check.checked)announce(message,label+' changed. Check the line again to include it.')
   check.checked=false
+ }
+ check.oninput=()=>{
+  if(check.checked)return
+  cueError(row,'.line','')
+  cueError(row,'.seen','')
  }
  section.querySelector('.add').before(row)
  if(blank)line.focus()
@@ -98,38 +199,77 @@ function entries(rows){
 }
 function update(){
  const count=checked().length
- make.disabled=rendering||!count
- make.textContent=rendering?'Mixing…':'Mix checked lines ('+count+')'
+ make.disabled=!rendering&&!count&&document.activeElement!==make
+ setBlocked(make,rendering||!count)
+ const label='Mix checked lines ('+count+')'
+ if(make.textContent!==label)make.textContent=label
 }
+make.onblur=()=>{if(!rendering&&!checked().length)make.disabled=true}
 review.oninput=e=>{
- if(e.target.type==='checkbox'&&!rendering)message.textContent=''
+ if(e.target.type==='checkbox'&&!rendering)announce(message,'')
  update()
 }
-film.onplay=()=>output.pause()
-output.onplay=()=>film.pause()
-film.onerror=()=>{status.textContent='The original clip could not play. Check your connection before reviewing.'}
-output.onerror=()=>{$('#summary').textContent='The preview could not play. Try the downloads below.'}
-film.ontimeupdate=()=>{
- if(film.currentTime>=end){
-  film.pause()
-  end=undefined
-  if(document.activeElement===film)shotButton.focus()
+film.onplay=()=>{output.pause();preview.pause()}
+output.onplay=()=>{film.pause();preview.pause()}
+preview.onplay=()=>{film.pause();output.pause()}
+function shotAction(shot,playing){
+ const label=playing?'Pause shot':'Play shot'
+ shot.button.textContent=label
+ shot.button.setAttribute('aria-label',label+' '+shot.number)
+}
+function finishShot(text){
+ shotAction(activeShot,false)
+ activeShot=null
+ announce(playbackStatus,text)
+}
+async function playShot(shot){
+ if(activeShot===shot){
+  finishShot('Shot '+shot.number+' paused.')
+  preview.pause()
+  return
+ }
+ if(activeShot)shotAction(activeShot,false)
+ activeShot=shot
+ shotAction(shot,true)
+ shot.notice.hidden=true
+ if(preview.parentElement!==shot.card)shot.notice.before(preview)
+ if(!preview.hasAttribute('src'))preview.src=base()+'/film.mp4'
+ else if(preview.error)preview.load()
+ try{
+  preview.currentTime=shot.begin
+  await preview.play()
+  if(activeShot===shot)announce(playbackStatus,'Playing shot '+shot.number+'.')
+ }catch{
+  if(activeShot===shot)shotError()
+ }
+}
+function shotError(){
+ const notice=activeShot.notice
+ const text='Could not play shot '+activeShot.number+'. Try again or use the original clip player.'
+ notice.hidden=false
+ notice.textContent=text
+ finishShot(text)
+}
+preview.onerror=()=>{if(activeShot)shotError()}
+preview.onpause=()=>{
+ if(!activeShot||!preview.paused)return
+ if(preview.error)shotError()
+ else finishShot('Shot '+activeShot.number+(preview.ended?' finished.':' paused.'))
+}
+preview.ontimeupdate=()=>{
+ if(activeShot&&preview.currentTime>=activeShot.end){
+  finishShot('Shot '+activeShot.number+' finished.')
+  preview.pause()
  }
 }
 function showEvents(events){
  for(const e of events){
   const card=fragment('#shot')
-  card.querySelector('h3').textContent='Shot '+(e.index+1)+' · '+e.begin.toFixed(2)+'–'+e.end.toFixed(2)+' s'
-  const seek=card.querySelector('.seek')
-  seek.setAttribute('aria-label','Play shot '+(e.index+1))
+  card.querySelector('h3').textContent='Shot '+(e.index+1)+' · '+e.begin.toFixed(2)+' to '+e.end.toFixed(2)+' seconds'
+  const shot={card,button:card.querySelector('.seek'),notice:card.querySelector('.shot-error'),number:e.index+1,begin:e.begin,end:e.end}
+  shotAction(shot,false)
   card.querySelector('.add').setAttribute('aria-label','Add another action to shot '+(e.index+1))
-  seek.onclick=()=>{
-   shotButton=seek
-   film.currentTime=e.begin
-   end=e.end
-   film.focus()
-   film.play().catch(()=>{status.textContent='Press play to review the scene.'})
-  }
+  shot.button.onclick=()=>playShot(shot)
   const label={PROPOSE:'Suggested line. Check the action before mixing.',QUIET:'The agent chose silence.',HOLD:'Needs review. No line selected.'}
   const reason={
    verified_fact:'Check the object and the direction it moves.',
@@ -191,20 +331,20 @@ function showEvents(events){
  loaded=true
 }
 function showMix(mix){
- $('#result').hidden=false
+ const result=$('#result')
+ result.hidden=false
  const skipped=mix.skipped.map(s=>(s.index+1)+(s.phase==='lead'?' (approach)':''))
  $('#summary').textContent=mix.mode+' · '+mix.voice+' · '+mix.count+(mix.count===1?' line':' lines')+' · '+(mix.extra/24).toFixed(2)+' seconds added.'+
   (skipped.length?' No safe space in shot'+(skipped.length===1?' ':'s ')+skipped.join(', ')+'.':'')
- output.hidden=$('.downloads').hidden=!mix.key
+ const restoreFocus=!mix.key&&result.contains(document.activeElement)
+ $('.downloads').hidden=!mix.key
+ const url=mix.key?base()+'/'+mix.key:null
+ setMixSource(url&&url+'.mp4')
  if(!mix.key){
-  output.pause()
-  output.removeAttribute('src')
-  output.load()
   for(const link of document.querySelectorAll('[data-type]'))link.removeAttribute('href')
+  if(restoreFocus)$('#mix-title').focus()
   return
  }
- const url=base()+'/'+mix.key
- if(output.getAttribute('src')!==url+'.mp4')output.src=url+'.mp4'
  for(const link of document.querySelectorAll('[data-type]')){
   link.href=url+'.'+link.dataset.type
   link.download='Unspoiled-'+mix.mode+'.'+link.dataset.type
@@ -228,9 +368,9 @@ archive.onchange=()=>{receiptMessage.textContent=''}
 receiptForm.onsubmit=async e=>{
  e.preventDefault()
  const button=receiptForm.querySelector('button'),file=archive.files[0],current=id
- if(!current||button.disabled||receiptForm.hidden)return
+ if(!current||blocked(button)||receiptForm.hidden)return
  if(!file?.size||file.size>4500000||!(/\.zip$/i.test(file.name))){
-  receiptMessage.textContent='Choose the original nonempty result ZIP up to 4.5 MB.'
+  announce(receiptMessage,'Choose the original nonempty result ZIP up to 4.5 MB.')
   archive.focus()
   return
  }
@@ -238,33 +378,37 @@ receiptForm.onsubmit=async e=>{
  // replacing a new review with that older result after this upload.
  clearTimeout(timer)
  pollRevision++
- retry.hidden=true
- button.disabled=archive.disabled=true
- receiptMessage.textContent='Checking the result ZIP…'
+ setBlocked(button,true)
+ archive.disabled=true
+ announce(receiptMessage,'Checking the result ZIP…')
  try{
   await json(base()+'/result',{method:'POST',headers:{'Content-Type':'application/zip'},body:file},true)
   if(current!==id)return
-  receiptMessage.textContent='Result received. Checking progress…'
-  poll()
+  announce(receiptMessage,'Result received. Checking progress…')
+  await poll()
  }catch(e){
   if(current!==id)return
-  receiptMessage.textContent=e.message
+  announce(receiptMessage,e.message)
   timer=setTimeout(poll,2400)
- }finally{button.disabled=archive.disabled=false}
+ }finally{setBlocked(button,false);archive.disabled=false}
 }
 async function poll(){
  const current=id,revision=++pollRevision
  clearTimeout(timer)
- retry.hidden=true
+ setBlocked(retry,true)
  try{
   const state=await json(base())
   if(current!==id||pollRevision!==revision)return
-  if(!film.hasAttribute('src'))film.src=base()+'/film.mp4'
+  const focused=document.activeElement
+  const retryFocused=focused===retry,receiptFocused=receiptForm.contains(focused)
+  retry.hidden=true
+  setBlocked(retry,false)
+  setOriginalSource(base()+'/film.mp4')
   $('#project').hidden=false
   const {stage,current:i,total:n,error,traces}=state
   $('#sample-note').hidden=state.sample!==true
   const example=state.sample===true&&exampleButtons.find(button=>button.dataset.example===state.example)
-  $('#clip-title').textContent=example?.textContent||'Original clip'
+  announce($('#clip-title'),example?.textContent||'Original clip')
   for(const credit of document.querySelectorAll('[data-credit]'))credit.hidden=!!example&&credit.dataset.credit!==state.example
   remoteNote.hidden=state.sample===true||state.compute!=='kaggle'
   showReceipt(stage==='gpu_result'&&!remoteNote.hidden?state.receipt:null)
@@ -287,20 +431,31 @@ async function poll(){
    track:'Tracking objects, view '+(i+1)+' of '+n+'…',resolve:'Checking who holds each item, view '+(i+1)+' of '+n+'…',
    direct:'Choosing tools for shot '+(i+1)+' of '+n+'…',
    ready:empty?'The agent suggested no lines. Play a shot to add your own description or leave it quiet.':'Review the suggestions before mixing.',
-   check:'Checking draft against film, shot '+(i+1)+' of '+n+'…',render:'Measuring speech and mixing descriptions…',failed:error}[stage]
-  if(status.textContent!==progress)status.textContent=progress
+   check:'Checking draft against film, shot '+(i+1)+' of '+n+'…',render:'Measuring speech and mixing descriptions…',failed:error}[stage]||'Checking progress…'
+  if(rendering&&loaded)announce(message,progress)
+  else announce(status,progress)
   update()
   if(stage==='ready'){
-   if(!loaded)showEvents(state.events)
+   const firstReview=!loaded
+   if(firstReview)showEvents(state.events)
    review.hidden=false
    if(state.output)showMix(state.output)
-   message.textContent=error||(state.output?.key?'Mix complete. Results follow.':state.output?'No lines fit. Try a shorter line or Extended mode.':'')
-   if(mixing&&document.activeElement===document.body)(error?message:$('#result h2')).focus()
+   const resultMessage=error||(state.output?.key?'Mix complete. Results follow.':state.output?'No lines fit. Try a shorter line or Extended mode.':'')
+   if(mixing||!state.output?.key)announce(message,resultMessage)
+   if(firstReview&&(focused===status||retryFocused||receiptFocused))$('#review-title').focus()
+   else if(mixing&&(focused===make||retryFocused||focused===message)){
+    if(state.output?.key&&!error)$('#mix-title').focus()
+    else if(resultMessage)message.focus()
+   }else if(retryFocused)status.focus()
    return
   }
+  if(retryFocused)(rendering&&loaded?message:status).focus()
+  if(receiptFocused&&receiptForm.hidden)status.focus()
   if(stage==='failed'){
    output.pause()
+   preview.pause()
    review.hidden=$('#result').hidden=true
+   if(review.contains(focused)||$('#result').contains(focused))status.focus()
    return
   }
   timer=setTimeout(poll,2400)
@@ -308,38 +463,44 @@ async function poll(){
   if(current!==id||pollRevision!==revision)return
   if(e.status===404)return unavailable()
   const notice=loaded?message:status
-  notice.textContent='Could not check progress. Check again without reloading to keep your edits.'
-  notice.after(retry)
+  announce(notice,'Could not check progress. Check again without reloading to keep your edits.')
+  if(notice.nextElementSibling!==retry)notice.after(retry)
   retry.hidden=false
+  setBlocked(retry,false)
  }
 }
-retry.onclick=poll
+retry.onclick=()=>{if(!blocked(retry))poll()}
 function unavailable(){
  clearTimeout(timer)
  id=null
  history.replaceState(null,'','/story')
- for(const video of [film,output]){
-  video.pause()
-  video.removeAttribute('src')
-  video.load()
- }
+ activeShot=null
+ setOriginalSource(null)
+ setMixSource(null)
+ preview.pause()
+ preview.removeAttribute('src')
+ preview.load()
+ preview.remove()
  rendering=loaded=false
  $('#events').replaceChildren()
  for(const link of document.querySelectorAll('[data-type]'))link.removeAttribute('href')
- $('#traces').textContent=message.textContent=$('#summary').textContent=''
+ $('#traces').textContent=message.textContent=$('#summary').textContent=playbackStatus.textContent=''
  $('#project').hidden=review.hidden=$('#result').hidden=retry.hidden=true
  showReceipt(null)
  form.hidden=false
  samples.hidden=exampleButtons.every(button=>button.hidden)
  busy(false)
- form.before(status)
- status.textContent='This clip is no longer available. Choose another MP4 to start again.'
+ status.after(retry)
+ announce(status,'This clip is no longer available. Choose another MP4 to start again.')
  status.focus()
 }
-function open(job){
+function open(job,initiated=false){
  id=job
+ const focused=document.activeElement
+ const opening=initiated&&(focused===document.body||form.contains(focused)||samples.contains(focused))
  form.hidden=samples.hidden=true
- status.textContent='Checking progress…'
+ announce(status,'Checking progress…')
+ if(opening)status.focus()
  poll()
 }
 const protectedName=$('#protected'),reveal=$('#reveal')
@@ -347,7 +508,7 @@ protectedName.oninput=reveal.oninput=()=>protectedName.setCustomValidity('')
 protectedName.oninvalid=reveal.oninvalid=()=>{form.querySelector('details').open=true}
 form.onsubmit=async e=>{
  e.preventDefault()
- form.after(status)
+ if(id||blocked(uploadButton))return
  const policy={name:protectedName.value.trim(),reveal:reveal.valueAsNumber}
  if(!policy.name&&Number.isFinite(policy.reveal)){
   form.querySelector('details').open=true
@@ -355,27 +516,25 @@ form.onsubmit=async e=>{
   protectedName.reportValidity()
   return
  }
- const file=$('#file').files[0]
- if(file.size>40*1024*1024||!file.size||!(/\.mp4$/i.test(file.name)||file.type==='video/mp4')){
-  status.textContent='Choose a nonempty MP4 up to 40 MiB with audio.'
-  $('#file').focus()
+ const file=fileInput.files[0]
+ if(!file?.size||file.size>40*1024*1024||!(/\.mp4$/i.test(file.name)||file.type==='video/mp4')){
+  announce(status,'Choose a nonempty MP4 up to 40 MiB with audio.')
+  fileInput.focus()
   return
  }
- const button=form.querySelector('button')
- if(button.disabled)return
  const useGpu=!compute.hidden&&!gpu.disabled&&gpu.checked
  const headers={'Content-Type':'video/mp4','X-Policy':encodeURIComponent(JSON.stringify(policy))}
  if(useGpu)headers['X-Compute']='kaggle'
  busy(true)
- status.textContent='Checking clip and dialogue…'
+ announce(status,'Checking clip and dialogue…')
  try{
   const data=await json('/stories',{method:'POST',headers,body:file})
   history.replaceState(null,'','#'+data.id)
-  open(data.id)
+  open(data.id,true)
  }catch(e){
   const notice=e.status&&e.status<500?' Select Kaggle again to retry with a GPU.':
    ' A Kaggle job may already be running. Check Kaggle before trying again.'
-  status.textContent=e.message+(useGpu?notice:'')
+  announce(status,e.message+(useGpu?notice:''))
   busy(false)
  }
 }
@@ -385,18 +544,24 @@ review.onsubmit=async e=>{
  // An unfinished, unchecked draft must not block approved lines.
  const rows=checked()
  if(!rows.length||rows.length>24){
-  message.textContent='Check between 1 and 24 lines.'
+  announce(message,'Check between 1 and 24 lines.')
   return
  }
  for(const row of rows){
   const line=row.querySelector('.line'),time=row.querySelector('.seen')
   const text=line.value.trim()
-  line.setCustomValidity(/[\p{L}\p{N}]/u.test(text)&&/[.!?]$/.test(text)?'':'Write a description ending in a period, question mark or exclamation mark.')
-  if(!line.reportValidity()||!time.reportValidity())return
+  if(!/[\p{L}\p{N}]/u.test(text)||!/[.!?]$/.test(text)){
+   cueError(row,'.line','Write a description ending in a period, question mark or exclamation mark.')
+   return
+  }
+  if(!time.validity.valid){
+   cueError(row,'.seen','Enter a first visible time from '+time.min+' to '+time.max+' seconds, using up to three decimal places.')
+   return
+  }
  }
  rendering=true
  update()
- message.textContent='Mixing checked lines…'
+ announce(message,'Mixing checked lines…')
  try{
   const body=JSON.stringify({rows:entries(rows),mode:$('#mode').value,voice:$('#voice').value})
   await json(base()+'/render',{method:'POST',headers:{'Content-Type':'application/json'},body})
@@ -405,7 +570,7 @@ review.onsubmit=async e=>{
   if(e.status===404)return unavailable()
   rendering=false
   update()
-  message.textContent=e.message
+  announce(message,e.message)
  }
 }
 $('#erase').onclick=async()=>{
@@ -419,7 +584,7 @@ $('#erase').onclick=async()=>{
   location.reload()
  }catch(e){
   if(e.status===404)return unavailable()
-  status.textContent='Could not delete this clip. Try again.'
+  announce(status,'Could not delete this clip. Try again.')
  }
 }
 const projectInLink=()=>/^#[a-f0-9]{32}$/.test(location.hash)?location.hash.slice(1):null

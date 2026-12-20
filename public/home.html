@@ -12,8 +12,11 @@
   <script src="/home.js" defer></script>
 </head>
 <body>
-<a class="skip" href="/studio">Skip to the studio</a>
-<a class="skip-listen" href="/agent-listen">Hear the agent’s unedited scenes</a>
+<nav aria-label="Quick links">
+  <a class="skip-movie" href="/listen">Skip to the described scene</a>
+  <a class="skip-listen" href="/agent-listen">Skip to unedited clips</a>
+  <a class="skip" href="/studio">Skip to the studio</a>
+</nav>
 <header class="nav" data-theme="light">
   <nav aria-label="Main">
     <div class="bar">
@@ -21,18 +24,18 @@
       <div class="links">
         <a href="#steps">How it works</a>
         <a href="#examples">Examples</a>
-        <a href="/listen" aria-label="Listen to an edited scene">Listen</a>
+        <a href="/listen" aria-label="Listen to a described scene">Listen</a>
         <a href="/story">Describe a clip</a>
         <a class="action small" href="/studio" aria-label="Open studio"><span><svg aria-hidden="true"><use href="/home/marks.svg#headphones"/></svg><span class="desktop">Open studio</span><span class="mobile">Open</span></span></a>
         <button type="button" class="mobile" aria-label="Menu" aria-controls="menu" aria-expanded="false"><i></i><i></i></button>
       </div>
     </div>
-    <div id="menu" class="mobile" inert>
+    <div id="menu" class="mobile" inert aria-hidden="true">
       <div>
         <a href="#steps">How it works</a>
         <a href="#examples">Examples</a>
-        <a href="/agent-listen">Hear the agent</a>
-        <a href="/listen">Listen to an edited scene</a>
+        <a href="/listen">Listen to a described scene</a>
+        <a href="/agent-listen">Hear unedited scene clips</a>
         <a href="/story">Describe a clip</a>
         <a href="/studio">Open studio</a>
       </div>
@@ -44,9 +47,10 @@
     <section class="hero" aria-labelledby="title">
       <div class="words">
         <p class="kicker">Audio description studio</p>
-        <h1 id="title" aria-label="Hear the story unfold."><span>Hear the</span> <button class="mood" aria-label="Change the character’s expression" type="button"><span class="face"><i></i></span></button> <span>story unfold.</span></h1>
+        <h1 id="title"><span>Hear the</span> <span class="mood" aria-hidden="true"><span class="face"><i></i></span></span> <span>story unfold.</span></h1>
         <p class="lead">The agent follows the action and fits spoken descriptions around dialogue.</p>
-        <a class="action" href="/agent-listen" aria-label="Hear the agent’s unedited scenes"><span><svg aria-hidden="true"><use href="/home/marks.svg#headphones"/></svg>Hear the agent</span></a>
+        <a class="clip-link" href="/listen">Listen to a described scene</a>
+        <a class="action" href="/agent-listen"><span><svg aria-hidden="true"><use href="/home/marks.svg#headphones"/></svg>Hear unedited scene clips</span></a>
       </div>
       <div class="loader" aria-hidden="true"></div>
     </section>

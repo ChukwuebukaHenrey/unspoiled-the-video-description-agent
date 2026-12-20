@@ -19,6 +19,9 @@ main>p{margin-top:.8rem}section,footer{margin-top:2rem}
 section>p,footer{color:#d6d6d6;font-size:1rem}
 article{border:1px solid #626262;border-radius:1rem;background:#2a2a2a;padding:1rem;margin:.75rem 0}
 article p{margin-bottom:0}
+article p:empty{margin:0}
+button{font:inherit;font-weight:650;border:2px solid transparent;border-radius:2rem;background:#d4e700;color:#1d1d1d;padding:.55rem 1rem;min-height:48px;cursor:pointer;margin-bottom:.75rem;max-width:100%}
+[hidden]{display:none}
 audio{display:block;width:100%;min-width:0}
 .group+.group h2{color:#7acaff}
 details{border-top:1px solid #626262}
@@ -41,15 +44,24 @@ Unspoiled</header>
 
 <article>
 <h3>GPU 1 <span>8.5 seconds</span></h3>
-<audio aria-label="GPU 1" controls preload="metadata" src="/sample/gpu/GPU-1.m4a">This browser cannot play the recording.</audio>
+<button type="button" hidden aria-controls="track-GPU-1.m4a">Play GPU 1</button>
+<audio id="track-GPU-1.m4a" aria-label="GPU 1" controls preload="metadata" src="/sample/gpu/GPU-1.m4a"></audio>
+<p role="status" aria-atomic="true"></p>
+<a hidden download="GPU-1.m4a">Download GPU 1</a>
 </article>
 <article>
 <h3>GPU 2 <span>21.4 seconds</span></h3>
-<audio aria-label="GPU 2" controls preload="metadata" src="/sample/gpu/GPU-2.m4a">This browser cannot play the recording.</audio>
+<button type="button" hidden aria-controls="track-GPU-2.m4a">Play GPU 2</button>
+<audio id="track-GPU-2.m4a" aria-label="GPU 2" controls preload="metadata" src="/sample/gpu/GPU-2.m4a"></audio>
+<p role="status" aria-atomic="true"></p>
+<a hidden download="GPU-2.m4a">Download GPU 2</a>
 </article>
 <article>
 <h3>GPU 3 <span>19.1 seconds</span></h3>
-<audio aria-label="GPU 3" controls preload="metadata" src="/sample/gpu/GPU-3.m4a">This browser cannot play the recording.</audio>
+<button type="button" hidden aria-controls="track-GPU-3.m4a">Play GPU 3</button>
+<audio id="track-GPU-3.m4a" aria-label="GPU 3" controls preload="metadata" src="/sample/gpu/GPU-3.m4a"></audio>
+<p role="status" aria-atomic="true"></p>
+<a hidden download="GPU-3.m4a">Download GPU 3</a>
 </article>
 </section>
 </main>

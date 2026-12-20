@@ -2,23 +2,33 @@ main{max-width:760px}
 .card{background:white;border-radius:10px 32px 32px;padding:clamp(16px,4vw,30px);margin:18px 0}
 p{margin:12px 0 18px;font-size:16px;color:#505050;overflow-wrap:anywhere}
 #status{text-align:center;margin:18px 0;color:var(--ink)}
+#status:empty,#playback-status:empty,#film-status:empty,#output-status:empty{margin:0}
 #retry-progress{display:flex;margin:12px auto 18px;background:var(--sky)}
 #message:not(:empty){margin:12px 0 0;color:var(--ink)}
 #message:empty{margin:0}
 .primary{background:var(--lime);color:var(--ink)}
+button[aria-disabled=true],#retry-progress[aria-disabled=true],#samples button[aria-disabled=true]{background:var(--mist);color:var(--muted);cursor:default}
+button[aria-disabled=true]:hover,button[aria-disabled=true]:active{transform:none}
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .row{flex-wrap:wrap;align-items:center}
 .row label{flex:1 1 130px;min-width:0}
 .row label.confirm{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+input:not([type=checkbox]),select{min-height:44px;border:1px solid #767676}
+input[type=checkbox]{width:24px;height:24px;margin:0}
+input[type=file]::file-selector-button{min-height:32px}
 .cue{border-top:1px solid #ddd;padding:12px 0}
 .cue .row{margin-top:12px}
+.field-error{color:#972c04;margin:4px 0 12px}
+input[aria-invalid=true]{border-color:#972c04}
 .side-check{padding:12px 16px;background:var(--mist);border-left:4px solid var(--ink);border-radius:0 14px 14px 0;color:var(--ink);margin:12px 0}
 video{border-radius:8px 32px 32px;margin-top:14px}
-#film{max-height:44vh}
+#film,#shot-preview{max-height:44vh}
 details{margin:18px 0}
-summary{cursor:pointer;padding:10px 0;display:list-item}
+summary{cursor:pointer;padding:10px 0;display:list-item;min-height:44px}
 #traces{font-family:monospace;font-size:14px}
 .add{background:var(--lilac)}
-.seek{background:var(--sky)}
+.seek,.play-media{background:var(--sky)}
+.play-media{margin-top:14px}
 #erase{background:white}
 #compute-option{background:var(--mist);border-radius:8px 24px 24px;margin:18px 0;padding:10px 16px 16px}
 #compute-option label{display:flex;align-items:center;gap:10px;cursor:pointer;min-height:44px;font-size:16px}
@@ -27,9 +37,10 @@ summary{cursor:pointer;padding:10px 0;display:list-item}
 #samples .row{justify-content:flex-start}
 #samples button{background:var(--sky);flex:1 1 150px}
 #sample-note li{overflow-wrap:anywhere}
-#receipt-link{font-size:16px;font-weight:600}
+#receipt-link{display:inline-flex;align-items:center;min-height:44px;font-size:16px;font-weight:600}
 #receipt-form label,#receipt-form button{margin-top:16px}
 #receipt-message{margin-bottom:0;color:var(--ink)}
 #receipt-message:empty{margin:0}
 .downloads{margin-top:18px}
+.downloads a{display:inline-flex;align-items:center;min-height:44px}
 @media(max-width:410px){.row label{flex-basis:100%}.head-actions .open{padding:0 10px;font-size:13px}}

@@ -5,7 +5,8 @@
 <title>Listen to a scene · Unspoiled</title>
 <link rel="icon" href="/skydive.svg"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/listen.css">
 </head>
-<body>
+<body class="listen-page">
+<a class="skip" href="#play-film">Skip to film playback</a>
 <header>
  <a class="brand" href="/" aria-label="Unspoiled home"><img src="/skydive.svg" alt="" width="40" height="40">Unspoiled</a>
  <div class="head-actions"><a class="open" href="/studio">Open studio</a></div>
@@ -17,27 +18,27 @@
   <a id="agent-listen" href="/agent-listen">Hear the agent before editing</a>
  </div>
  <section class="screen" aria-label="Film with optional narration">
-  <video controls playsinline preload="metadata" aria-label="By the fire, audio description on"></video>
   <div class="rail">
-   <button id="audio" type="button" role="switch" aria-label="Audio description" aria-checked="true">
-    <span class="switch" aria-hidden="true"></span>Audio description <b>on</b>
+   <button id="play-film" type="button" aria-controls="film" aria-disabled="true">Play from beginning</button>
+   <button id="back" type="button" aria-controls="film" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 1 8"/></svg>Back 5 seconds</button>
+   <button id="audio" type="button" role="switch" aria-checked="true" aria-disabled="true">
+    <span class="switch" aria-hidden="true"></span>Audio description <b aria-hidden="true">on</b>
    </button>
    <label class="narrator">Mode
-    <select id="mode" aria-label="Description mode" aria-describedby="help">
+    <select id="mode" aria-label="Description mode" aria-describedby="help" disabled>
      <option value="adaptive">Adaptive</option>
      <option value="standard">Standard</option>
      <option value="extended">Extended</option>
     </select>
    </label>
    <label class="narrator">Voice
-    <select id="voice"><option value="heart">Heart</option><option value="michael">Michael</option></select>
+    <select id="voice" disabled><option value="heart">Heart</option><option value="michael">Michael</option></select>
    </label>
-   <button id="back" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v6h6M4 10a8.5 8.5 0 1 1 1 8"/></svg>Back 5s</button>
   </div>
+  <video id="film" controls playsinline preload="metadata" aria-label="By the fire"></video>
  </section>
  <p id="help"></p>
- <p id="notice" role="status">You can change modes and voices while the film plays.</p>
- <button type="button" id="retry" hidden>Retry playback</button>
+ <p id="notice" role="status">Preparing the film…</p>
  <div class="downloads">
   <a data-type="m4a" href="/sample/narrated.m4a" download="Unspoiled-Sintel.m4a">Audio only</a>
   <a data-type="mp4" href="/sample/described.mp4" download="Unspoiled-Sintel.mp4">Described video</a>

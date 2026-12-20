@@ -89,7 +89,10 @@ const section=([heading,desc],i)=>`
 ${tracks.slice(i?3:0,i?5:3).map(t=>`
 <article>
 <h3>${t.name}${t.src?` <span>${t.duration} seconds</span>`:''}</h3>
-${t.src?`<audio aria-label="${t.name}" controls preload="metadata" src="${t.src}">This browser cannot play the recording.</audio>`:`<p>${t.reason}</p>`}
+${t.src?`<button type="button" hidden aria-controls="track-${t.filename}">Play ${t.name}</button>
+<audio id="track-${t.filename}" aria-label="${t.name}" controls preload="metadata" src="${t.src}"></audio>
+<p role="status" aria-atomic="true"></p>
+<a hidden download="${t.filename}">Download ${t.name}</a>`:`<p>${t.reason}</p>`}
 </article>`).join('')}
 </section>`
 const icon=read('public/skydive.svg').replace('<svg ','<svg aria-hidden="true" width="34" height="34" ')
@@ -114,6 +117,9 @@ main>p{margin-top:.8rem}section,footer{margin-top:2rem}
 section>p,footer{color:#d6d6d6;font-size:1rem}
 article{border:1px solid #626262;border-radius:1rem;background:#2a2a2a;padding:1rem;margin:.75rem 0}
 article p{margin-bottom:0}
+article p:empty{margin:0}
+button{font:inherit;font-weight:650;border:2px solid transparent;border-radius:2rem;background:#d4e700;color:#1d1d1d;padding:.55rem 1rem;min-height:48px;cursor:pointer;margin-bottom:.75rem;max-width:100%}
+[hidden]{display:none}
 audio{display:block;width:100%;min-width:0}
 .group+.group h2{color:#7acaff}
 details{border-top:1px solid #626262}
