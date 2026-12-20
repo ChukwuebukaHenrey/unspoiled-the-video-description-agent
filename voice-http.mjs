@@ -1,0 +1,300 @@
+// Agent turns only log fixed categories, timings, model identifiers and token
+// counts. Audio, text, film content and names are never Sentry attributes.
+import {readFileSync} from 'node:fs'
+import {promisify} from 'node:util'
+import {execFile} from 'node:child_process'
+import {createHash,randomUUID} from 'node:crypto'
+import * as S from '@sentry/node'
+import {model} from './visual.mjs'
+import {runInference} from './inference-queue.mjs'
+import {interpret} from './public/voice-intent.js'
+import {library,device} from './public/voice-library.js'
+
+const run=promisify(execFile)
+const tracks=new Map()
+const clientEvents=new Set(['select','play','pause','stop','restart','seek','volume','mute','picker','question','list','help','unknown','cancel','mic','ended','file','media','capture','speech'])
+const states=new Set(['done','error','denied','empty','blocked','cancelled','timeout','unsupported','busy','ready','started'])
+const replies={
+ list:'Choose By the fire, The telephone, or In the meadow. Say play, then the title.',
+ help:'Say play the telephone, pause, go back five seconds, or ask what just happened. To watch your own file, say choose a movie.',
+ picker:'Use the Choose movie button to select a file on your device.',
+ unknown:'I didn’t catch that. Try play, pause, or what just happened?',
+ cancel:'Cancelled.'
+}
+const commandHash=text=>createHash('sha256').update(text).digest('hex')
+const fail=(status,message)=>Object.assign(new Error('Voice request rejected'),{status,publicMessage:message})
+const invalid=()=>fail(400,'Please try that command again.')
+const limit=850000
+const elapsed=start=>Math.max(0,Math.round(performance.now()-start))
+const category=(set,key)=>set.has(key)?key:'unknown'
+const tool=(name,fn)=>S.startSpan({op:'gen_ai.execute_tool',name:'execute_tool '+name,
+ attributes:{'gen_ai.operation.name':'execute_tool','gen_ai.tool.name':name}},fn)
+const failure=span=>span.setStatus({code:2,message:'internal_error'})
+
+export function readCues(id){
+ if(!tracks.has(id)){
+  const entry=library.find(item=>item.id===id)
+  if(!entry)return []
+  const vtt=readFileSync('data'+entry.track,'utf8').trim().replace(/\r/g,'')
+  const seconds=s=>s.split(':').reduce((acc,n)=>acc*60+Number(n),0)
+  const cues=vtt.split(/\n\n+/).slice(1).map(section=>{
+   const [stamp,...lines]=section.split('\n')
+   const [start,end]=stamp.split(' --> ').map(seconds)
+   if(!Number.isFinite(start)||!Number.isFinite(end)||start>=end)throw invalid()
+   return Object.freeze({start,end,text:lines.join(' ')})
+  })
+  tracks.set(id,Object.freeze(cues))
+ }
+ return tracks.get(id)
+}
+
+// Resample at 4 fps by discarding frames, never by looking for a nearby
+// future image. Only the last image whose presentation time <= cutoff survives.
+async function sampleFrame(id,time,signal){
+ const item=library.find(item=>item.id===id)
+ if(!item||time>90)return null
+ return tool('inspect_past_frame',async()=>{
+  // Keep original presentation timestamps and discard later frames before
+  // reversing the selected thumbnails to take the most recent one.
+  const bound=Math.floor(time*1000)/1000
+  const {stdout}=await run('ffmpeg',['-loglevel','error','-threads','2','-t',String(bound+.001),'-i','data'+item.src,
+   '-vf',"select='lte(t,"+bound+")*if(isnan(prev_selected_t),1,gte(t-prev_selected_t,0.23))',scale=448:-2,reverse",
+   '-frames:v','1','-vcodec','mjpeg','-threads','1','-f','image2pipe','-'],
+   {encoding:'buffer',maxBuffer:260000,timeout:10000,signal})
+  return stdout.length?{at:bound,image:stdout.toString('base64')}:null
+ })
+}
+
+async function infer({prompt,images,signal}){
+ return runInference(()=>S.startSpan({op:'gen_ai.chat',name:'chat '+model,attributes:{
+  'gen_ai.operation.name':'chat','gen_ai.provider.name':'llama.cpp','gen_ai.request.model':model,
+  'voice.image_count':images.length
+ }},async span=>{
+  const timeout=AbortSignal.timeout(60000)
+  const result=await fetch('http://127.0.0.1:18821/v1/chat/completions',{
+   method:'POST',headers:{'Content-Type':'application/json'},signal:signal?AbortSignal.any([timeout,signal]):timeout,
+   body:JSON.stringify({model,temperature:0,seed:42,max_tokens:48,
+    messages:[{role:'user',content:[{type:'text',text:prompt},...images.map(image=>({
+     type:'image_url',image_url:{url:'data:image/jpeg;base64,'+image}
+    }))]}]})
+  })
+  if(!result.ok)throw new Error('Visual reviewer unavailable')
+  const {choices,usage}=await result.json()
+  if(usage)span.setAttributes({'gen_ai.usage.input_tokens':usage.prompt_tokens,'gen_ai.usage.output_tokens':usage.completion_tokens})
+  if(choices?.[0]?.finish_reason!=='stop')throw new Error('Incomplete observation')
+  return choices[0].message.content.trim()
+ }),signal)
+}
+
+async function bodyOf(req){
+ if(req.headers['content-type']?.split(';')[0]!=='application/json'||req.headers['sec-fetch-site']==='cross-site')throw invalid()
+ if(Number(req.headers['content-length'])>limit)throw fail(413,'Recording too long. Try a shorter command.')
+ const chunks=[]
+ let size=0
+ for await(const chunk of req){
+  size+=chunk.length
+  if(size>limit)throw fail(413,'Recording too long. Try a shorter command.')
+  chunks.push(chunk)
+ }
+ try{
+  const body=JSON.parse(Buffer.concat(chunks).toString('utf8'))
+  if(!body||Array.isArray(body)||typeof body!=='object')throw invalid()
+  return body
+ }catch{throw invalid()}
+}
+
+function decode(data,max){
+ if(typeof data!=='string'||data.length>max*1.34||data.length%4||!/^[A-Za-z0-9+/]+={0,2}$/.test(data))throw invalid()
+ const bytes=Buffer.from(data,'base64')
+ if(!bytes.length||bytes.length>max)throw invalid()
+ return bytes
+}
+
+// Accept a single small canvas JPEG. Read its size before sending any bytes
+// to the vision worker. Compressed size alone doesn't bound pixel count.
+function checkStill(data){
+ const b=decode(data,165000)
+ if(b[0]!==255||b[1]!==216||b.at(-2)!==255||b.at(-1)!==217)throw invalid()
+ let size=false
+ for(let i=2;i+4<b.length;){
+  if(b[i]!==255)throw invalid()
+  const marker=b[i+1],length=b.readUInt16BE(i+2)
+  if(length<2||i+2+length>b.length)throw invalid()
+  if(marker===0xda&&size)return
+  if(marker===0xc0||marker===0xc2){
+   if(size||length<8)throw invalid()
+   const height=b.readUInt16BE(i+5),width=b.readUInt16BE(i+7)
+   if(!height||!width||height>448||width>448)throw invalid()
+   size=true
+  }else if(![0xdb,0xc4,0xdd,0xfe].includes(marker)&&(marker<0xe0||marker>0xef))throw invalid()
+  i+=2+length
+ }
+ throw invalid()
+}
+
+async function recognize(audio,signal){
+ return tool('transcribe_command',async span=>{
+  const bytes=decode(audio,390000)
+  span.setAttribute('voice.audio_bytes',bytes.length)
+  const {transcribe}=await import('./voice-asr.mjs')
+  return S.startSpan({op:'gen_ai.transcribe',name:'transcribe speech',attributes:{
+   'gen_ai.operation.name':'transcribe','gen_ai.provider.name':'local','gen_ai.request.model':'whisper-base.en'
+  }},()=>transcribe(bytes,{signal}))
+ })
+}
+
+// One-shot continuation for the client acknowledgement or a requested
+// still. Only server-created trace headers are accepted. No user text is kept.
+const tickets=new Map()
+function remember(fields){
+ const now=Date.now()
+ for(const [key,value] of tickets)if(value.expires<now)tickets.delete(key)
+ if(tickets.size>=256)tickets.delete(tickets.keys().next().value)
+ const id=randomUUID(),headers=S.getTraceData()
+ tickets.set(id,{...fields,expires:now+60000,link:{sentryTrace:headers['sentry-trace'],baggage:headers.baggage}})
+ return id
+}
+function consume(id){
+ const item=tickets.get(id)
+ if(!item||item.expires<Date.now())return null
+ tickets.delete(id)
+ return item
+}
+const safeText=t=>typeof t==='string'&&t.trim().length>0&&t.length<=280&&!/[\u0000-\u001f]/.test(t)
+const errors={
+ ASR_NO_SPEECH:[422,'I didn’t hear any speech. Try again or type a command.'],
+ ASR_INVALID_AUDIO:[400,'I couldn’t hear that recording. Try again.'],
+ ASR_BUSY:[429,'The microphone service is busy. Try again shortly.'],
+ ASR_TIMEOUT:[504,'Listening timed out. Try again or type a command.'],
+ ASR_UNAVAILABLE:[503,'Speech recognition is unavailable. You can type a command instead.']
+}
+
+async function spoken(reply,signal){
+ return tool('speak_reply',async span=>{
+  try{
+   const {speakReply}=await import('./voice-speak.mjs')
+   const wav=await speakReply(reply,{signal})
+   span.setAttribute('voice.reply_bytes',wav.length)
+   return wav.toString('base64')
+  }catch{
+   failure(span)
+   return null
+  }
+ })
+}
+
+async function decide(body,follow,root,signal){
+ const item=body.item
+ const {time}=body
+ const local=item==='local'
+ if(!(local||library.some(x=>x.id===item))||!Number.isFinite(time)||time<0||time>(local?86400:90))throw invalid()
+ if(body.audio!==undefined&&body.text!==undefined||!follow&&body.image!==undefined)throw invalid()
+ const voice=body.audio!==undefined
+ root.setAttributes({'voice.source':local?'device':'example','voice.input':follow?'frame':voice?'microphone':'keyboard'})
+ const text=voice?await recognize(body.audio,signal):body.text
+ if(!safeText(text))throw voice?fail(...errors.ASR_NO_SPEECH):invalid()
+ const items=local||body.hasLocal===true?[...library,device]:library
+ const intent=await tool('interpret_command',()=>interpret(text,{items,selected:item}))
+ const {action}=intent
+ const result={action}
+ root.setAttribute('voice.action',category(clientEvents,action))
+ if(follow&&(!local||voice||body.permitFrame!==true||body.at!==time||!follow.hash||
+  follow.hash!==commandHash(text)||time!==follow.time||action!=='question'))throw invalid()
+ if(action==='question'){
+  const {answerScene}=await import('./voice-scene.mjs')
+  const cues=await tool('limit_to_playhead',span=>{
+   const safe=readCues(item).filter(c=>c.start>=0&&c.end<=time)
+   span.setAttribute('voice.completed_lines',safe.length)
+   return safe
+  })
+  let frames=[],needsFrame=false
+  if(follow){
+   await tool('validate_device_frame',()=>checkStill(body.image))
+   frames=[{at:time,image:body.image}]
+  }
+  const answer=await tool('answer_scene',()=>answerScene({question:intent.text,time,cues,frames,infer,signal,
+   inspect:local?()=>{needsFrame=true;return null}:()=>sampleFrame(item,time,signal)}))
+  const requestFrame=needsFrame&&body.permitFrame===true&&answer.outcome==='unknown'
+  root.setAttributes({'voice.outcome':requestFrame?'frame_requested':answer.outcome,'voice.evidence':answer.source})
+  if(answer.outcome==='unavailable'){
+   failure(root)
+   root.setAttribute('voice.failure',signal.aborted?'cancelled':'vision_unavailable')
+  }
+  if(requestFrame){
+   return {action:'frame',text,ticket:remember({hash:commandHash(text),time})}
+  }
+  Object.assign(result,answer)
+  if(needsFrame&&answer.outcome==='unknown')result.reply='For a movie on this device, turn on “Share current frame” to ask about what’s visible.'
+ }else{
+  Object.assign(result,await tool('plan_'+category(clientEvents,action),()=>{
+   if(action==='select'){
+    const name=items.find(entry=>entry.id===intent.id)?.title
+    return {id:intent.id,autoplay:intent.autoplay,...(!intent.autoplay&&name?{reply:name+' is ready. Say play to start.'}:{})}
+   }
+   if(action==='pause')return {reply:'Paused.'}
+   if(action==='stop')return {reply:'Stopped. Back at the beginning.'}
+   if(action==='seek')return {seconds:intent.seconds}
+   if(action==='mute')return {muted:intent.muted}
+   if(action==='volume')return {delta:intent.delta}
+   if(action==='list'&&items.length>library.length)return {reply:replies.list+' Your own movie is available too.'}
+   return Object.hasOwn(replies,action)?{reply:replies[action]}:{}
+  }))
+ }
+ if(voice)result.heard=text
+ if(body.spoken===true&&result.reply){
+  result.audio=await spoken(result.reply,signal)
+  root.setAttribute('voice.synthesized',!!result.audio)
+ }
+ result.ticket=remember({action})
+ return result
+}
+
+let active=0
+export async function handleVoice(req,res,send){
+ const path=req.url
+ if(req.method==='GET'&&path==='/voice/status'){
+  const asr=await import('./voice-asr.mjs').catch(()=>null)
+  if(asr?.asrReady())void asr.warmAsr().catch(()=>{})
+  void import('./voice-speak.mjs').then(module=>module.warmSpeech()).catch(()=>{})
+  return send(res,200,{microphone:asr?.asrReady()===true})
+ }
+ if(req.method!=='POST'||!['/voice/turn','/voice/event','/voice/frame'].includes(path))return send(res,404,{})
+ const controller=new AbortController()
+ res.on('close',()=>{if(!res.writableEnded)controller.abort()})
+ if(active>=8)return send(res,429,{error:'Voice agent is busy. Please try again.'})
+ active++
+ try{
+  const body=await bodyOf(req)
+  const follow=path==='/voice/turn'?null:consume(body.ticket)
+  if(path!=='/voice/turn'&&body.ticket!==undefined&&!follow)throw invalid()
+  const linked=fn=>follow?.link.sentryTrace?S.continueTrace(follow.link,fn):S.startNewTrace(fn)
+  if(path==='/voice/event'){
+   const event=category(clientEvents,follow?.action||body.event)
+   const status=category(states,body.status)
+   const trace=await linked(()=>tool('player_'+event,span=>{
+    span.setAttributes({'voice.action':event,'voice.status':status,'voice.input':'player'})
+    if(['error','denied','blocked','timeout'].includes(status))failure(span)
+    return span.spanContext().traceId
+   }))
+   return send(res,200,{trace})
+  }
+  if(path==='/voice/frame'&&!follow?.hash)throw invalid()
+  const start=performance.now()
+  const result=await linked(()=>S.startSpan({op:'gen_ai.invoke_agent',name:'invoke_agent Unspoiled Voice',
+   attributes:{'gen_ai.operation.name':'invoke_agent','gen_ai.agent.name':'Unspoiled Voice'}},async root=>{
+   const trace=root.spanContext().traceId
+   try{
+    const data=await decide(body,follow,root,controller.signal)
+    return {status:200,data:{...data,trace}}
+   }catch(e){
+    failure(root)
+    const ready=Object.hasOwn(errors,e.code)?errors[e.code]:null
+    const status=ready?.[0]||e.status||503
+    root.setAttribute('voice.failure',ready?e.code:controller.signal.aborted?'cancelled':status===400?'invalid':'unavailable')
+    return {status,data:{trace,error:ready?.[1]||e.publicMessage||'That command could not finish. Try again or use the player controls.'}}
+   }finally{root.setAttribute('voice.elapsed_ms',elapsed(start))}
+  }))
+  if(!res.destroyed)send(res,result.status,result.data)
+ }catch(e){if(!res.destroyed)send(res,e.status||400,{error:e.publicMessage||'Invalid request.'})}
+ finally{active--}
+}

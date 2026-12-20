@@ -6,7 +6,7 @@ const assert=require('node:assert/strict')
 const origin=new URL(process.env.APP_URL||'http://127.0.0.1:3000').origin
 assert(['127.0.0.1','localhost','[::1]'].includes(new URL(origin).hostname),'Use a local test server')
 const reader=join(dirname(require.resolve('@guidepup/virtual-screen-reader')),'../esm/index.browser.js')
-const pages=['/','/listen','/agent-listen','/listen-check','/story','/studio','/visual-review']
+const pages=['/','/watch','/listen','/agent-listen','/listen-check','/story','/studio','/visual-review']
 
 async function start(page){
  await page.evaluate(async()=>{
@@ -83,6 +83,23 @@ async function scenes(page){
  await stop(page)
 }
 
+async function voicePlayer(page){
+ await page.goto('/')
+ await start(page)
+ await find(page,'link, Skip to voice player',6)
+ await followLink(page,'/watch')
+ await start(page)
+ await find(page,'link, Skip to microphone',3)
+ await act(page)
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'talk')
+ await stop(page)
+ const region=await page.locator('main').ariaSnapshot()
+ assert.match(region,/button "Talk to Unspoiled"/)
+ assert.match(region,/textbox "Command or scene question"/)
+ assert.match(region,/button "Choose movie file"/)
+ assert.match(region,/checkbox "Speak replies" \[checked\]/)
+}
+
 async function recordings(page,mobile){
  await page.goto('/listen-check')
  await start(page)
@@ -151,11 +168,12 @@ async function inspect(page,path){
    })
    await movie(page)
    await scenes(page)
+   await voicePlayer(page)
    await recordings(page,mobile)
    for(const path of pages)errors.push(...await inspect(page,path))
    await page.close()
   }
   assert.deepEqual(errors,[])
-  console.log('Virtual navigation, media recovery and 14 axe scans passed.')
+  console.log('Virtual navigation, media recovery and '+pages.length*2+' axe scans passed.')
  }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1})

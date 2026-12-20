@@ -1,4 +1,5 @@
 import {handleStory,storyFile} from './story-http.mjs'
+import {handleVoice} from './voice-http.mjs'
 import http from 'node:http'
 import fs from 'node:fs'
 import {cues} from './policy.mjs'
@@ -19,6 +20,12 @@ http.createServer(async(req,res)=>{
  res.setHeader('X-Content-Type-Options','nosniff')
  const path=req.url
  res.setHeader('Cache-Control','no-store')
+ if(path.startsWith('/voice/'))return handleVoice(req,res,send)
+ if(path==='/watch'){
+  res.setHeader('Content-Security-Policy',"default-src 'self'; style-src 'self'; script-src 'self'; media-src 'self' blob:; img-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+  res.setHeader('Permissions-Policy','microphone=(self), camera=(), geolocation=()')
+  res.setHeader('Referrer-Policy','no-referrer')
+ }
  if(path.startsWith('/stor'))res.setHeader('Referrer-Policy','no-referrer')
  if(path.startsWith('/stories')&&(req.method!=='GET'||!path.includes('.'))){
   try{return await handleStory(req,res,send)}
@@ -61,6 +68,8 @@ http.createServer(async(req,res)=>{
   if(path==='/')file='public/home.html'
   if(path==='/studio')file='public/index.html'
   if(path==='/listen')file='public/listen.html'
+  if(path==='/watch')file='public/watch.html'
+  if(['/watch.js','/watch.css','/voice-mic.js','/voice-intent.js','/voice-library.js'].includes(path))file='public'+path
   if(path==='/agent-listen')file='data/sample/agent/listen.html'
   if(path==='/listen-check')file='data/sample/gpu/listen.html'
   if(path==='/listen-check.js')file='public/listen-check.js'

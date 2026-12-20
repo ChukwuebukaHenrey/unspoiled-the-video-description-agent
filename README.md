@@ -1,6 +1,16 @@
 # Unspoiled
 
-A single-editor prototype for writing and auditioning audio descriptions against real footage. Read [the implementation plan](PLAN.md) for the delivery schedule and release criteria.
+Unspoiled lets you watch a described clip, ask about what you have seen so far, and edit audio descriptions against real footage. Read [the implementation plan](PLAN.md) for the editor's delivery schedule and release criteria.
+
+## Watch by voice
+
+Choose **Voice player** on the home page or go to **/watch**. Press **Alt + M** or tap **Talk to Unspoiled**, allow the microphone and speak after the tone. Each press takes one short English command. Tap again to finish early. Press Escape to cancel. You can also type a command or leave **Speak replies** off to use a screen reader.
+
+Try “List movies”, “Play the telephone”, “Pause”, “Go back five seconds” and “What just happened?” The film pauses during a question and resumes after an audible reply if it was playing. **Hear reply** recovers from blocked audio. The three sample clips include narration. Questions use completed descriptions or a single frame up to the current position. Future questions are declined. Visual answers can still be wrong.
+
+For a video on your device say “Choose a movie”, then activate **Choose movie** in the browser. Your device controls the file picker. The movie stays in the browser. To ask about a visible detail, opt in to **Share current frame**. An eligible question can then send one small still to the server. Opening a video here does not create a description track. Use the separate **Describe a clip** workflow for that.
+
+See [setup and verification](evaluation/voice/REPORT.md) for optional local speech models, Sentry evidence, device limitations and repeatable tests.
 
 ## Listen with a screen reader
 

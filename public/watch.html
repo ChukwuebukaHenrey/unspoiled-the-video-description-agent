@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Voice player · Unspoiled</title>
+<link rel="icon" href="/skydive.svg">
+<link rel="preload" href="/home/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/watch.css">
+<script type="module" src="/watch.js"></script>
+</head>
+<body>
+<a class="skip" href="#talk">Skip to microphone</a>
+<header>
+ <a href="/" class="brand" aria-label="Unspoiled home"><img alt="" src="/skydive.svg" width="36" height="36">Unspoiled</a>
+ <nav aria-label="Listening options"><a href="/listen">Voice &amp; timing</a><a href="/story">Describe a clip</a></nav>
+</header>
+<main>
+ <div class="title">
+  <h1>Voice player<span>.</span></h1>
+  <div class="sources">
+   <label class="library"><span class="sr">Film library</span><select id="library"><option value="bowl">By the fire</option><option value="telephone">The telephone</option><option value="meadow">In the meadow</option></select></label>
+   <button id="choose" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Choose movie<span class="sr"> file</span></button>
+   <input id="file" type="file" accept="video/*" hidden>
+  </div>
+ </div>
+ <div class="layout">
+  <section class="cinema" aria-labelledby="film-name">
+   <div class="description"><h2 id="film-name">By the fire</h2><p id="edition">Sintel · Edited description</p></div>
+   <div class="transport">
+    <button type="button" id="play" aria-controls="film">Play</button>
+    <button type="button" id="back" aria-label="Back 10 seconds" aria-controls="film"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8.3 8.3 0 1 1 1 7M4 4v6h6"/></svg>10<span class="sr"> seconds</span></button>
+    <button type="button" id="forward" aria-label="Forward 10 seconds" aria-controls="film"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8.3 8.3 0 1 0-1 7M20 4v6h-6"/></svg>10<span class="sr"> seconds</span></button>
+    <span id="position" aria-live="off">0:00</span>
+   </div>
+   <video id="film" playsinline controls preload="auto" aria-label="By the fire, edited audio description" src="/sample/modes/adaptive-heart.mp4"></video>
+   <div id="device" hidden>
+    <label><input id="share" type="checkbox" aria-describedby="frame-info">Share current frame</label>
+    <p id="frame-info">For a visual question, send one still to this workspace. The movie stays on your device. No automatic narration is added.</p>
+    <button id="forget" type="button">Close local movie</button>
+   </div>
+  </section>
+  <section class="assistant" aria-labelledby="agent-title">
+   <div class="agent-heading"><h2 id="agent-title">Ask Unspoiled</h2><span class="state" id="state">Ready</span></div>
+   <button type="button" id="talk" aria-describedby="mic-hint" aria-keyshortcuts="Alt+M">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="11" y="3" width="10" height="17" rx="5"/><path d="M6 15a10 10 0 0 0 20 0M16 25v4M12 29h8"/></svg>
+    <span>Talk to Unspoiled</span>
+    <i aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i>
+   </button>
+   <p id="mic-hint">Tap and speak, or press Alt + M. Short voice clips go to this workspace for transcription.</p>
+   <div class="conversation">
+    <p id="heard" hidden></p>
+    <p id="reply" role="status" aria-atomic="true">Try “Play the telephone” or ask “What just happened?”</p>
+    <button id="hear" hidden type="button">Hear reply</button>
+   </div>
+   <form id="ask">
+    <label class="sr" for="command">Command or scene question</label>
+    <input id="command" type="text" maxlength="280" autocomplete="off" enterkeyhint="send" placeholder="Or type a command…" required>
+    <button type="submit" aria-label="Send command"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+   </form>
+   <label class="option"><input type="checkbox" id="spoken" checked>Speak replies</label>
+   <span class="sr" id="notice" role="status" aria-atomic="true"></span>
+  </section>
+ </div>
+ <details id="help"><summary>What can I say?</summary>
+  <div class="tips">
+   <div><h3>Choose a film</h3><p>“List movies.” “Play the second one.” “Choose a movie.” Your browser may ask you to tap Choose movie before opening a file.</p></div>
+   <div><h3>Control playback</h3><p>“Pause.” “Resume.” “Go back five seconds.” “Turn it down.” “Mute.” “Start over.” “Stop.” Press Escape to cancel a request.</p></div>
+   <div><h3>Ask about the scene</h3><p>“What did he give her?” “Repeat the last description.” “What do you see?” Answers use finished narration or a frame at the playhead. The agent can make mistakes.</p></div>
+  </div>
+ </details>
+</main>
+<footer>
+ <details><summary>Clip credits and licenses</summary>
+  <p>Excerpts from <a href="https://archive.org/details/Sintel">Sintel</a> (2010) and <a href="https://archive.org/details/BigBuckBunny">Big Buck Bunny</a> (2008) © Blender Foundation, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. <a href="https://archive.org/details/ElephantsDream">Elephants Dream</a> (2006) © Blender Foundation / Netherlands Media Art Institute, <a href="https://creativecommons.org/licenses/by/2.5/">CC BY 2.5</a>. Unspoiled trimmed and resized the excerpts and added timed narration and pauses.</p>
+ </details>
+ <a href="/agent-listen">Hear unedited scenes</a>
+</footer>
+</body></html>

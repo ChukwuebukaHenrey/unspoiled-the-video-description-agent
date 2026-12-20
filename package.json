@@ -5,6 +5,8 @@
   "scripts": {
     "test": "node --test",
     "test:accessibility": "npm --prefix evaluation/accessibility test",
+    "test:voice": "node --test voice-*.test.mjs",
+    "test:voice:browser": "node evaluation/voice/mic.cjs && node evaluation/voice/platform.cjs && node evaluation/voice/spoken-browser.cjs && node evaluation/voice/scene-browser.cjs",
     "demo": "node --env-file-if-exists=.env.sentry demo.mjs",
     "start": "node --env-file-if-exists=.env.sentry server.mjs"
   },

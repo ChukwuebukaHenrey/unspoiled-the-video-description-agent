@@ -2,3 +2,4 @@ node_modules/
 .deps/
 .env*
 .local/
+__pycache__/
