@@ -1,0 +1,730 @@
+[
+  {
+    "traceId": "dca8025884ce492ab1dab3c70edf89d9",
+    "duration": 238337.02301979065,
+    "spanCount": 21,
+    "rootTransaction": "invoke_agent Action review",
+    "rootOp": "gen_ai.invoke_agent",
+    "spans": [
+      {
+        "span_id": "84e27fd3e2130525",
+        "parent_span_id": null,
+        "op": "gen_ai.invoke_agent",
+        "description": "invoke_agent Action review",
+        "duration": 238337.02302,
+        "data": {
+          "gen_ai.agent.name": "Action review",
+          "gen_ai.operation.name": "invoke_agent"
+        },
+        "children": [
+          {
+            "span_id": "83e836ca2c12e2bc",
+            "parent_span_id": "84e27fd3e2130525",
+            "op": "gen_ai.execute_tool",
+            "description": "execute_tool compare_draft_to_film",
+            "duration": 30611.265898,
+            "data": {
+              "gen_ai.agent.name": "Action review",
+              "gen_ai.tool.name": "compare_draft_to_film",
+              "story.decision": "HOLD",
+              "story.reason": "not_confirmed"
+            },
+            "children": [
+              {
+                "span_id": "af36e9507a480909",
+                "parent_span_id": "83e836ca2c12e2bc",
+                "op": "gen_ai.chat",
+                "description": "chat Qwen3.5-9B-Q4_K_M",
+                "duration": 30602.841139,
+                "data": {
+                  "gen_ai.usage.total_tokens": 452,
+                  "gen_ai.usage.input_tokens": "435",
+                  "gen_ai.usage.output_tokens": "17",
+                  "gen_ai.agent.name": "Action review",
+                  "gen_ai.operation.name": "chat",
+                  "gen_ai.provider.name": "llama.cpp",
+                  "gen_ai.request.model": "Qwen3.5-9B-Q4_K_M",
+                  "story.role": "review",
+                  "story.stage": "compare_draft_to_film"
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "span_id": "982a4f6a81ef0f6a",
+            "parent_span_id": "84e27fd3e2130525",
+            "op": "gen_ai.execute_tool",
+            "description": "execute_tool compare_draft_to_film",
+            "duration": 27886.952877,
+            "data": {
+              "gen_ai.agent.name": "Action review",
+              "gen_ai.tool.name": "compare_draft_to_film",
+              "story.decision": "PROPOSE",
+              "story.reason": "reviewer_edit"
+            },
+            "children": [
+              {
+                "span_id": "85432b0f28935fdd",
+                "parent_span_id": "982a4f6a81ef0f6a",
+                "op": "gen_ai.chat",
+                "description": "chat Qwen3.5-9B-Q4_K_M",
+                "duration": 27882.812977,
+                "data": {
+                  "gen_ai.usage.total_tokens": 444,
+                  "gen_ai.usage.input_tokens": "432",
+                  "gen_ai.usage.output_tokens": "12",
+                  "gen_ai.agent.name": "Action review",
+                  "gen_ai.operation.name": "chat",
+                  "gen_ai.provider.name": "llama.cpp",
+                  "gen_ai.request.model": "Qwen3.5-9B-Q4_K_M",
+                  "story.role": "review",
+                  "story.stage": "compare_draft_to_film"
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "span_id": "ba3191b6323ea084",
+            "parent_span_id": "84e27fd3e2130525",
+            "op": "gen_ai.execute_tool",
+            "description": "execute_tool compare_draft_to_film",
+            "duration": 29254.501104,
+            "data": {
+              "gen_ai.agent.name": "Action review",
+              "gen_ai.tool.name": "compare_draft_to_film",
+              "story.decision": "PROPOSE",
+              "story.reason": "reviewer_edit"
+            },
+            "children": [
+              {
+                "span_id": "b621220070c1435b",
+                "parent_span_id": "ba3191b6323ea084",
+                "op": "gen_ai.chat",
+                "description": "chat Qwen3.5-9B-Q4_K_M",
+                "duration": 29250.123978,
+                "data": {
+                  "gen_ai.usage.total_tokens": 445,
+                  "gen_ai.usage.input_tokens": "431",
+                  "gen_ai.usage.output_tokens": "14",
+                  "gen_ai.agent.name": "Action review",
+                  "gen_ai.operation.name": "chat",
+                  "gen_ai.provider.name": "llama.cpp",
+                  "gen_ai.request.model": "Qwen3.5-9B-Q4_K_M",
+                  "story.role": "review",
+                  "story.stage": "compare_draft_to_film"
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "span_id": "b4f3cd3f80bd3398",
+            "parent_span_id": "84e27fd3e2130525",
+            "op": "gen_ai.execute_tool",
+            "description": "execute_tool compare_holders",
+            "duration": 3.509998,
+            "data": {
+              "gen_ai.agent.name": "Action review",
+              "gen_ai.tool.name": "compare_holders",
+              "story.decision": "PROPOSE",
+              "story.line_source": "primary",
+              "story.state": "EXTEND"
+            },
+            "children": []
+          },
+          {
+            "span_id": "bbc17e7bd3f2399f",
+            "parent_span_id": "84e27fd3e2130525",
+            "op": "gen_ai.execute_tool",
+            "description": "execute_tool follow_holder",
+            "duration": 59228.771925,
+            "data": {
+              "gen_ai.agent.name": "Action review",
+              "gen_ai.tool.name": "follow_holder"
+            },
+            "children": [
+              {
+                "span_id": "92df69d0992bfe9b",
+                "parent_span_id": "bbc17e7bd3f2399f",
+                "op": "gen_ai.execute_tool",
+                "description": "execute_tool identify_participants",
+                "duration": 59227.427959,
+                "data": {
+                  "gen_ai.agent.name": "Action review",
+                  "gen_ai.tool.name": "identify_participants"
+                },
+                "children": [
+                  {
+                    "span_id": "a5e1281e290f424d",
+                    "parent_span_id": "92df69d0992bfe9b",
+                    "op": "gen_ai.chat",
+                    "description": "chat Qwen3-VL-4B-Instruct-Q4_K_M",
+                    "duration": 24704.683065,
+                    "data": {
+                      "gen_ai.usage.total_tokens": 439,
+                      "gen_ai.usage.input_tokens": "424",
+                      "gen_ai.usage.output_tokens": "15",
+                      "gen_ai.agent.name": "Action review",
+                      "gen_ai.operation.name": "chat",
+                      "gen_ai.provider.name": "llama.cpp",
+                      "gen_ai.request.model": "Qwen3-VL-4B-Instruct-Q4_K_M",
+                      "story.role": "primary",
+                      "story.stage": "identify_participants"
+                    },
+                    "children": []
+                  },
+                  {
+                    "span_id": "bd4e0c38a08692ed",
+                    "parent_span_id": "92df69d0992bfe9b",
+                    "op": "gen_ai.chat",
+                    "description": "chat Qwen3.5-9B-Q4_K_M",
+                    "duration": 34510.239124,
+                    "data": {
+                      "gen_ai.usage.total_tokens": 444,
+                      "gen_ai.usage.input_tokens": "429",
+                      "gen_ai.usage.output_tokens": "15",
+                      "gen_ai.agent.name": "Action review",
+                      "gen_ai.operation.name": "chat",
+                      "gen_ai.provider.name": "llama.cpp",
+                      "gen_ai.request.model": "Qwen3.5-9B-Q4_K_M",
+                      "story.role": "review",
+                      "story.stage": "identify_participants"
+                    },
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "span_id": "a4a6848b3424f433",
+            "parent_span_id": "84e27fd3e2130525",
+            "op": "gen_ai.execute_tool",
+            "description": "execute_tool locate_movement",
+            "duration": 63279.900074,
+            "data": {
+              "gen_ai.agent.name": "Action review",
+              "gen_ai.tool.name": "locate_movement",
+              "story.movement": "lift"
+            },
+            "children": [
+              {
+                "span_id": "87117d87fbb26755",
+                "parent_span_id": "a4a6848b3424f433",
+                "op": "gen_ai.execute_tool",
+                "description": "execute_tool inspect_lift",
+                "duration": 44755.814075,
+                "data": {
+                  "gen_ai.agent.name": "Action review",
+                  "gen_ai.tool.name": "inspect_lift"
+                },
+                "children": [
+                  {
+                    "span_id": "86a2f4ca243fd305",
+                    "parent_span_id": "87117d87fbb26755",
+                    "op": "gen_ai.chat",
+                    "description": "chat Qwen3-VL-4B-Instruct-Q4_K_M",
+                    "duration": 16708.650112,
+                    "data": {
+                      "gen_ai.usage.total_tokens": 424,
+                      "gen_ai.usage.input_tokens": "412",
+                      "gen_ai.usage.output_tokens": "12",
+                      "gen_ai.agent.name": "Action review",
+                      "gen_ai.operation.name": "chat",
+                      "gen_ai.provider.name": "llama.cpp",
+                      "gen_ai.request.model": "Qwen3-VL-4B-Instruct-Q4_K_M",
+                      "story.role": "primary",
+                      "story.stage": "inspect_lift"
+                    },
+                    "children": []
+                  },
+                  {
+                    "span_id": "99505abe6b002be3",
+                    "parent_span_id": "87117d87fbb26755",
+                    "op": "gen_ai.chat",
+                    "description": "chat Qwen3.5-9B-Q4_K_M",
+                    "duration": 28041.870117,
+                    "data": {
+                      "gen_ai.usage.total_tokens": 446,
+                      "gen_ai.usage.input_tokens": "435",
+                      "gen_ai.usage.output_tokens": "11",
+                      "gen_ai.agent.name": "Action review",
+                      "gen_ai.operation.name": "chat",
+                      "gen_ai.provider.name": "llama.cpp",
+                      "gen_ai.request.model": "Qwen3.5-9B-Q4_K_M",
+                      "story.role": "review",
+                      "story.stage": "inspect_lift"
+                    },
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "span_id": "bc6d11ca961a696e",
+                "parent_span_id": "a4a6848b3424f433",
+                "op": "gen_ai.execute_tool",
+                "description": "execute_tool narrate_action",
+                "duration": 17466.679096,
+                "data": {
+                  "gen_ai.agent.name": "Action review",
+                  "gen_ai.tool.name": "narrate_action",
+                  "story.action": "LIFT_EXTEND"
+                },
+                "children": [
+                  {
+                    "span_id": "862a66d2ea015d46",
+                    "parent_span_id": "bc6d11ca961a696e",
+                    "op": "gen_ai.chat",
+                    "description": "chat Qwen3.5-9B-Q4_K_M",
+                    "duration": 10882.858992,
+                    "data": {
+                      "gen_ai.usage.total_tokens": 163,
+                      "gen_ai.usage.input_tokens": "150",
+                      "gen_ai.usage.output_tokens": "13",
+                      "gen_ai.agent.name": "Action review",
+                      "gen_ai.operation.name": "chat",
+                      "gen_ai.provider.name": "llama.cpp",
+                      "gen_ai.request.model": "Qwen3.5-9B-Q4_K_M",
+                      "story.role": "review",
+                      "story.stage": "narrate_action"
+                    },
+                    "children": []
+                  },
+                  {
+                    "span_id": "943656b97151678f",
+                    "parent_span_id": "bc6d11ca961a696e",
+                    "op": "gen_ai.chat",
+                    "description": "chat Qwen3-VL-4B-Instruct-Q4_K_M",
+                    "duration": 6579.921007,
+                    "data": {
+                      "gen_ai.usage.total_tokens": 168,
+                      "gen_ai.usage.input_tokens": "157",
+                      "gen_ai.usage.output_tokens": "11",
+                      "gen_ai.agent.name": "Action review",
+                      "gen_ai.operation.name": "chat",
+                      "gen_ai.provider.name": "llama.cpp",
+                      "gen_ai.request.model": "Qwen3-VL-4B-Instruct-Q4_K_M",
+                      "story.role": "primary",
+                      "story.stage": "narrate_action"
+                    },
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "span_id": "9fdb6db15041ac29",
+            "parent_span_id": "84e27fd3e2130525",
+            "op": "gen_ai.execute_tool",
+            "description": "execute_tool recover_action",
+            "duration": 28052.620888,
+            "data": {
+              "gen_ai.agent.name": "Action review",
+              "gen_ai.tool.name": "recover_action",
+              "story.decision": "PROPOSE",
+              "story.reason": "recovered"
+            },
+            "children": [
+              {
+                "span_id": "bc5c8d33bf3e6ae8",
+                "parent_span_id": "9fdb6db15041ac29",
+                "op": "gen_ai.chat",
+                "description": "chat Qwen3.5-9B-Q4_K_M",
+                "duration": 28044.633865,
+                "data": {
+                  "gen_ai.usage.total_tokens": 403,
+                  "gen_ai.usage.input_tokens": "389",
+                  "gen_ai.usage.output_tokens": "14",
+                  "gen_ai.agent.name": "Action review",
+                  "gen_ai.operation.name": "chat",
+                  "gen_ai.provider.name": "llama.cpp",
+                  "gen_ai.request.model": "Qwen3.5-9B-Q4_K_M",
+                  "story.role": "review",
+                  "story.stage": "recover_action"
+                },
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "traceId": "bd002deb196c45e3a3d0f57748335215",
+    "duration": 18803.534984588623,
+    "spanCount": 4,
+    "rootTransaction": "invoke_agent Investigate rejected narration",
+    "rootOp": "gen_ai.invoke_agent",
+    "spans": [
+      {
+        "span_id": "98c0227e64cf87a0",
+        "parent_span_id": null,
+        "op": "gen_ai.invoke_agent",
+        "description": "invoke_agent Investigate rejected narration",
+        "duration": 18803.534985,
+        "data": {
+          "gen_ai.agent.name": "Investigate rejected narration",
+          "gen_ai.operation.name": "invoke_agent"
+        },
+        "children": [
+          {
+            "span_id": "9bc4b104e8393384",
+            "parent_span_id": "98c0227e64cf87a0",
+            "op": "gen_ai.execute_tool",
+            "description": "execute_tool check_rejected_narration",
+            "duration": 18799.223185,
+            "data": {
+              "gen_ai.agent.name": "Investigate rejected narration",
+              "gen_ai.tool.name": "check_rejected_narration"
+            },
+            "children": [
+              {
+                "span_id": "abc06780cdc6ccf0",
+                "parent_span_id": "9bc4b104e8393384",
+                "op": "gen_ai.chat",
+                "description": "chat Qwen3.5-9B-Q4_K_M",
+                "duration": 11057.001114,
+                "data": {
+                  "gen_ai.usage.total_tokens": 163,
+                  "gen_ai.usage.input_tokens": "150",
+                  "gen_ai.usage.output_tokens": "13",
+                  "gen_ai.agent.name": "Investigate rejected narration",
+                  "gen_ai.operation.name": "chat",
+                  "gen_ai.provider.name": "llama.cpp",
+                  "gen_ai.request.model": "Qwen3.5-9B-Q4_K_M",
+                  "story.role": "review",
+                  "story.stage": "narrate_action"
+                },
+                "children": []
+              },
+              {
+                "span_id": "9d88b2ef82990377",
+                "parent_span_id": "9bc4b104e8393384",
+                "op": "gen_ai.chat",
+                "description": "chat Qwen3-VL-4B-Instruct-Q4_K_M",
+                "duration": 7736.681938,
+                "data": {
+                  "gen_ai.usage.total_tokens": 168,
+                  "gen_ai.usage.input_tokens": "157",
+                  "gen_ai.usage.output_tokens": "11",
+                  "gen_ai.agent.name": "Investigate rejected narration",
+                  "gen_ai.operation.name": "chat",
+                  "gen_ai.provider.name": "llama.cpp",
+                  "gen_ai.request.model": "Qwen3-VL-4B-Instruct-Q4_K_M",
+                  "story.role": "primary",
+                  "story.stage": "narrate_action"
+                },
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "traceId": "b9a9e4f87d164183b6cf2ebc07f50b51",
+    "duration": 14300.028085708618,
+    "spanCount": 21,
+    "rootTransaction": "invoke_agent Action review",
+    "rootOp": "gen_ai.invoke_agent",
+    "spans": [
+      {
+        "span_id": "8da1d7fae582df2b",
+        "parent_span_id": null,
+        "op": "gen_ai.invoke_agent",
+        "description": "invoke_agent Action review",
+        "duration": 14300.028086,
+        "data": {
+          "gen_ai.agent.name": "Action review",
+          "gen_ai.operation.name": "invoke_agent"
+        },
+        "children": [
+          {
+            "span_id": "ac04dc5c4432be39",
+            "parent_span_id": "8da1d7fae582df2b",
+            "op": "gen_ai.execute_tool",
+            "description": "execute_tool compare_draft_to_film",
+            "duration": 9.344101,
+            "data": {
+              "gen_ai.agent.name": "Action review",
+              "gen_ai.tool.name": "compare_draft_to_film",
+              "story.decision": "HOLD",
+              "story.reason": "not_confirmed"
+            },
+            "children": [
+              {
+                "span_id": "857238b6b26838ff",
+                "parent_span_id": "ac04dc5c4432be39",
+                "op": "cache.get",
+                "description": "Reuse compare_draft_to_film",
+                "duration": 0.463963,
+                "data": {
+                  "cache.hit": true,
+                  "story.stage": "compare_draft_to_film"
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "span_id": "802b6611787b65ca",
+            "parent_span_id": "8da1d7fae582df2b",
+            "op": "gen_ai.execute_tool",
+            "description": "execute_tool compare_draft_to_film",
+            "duration": 3.239155,
+            "data": {
+              "gen_ai.agent.name": "Action review",
+              "gen_ai.tool.name": "compare_draft_to_film",
+              "story.decision": "PROPOSE",
+              "story.reason": "reviewer_edit"
+            },
+            "children": [
+              {
+                "span_id": "a41d710b5baff92d",
+                "parent_span_id": "802b6611787b65ca",
+                "op": "cache.get",
+                "description": "Reuse compare_draft_to_film",
+                "duration": 0.365973,
+                "data": {
+                  "cache.hit": true,
+                  "story.stage": "compare_draft_to_film"
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "span_id": "ae2bea0bd61960cb",
+            "parent_span_id": "8da1d7fae582df2b",
+            "op": "gen_ai.execute_tool",
+            "description": "execute_tool compare_draft_to_film",
+            "duration": 2.906084,
+            "data": {
+              "gen_ai.agent.name": "Action review",
+              "gen_ai.tool.name": "compare_draft_to_film",
+              "story.decision": "PROPOSE",
+              "story.reason": "reviewer_edit"
+            },
+            "children": [
+              {
+                "span_id": "86cb14620dd7b022",
+                "parent_span_id": "ae2bea0bd61960cb",
+                "op": "cache.get",
+                "description": "Reuse compare_draft_to_film",
+                "duration": 0.504971,
+                "data": {
+                  "cache.hit": true,
+                  "story.stage": "compare_draft_to_film"
+                },
+                "children": []
+              }
+            ]
+          },
+          {
+            "span_id": "83c07f5b3b2ef549",
+            "parent_span_id": "8da1d7fae582df2b",
+            "op": "gen_ai.execute_tool",
+            "description": "execute_tool compare_holders",
+            "duration": 2.560139,
+            "data": {
+              "gen_ai.agent.name": "Action review",
+              "gen_ai.tool.name": "compare_holders",
+              "story.decision": "PROPOSE",
+              "story.line_source": "primary",
+              "story.state": "EXTEND"
+            },
+            "children": []
+          },
+          {
+            "span_id": "ac7ec2538c5ec49e",
+            "parent_span_id": "8da1d7fae582df2b",
+            "op": "gen_ai.execute_tool",
+            "description": "execute_tool follow_holder",
+            "duration": 8.779049,
+            "data": {
+              "gen_ai.agent.name": "Action review",
+              "gen_ai.tool.name": "follow_holder"
+            },
+            "children": [
+              {
+                "span_id": "a8451dcbf54bac14",
+                "parent_span_id": "ac7ec2538c5ec49e",
+                "op": "gen_ai.execute_tool",
+                "description": "execute_tool identify_participants",
+                "duration": 8.094072,
+                "data": {
+                  "gen_ai.agent.name": "Action review",
+                  "gen_ai.tool.name": "identify_participants"
+                },
+                "children": [
+                  {
+                    "span_id": "b604a4eb227e2894",
+                    "parent_span_id": "a8451dcbf54bac14",
+                    "op": "cache.get",
+                    "description": "Reuse identify_participants",
+                    "duration": 0.164032,
+                    "data": {
+                      "cache.hit": true,
+                      "story.stage": "identify_participants"
+                    },
+                    "children": []
+                  },
+                  {
+                    "span_id": "a42de25cceda9107",
+                    "parent_span_id": "a8451dcbf54bac14",
+                    "op": "cache.get",
+                    "description": "Reuse identify_participants",
+                    "duration": 0.339031,
+                    "data": {
+                      "cache.hit": true,
+                      "story.stage": "identify_participants"
+                    },
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "span_id": "be5eb98720fae069",
+            "parent_span_id": "8da1d7fae582df2b",
+            "op": "gen_ai.execute_tool",
+            "description": "execute_tool locate_movement",
+            "duration": 14261.327028,
+            "data": {
+              "gen_ai.agent.name": "Action review",
+              "gen_ai.tool.name": "locate_movement",
+              "story.movement": "lift",
+              "story.phase": "lift",
+              "story.writer": "primary"
+            },
+            "children": [
+              {
+                "span_id": "94556665f9e89204",
+                "parent_span_id": "be5eb98720fae069",
+                "op": "gen_ai.execute_tool",
+                "description": "execute_tool inspect_lift",
+                "duration": 4.067183,
+                "data": {
+                  "gen_ai.agent.name": "Action review",
+                  "gen_ai.tool.name": "inspect_lift"
+                },
+                "children": [
+                  {
+                    "span_id": "a51b5d76746bd208",
+                    "parent_span_id": "94556665f9e89204",
+                    "op": "cache.get",
+                    "description": "Reuse inspect_lift",
+                    "duration": 0.161171,
+                    "data": {
+                      "cache.hit": true,
+                      "story.stage": "inspect_lift"
+                    },
+                    "children": []
+                  },
+                  {
+                    "span_id": "a9b6a00393f5d89d",
+                    "parent_span_id": "94556665f9e89204",
+                    "op": "cache.get",
+                    "description": "Reuse inspect_lift",
+                    "duration": 0.108957,
+                    "data": {
+                      "cache.hit": true,
+                      "story.stage": "inspect_lift"
+                    },
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "span_id": "90cebea84b51829a",
+                "parent_span_id": "be5eb98720fae069",
+                "op": "gen_ai.execute_tool",
+                "description": "execute_tool narrate_action",
+                "duration": 13746.91987,
+                "data": {
+                  "gen_ai.agent.name": "Action review",
+                  "gen_ai.tool.name": "narrate_action",
+                  "story.action": "LIFT_EXTEND",
+                  "story.writer": "primary"
+                },
+                "children": [
+                  {
+                    "span_id": "97275e2faa53b2ff",
+                    "parent_span_id": "90cebea84b51829a",
+                    "op": "gen_ai.chat",
+                    "description": "chat Qwen3.5-9B-Q4_K_M",
+                    "duration": 9395.040989,
+                    "data": {
+                      "gen_ai.usage.total_tokens": 163,
+                      "gen_ai.usage.input_tokens": "150",
+                      "gen_ai.usage.output_tokens": "13",
+                      "gen_ai.agent.name": "Action review",
+                      "gen_ai.operation.name": "chat",
+                      "gen_ai.provider.name": "llama.cpp",
+                      "gen_ai.request.model": "Qwen3.5-9B-Q4_K_M",
+                      "story.role": "review",
+                      "story.stage": "narrate_action"
+                    },
+                    "children": []
+                  },
+                  {
+                    "span_id": "aab542a13b04663b",
+                    "parent_span_id": "90cebea84b51829a",
+                    "op": "gen_ai.chat",
+                    "description": "chat Qwen3-VL-4B-Instruct-Q4_K_M",
+                    "duration": 4349.625826,
+                    "data": {
+                      "gen_ai.usage.total_tokens": 168,
+                      "gen_ai.usage.input_tokens": "157",
+                      "gen_ai.usage.output_tokens": "11",
+                      "gen_ai.agent.name": "Action review",
+                      "gen_ai.operation.name": "chat",
+                      "gen_ai.provider.name": "llama.cpp",
+                      "gen_ai.request.model": "Qwen3-VL-4B-Instruct-Q4_K_M",
+                      "story.role": "primary",
+                      "story.stage": "narrate_action"
+                    },
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "span_id": "9d13b15376f27fef",
+            "parent_span_id": "8da1d7fae582df2b",
+            "op": "gen_ai.execute_tool",
+            "description": "execute_tool recover_action",
+            "duration": 2.46191,
+            "data": {
+              "gen_ai.agent.name": "Action review",
+              "gen_ai.tool.name": "recover_action",
+              "story.decision": "PROPOSE",
+              "story.reason": "recovered"
+            },
+            "children": [
+              {
+                "span_id": "8cd999ff5ed717ad",
+                "parent_span_id": "9d13b15376f27fef",
+                "op": "cache.get",
+                "description": "Reuse recover_action",
+                "duration": 0.093937,
+                "data": {
+                  "cache.hit": true,
+                  "story.stage": "recover_action"
+                },
+                "children": []
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+]

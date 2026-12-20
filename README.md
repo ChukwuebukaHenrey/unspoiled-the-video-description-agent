@@ -4,7 +4,9 @@ A single-editor prototype for writing and auditioning audio descriptions against
 
 ## Action-aware narration
 
-Open **/agent-listen** for unedited agent recordings from *Sintel*, *Elephants Dream* and *Big Buck Bunny*. Switch between the full mix and narration, skip to the first line, or select a sentence in the transcript to replay it. The [movement study](evaluation/movement/REPORT.md) compares the audio with the [previous recordings](evaluation/actions/REPORT.md) and links to the Sentry traces. Research auditions bypass the editor for measurement and never grant approval.
+Open **/agent-listen** for unedited agent recordings from *Sintel*, *Elephants Dream*, *Big Buck Bunny* and *Caminandes 3 – Llamigos*. Switch between the full mix and narration, skip to the first line, or select a sentence in the transcript to replay it. The fourth example preserves a failed first pass. Its warning comes before the player.
+
+The last two players show how the short telephone clip and *Llamigos* changed when the agent reviewed the same visual evidence again. The [listening and delivery report](evaluation/delivery/REPORT.md) compares the scenes with independent audio-only accounts, checks the encoded picture and sound, and links the results to hosted Sentry traces. The [earlier movement study](evaluation/movement/REPORT.md) records the baseline. Research auditions measure the agent's suggestions. They never grant approval.
 
 The agent can describe a movement before a completed handoff, check an ambiguous posture with a closer look at the same frames, and combine lifting with holding out an item. In **/story**, review each proposed line separately. A lead-in and a handoff in one shot have separate timestamps and checkboxes. The scheduler keeps verified posture changes inside the shot and can omit a line when it has no safe gap.
 

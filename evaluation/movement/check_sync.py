@@ -30,11 +30,13 @@ def pictures(file, wanted):
     return output
 
 
-def verify(letter):
-    path = Path('.local/continuity')/study/letter
+def verify(letter, path=None):
+    path = path or Path('.local/continuity')/study/letter
     project = Path('.local')/read(path/'input.json')['id']
     cues = read(path/'mix.json')['cues']
-    shots = read(path/'observed.json')['shots']
+    shots = read(project/'survey.json')['shots']
+    if (path/'observed.json').exists():
+        assert shots == read(path/'observed.json')['shots']
     decisions = read(path/'final.json')['events']
     # FFmpeg clones the last displayed frame before a pause. A cue in a
     # natural gap starts on its selected frame. Time is in 24 fps ticks.
@@ -60,6 +62,12 @@ def verify(letter):
     print(letter,len(checks),'matched frames,',sum(v['insideShot'] for v in checks),'inside shot')
     return checks
 
+
+if '--rechecks' in sys.argv:
+    trials = {'short': Path('.local/walkthrough/direction'), 'grip': Path('.local/continuity/follow-proof')}
+    reports = {k:verify(k, path) for k,path in trials.items() if read(path/'mix.json')['cues']}
+    Path('evaluation/delivery/recheck-sync.json').write_text(json.dumps(reports,indent=2)+'\n')
+    sys.exit(0)
 
 all_letters = 'abcd' if study == 'delivery' else 'abc'
 letters = [arg for arg in sys.argv[1:] if arg != '--delivery'] or list(all_letters)

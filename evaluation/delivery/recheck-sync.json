@@ -1,0 +1,38 @@
+{
+  "short": [
+    {
+      "index": 1,
+      "phase": "main",
+      "sourceFrame": 122,
+      "renderedFrame": 126,
+      "insideShot": true,
+      "meanAbsoluteError": 0.383
+    }
+  ],
+  "grip": [
+    {
+      "index": 2,
+      "phase": "main",
+      "sourceFrame": 213,
+      "renderedFrame": 213,
+      "insideShot": true,
+      "meanAbsoluteError": 0.882
+    },
+    {
+      "index": 4,
+      "phase": "main",
+      "sourceFrame": 403,
+      "renderedFrame": 407,
+      "insideShot": true,
+      "meanAbsoluteError": 1.06
+    },
+    {
+      "index": 5,
+      "phase": "main",
+      "sourceFrame": 499,
+      "renderedFrame": 550,
+      "insideShot": true,
+      "meanAbsoluteError": 0.707
+    }
+  ]
+}

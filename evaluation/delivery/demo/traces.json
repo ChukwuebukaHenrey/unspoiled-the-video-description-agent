@@ -1,0 +1,179 @@
+[
+  {
+    "stage": "Prepare narration windows",
+    "trace": "8d293afc6a684f728117f4260b588f4f",
+    "remoteMatched": true,
+    "spans": 5,
+    "seconds": 1.36,
+    "models": {},
+    "tokens": {},
+    "cacheHits": 0,
+    "tools": [],
+    "decisions": []
+  },
+  {
+    "stage": "invoke_agent Scene observer",
+    "trace": "58de729f755548139c77ef8c061725ec",
+    "remoteMatched": true,
+    "spans": 6,
+    "seconds": 59.776,
+    "models": {
+      "Qwen3-VL-4B-Instruct-Q4_K_M": 2
+    },
+    "tokens": {
+      "input": 756,
+      "output": 131
+    },
+    "cacheHits": 0,
+    "tools": [
+      "scan_motion",
+      "inspect_change",
+      "inspect_change"
+    ],
+    "decisions": []
+  },
+  {
+    "stage": "invoke_agent Object tracking",
+    "trace": "9e826c6b5dba40919473df17361a76d9",
+    "remoteMatched": true,
+    "spans": 5,
+    "seconds": 79.688,
+    "models": {
+      "Qwen3.5-9B-Q4_K_M": 1,
+      "Qwen3-VL-4B-Instruct-Q4_K_M": 1
+    },
+    "tokens": {
+      "input": 968,
+      "output": 98
+    },
+    "cacheHits": 0,
+    "tools": [
+      "track_contact",
+      "check_contact"
+    ],
+    "decisions": [
+      {
+        "tool": "track_contact",
+        "story.contact": "INVALID",
+        "story.inspection": "exchange"
+      },
+      {
+        "tool": "check_contact",
+        "story.contact": "INVALID",
+        "story.inspection": "exchange"
+      }
+    ]
+  },
+  {
+    "stage": "invoke_agent Audio description director",
+    "trace": "84d2540303fd42309183239e43ac5db3",
+    "remoteMatched": true,
+    "spans": 8,
+    "seconds": 27.448,
+    "models": {
+      "Qwen3-VL-4B-Instruct-Q4_K_M": 4
+    },
+    "tokens": {
+      "input": 939,
+      "output": 46
+    },
+    "cacheHits": 0,
+    "tools": [
+      "verify_action",
+      "plan_action",
+      "plan_action"
+    ],
+    "decisions": [
+      {
+        "tool": "plan_action",
+        "story.decision": "PROPOSE",
+        "story.reason": "verified_draft"
+      },
+      {
+        "tool": "plan_action",
+        "story.decision": "HOLD",
+        "story.reason": "invalid_draft"
+      }
+    ]
+  },
+  {
+    "stage": "invoke_agent Object recheck",
+    "trace": "cb9c24fd1c03403687a43bd5047355dc",
+    "remoteMatched": true,
+    "spans": 5,
+    "seconds": 73.314,
+    "models": {
+      "Qwen3.5-9B-Q4_K_M": 1,
+      "Qwen3-VL-4B-Instruct-Q4_K_M": 1
+    },
+    "tokens": {
+      "input": 932,
+      "output": 81
+    },
+    "cacheHits": 0,
+    "tools": [
+      "inspect_dispute",
+      "inspect_dispute"
+    ],
+    "decisions": [
+      {
+        "tool": "inspect_dispute",
+        "story.contact": "INVALID",
+        "story.inspection": "exchange",
+        "story.dispute": "missing_observer"
+      },
+      {
+        "tool": "inspect_dispute",
+        "story.contact": "NONE",
+        "story.inspection": "exchange",
+        "story.dispute": "missing_observer"
+      }
+    ]
+  },
+  {
+    "stage": "invoke_agent Action review",
+    "trace": "8b20da1857cb48f1bb9132e6752179bb",
+    "remoteMatched": true,
+    "spans": 4,
+    "seconds": 29.856,
+    "models": {
+      "Qwen3.5-9B-Q4_K_M": 1
+    },
+    "tokens": {
+      "input": 436,
+      "output": 14
+    },
+    "cacheHits": 0,
+    "tools": [
+      "compare_draft_to_film",
+      "compare_holders"
+    ],
+    "decisions": [
+      {
+        "tool": "compare_draft_to_film",
+        "story.decision": "HOLD",
+        "story.reason": "not_confirmed"
+      },
+      {
+        "tool": "compare_holders",
+        "story.decision": "HOLD",
+        "story.reason": "missing_observer"
+      }
+    ]
+  },
+  {
+    "stage": "invoke_agent Action continuity",
+    "trace": "7b3cd4e878524ca39fad86c782e5e318",
+    "remoteMatched": true,
+    "spans": 3,
+    "seconds": 0.002,
+    "models": {},
+    "tokens": {},
+    "cacheHits": 0,
+    "tools": [
+      "check_sequence",
+      "build_visual_memory"
+    ],
+    "decisions": []
+  }
+]

@@ -1,0 +1,130 @@
+{
+  "a": [
+    {
+      "index": 2,
+      "phase": "main",
+      "sourceFrame": 232,
+      "renderedFrame": 236,
+      "insideShot": true,
+      "meanAbsoluteError": 0.497
+    },
+    {
+      "index": 5,
+      "phase": "main",
+      "sourceFrame": 355,
+      "renderedFrame": 374,
+      "insideShot": true,
+      "meanAbsoluteError": 0.407
+    },
+    {
+      "index": 6,
+      "phase": "lead",
+      "sourceFrame": 430,
+      "renderedFrame": 494,
+      "insideShot": true,
+      "meanAbsoluteError": 0.343
+    },
+    {
+      "index": 6,
+      "phase": "main",
+      "sourceFrame": 450,
+      "renderedFrame": 540,
+      "insideShot": true,
+      "meanAbsoluteError": 0.375
+    },
+    {
+      "index": 7,
+      "phase": "main",
+      "sourceFrame": 549,
+      "renderedFrame": 688,
+      "insideShot": true,
+      "meanAbsoluteError": 0.574
+    }
+  ],
+  "b": [
+    {
+      "index": 3,
+      "phase": "main",
+      "sourceFrame": 219,
+      "renderedFrame": 223,
+      "insideShot": true,
+      "meanAbsoluteError": 0.389
+    },
+    {
+      "index": 4,
+      "phase": "main",
+      "sourceFrame": 314,
+      "renderedFrame": 400,
+      "insideShot": true,
+      "meanAbsoluteError": 0.413
+    }
+  ],
+  "c": [
+    {
+      "index": 0,
+      "phase": "main",
+      "sourceFrame": 12,
+      "renderedFrame": 12,
+      "insideShot": true,
+      "meanAbsoluteError": 0.937
+    },
+    {
+      "index": 1,
+      "phase": "main",
+      "sourceFrame": 114,
+      "renderedFrame": 114,
+      "insideShot": true,
+      "meanAbsoluteError": 1.189
+    },
+    {
+      "index": 2,
+      "phase": "main",
+      "sourceFrame": 215,
+      "renderedFrame": 215,
+      "insideShot": true,
+      "meanAbsoluteError": 0.713
+    },
+    {
+      "index": 3,
+      "phase": "main",
+      "sourceFrame": 312,
+      "renderedFrame": 312,
+      "insideShot": true,
+      "meanAbsoluteError": 0.714
+    },
+    {
+      "index": 5,
+      "phase": "main",
+      "sourceFrame": 499,
+      "renderedFrame": 503,
+      "insideShot": true,
+      "meanAbsoluteError": 0.523
+    }
+  ],
+  "d": [
+    {
+      "index": 0,
+      "phase": "main",
+      "sourceFrame": 98,
+      "renderedFrame": 102,
+      "insideShot": true,
+      "meanAbsoluteError": 0.545
+    },
+    {
+      "index": 2,
+      "phase": "main",
+      "sourceFrame": 213,
+      "renderedFrame": 228,
+      "insideShot": true,
+      "meanAbsoluteError": 0.882
+    },
+    {
+      "index": 5,
+      "phase": "main",
+      "sourceFrame": 499,
+      "renderedFrame": 518,
+      "insideShot": true,
+      "meanAbsoluteError": 0.701
+    }
+  ]
+}

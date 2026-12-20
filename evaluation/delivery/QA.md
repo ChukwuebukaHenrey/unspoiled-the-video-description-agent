@@ -1,5 +1,19 @@
 # Story workflow QA
 
+## Final run
+
+On December 20, 2026, `npm test -- --test-concurrency=1` passed 184 checks, with zero skipped or cancelled. The Python suites passed 18 tests across action tracking, movement, delivery and saved GPU notebook responses. The notebook builder now includes the inference queue that the agent imports. Both model replays passed after adding that dependency. The GPU tests replay previously saved responses without starting a new Kaggle job.
+
+The [separate movie checks](REPORT.md) used the real models and voice. They verify 19 audible cue starts across the six recordings in the updated player. [The browser results](UX.md) distinguish the keyboard and simulated phone checks from a live screen-reader evaluation.
+
+```sh
+npm test -- --test-concurrency=1
+for suite in evaluation/actions evaluation/movement evaluation/delivery evaluation/gpu
+do
+  PYTHONPATH=.deps OPENBLAS_NUM_THREADS=1 python -B -m unittest discover -s "$suite" -p 'test_*.py'
+done
+```
+
 ## Result
 
 The isolated HTTP and media test passed on Linux with Node 24.22.3, Python 3.12.14 and FFmpeg / FFprobe 7.1.5. Six focused regression tests also passed. A separate seeded sweep exercised 50,000 source timelines in each of the three modes. No narration overlapped a simulated speech interval, began before the selected action, crossed a prior narration line or ran past the end of the output. The checked-in fast test uses the first 300 timelines from that sweep, with seed 42.

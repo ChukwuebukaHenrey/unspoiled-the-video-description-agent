@@ -1,0 +1,3202 @@
+{
+  "bowl": {
+    "sourceSeconds": 40.0,
+    "decisions": [
+      {
+        "shot": 0,
+        "start": 0.0,
+        "end": 3.3333333333333335,
+        "initialObservation": "The hammer is lowered and moved toward the anvil.",
+        "drafts": {
+          "line": "The hammer is lowered toward the anvil.",
+          "seen": 3.167,
+          "reason": "verified_draft",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_revision"
+          ]
+        },
+        "review": {
+          "line": "A hammer is lowered toward the anvil.",
+          "seen": 3.167,
+          "reason": "reviewer_edit",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_revision",
+            "compare_draft_to_film"
+          ]
+        },
+        "final": {
+          "seen": 3.167,
+          "reason": "cosmetic_revision",
+          "decision": "HOLD",
+          "steps": [
+            "verify_revision",
+            "compare_draft_to_film",
+            "check_continuity_rules"
+          ]
+        }
+      },
+      {
+        "shot": 1,
+        "start": 3.3333333333333335,
+        "end": 6.583333333333333,
+        "initialObservation": "Man shifts grip slightly, bringing his hands closer to the spear’s head.",
+        "drafts": {
+          "line": "Man adjusts grip on spear, bringing hands closer to head.",
+          "seen": 6.417,
+          "reason": "verified_draft",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action"
+          ]
+        },
+        "review": {
+          "line": "Man tightens grip on spear shaft with both hands.",
+          "seen": 6.417,
+          "reason": "reviewer_edit",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film"
+          ]
+        },
+        "final": {
+          "seen": 6.417,
+          "reason": "unconfirmed_prop",
+          "decision": "HOLD",
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film",
+            "check_continuity_rules"
+          ]
+        }
+      },
+      {
+        "shot": 2,
+        "start": 6.583333333333333,
+        "end": 9.833333333333334,
+        "initialObservation": "The hand releases the staff, which is placed down.",
+        "drafts": {
+          "line": "Hand releases staff.",
+          "seen": 9.667,
+          "reason": "verified_draft",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action"
+          ]
+        },
+        "review": {
+          "line": "A hand releases a staff onto the ground.",
+          "seen": 9.667,
+          "reason": "reviewer_edit",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film"
+          ]
+        },
+        "final": {
+          "line": "A hand releases a staff onto the ground.",
+          "seen": 9.667,
+          "reason": "reviewer_edit",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film"
+          ]
+        }
+      },
+      {
+        "shot": 3,
+        "start": 9.833333333333334,
+        "end": 12.125,
+        "initialObservation": "The muscular figure leans forward, lowering the stick into the pot.",
+        "drafts": {
+          "line": "The muscular figure leans forward, lowering the stick into the pot.",
+          "seen": 12,
+          "reason": "verified_draft",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action"
+          ]
+        },
+        "review": {
+          "seen": 12,
+          "reason": "unverified_work",
+          "decision": "HOLD",
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film",
+            "check_manipulation",
+            "focus_active_subject",
+            "read_opening_posture"
+          ]
+        },
+        "final": {
+          "seen": 12,
+          "reason": "unverified_work",
+          "decision": "HOLD",
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film",
+            "check_manipulation",
+            "focus_active_subject",
+            "read_opening_posture"
+          ]
+        }
+      },
+      {
+        "shot": 4,
+        "start": 12.125,
+        "end": 14.041666666666666,
+        "initialObservation": "eyes open, head slightly turned.",
+        "drafts": {
+          "line": "Person turns head slightly forward.",
+          "seen": 13.917,
+          "reason": "verified_draft",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_revision"
+          ]
+        },
+        "review": {
+          "seen": 13.917,
+          "reason": "incidental",
+          "decision": "QUIET",
+          "steps": [
+            "verify_revision",
+            "compare_draft_to_film"
+          ]
+        },
+        "final": {
+          "seen": 13.917,
+          "reason": "incidental",
+          "decision": "QUIET",
+          "steps": [
+            "verify_revision",
+            "compare_draft_to_film"
+          ]
+        }
+      },
+      {
+        "shot": 5,
+        "start": 14.041666666666666,
+        "end": 17.166666666666668,
+        "initialObservation": "The bearded person lowers the ladle and shifts focus to the object in hand.",
+        "drafts": {
+          "seen": 17,
+          "reason": "invalid_draft",
+          "decision": "HOLD",
+          "steps": []
+        },
+        "review": {
+          "line": "The man pours from the ladle into the bowl.",
+          "seen": 14.792,
+          "reason": "observed_work",
+          "contact": {
+            "state": "USE",
+            "actor": "man",
+            "item": "bowl",
+            "other": "ladle",
+            "action": "POUR",
+            "origin": "work_review",
+            "history": false
+          },
+          "decision": "PROPOSE",
+          "steps": [
+            "follow_work",
+            "read_preparation",
+            "match_active_person",
+            "narrate_action"
+          ]
+        },
+        "final": {
+          "line": "The man pours from the ladle into the bowl.",
+          "seen": 14.792,
+          "reason": "observed_work",
+          "contact": {
+            "state": "USE",
+            "actor": "man",
+            "item": "bowl",
+            "other": "ladle",
+            "action": "POUR",
+            "origin": "work_review",
+            "history": false,
+            "holder": "original"
+          },
+          "decision": "PROPOSE",
+          "steps": [
+            "follow_work",
+            "read_preparation",
+            "match_active_person",
+            "narrate_action"
+          ]
+        }
+      },
+      {
+        "shot": 6,
+        "start": 17.166666666666668,
+        "end": 20.333333333333332,
+        "initialObservation": "The young person’s hand closes around a reddish bowl, which was previously held by the hairy hand.",
+        "drafts": {
+          "line": "The young person closes their hand around the bowl.",
+          "seen": 20.167,
+          "reason": "verified_draft",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action"
+          ]
+        },
+        "review": {
+          "line": "The man gives the bowl to the woman.",
+          "seen": 18.75,
+          "reason": "observed_participants",
+          "contact": {
+            "state": "TRANSFER",
+            "item": "bowl",
+            "history": true,
+            "origin": "participants_review",
+            "actor": "man",
+            "action": "TRANSFER",
+            "recipient": "woman"
+          },
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action",
+            "track_contact",
+            "check_contact",
+            "inspect_dispute",
+            "compare_holders",
+            "identify_participants",
+            "compare_holders_at_endpoints",
+            "narrate_action",
+            "inspect_approach",
+            "narrate_action"
+          ],
+          "motion": {
+            "kind": "approach",
+            "frames": [
+              415,
+              422,
+              430
+            ],
+            "views": [
+              {
+                "actor": "person",
+                "action": "NEARER"
+              },
+              {
+                "actor": "person",
+                "action": "NEARER"
+              }
+            ],
+            "verified": true
+          },
+          "lead": {
+            "line": "The man brings the bowl closer.",
+            "seen": 17.917,
+            "priority": "main",
+            "reason": "observed_approach",
+            "bounded": true,
+            "begin": 17.167,
+            "end": 18.75,
+            "index": 6,
+            "phase": "lead",
+            "decision": "PROPOSE",
+            "steps": [
+              "inspect_approach",
+              "narrate_action"
+            ]
+          }
+        },
+        "final": {
+          "line": "The man gives the bowl to the woman.",
+          "seen": 18.75,
+          "reason": "observed_participants",
+          "contact": {
+            "state": "TRANSFER",
+            "item": "bowl",
+            "history": true,
+            "origin": "participants_review",
+            "actor": "man",
+            "action": "TRANSFER",
+            "recipient": "woman",
+            "holder": "recipient",
+            "previousIndex": 5
+          },
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action",
+            "track_contact",
+            "check_contact",
+            "inspect_dispute",
+            "compare_holders",
+            "identify_participants",
+            "compare_holders_at_endpoints",
+            "narrate_action",
+            "inspect_approach",
+            "narrate_action",
+            "check_continuity_rules"
+          ],
+          "motion": {
+            "kind": "approach",
+            "frames": [
+              415,
+              422,
+              430
+            ],
+            "views": [
+              {
+                "actor": "person",
+                "action": "NEARER"
+              },
+              {
+                "actor": "person",
+                "action": "NEARER"
+              }
+            ],
+            "verified": true
+          },
+          "lead": {
+            "line": "The man brings the bowl closer.",
+            "seen": 17.917,
+            "priority": "main",
+            "reason": "observed_approach",
+            "bounded": true,
+            "begin": 17.167,
+            "end": 18.75,
+            "index": 6,
+            "phase": "lead",
+            "decision": "PROPOSE",
+            "steps": [
+              "inspect_approach",
+              "narrate_action"
+            ]
+          }
+        }
+      },
+      {
+        "shot": 7,
+        "start": 20.333333333333332,
+        "end": 25.0,
+        "initialObservation": "The standing person sits down and places the object in their lap.",
+        "drafts": {
+          "line": "The standing person sits and places the object in their lap.",
+          "seen": 24.792,
+          "reason": "verified_draft",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action"
+          ]
+        },
+        "review": {
+          "line": "The man sits.",
+          "seen": 22.875,
+          "reason": "observed_posture",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film",
+            "inspect_posture",
+            "compare_body_positions",
+            "narrate_action"
+          ],
+          "motion": {
+            "kind": "posture",
+            "frames": [
+              492,
+              538,
+              549
+            ],
+            "views": [
+              {
+                "actor": "person",
+                "action": "BEND"
+              },
+              {
+                "actor": "person",
+                "action": "SIT"
+              }
+            ],
+            "focus": {
+              "box": [
+                289,
+                25,
+                640,
+                360
+              ],
+              "views": [
+                {
+                  "actor": "man",
+                  "first": "UPRIGHT",
+                  "last": "SEATED",
+                  "action": "SEATED"
+                },
+                {
+                  "actor": "man",
+                  "first": "BENT",
+                  "last": "SEATED",
+                  "action": "SEATED"
+                }
+              ]
+            },
+            "verified": true
+          },
+          "bounded": true
+        },
+        "final": {
+          "line": "The man sits.",
+          "seen": 22.875,
+          "reason": "observed_posture",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film",
+            "inspect_posture",
+            "compare_body_positions",
+            "narrate_action"
+          ],
+          "motion": {
+            "kind": "posture",
+            "frames": [
+              492,
+              538,
+              549
+            ],
+            "views": [
+              {
+                "actor": "person",
+                "action": "BEND"
+              },
+              {
+                "actor": "person",
+                "action": "SIT"
+              }
+            ],
+            "focus": {
+              "box": [
+                289,
+                25,
+                640,
+                360
+              ],
+              "views": [
+                {
+                  "actor": "man",
+                  "first": "UPRIGHT",
+                  "last": "SEATED",
+                  "action": "SEATED"
+                },
+                {
+                  "actor": "man",
+                  "first": "BENT",
+                  "last": "SEATED",
+                  "action": "SEATED"
+                }
+              ]
+            },
+            "verified": true
+          },
+          "bounded": true
+        }
+      },
+      {
+        "shot": 8,
+        "start": 25.0,
+        "end": 28.041666666666668,
+        "initialObservation": "incomplete",
+        "drafts": {
+          "seen": 27.875,
+          "reason": "incomplete",
+          "decision": "HOLD",
+          "steps": []
+        },
+        "review": {
+          "line": "The woman lowers her head and closes her eyes.",
+          "seen": 27.875,
+          "reason": "recovered",
+          "decision": "PROPOSE",
+          "steps": [
+            "recover_action"
+          ]
+        },
+        "final": {
+          "seen": 27.875,
+          "reason": "single_view",
+          "decision": "HOLD",
+          "steps": [
+            "recover_action",
+            "check_continuity_rules"
+          ]
+        }
+      },
+      {
+        "shot": 9,
+        "start": 28.041666666666668,
+        "end": 32.125,
+        "initialObservation": "No movement or change in handling.",
+        "drafts": {
+          "seen": 31.917,
+          "reason": "agent_choice",
+          "decision": "HOLD",
+          "steps": [
+            "request_review"
+          ]
+        },
+        "review": {
+          "seen": 31.917,
+          "reason": "agent_choice",
+          "decision": "HOLD",
+          "steps": [
+            "request_review"
+          ]
+        },
+        "final": {
+          "seen": 31.917,
+          "reason": "agent_choice",
+          "decision": "HOLD",
+          "steps": [
+            "request_review"
+          ]
+        }
+      },
+      {
+        "shot": 10,
+        "start": 32.125,
+        "end": 35.0,
+        "initialObservation": "slight head movement upward and eyes opening.",
+        "drafts": {
+          "line": "Man lifts head and opens eyes.",
+          "seen": 34.834,
+          "reason": "verified_draft",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_revision"
+          ]
+        },
+        "review": {
+          "line": "Man lifts head, opens eyes, and looks forward.",
+          "seen": 34.834,
+          "reason": "reviewer_edit",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_revision",
+            "compare_draft_to_film"
+          ]
+        },
+        "final": {
+          "line": "Man lifts head, opens eyes, and looks forward.",
+          "seen": 34.834,
+          "reason": "reviewer_edit",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_revision",
+            "compare_draft_to_film",
+            "check_continuity_rules"
+          ]
+        }
+      },
+      {
+        "shot": 11,
+        "start": 35.0,
+        "end": 40.0,
+        "initialObservation": "head tilts downward and eyes close slightly.",
+        "drafts": {
+          "seen": 39.75,
+          "reason": "invalid_draft",
+          "decision": "HOLD",
+          "steps": []
+        },
+        "review": {
+          "line": "The camera zooms in on the woman's face.",
+          "seen": 39.75,
+          "reason": "recovered",
+          "decision": "PROPOSE",
+          "steps": [
+            "recover_action"
+          ]
+        },
+        "final": {
+          "seen": 39.75,
+          "reason": "camera_only",
+          "decision": "QUIET",
+          "steps": [
+            "recover_action",
+            "check_continuity_rules"
+          ]
+        }
+      }
+    ],
+    "objects": [
+      {
+        "index": 5,
+        "kind": "inventory",
+        "views": [
+          {
+            "role": "review",
+            "frames": [
+              340,
+              355
+            ],
+            "seen": 14.792,
+            "facts": {
+              "item": "bowl",
+              "other": "ladle",
+              "state": "USE",
+              "line": "A person holds a bowl in one hand and uses a ladle in the other to pour liquid into it."
+            }
+          },
+          {
+            "role": "primary",
+            "frames": [
+              340,
+              340,
+              355
+            ],
+            "seen": 14.792,
+            "facts": {
+              "item": "ladle",
+              "other": "pot",
+              "state": "USE",
+              "line": "A hand holds a ladle over a pot, stirring its contents."
+            }
+          }
+        ],
+        "attempts": [
+          [
+            {
+              "frames": [
+                340,
+                355,
+                374
+              ],
+              "seen": 15.584,
+              "role": "review",
+              "facts": {
+                "item": "bowl",
+                "other": "ladle",
+                "state": "USE",
+                "line": "A person holds a bowl while using a ladle."
+              }
+            },
+            {
+              "frames": [
+                340,
+                355,
+                374
+              ],
+              "seen": 15.584,
+              "role": "primary",
+              "facts": {
+                "item": "pot",
+                "other": "ladle",
+                "state": "USE",
+                "line": "Hand holds pot while ladle moves over it."
+              }
+            }
+          ],
+          [
+            {
+              "role": "review",
+              "frames": [
+                340,
+                355
+              ],
+              "seen": 14.792,
+              "facts": {
+                "item": "bowl",
+                "other": "ladle",
+                "state": "USE",
+                "line": "A person holds a bowl in one hand and uses a ladle in the other to pour liquid into it."
+              }
+            },
+            {
+              "role": "primary",
+              "frames": [
+                340,
+                340,
+                355
+              ],
+              "seen": 14.792,
+              "facts": {
+                "item": "ladle",
+                "other": "pot",
+                "state": "USE",
+                "line": "A hand holds a ladle over a pot, stirring its contents."
+              }
+            }
+          ]
+        ],
+        "initialIssue": "different_item"
+      },
+      {
+        "index": 6,
+        "kind": "exchange",
+        "views": [
+          {
+            "role": "review",
+            "frames": [
+              415,
+              431,
+              450
+            ],
+            "seen": 18.75,
+            "facts": {
+              "item": "bowl",
+              "other": "woman",
+              "state": "TRANSFER",
+              "line": "A woman reaches out and takes a bowl from a large hand."
+            }
+          },
+          {
+            "role": "primary",
+            "frames": [
+              415,
+              431,
+              450
+            ],
+            "seen": 18.75,
+            "facts": {
+              "item": "none",
+              "other": "none",
+              "state": "TRANSFER",
+              "line": "A hand reaches out and takes a bowl from another hand."
+            }
+          }
+        ],
+        "attempts": [
+          [
+            {
+              "frames": [
+                415,
+                431,
+                450
+              ],
+              "seen": 18.75,
+              "role": "review",
+              "facts": null
+            },
+            {
+              "frames": [
+                415,
+                431,
+                450
+              ],
+              "seen": 18.75,
+              "role": "primary",
+              "facts": null
+            }
+          ],
+          [
+            {
+              "role": "review",
+              "frames": [
+                415,
+                431,
+                450
+              ],
+              "seen": 18.75,
+              "facts": {
+                "item": "bowl",
+                "other": "woman",
+                "state": "TRANSFER",
+                "line": "A woman reaches out and takes a bowl from a large hand."
+              }
+            },
+            {
+              "role": "primary",
+              "frames": [
+                415,
+                431,
+                450
+              ],
+              "seen": 18.75,
+              "facts": {
+                "item": "none",
+                "other": "none",
+                "state": "TRANSFER",
+                "line": "A hand reaches out and takes a bowl from another hand."
+              }
+            }
+          ]
+        ],
+        "initialIssue": "missing_observer"
+      }
+    ],
+    "correctionsByHuman": 0,
+    "rendered": {
+      "mode": "adaptive",
+      "frames": 960,
+      "extra": 159,
+      "duration": 46.625,
+      "cues": [
+        {
+          "index": 2,
+          "priority": "main",
+          "line": "A hand releases a staff onto the ground.",
+          "seconds": 2.2047083333333335,
+          "seen": 9.667,
+          "at": 233,
+          "pause": 15,
+          "start": 9.833333333333334,
+          "end": 12.038041666666668
+        },
+        {
+          "index": 5,
+          "priority": "main",
+          "line": "The man pours from the ladle into the bowl.",
+          "seconds": 2.03875,
+          "seen": 14.792,
+          "at": 356,
+          "pause": 45,
+          "start": 15.583333333333334,
+          "end": 17.622083333333332
+        },
+        {
+          "index": 6,
+          "phase": "lead",
+          "priority": "main",
+          "line": "The man brings the bowl closer.",
+          "seconds": 1.6065,
+          "seen": 17.917,
+          "at": 431,
+          "pause": 26,
+          "start": 20.583333333333332,
+          "end": 22.189833333333333
+        },
+        {
+          "index": 6,
+          "priority": "main",
+          "line": "The man gives the bowl to the woman.",
+          "seconds": 1.8465,
+          "seen": 18.75,
+          "at": 451,
+          "pause": 49,
+          "start": 22.5,
+          "end": 24.3465
+        },
+        {
+          "index": 7,
+          "priority": "main",
+          "line": "The man sits.",
+          "seconds": 0.906375,
+          "seen": 22.875,
+          "at": 550,
+          "pause": 24,
+          "start": 28.666666666666668,
+          "end": 29.57304166666667
+        }
+      ],
+      "skipped": [
+        {
+          "index": 10,
+          "reason": "no_gap"
+        }
+      ],
+      "origin": "agent_audition",
+      "trace": "678487469d404b1ea3bf98f5005818af",
+      "voice": "heart"
+    },
+    "audioCheck": {
+      "spoken": 5,
+      "holds": 5,
+      "detectedSpeech": 20,
+      "detectedOverlaps": 0,
+      "sourceCorrMin": 0.99835,
+      "voiceCorrMin": 0.99472
+    },
+    "hashes": {
+      "source": "af65f4c9b1a694d5dfee3924da46f0aaf14b8e7db9c582725bdfdbf2bdc601df",
+      "events": "e1604d2bb8d6c645fa3636c8638751dd193df33f92c61556691702cab6fcb03a",
+      "hashes": {
+        ".mp4": "4ee47da2ce46bde0899238966e13c7b31143b2045e7b2c5096b68a89684485fc",
+        ".m4a": "0059943d7f94c2da42d6d695bdb73f4ff5fdac45eb388ce02583b20d6b907bcf",
+        "-voice.m4a": "5c356b7e8648a0b919399f16df16bc412bc19231a971eaa802ebcf620bf287c8",
+        ".vtt": "f79199cbf509a5e3ae76fe16218b668bcb73900938aa6a00bc2c6aa73dfb0127"
+      }
+    },
+    "traces": {
+      "input": {
+        "trace": "fe67fdbfb68d40dca7601e8efd4ce7d3",
+        "remoteMatched": true,
+        "spans": 5,
+        "seconds": 5.43,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        },
+        "cacheHits": 0,
+        "tools": 0
+      },
+      "observed": {
+        "trace": "8cfebc1e8590461aa951c0e62665f2b2",
+        "remoteMatched": true,
+        "spans": 26,
+        "seconds": 315.44,
+        "models": {
+          "Qwen3-VL-4B-Instruct-Q4_K_M": 12
+        },
+        "tokens": {
+          "input": 4536,
+          "output": 672
+        },
+        "cacheHits": 0,
+        "tools": 13
+      },
+      "detail": {
+        "trace": "0830c823e782438bb8128751bcfba4e2",
+        "remoteMatched": true,
+        "spans": 2,
+        "seconds": 1.97,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        },
+        "cacheHits": 0,
+        "tools": 1
+      },
+      "contacts": {
+        "trace": "33f36d42043c4eeaad5805eca42947a6",
+        "remoteMatched": true,
+        "spans": 9,
+        "seconds": 0.01,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        },
+        "cacheHits": 4,
+        "tools": 4
+      },
+      "drafts": {
+        "trace": "59c1061c853e4661b06f6d65dc51f076",
+        "remoteMatched": true,
+        "spans": 46,
+        "seconds": 154.97,
+        "models": {
+          "Qwen3-VL-4B-Instruct-Q4_K_M": 24
+        },
+        "tokens": {
+          "input": 5096,
+          "output": 215
+        },
+        "cacheHits": 0,
+        "tools": 21
+      },
+      "recheck": {
+        "trace": "47c9f42228e24e29bca723c0a7e2e580",
+        "remoteMatched": true,
+        "spans": 9,
+        "seconds": 0.02,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        },
+        "cacheHits": 4,
+        "tools": 4
+      },
+      "review": {
+        "trace": "cde869fe46ba47e9b66ca1f1073629dd",
+        "remoteMatched": true,
+        "spans": 57,
+        "seconds": 61.34,
+        "models": {
+          "Qwen3-VL-4B-Instruct-Q4_K_M": 1,
+          "Qwen3.5-9B-Q4_K_M": 5
+        },
+        "tokens": {
+          "input": 895,
+          "output": 47
+        },
+        "cacheHits": 23,
+        "tools": 27
+      },
+      "final": {
+        "trace": "401390c42f2e4001bb57f93beabbf514",
+        "remoteMatched": true,
+        "spans": 9,
+        "seconds": 0.01,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        },
+        "cacheHits": 0,
+        "tools": 8
+      },
+      "mix": {
+        "trace": "678487469d404b1ea3bf98f5005818af",
+        "remoteMatched": true,
+        "spans": 15,
+        "seconds": 4.54,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        },
+        "cacheHits": 0,
+        "tools": 14
+      }
+    },
+    "memory": {
+      "timeline": [
+        {
+          "index": 0,
+          "seen": 3.167,
+          "phase": "main",
+          "action": "UNKNOWN",
+          "status": "uncertain",
+          "reason": "held"
+        },
+        {
+          "index": 1,
+          "seen": 6.417,
+          "phase": "main",
+          "action": "UNKNOWN",
+          "status": "uncertain",
+          "reason": "held"
+        },
+        {
+          "index": 2,
+          "seen": 9.667,
+          "phase": "main",
+          "action": "UNKNOWN",
+          "status": "uncertain",
+          "reason": "unverified"
+        },
+        {
+          "index": 3,
+          "seen": 12,
+          "phase": "main",
+          "action": "UNKNOWN",
+          "status": "uncertain",
+          "reason": "held"
+        },
+        {
+          "index": 5,
+          "seen": 14.792,
+          "phase": "main",
+          "action": "POUR",
+          "status": "observed",
+          "actor": "man",
+          "item": "bowl",
+          "other": "ladle"
+        },
+        {
+          "index": 6,
+          "seen": 17.917,
+          "phase": "lead",
+          "action": "APPROACH",
+          "status": "observed",
+          "actor": "man",
+          "item": "bowl",
+          "holder": "man",
+          "previousIndex": 5
+        },
+        {
+          "index": 6,
+          "seen": 18.75,
+          "phase": "main",
+          "action": "TRANSFER",
+          "status": "observed",
+          "actor": "man",
+          "item": "bowl",
+          "recipient": "woman",
+          "holder": "woman",
+          "previousIndex": 5
+        },
+        {
+          "index": 7,
+          "seen": 22.875,
+          "phase": "main",
+          "action": "SIT",
+          "status": "observed",
+          "actor": "man"
+        },
+        {
+          "index": 8,
+          "seen": 27.875,
+          "phase": "main",
+          "action": "UNKNOWN",
+          "status": "uncertain",
+          "reason": "held"
+        },
+        {
+          "index": 9,
+          "seen": 31.917,
+          "phase": "main",
+          "action": "UNKNOWN",
+          "status": "uncertain",
+          "reason": "held"
+        },
+        {
+          "index": 10,
+          "seen": 34.834,
+          "phase": "main",
+          "action": "UNKNOWN",
+          "status": "uncertain",
+          "reason": "unverified"
+        }
+      ],
+      "recent": [],
+      "flags": []
+    },
+    "reusedStages": [
+      "input",
+      "observed",
+      "detail",
+      "contacts",
+      "recheck"
+    ]
+  },
+  "telephone": {
+    "sourceSeconds": 15.0,
+    "decisions": [
+      {
+        "shot": 0,
+        "start": 0.0,
+        "end": 2.6666666666666665,
+        "initialObservation": "The person is absent; the microphone remains stationary.",
+        "drafts": {
+          "seen": 2.5,
+          "reason": "agent_choice",
+          "decision": "HOLD",
+          "steps": [
+            "request_review"
+          ]
+        },
+        "review": {
+          "seen": 2.5,
+          "reason": "agent_choice",
+          "decision": "HOLD",
+          "steps": [
+            "request_review"
+          ]
+        },
+        "final": {
+          "seen": 2.5,
+          "reason": "agent_choice",
+          "decision": "HOLD",
+          "steps": [
+            "request_review"
+          ]
+        }
+      },
+      {
+        "shot": 1,
+        "start": 2.6666666666666665,
+        "end": 3.4583333333333335,
+        "initialObservation": "The person leaning over extends their arm toward the table object.",
+        "drafts": {
+          "line": "The person leaning over extends their arm toward the table object.",
+          "seen": 3.375,
+          "reason": "verified_draft",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action"
+          ]
+        },
+        "review": {
+          "seen": 3.375,
+          "reason": "not_confirmed",
+          "decision": "HOLD",
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film"
+          ]
+        },
+        "final": {
+          "seen": 3.375,
+          "reason": "not_confirmed",
+          "decision": "HOLD",
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film"
+          ]
+        }
+      },
+      {
+        "shot": 2,
+        "start": 3.4583333333333335,
+        "end": 5.083333333333333,
+        "initialObservation": "Head tilts further, eyes widen slightly.",
+        "drafts": {
+          "seen": 4.959,
+          "reason": "invalid_draft",
+          "decision": "HOLD",
+          "steps": []
+        },
+        "review": {
+          "line": "The man’s mouth opens and closes as he speaks.",
+          "seen": 4.959,
+          "reason": "recovered",
+          "decision": "PROPOSE",
+          "steps": [
+            "recover_action"
+          ]
+        },
+        "final": {
+          "seen": 4.959,
+          "reason": "speech_only",
+          "decision": "QUIET",
+          "steps": [
+            "recover_action",
+            "check_continuity_rules"
+          ]
+        }
+      },
+      {
+        "shot": 3,
+        "start": 5.083333333333333,
+        "end": 9.333333333333334,
+        "initialObservation": "Person raises right hand to phone receiver, then lowers it.",
+        "drafts": {
+          "line": "Person raises right hand to phone receiver.",
+          "seen": 9.125,
+          "reason": "verified_draft",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action"
+          ]
+        },
+        "review": {
+          "line": "A figure in light clothes moves away from phone, arms outstretched.",
+          "seen": 9.125,
+          "reason": "reviewer_edit",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film",
+            "distinguish_actor",
+            "check_appearance"
+          ],
+          "speaker": {
+            "frames": {
+              "primary": [
+                126,
+                172,
+                219
+              ],
+              "review": [
+                147,
+                172,
+                198
+              ]
+            },
+            "views": [
+              {
+                "action": "MOVER",
+                "actor": "person",
+                "feature": "UNCLEAR",
+                "people": "ONE"
+              },
+              {
+                "action": "MOVER",
+                "actor": "person",
+                "feature": "UNCLEAR",
+                "people": "ONE"
+              }
+            ],
+            "verified": true,
+            "appearance": {
+              "frames": [
+                126,
+                172
+              ],
+              "views": [
+                {
+                  "action": "LIGHT_CLOTHING"
+                },
+                {
+                  "action": "LIGHT_CLOTHING"
+                }
+              ]
+            },
+            "label": "figure in light clothes"
+          }
+        },
+        "final": {
+          "line": "A figure in light clothes moves away from phone, arms outstretched.",
+          "seen": 9.125,
+          "reason": "reviewer_edit",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film",
+            "distinguish_actor",
+            "check_appearance"
+          ],
+          "speaker": {
+            "frames": {
+              "primary": [
+                126,
+                172,
+                219
+              ],
+              "review": [
+                147,
+                172,
+                198
+              ]
+            },
+            "views": [
+              {
+                "action": "MOVER",
+                "actor": "person",
+                "feature": "UNCLEAR",
+                "people": "ONE"
+              },
+              {
+                "action": "MOVER",
+                "actor": "person",
+                "feature": "UNCLEAR",
+                "people": "ONE"
+              }
+            ],
+            "verified": true,
+            "appearance": {
+              "frames": [
+                126,
+                172
+              ],
+              "views": [
+                {
+                  "action": "LIGHT_CLOTHING"
+                },
+                {
+                  "action": "LIGHT_CLOTHING"
+                }
+              ]
+            },
+            "label": "figure in light clothes"
+          }
+        }
+      },
+      {
+        "shot": 4,
+        "start": 9.333333333333334,
+        "end": 13.291666666666666,
+        "initialObservation": "The bald person raises the receiver and extends it toward the seated person.",
+        "drafts": {
+          "line": "The bald person extends the receiver toward the seated person.",
+          "seen": 13.084,
+          "reason": "verified_draft",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action"
+          ]
+        },
+        "review": {
+          "line": "The bald figure lifts and holds out the telephone receiver.",
+          "seen": 13.084,
+          "reason": "observed_lift",
+          "contact": {
+            "state": "EXTEND",
+            "item": "receiver",
+            "history": false,
+            "origin": "movement_primary",
+            "action": "LIFT_EXTEND",
+            "actor": "person"
+          },
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action",
+            "track_contact",
+            "check_contact",
+            "inspect_dispute",
+            "compare_holders",
+            "identify_participants",
+            "inspect_lift",
+            "narrate_action",
+            "distinguish_actor",
+            "check_appearance"
+          ],
+          "motion": {
+            "kind": "lift",
+            "frames": [
+              245,
+              265,
+              288
+            ],
+            "views": [
+              {
+                "actor": "person",
+                "action": "RAISED"
+              },
+              {
+                "actor": "person",
+                "action": "RAISED"
+              }
+            ],
+            "verified": true
+          },
+          "bounded": true,
+          "speaker": {
+            "frames": {
+              "primary": [
+                228,
+                265,
+                314
+              ],
+              "review": [
+                245,
+                265,
+                294
+              ]
+            },
+            "views": [
+              {
+                "action": "HOLDER",
+                "actor": "person",
+                "feature": "UNCLEAR",
+                "people": "ONE"
+              },
+              {
+                "action": "HOLDER",
+                "actor": "man",
+                "feature": "BALD",
+                "people": "ONE"
+              }
+            ],
+            "verified": true,
+            "appearance": {
+              "frames": [
+                245,
+                265
+              ],
+              "views": [
+                {
+                  "action": "BALD"
+                },
+                {
+                  "action": "BALD"
+                }
+              ]
+            },
+            "label": "bald figure"
+          }
+        },
+        "final": {
+          "line": "The bald figure lifts and holds out the telephone receiver.",
+          "seen": 13.084,
+          "reason": "observed_lift",
+          "contact": {
+            "state": "EXTEND",
+            "item": "receiver",
+            "history": false,
+            "origin": "movement_primary",
+            "action": "LIFT_EXTEND",
+            "actor": "person",
+            "holder": "original"
+          },
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action",
+            "track_contact",
+            "check_contact",
+            "inspect_dispute",
+            "compare_holders",
+            "identify_participants",
+            "inspect_lift",
+            "narrate_action",
+            "distinguish_actor",
+            "check_appearance"
+          ],
+          "motion": {
+            "kind": "lift",
+            "frames": [
+              245,
+              265,
+              288
+            ],
+            "views": [
+              {
+                "actor": "person",
+                "action": "RAISED"
+              },
+              {
+                "actor": "person",
+                "action": "RAISED"
+              }
+            ],
+            "verified": true
+          },
+          "bounded": true,
+          "speaker": {
+            "frames": {
+              "primary": [
+                228,
+                265,
+                314
+              ],
+              "review": [
+                245,
+                265,
+                294
+              ]
+            },
+            "views": [
+              {
+                "action": "HOLDER",
+                "actor": "person",
+                "feature": "UNCLEAR",
+                "people": "ONE"
+              },
+              {
+                "action": "HOLDER",
+                "actor": "man",
+                "feature": "BALD",
+                "people": "ONE"
+              }
+            ],
+            "verified": true,
+            "appearance": {
+              "frames": [
+                245,
+                265
+              ],
+              "views": [
+                {
+                  "action": "BALD"
+                },
+                {
+                  "action": "BALD"
+                }
+              ]
+            },
+            "label": "bald figure"
+          }
+        }
+      },
+      {
+        "shot": 5,
+        "start": 13.291666666666666,
+        "end": 15.0,
+        "initialObservation": "object's surface texture and surrounding elements change subtly, with more leaf-like structures becoming visible.",
+        "drafts": {
+          "line": "Hand holds object over person; camera zooms to reveal fleshy, writhing interior.",
+          "seen": 14.875,
+          "reason": "verified_draft",
+          "decision": "PROPOSE",
+          "steps": [
+            "check_continuity",
+            "verify_revision"
+          ]
+        },
+        "review": {
+          "seen": 14.875,
+          "reason": "not_confirmed",
+          "decision": "HOLD",
+          "steps": [
+            "check_continuity",
+            "verify_revision",
+            "compare_draft_to_film"
+          ]
+        },
+        "final": {
+          "seen": 14.875,
+          "reason": "not_confirmed",
+          "decision": "HOLD",
+          "steps": [
+            "check_continuity",
+            "verify_revision",
+            "compare_draft_to_film"
+          ]
+        }
+      }
+    ],
+    "objects": [
+      {
+        "index": 4,
+        "kind": "extension",
+        "views": [
+          {
+            "role": "review",
+            "frames": [
+              219,
+              248,
+              288,
+              314
+            ],
+            "seen": 13.084,
+            "facts": {
+              "item": "telephone receiver",
+              "other": "table",
+              "state": "EXTEND",
+              "line": "A person holds a telephone receiver out toward the camera."
+            }
+          },
+          {
+            "role": "primary",
+            "frames": [
+              219,
+              248,
+              288,
+              314
+            ],
+            "seen": 13.084,
+            "facts": {
+              "item": "telephone receiver",
+              "other": "none",
+              "state": "EXTEND",
+              "line": "A hand reaches out and holds the telephone receiver forward."
+            }
+          }
+        ],
+        "attempts": [
+          [
+            {
+              "frames": [
+                228,
+                288,
+                314
+              ],
+              "seen": 13.084,
+              "role": "review",
+              "facts": null
+            },
+            {
+              "frames": [
+                228,
+                288,
+                314
+              ],
+              "seen": 13.084,
+              "role": "primary",
+              "facts": null
+            }
+          ],
+          [
+            {
+              "role": "review",
+              "frames": [
+                219,
+                248,
+                288,
+                314
+              ],
+              "seen": 13.084,
+              "facts": {
+                "item": "telephone receiver",
+                "other": "table",
+                "state": "EXTEND",
+                "line": "A person holds a telephone receiver out toward the camera."
+              }
+            },
+            {
+              "role": "primary",
+              "frames": [
+                219,
+                248,
+                288,
+                314
+              ],
+              "seen": 13.084,
+              "facts": {
+                "item": "telephone receiver",
+                "other": "none",
+                "state": "EXTEND",
+                "line": "A hand reaches out and holds the telephone receiver forward."
+              }
+            }
+          ]
+        ],
+        "initialIssue": "missing_observer"
+      }
+    ],
+    "correctionsByHuman": 0,
+    "rendered": {
+      "mode": "adaptive",
+      "frames": 360,
+      "extra": 161,
+      "duration": 21.708333333333332,
+      "cues": [
+        {
+          "index": 3,
+          "priority": "main",
+          "line": "A figure in light clothes moves away from phone, arms outstretched.",
+          "seconds": 3.5420833333333333,
+          "seen": 9.125,
+          "at": 220,
+          "pause": 82,
+          "start": 9.291666666666666,
+          "end": 12.833749999999998
+        },
+        {
+          "index": 4,
+          "priority": "main",
+          "line": "The bald figure lifts and holds out the telephone receiver.",
+          "seconds": 3.183625,
+          "seen": 13.084,
+          "at": 315,
+          "pause": 79,
+          "start": 16.666666666666668,
+          "end": 19.850291666666667
+        }
+      ],
+      "skipped": [],
+      "origin": "agent_audition",
+      "trace": "b2a34a59abb84905821810d728f31ae3",
+      "voice": "heart"
+    },
+    "audioCheck": {
+      "spoken": 2,
+      "holds": 2,
+      "detectedSpeech": 7,
+      "detectedOverlaps": 0,
+      "sourceCorrMin": 0.9997,
+      "voiceCorrMin": 0.99669
+    },
+    "hashes": {
+      "source": "6e9f3af9179e45914c627a3b18e0d5515e6394bab3bc77d0e72543b75aee53b4",
+      "events": "d4dd7b5aadc56055ea555293a3798ba7b350061cc61f7e215196c7960ee0d0b3",
+      "hashes": {
+        ".mp4": "3f2b37e97ea7ce9a2d1bb29fd2adb699ada8d3bdd9fbc22573e9d3e650450019",
+        ".m4a": "3aa0ebfaab6a3c50f58a6da4327c52359dc9752d298451f85ce8a8c35a0a5c73",
+        "-voice.m4a": "e7a8bfb791b990fb79eeeae8af8e22d2e089023530eed6c48ede13af0e40d0e3",
+        ".vtt": "3aa173d986830afaf395cb12533f4081d1e63d0887f47bafd6d9b2a1bd394fef"
+      }
+    },
+    "traces": {
+      "input": {
+        "trace": "e131574588bd43b4a99024182f804bbf",
+        "remoteMatched": true,
+        "spans": 5,
+        "seconds": 2.82,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        },
+        "cacheHits": 0,
+        "tools": 0
+      },
+      "observed": {
+        "trace": "f849b2192f2645e3b02a96308d751d93",
+        "remoteMatched": true,
+        "spans": 14,
+        "seconds": 500.75,
+        "models": {
+          "Qwen3-VL-4B-Instruct-Q4_K_M": 6
+        },
+        "tokens": {
+          "input": 2268,
+          "output": 335
+        },
+        "cacheHits": 0,
+        "tools": 7
+      },
+      "detail": {
+        "trace": "bf3f106c23334f629cd27ef14753dbf3",
+        "remoteMatched": true,
+        "spans": 2,
+        "seconds": 0.81,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        },
+        "cacheHits": 0,
+        "tools": 1
+      },
+      "contacts": {
+        "trace": "654eb2c52cef4b1aa6eaecadbfcd7522",
+        "remoteMatched": true,
+        "spans": 5,
+        "seconds": 95.44,
+        "models": {
+          "Qwen3.5-9B-Q4_K_M": 1,
+          "Qwen3-VL-4B-Instruct-Q4_K_M": 1
+        },
+        "tokens": {
+          "input": 1000,
+          "output": 187
+        },
+        "cacheHits": 0,
+        "tools": 2
+      },
+      "drafts": {
+        "trace": "0922543892614da6946772665f7e27cc",
+        "remoteMatched": true,
+        "spans": 27,
+        "seconds": 87.91,
+        "models": {
+          "Qwen3-VL-4B-Instruct-Q4_K_M": 13
+        },
+        "tokens": {
+          "input": 2955,
+          "output": 134
+        },
+        "cacheHits": 1,
+        "tools": 12
+      },
+      "recheck": {
+        "trace": "5f5637a85caf4a63bc911db707558689",
+        "remoteMatched": true,
+        "spans": 5,
+        "seconds": 74.2,
+        "models": {
+          "Qwen3.5-9B-Q4_K_M": 1,
+          "Qwen3-VL-4B-Instruct-Q4_K_M": 1
+        },
+        "tokens": {
+          "input": 1146,
+          "output": 56
+        },
+        "cacheHits": 0,
+        "tools": 2
+      },
+      "review": {
+        "trace": "088ececcc0e9498c9673b201971ec50b",
+        "remoteMatched": true,
+        "spans": 33,
+        "seconds": 14.85,
+        "models": {
+          "Qwen3.5-9B-Q4_K_M": 1,
+          "Qwen3-VL-4B-Instruct-Q4_K_M": 1
+        },
+        "tokens": {
+          "input": 307,
+          "output": 24
+        },
+        "cacheHits": 16,
+        "tools": 14
+      },
+      "final": {
+        "trace": "b432f1f005c54738912679cbd6f60a89",
+        "remoteMatched": true,
+        "spans": 4,
+        "seconds": 0.01,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        },
+        "cacheHits": 0,
+        "tools": 3
+      },
+      "mix": {
+        "trace": "b2a34a59abb84905821810d728f31ae3",
+        "remoteMatched": true,
+        "spans": 7,
+        "seconds": 2.44,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        },
+        "cacheHits": 0,
+        "tools": 6
+      }
+    },
+    "memory": {
+      "timeline": [
+        {
+          "index": 0,
+          "seen": 2.5,
+          "phase": "main",
+          "action": "UNKNOWN",
+          "status": "uncertain",
+          "reason": "held"
+        },
+        {
+          "index": 1,
+          "seen": 3.375,
+          "phase": "main",
+          "action": "UNKNOWN",
+          "status": "uncertain",
+          "reason": "held"
+        },
+        {
+          "index": 3,
+          "seen": 9.125,
+          "phase": "main",
+          "action": "UNKNOWN",
+          "status": "uncertain",
+          "reason": "unverified"
+        },
+        {
+          "index": 4,
+          "seen": 13.084,
+          "phase": "main",
+          "action": "LIFT_EXTEND",
+          "status": "observed",
+          "actor": "figure",
+          "item": "receiver",
+          "holder": "figure"
+        },
+        {
+          "index": 5,
+          "seen": 14.875,
+          "phase": "main",
+          "action": "UNKNOWN",
+          "status": "uncertain",
+          "reason": "held"
+        }
+      ],
+      "recent": [],
+      "flags": []
+    },
+    "reusedStages": [
+      "input",
+      "observed",
+      "detail",
+      "contacts",
+      "recheck"
+    ]
+  },
+  "meadow": {
+    "sourceSeconds": 21.0,
+    "decisions": [
+      {
+        "shot": 0,
+        "start": 0.0,
+        "end": 0.5416666666666666,
+        "initialObservation": "Minor nose movement downward, no object exchange.",
+        "drafts": {
+          "line": "Rabbit lowers nose slightly, eyes remain wide.",
+          "seen": 0.5,
+          "reason": "verified_draft",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action"
+          ]
+        },
+        "review": {
+          "line": "Rabbit sniffs flowers, eyes wide.",
+          "seen": 0.5,
+          "reason": "reviewer_edit",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film"
+          ]
+        },
+        "final": {
+          "line": "Rabbit sniffs flowers, eyes wide.",
+          "seen": 0.5,
+          "reason": "reviewer_edit",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film"
+          ]
+        }
+      },
+      {
+        "shot": 1,
+        "start": 0.5416666666666666,
+        "end": 4.958333333333333,
+        "initialObservation": "Rabbit lifts head and body, butterfly moves from head to flight.",
+        "drafts": {
+          "line": "Rabbit lifts head and body, butterfly moves from head to flight.",
+          "seen": 4.75,
+          "reason": "verified_draft",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action"
+          ]
+        },
+        "review": {
+          "line": "A butterfly flies past.",
+          "seen": 4.75,
+          "reason": "verified_fact",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film",
+            "inspect_trajectory",
+            "read_trajectory",
+            "describe_trajectory"
+          ],
+          "bounded": true,
+          "fact": {
+            "action": "TRACK",
+            "item": "butterfly",
+            "status": "observed",
+            "verified": true
+          },
+          "trajectory": {
+            "kind": "flight",
+            "verified": true,
+            "frames": [
+              17,
+              62,
+              114
+            ],
+            "views": [
+              {
+                "action": "AIRBORNE",
+                "invalidLabel": true
+              },
+              {
+                "actor": "rabbit",
+                "item": "butterfly",
+                "action": "AIRBORNE"
+              }
+            ],
+            "writer": "primary"
+          }
+        },
+        "final": {
+          "line": "A butterfly flies past.",
+          "seen": 4.75,
+          "reason": "verified_fact",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film",
+            "inspect_trajectory",
+            "read_trajectory",
+            "describe_trajectory"
+          ],
+          "bounded": true,
+          "fact": {
+            "action": "TRACK",
+            "item": "butterfly",
+            "status": "observed",
+            "verified": true
+          },
+          "trajectory": {
+            "kind": "flight",
+            "verified": true,
+            "frames": [
+              17,
+              62,
+              114
+            ],
+            "views": [
+              {
+                "action": "AIRBORNE",
+                "invalidLabel": true
+              },
+              {
+                "actor": "rabbit",
+                "item": "butterfly",
+                "action": "AIRBORNE"
+              }
+            ],
+            "writer": "primary"
+          }
+        }
+      },
+      {
+        "shot": 2,
+        "start": 4.958333333333333,
+        "end": 9.833333333333334,
+        "initialObservation": "Rabbit lowers body and brings hands together; apple appears.",
+        "drafts": {
+          "line": "Rabbit crouches, hands clasped near chest; apple appears.",
+          "seen": 9.584,
+          "reason": "verified_draft",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action"
+          ]
+        },
+        "review": {
+          "line": "The red object falls.",
+          "seen": 8.917,
+          "reason": "verified_fact",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film",
+            "inspect_trajectory",
+            "read_trajectory",
+            "compare_heights",
+            "check_free_motion",
+            "describe_trajectory"
+          ],
+          "bounded": true,
+          "fact": {
+            "action": "FALL",
+            "item": "red object",
+            "status": "observed",
+            "verified": true
+          },
+          "trajectory": {
+            "kind": "vertical",
+            "verified": true,
+            "frames": [
+              207,
+              208,
+              214
+            ],
+            "direction": "DOWN",
+            "travel": 149,
+            "x": 65,
+            "y": 4,
+            "colour": "red",
+            "views": [
+              {
+                "action": "STILL",
+                "invalidLabel": true
+              },
+              {
+                "item": "ball",
+                "action": "FALL"
+              }
+            ],
+            "height": "DOWN",
+            "support": "FREE",
+            "writer": "primary"
+          }
+        },
+        "final": {
+          "line": "The red object falls.",
+          "seen": 8.917,
+          "reason": "verified_fact",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film",
+            "inspect_trajectory",
+            "read_trajectory",
+            "compare_heights",
+            "check_free_motion",
+            "describe_trajectory"
+          ],
+          "bounded": true,
+          "fact": {
+            "action": "FALL",
+            "item": "red object",
+            "status": "observed",
+            "verified": true
+          },
+          "trajectory": {
+            "kind": "vertical",
+            "verified": true,
+            "frames": [
+              207,
+              208,
+              214
+            ],
+            "direction": "DOWN",
+            "travel": 149,
+            "x": 65,
+            "y": 4,
+            "colour": "red",
+            "views": [
+              {
+                "action": "STILL",
+                "invalidLabel": true
+              },
+              {
+                "item": "ball",
+                "action": "FALL"
+              }
+            ],
+            "height": "DOWN",
+            "support": "FREE",
+            "writer": "primary"
+          }
+        }
+      },
+      {
+        "shot": 3,
+        "start": 9.833333333333334,
+        "end": 14.75,
+        "initialObservation": "Rabbit extends right hand to pick up apple from ground, then holds it.",
+        "drafts": {
+          "line": "Rabbit picks up apple with right hand.",
+          "seen": 14.5,
+          "reason": "verified_draft",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action"
+          ]
+        },
+        "review": {
+          "line": "The rabbit picks up the red object.",
+          "seen": 12.959,
+          "reason": "verified_fact",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film",
+            "inspect_trajectory",
+            "read_trajectory",
+            "describe_trajectory"
+          ],
+          "bounded": true,
+          "fact": {
+            "action": "PICKUP",
+            "actor": "rabbit",
+            "item": "red object",
+            "status": "observed",
+            "verified": true
+          },
+          "trajectory": {
+            "kind": "vertical",
+            "verified": true,
+            "frames": [
+              291,
+              301,
+              311
+            ],
+            "direction": "UP",
+            "travel": -65,
+            "x": 48,
+            "y": 89,
+            "colour": "red",
+            "views": [
+              {
+                "actor": "rabbit",
+                "item": "apple",
+                "action": "PICKUP"
+              },
+              {
+                "actor": "rabbit",
+                "item": "fruit",
+                "action": "PICKUP"
+              }
+            ],
+            "writer": "primary"
+          }
+        },
+        "final": {
+          "line": "The rabbit picks up the red object.",
+          "seen": 12.959,
+          "reason": "verified_fact",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film",
+            "inspect_trajectory",
+            "read_trajectory",
+            "describe_trajectory"
+          ],
+          "bounded": true,
+          "fact": {
+            "action": "PICKUP",
+            "actor": "rabbit",
+            "item": "red object",
+            "status": "observed",
+            "verified": true
+          },
+          "trajectory": {
+            "kind": "vertical",
+            "verified": true,
+            "frames": [
+              291,
+              301,
+              311
+            ],
+            "direction": "UP",
+            "travel": -65,
+            "x": 48,
+            "y": 89,
+            "colour": "red",
+            "views": [
+              {
+                "actor": "rabbit",
+                "item": "apple",
+                "action": "PICKUP"
+              },
+              {
+                "actor": "rabbit",
+                "item": "fruit",
+                "action": "PICKUP"
+              }
+            ],
+            "writer": "primary"
+          }
+        }
+      },
+      {
+        "shot": 4,
+        "start": 14.75,
+        "end": 16.416666666666668,
+        "initialObservation": "No change.",
+        "drafts": {
+          "seen": 16.292,
+          "reason": "agent_choice",
+          "decision": "HOLD",
+          "steps": [
+            "request_review"
+          ]
+        },
+        "review": {
+          "seen": 16.292,
+          "reason": "agent_choice",
+          "decision": "HOLD",
+          "steps": [
+            "request_review"
+          ]
+        },
+        "final": {
+          "seen": 16.292,
+          "reason": "agent_choice",
+          "decision": "HOLD",
+          "steps": [
+            "request_review"
+          ]
+        }
+      },
+      {
+        "shot": 5,
+        "start": 16.416666666666668,
+        "end": 21.0,
+        "initialObservation": "Rabbit swaps hand holding the red object.",
+        "drafts": {
+          "line": "Rabbit swaps hand holding the red object.",
+          "seen": 20.792,
+          "reason": "verified_draft",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action"
+          ]
+        },
+        "review": {
+          "line": "Rabbit brings red object to mouth, then lowers it.",
+          "seen": 20.792,
+          "reason": "reviewer_edit",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film"
+          ]
+        },
+        "final": {
+          "line": "Rabbit brings red object to mouth, then lowers it.",
+          "seen": 20.792,
+          "reason": "reviewer_edit",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film"
+          ]
+        }
+      }
+    ],
+    "objects": [],
+    "correctionsByHuman": 0,
+    "rendered": {
+      "mode": "adaptive",
+      "frames": 504,
+      "extra": 71,
+      "duration": 23.958333333333332,
+      "cues": [
+        {
+          "index": 0,
+          "priority": "main",
+          "line": "Rabbit sniffs flowers, eyes wide.",
+          "seconds": 2.006,
+          "seen": 0.5,
+          "at": 12,
+          "pause": 0,
+          "start": 0.5,
+          "end": 2.506
+        },
+        {
+          "index": 1,
+          "priority": "main",
+          "line": "A butterfly flies past.",
+          "seconds": 1.5380416666666668,
+          "seen": 4.75,
+          "at": 114,
+          "pause": 0,
+          "start": 4.75,
+          "end": 6.2880416666666665
+        },
+        {
+          "index": 2,
+          "priority": "main",
+          "line": "The red object falls.",
+          "seconds": 1.3578333333333332,
+          "seen": 8.917,
+          "at": 215,
+          "pause": 0,
+          "start": 8.958333333333334,
+          "end": 10.316166666666668
+        },
+        {
+          "index": 3,
+          "priority": "main",
+          "line": "The rabbit picks up the red object.",
+          "seconds": 1.7922083333333334,
+          "seen": 12.959,
+          "at": 312,
+          "pause": 0,
+          "start": 13,
+          "end": 14.792208333333333
+        },
+        {
+          "index": 5,
+          "priority": "main",
+          "line": "Rabbit brings red object to mouth, then lowers it.",
+          "seconds": 2.843583333333333,
+          "seen": 20.792,
+          "at": 500,
+          "pause": 71,
+          "start": 20.958333333333332,
+          "end": 23.801916666666664
+        }
+      ],
+      "skipped": [],
+      "origin": "agent_audition",
+      "trace": "420723cc45bb4402b9587eabb52dbede",
+      "voice": "heart"
+    },
+    "audioCheck": {
+      "spoken": 5,
+      "holds": 1,
+      "detectedSpeech": 1,
+      "detectedOverlaps": 0,
+      "sourceCorrMin": 0.99999,
+      "voiceCorrMin": 0.9353
+    },
+    "hashes": {
+      "source": "e29a767fd1235bb69cc50914e4c89d4b4aaf030fee6bb037da03741993430655",
+      "events": "2f0c37261178216c2c7d2453769da65a14694da19b999c2749f41dbe5051305d",
+      "hashes": {
+        ".mp4": "d4f2c7a03988d758d3d401a9ab51e3e2d8f90608306da74cebbfeeee020441fc",
+        ".m4a": "3fd2ad032cd3841558d313c0ea56e7d46414dce1c7b81995c12c581650cdb70e",
+        "-voice.m4a": "a085a2b13a7e9817e6e3c2c46958af5e475d7db7303ccb7c202598565242099d",
+        ".vtt": "1d8806555f8d2b85bcbf437eafb2b1ce80a9dcac93d21828a50fe0bfc80daa9f"
+      }
+    },
+    "traces": {
+      "input": {
+        "trace": "653666efeac549e08c6a1588daefd569",
+        "remoteMatched": true,
+        "spans": 5,
+        "seconds": 2.59,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        },
+        "cacheHits": 0,
+        "tools": 0
+      },
+      "observed": {
+        "trace": "c864342a3bdd47a1813cf6d3748c6363",
+        "remoteMatched": true,
+        "spans": 14,
+        "seconds": 124.84,
+        "models": {
+          "Qwen3-VL-4B-Instruct-Q4_K_M": 6
+        },
+        "tokens": {
+          "input": 2268,
+          "output": 281
+        },
+        "cacheHits": 0,
+        "tools": 7
+      },
+      "detail": {
+        "trace": "d7729e7a53d6446e89286bab727a847d",
+        "remoteMatched": true,
+        "spans": 2,
+        "seconds": 0.97,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        },
+        "cacheHits": 0,
+        "tools": 1
+      },
+      "contacts": {
+        "trace": "72c7f44d00f341f4b32039bb97aaf027",
+        "remoteMatched": true,
+        "spans": 1,
+        "seconds": 0.0,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        },
+        "cacheHits": 0,
+        "tools": 0
+      },
+      "drafts": {
+        "trace": "245af9aa6060415dbaf4c50978a10103",
+        "remoteMatched": true,
+        "spans": 24,
+        "seconds": 67.99,
+        "models": {
+          "Qwen3-VL-4B-Instruct-Q4_K_M": 11
+        },
+        "tokens": {
+          "input": 2123,
+          "output": 80
+        },
+        "cacheHits": 0,
+        "tools": 12
+      },
+      "recheck": {
+        "trace": "4a94e02ab748433598c9118307f034ac",
+        "remoteMatched": true,
+        "spans": 1,
+        "seconds": 0.0,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        },
+        "cacheHits": 0,
+        "tools": 0
+      },
+      "review": {
+        "trace": "13c1cafea05d413ca38879fedf40b8ef",
+        "remoteMatched": true,
+        "spans": 35,
+        "seconds": 65.84,
+        "models": {
+          "Qwen3-VL-4B-Instruct-Q4_K_M": 5,
+          "Qwen3.5-9B-Q4_K_M": 1
+        },
+        "tokens": {
+          "input": 1280,
+          "output": 53
+        },
+        "cacheHits": 10,
+        "tools": 18
+      },
+      "final": {
+        "trace": "6abdeb1351104b089d8217cda03560ef",
+        "remoteMatched": true,
+        "spans": 3,
+        "seconds": 0.01,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        },
+        "cacheHits": 0,
+        "tools": 2
+      },
+      "mix": {
+        "trace": "420723cc45bb4402b9587eabb52dbede",
+        "remoteMatched": true,
+        "spans": 13,
+        "seconds": 5.99,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        },
+        "cacheHits": 0,
+        "tools": 12
+      }
+    },
+    "memory": {
+      "timeline": [
+        {
+          "index": 0,
+          "seen": 0.5,
+          "phase": "main",
+          "action": "UNKNOWN",
+          "status": "uncertain",
+          "reason": "unverified"
+        },
+        {
+          "index": 1,
+          "seen": 4.75,
+          "phase": "main",
+          "action": "TRACK",
+          "status": "observed",
+          "item": "butterfly"
+        },
+        {
+          "index": 2,
+          "seen": 8.917,
+          "phase": "main",
+          "action": "FALL",
+          "status": "observed",
+          "item": "red object"
+        },
+        {
+          "index": 3,
+          "seen": 12.959,
+          "phase": "main",
+          "action": "PICKUP",
+          "status": "observed",
+          "actor": "rabbit",
+          "item": "red object",
+          "holder": "rabbit"
+        },
+        {
+          "index": 4,
+          "seen": 16.292,
+          "phase": "main",
+          "action": "UNKNOWN",
+          "status": "uncertain",
+          "reason": "held"
+        },
+        {
+          "index": 5,
+          "seen": 20.792,
+          "phase": "main",
+          "action": "UNKNOWN",
+          "status": "uncertain",
+          "reason": "unverified"
+        }
+      ],
+      "recent": [],
+      "flags": []
+    },
+    "reusedStages": [
+      "input",
+      "observed",
+      "detail",
+      "contacts",
+      "recheck"
+    ]
+  },
+  "llamigos": {
+    "sourceSeconds": 21.0,
+    "decisions": [
+      {
+        "shot": 0,
+        "start": 0.0,
+        "end": 4.291666666666667,
+        "initialObservation": "animal lowers raised paw and straightens head posture.",
+        "drafts": {
+          "seen": 4.084,
+          "reason": "invalid_draft",
+          "decision": "HOLD",
+          "steps": []
+        },
+        "review": {
+          "line": "The goat lowers its head and looks forward.",
+          "seen": 4.084,
+          "reason": "recovered",
+          "decision": "PROPOSE",
+          "steps": [
+            "recover_action"
+          ]
+        },
+        "final": {
+          "line": "The goat lowers its head and looks forward.",
+          "seen": 4.084,
+          "reason": "recovered",
+          "decision": "PROPOSE",
+          "steps": [
+            "recover_action"
+          ]
+        }
+      },
+      {
+        "shot": 1,
+        "start": 4.291666666666667,
+        "end": 4.333333333333333,
+        "initialObservation": "brief",
+        "drafts": {
+          "seen": 4.292,
+          "reason": "brief",
+          "decision": "HOLD",
+          "steps": []
+        },
+        "review": {
+          "seen": 4.292,
+          "reason": "brief",
+          "decision": "HOLD",
+          "steps": []
+        },
+        "final": {
+          "seen": 4.292,
+          "reason": "brief",
+          "decision": "HOLD",
+          "steps": []
+        }
+      },
+      {
+        "shot": 2,
+        "start": 4.333333333333333,
+        "end": 9.041666666666666,
+        "initialObservation": "Penguins increase in number and move forward in formation.",
+        "drafts": {
+          "line": "Penguin holds berries, steps forward with others.",
+          "seen": 8.834,
+          "reason": "verified_draft",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action"
+          ]
+        },
+        "review": {
+          "line": "Penguins holding berries stand in a line.",
+          "seen": 8.834,
+          "reason": "reviewer_edit",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film"
+          ]
+        },
+        "final": {
+          "line": "Penguins holding berries stand in a line.",
+          "seen": 8.834,
+          "reason": "reviewer_edit",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film"
+          ]
+        }
+      },
+      {
+        "shot": 3,
+        "start": 9.041666666666666,
+        "end": 13.0,
+        "initialObservation": "The character reaches upward and places berries on its head.",
+        "drafts": {
+          "line": "Llama-like character places berries on head.",
+          "seen": 12.792,
+          "reason": "verified_draft",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action"
+          ]
+        },
+        "review": {
+          "line": "Llama-like character places berries on head.",
+          "seen": 12.792,
+          "reason": "reviewer_edit",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film"
+          ]
+        },
+        "final": {
+          "seen": 12.792,
+          "reason": "cosmetic_revision",
+          "decision": "HOLD",
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film",
+            "check_continuity_rules"
+          ]
+        }
+      },
+      {
+        "shot": 4,
+        "start": 13.0,
+        "end": 17.0,
+        "initialObservation": "Llama lowers head, penguin receives berry from llama.",
+        "drafts": {
+          "line": "Llama lowers head, penguin receives berry from llama.",
+          "seen": 16.792,
+          "reason": "verified_draft",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action"
+          ]
+        },
+        "review": {
+          "seen": 16.792,
+          "reason": "no_movement",
+          "decision": "HOLD",
+          "steps": [
+            "verify_action",
+            "track_contact",
+            "check_contact",
+            "inspect_dispute",
+            "compare_holders"
+          ]
+        },
+        "final": {
+          "seen": 16.792,
+          "reason": "no_movement",
+          "decision": "HOLD",
+          "steps": [
+            "verify_action",
+            "track_contact",
+            "check_contact",
+            "inspect_dispute",
+            "compare_holders"
+          ]
+        }
+      },
+      {
+        "shot": 5,
+        "start": 17.0,
+        "end": 21.0,
+        "initialObservation": "Llama and penguins vanish; lighthouse emits light beam.",
+        "drafts": {
+          "line": "Lighthouse emits upward beam of light.",
+          "seen": 20.792,
+          "reason": "verified_draft",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action"
+          ]
+        },
+        "review": {
+          "line": "Lighthouse beam sweeps across starry sky.",
+          "seen": 20.792,
+          "reason": "reviewer_edit",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film"
+          ]
+        },
+        "final": {
+          "line": "Lighthouse beam sweeps across starry sky.",
+          "seen": 20.792,
+          "reason": "reviewer_edit",
+          "decision": "PROPOSE",
+          "steps": [
+            "verify_action",
+            "compare_draft_to_film"
+          ]
+        }
+      }
+    ],
+    "objects": [
+      {
+        "index": 4,
+        "kind": "exchange",
+        "views": [
+          {
+            "role": "review",
+            "frames": [
+              316,
+              336,
+              360
+            ],
+            "seen": 15,
+            "facts": {
+              "item": "red berry",
+              "other": "penguin chick",
+              "state": "TRANSFER",
+              "line": "The penguin chick holds a red berry, then the large bird holds it out, and finally the penguin chick holds it."
+            }
+          },
+          {
+            "role": "primary",
+            "frames": [
+              316,
+              336,
+              360
+            ],
+            "seen": 15,
+            "facts": {
+              "item": "red berries",
+              "other": "penguin chick",
+              "state": "NONE",
+              "line": "A penguin chick holds red berries while a llama looks on."
+            }
+          }
+        ],
+        "attempts": [
+          [
+            {
+              "frames": [
+                316,
+                336,
+                360
+              ],
+              "seen": 15,
+              "role": "review",
+              "facts": null
+            },
+            {
+              "frames": [
+                316,
+                336,
+                360
+              ],
+              "seen": 15,
+              "role": "primary",
+              "facts": null
+            }
+          ],
+          [
+            {
+              "role": "review",
+              "frames": [
+                316,
+                336,
+                360
+              ],
+              "seen": 15,
+              "facts": {
+                "item": "red berry",
+                "other": "penguin chick",
+                "state": "TRANSFER",
+                "line": "The penguin chick holds a red berry, then the large bird holds it out, and finally the penguin chick holds it."
+              }
+            },
+            {
+              "role": "primary",
+              "frames": [
+                316,
+                336,
+                360
+              ],
+              "seen": 15,
+              "facts": {
+                "item": "red berries",
+                "other": "penguin chick",
+                "state": "NONE",
+                "line": "A penguin chick holds red berries while a llama looks on."
+              }
+            }
+          ]
+        ],
+        "initialIssue": "missing_observer"
+      }
+    ],
+    "correctionsByHuman": 0,
+    "rendered": {
+      "mode": "adaptive",
+      "frames": 504,
+      "extra": 70,
+      "duration": 23.916666666666668,
+      "cues": [
+        {
+          "index": 0,
+          "priority": "main",
+          "line": "The goat lowers its head and looks forward.",
+          "seconds": 2.115083333333333,
+          "seen": 4.084,
+          "at": 99,
+          "pause": 15,
+          "start": 4.25,
+          "end": 6.365083333333333
+        },
+        {
+          "index": 2,
+          "priority": "main",
+          "line": "Penguins holding berries stand in a line.",
+          "seconds": 2.218958333333333,
+          "seen": 8.834,
+          "at": 213,
+          "pause": 0,
+          "start": 9.5,
+          "end": 11.718958333333333
+        },
+        {
+          "index": 5,
+          "priority": "main",
+          "line": "Lighthouse beam sweeps across starry sky.",
+          "seconds": 2.1910416666666666,
+          "seen": 20.792,
+          "at": 500,
+          "pause": 55,
+          "start": 21.583333333333332,
+          "end": 23.774375
+        }
+      ],
+      "skipped": [],
+      "origin": "agent_audition",
+      "trace": "70bd4eceb0d74ab68cbed60df896efe5",
+      "voice": "heart"
+    },
+    "audioCheck": {
+      "spoken": 3,
+      "holds": 2,
+      "detectedSpeech": 9,
+      "detectedOverlaps": 0,
+      "sourceCorrMin": 0.99274,
+      "voiceCorrMin": 0.61019
+    },
+    "hashes": {
+      "source": "10b05a9d4c8e117e5dcb10295e1c054ac9dfda86bd952a1c134866cb9b030ce2",
+      "events": "d5c938f1d1af987fbe37b3e3b81cbfbfc6ef6d49ba6c2d298828574ac5a20dc3",
+      "hashes": {
+        ".mp4": "cfb8bf4f9dd43e6887d2aef8c0d251d94defb7f481a57d843b5813bf96197720",
+        ".m4a": "0dcf75eb3b9058e7a858796ee913835f21fbefde088757d32bae63b330f78c5a",
+        "-voice.m4a": "0a72697c73a1ed00561ddb368d03549aaf4c745ee282b903626ca2f082166cf5",
+        ".vtt": "6b622ec1271a8d9b73704e140b59b219d7b18076e7ab2197eecc5a2b2d57e3ae"
+      }
+    },
+    "traces": {
+      "input": {
+        "trace": "02b8ce9ba717499588e4d0b890f3d230",
+        "remoteMatched": true,
+        "spans": 5,
+        "seconds": 3.62,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        },
+        "cacheHits": 0,
+        "tools": 0
+      },
+      "observed": {
+        "trace": "ee457b17d00a487a94e8b8b5340159c4",
+        "remoteMatched": true,
+        "spans": 12,
+        "seconds": 166.42,
+        "models": {
+          "Qwen3-VL-4B-Instruct-Q4_K_M": 5
+        },
+        "tokens": {
+          "input": 1890,
+          "output": 266
+        },
+        "cacheHits": 0,
+        "tools": 6
+      },
+      "detail": {
+        "trace": "af567f18c96040e3b859243b2d8a56f6",
+        "remoteMatched": true,
+        "spans": 2,
+        "seconds": 1.6,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        },
+        "cacheHits": 0,
+        "tools": 1
+      },
+      "contacts": {
+        "trace": "90591455c7b9428790ac6ffa60cec4a3",
+        "remoteMatched": true,
+        "spans": 5,
+        "seconds": 130.73,
+        "models": {
+          "Qwen3.5-9B-Q4_K_M": 1,
+          "Qwen3-VL-4B-Instruct-Q4_K_M": 1
+        },
+        "tokens": {
+          "input": 968,
+          "output": 133
+        },
+        "cacheHits": 0,
+        "tools": 2
+      },
+      "drafts": {
+        "trace": "1f27e90300dc4e4f81a0d8dd4a17ade4",
+        "remoteMatched": true,
+        "spans": 21,
+        "seconds": 67.81,
+        "models": {
+          "Qwen3-VL-4B-Instruct-Q4_K_M": 10
+        },
+        "tokens": {
+          "input": 2002,
+          "output": 78
+        },
+        "cacheHits": 0,
+        "tools": 10
+      },
+      "recheck": {
+        "trace": "731678e59c5f43d1af93eb11b01fc02a",
+        "remoteMatched": true,
+        "spans": 5,
+        "seconds": 67.16,
+        "models": {
+          "Qwen3.5-9B-Q4_K_M": 1,
+          "Qwen3-VL-4B-Instruct-Q4_K_M": 1
+        },
+        "tokens": {
+          "input": 932,
+          "output": 76
+        },
+        "cacheHits": 0,
+        "tools": 2
+      },
+      "review": {
+        "trace": "e39ddc9bc59b465ea9121d7c6d0fb0b0",
+        "remoteMatched": true,
+        "spans": 10,
+        "seconds": 134.26,
+        "models": {
+          "Qwen3.5-9B-Q4_K_M": 4
+        },
+        "tokens": {
+          "input": 1685,
+          "output": 47
+        },
+        "cacheHits": 0,
+        "tools": 5
+      },
+      "final": {
+        "trace": "05d8f5bf862649d68a36002cef114008",
+        "remoteMatched": true,
+        "spans": 4,
+        "seconds": 0.01,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        },
+        "cacheHits": 0,
+        "tools": 3
+      },
+      "mix": {
+        "trace": "70bd4eceb0d74ab68cbed60df896efe5",
+        "remoteMatched": true,
+        "spans": 9,
+        "seconds": 10.83,
+        "models": {},
+        "tokens": {
+          "input": 0,
+          "output": 0
+        },
+        "cacheHits": 0,
+        "tools": 8
+      }
+    },
+    "memory": {
+      "timeline": [
+        {
+          "index": 0,
+          "seen": 4.084,
+          "phase": "main",
+          "action": "UNKNOWN",
+          "status": "uncertain",
+          "reason": "unverified"
+        },
+        {
+          "index": 1,
+          "seen": 4.292,
+          "phase": "main",
+          "action": "UNKNOWN",
+          "status": "uncertain",
+          "reason": "held"
+        },
+        {
+          "index": 2,
+          "seen": 8.834,
+          "phase": "main",
+          "action": "UNKNOWN",
+          "status": "uncertain",
+          "reason": "unverified"
+        },
+        {
+          "index": 3,
+          "seen": 12.792,
+          "phase": "main",
+          "action": "UNKNOWN",
+          "status": "uncertain",
+          "reason": "held"
+        },
+        {
+          "index": 4,
+          "seen": 16.792,
+          "phase": "main",
+          "action": "UNKNOWN",
+          "status": "uncertain",
+          "reason": "held"
+        },
+        {
+          "index": 5,
+          "seen": 20.792,
+          "phase": "main",
+          "action": "UNKNOWN",
+          "status": "uncertain",
+          "reason": "unverified"
+        }
+      ],
+      "recent": [],
+      "flags": []
+    },
+    "reusedStages": []
+  }
+}
