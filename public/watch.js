@@ -2,6 +2,7 @@ import {library,device} from './voice-library.js'
 import {interpret,stopIntent,stopReply} from './voice-intent.js'
 import {startMic} from './voice-mic.js'
 import {initProgressive} from './progressive.js'
+import {serveMovie} from './movie-source.js'
 
 const $=id=>document.getElementById(id)
 const film=$('film'),picker=$('library'),file=$('file'),talk=$('talk'),play=$('play')
@@ -32,7 +33,16 @@ const progressive=initProgressive({
  progress:$('description-progress'),coverage:$('description-coverage'),
  wait:$('wait-descriptions'),playNow:$('description-resume'),stay:$('description-stay'),
  getFile:()=>selected.id==='local'&&film.src===selected.src ? selected.file : null,
- busy:()=>!!turn||document.hidden,beforeToggle:clearContext,resume:start
+ busy:()=>!!turn||document.hidden,beforeToggle:clearContext,resume:start,
+ // Do not send another block until we know whether the viewer said stop.
+ // This covers a newly issued ID even when /start raced with the microphone.
+ serveMovie:(file,id,signal)=>serveMovie(file,id,signal,async(path,options)=>{
+  if(path==='/progressive/data'){
+   while(turn?.pendingIntent&&!signal.aborted)await turn.pendingIntent
+   signal.throwIfAborted()
+  }
+  return fetch(path,options)
+ })
 })
 const label=()=>selected.id==='local'?'your movie':selected.title
 const clock=n=>{
@@ -80,6 +90,13 @@ function clearAnswer(){
 }
 function finish(t,status='done'){
  if(turn!==t)return
+ // An interrupted transcription might be a withdrawal. Err on the side of
+ // privacy if a microphone request left the device but no decision arrived.
+ if(t.awaitingDecision){
+  withdraw(t,{action:'stop_descriptions',stopSharing:true})
+  t.stopReply='Voice request interrupted. Movie sharing is off.'
+ }
+ t.releaseIntent?.()
  turn=null
  clearTimeout(t.timeout)
  clearTimeout(t.waitHint)
@@ -315,6 +332,7 @@ async function submit(text){
  try{
   let audio
   if(!text){
+   if(t.item==='local'&&progressive.enabled())t.pendingIntent=new Promise(done=>{t.releaseIntent=done})
    state('Opening microphone','wait')
    t.capture=startMic({onReady(){
     if(turn===t){state('Listening','listen');chime(740);$('notice').textContent='Listening.'}
@@ -330,6 +348,7 @@ async function submit(text){
   show(audio?'Checking what you said…':'Checking your request…',true)
   const own=t.item==='local'
   const movieSession=own&&progressive.session()
+  const revokeSession=own&&!movieSession&&progressive.sessionForRevocation()
   t.descriptions=own&&progressive.enabled()
   const params={item:t.item,time:t.time,spoken:spoken.checked,hasLocal:!!local,context:conversation,
    permitFrame:own&&share.checked,permitCaptions:own&&shareCaptions.checked&&!!captions.length,
@@ -344,7 +363,8 @@ async function submit(text){
    show(t.stopReply,spoken.checked)
   }
   let data
-  try{data=await post('/voice/turn',{...params,text,audio,...(movieSession?{movieSession}:{})},t)}
+  t.awaitingDecision=!!audio&&own&&(t.descriptions||params.permitFrame||params.permitCaptions)
+  try{data=await post('/voice/turn',{...params,text,audio,...(movieSession?{movieSession}:revokeSession?{revokeSession}:{})},t)}
   catch(error){
    // Browser controls still work during network loss. Questions require the agent.
    const plain=error instanceof TypeError&&text&&/^(play|pause|resume|rewind|mute|unmute|stop|restart|go back|skip forward)( \d+ seconds?)?[.!]?$/i.test(text)
@@ -354,6 +374,10 @@ async function submit(text){
    else throw error
   }
   if(turn!==t)return
+  t.awaitingDecision=false
+  if(data.action==='stop'||data.action==='stop_descriptions')withdraw(t,data)
+  t.pendingIntent=null
+  t.releaseIntent?.()
   if(immediate&&data.action!==immediate.action)data=immediate
   if(data.action==='frame'||data.action==='captions'){
    heard=data.text
@@ -387,7 +411,8 @@ async function submit(text){
   const status=error.name==='NotAllowedError'?'denied':error.name==='NoSpeechError'?'empty':'error'
   finish(t,status)
   report(failedMic?'mic':'question',status)
-  show(error.userMessage||hint[error.name]||(heard?'No frame is available. Pause on a visible scene and try again.':'The voice agent is unavailable. Try typing a command or use the playback controls.'))
+  const problem=error.userMessage||hint[error.name]||(heard?'No frame is available. Pause on a visible scene and try again.':'The voice agent is unavailable. Try typing a command or use the playback controls.')
+  show(t.stopReply?problem+' '+t.stopReply:problem)
  }
 }
 
@@ -549,8 +574,13 @@ film.addEventListener('error',()=>{
  report('media','error')
 })
 document.addEventListener('visibilitychange',()=>{
- if(document.hidden)progressive.interrupt()
- if(document.hidden&&turn)cancel()
+ if(!document.hidden)return
+ progressive.interrupt()
+ if(turn)cancel()
+ if(progressive.enabled()&&!film.paused){
+  film.pause()
+  show('Paused while you were away. Press Play to continue with descriptions.')
+ }
 })
 window.addEventListener('pagehide',()=>{
  progressive.reset()

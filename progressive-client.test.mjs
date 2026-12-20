@@ -504,3 +504,153 @@ test('a failed final analysis is distinguishable from an uneventful scene',async
  assert.match(h.status.textContent,/could not check|unavailable|failed/i)
  assert.doesNotMatch(h.status.textContent,/no safe description/i)
 })
+
+test('a late older seek cannot strand the player ahead of the latest position',async t=>{
+  t.mock.timers.enable({apis:['setTimeout']})
+  const older=Promise.withResolvers()
+  let reads=0
+  const h=setup(t,{respond:body=>{
+    if (body.time===56) return older.promise
+    if (body.time!==10) return Response.json(ready())
+    if (++reads===1) return Response.json({...ready([],8),from:8,state:'processing'})
+    if (reads===2) return Response.json({...ready([line(60)],64),from:56})
+    return Response.json({...ready([line(14)],32),from:8})
+  }})
+  h.waiting(true)
+  await h.click()
+  for(const target of [56,10]){
+    h.film.currentTime=target
+    fire(h.film,'seeking')
+    fire(h.film,'seeked')
+    await settle()
+  }
+  older.resolve(Response.json({...ready([line(60)],64),from:56}))
+  await settle()
+  h.film.play()
+  assert.equal(h.film.paused,true)
+  t.mock.timers.tick(1000)
+  await settle()
+  assert.equal(h.controller.session(),undefined)
+  assert.match(h.status.textContent,/position|retry/i)
+  assert.equal(h.sources.length,0)
+  t.mock.timers.tick(1000)
+  await settle()
+  assert.equal(h.requests.at(-1).body.seek,true)
+  assert.equal(h.requests.at(-1).body.time,10)
+  assert.deepEqual(h.requests.at(-1).body.known,[])
+  assert.equal(h.controller.session(),session)
+  assert.equal(h.film.paused,false)
+})
+
+test('a seek landing behind the target is retried without resetting a slow but correctly aligned window',async t=>{
+  t.mock.timers.enable({apis:['setTimeout']})
+  let reads=0
+  const h=setup(t,{respond:body=>{
+    if (body.time!==43) return Response.json(ready())
+    if (++reads===1) return Response.json({...ready([],32),from:8})
+    if (reads<=4) return Response.json({...ready([],40),from:40,state:'processing'})
+    return Response.json({...ready([],64),from:40})
+  }})
+  await h.click()
+  h.film.currentTime=43
+  fire(h.film,'seeking')
+  fire(h.film,'seeked')
+  await settle()
+  assert.equal(h.controller.session(),undefined)
+  for(let i=0;i<4;i++){
+    t.mock.timers.tick(1000)
+    await settle()
+    if(i<3){
+      assert.equal(h.controller.session(),undefined)
+      assert.equal(h.controller.sessionForRevocation(),session)
+    }
+  }
+  assert.deepEqual(h.requests.filter(r=>r.body.time===43).map(r=>!!r.body.seek),[true,true,false,false,false])
+  assert.equal(h.controller.session(),session)
+  assert.equal(h.film.paused,true)
+})
+
+test('a regressing server range after acknowledgement withholds evidence and requests a repair',async t=>{
+  t.mock.timers.enable({apis:['setTimeout']})
+  let read=0
+  const h=setup(t,{respond:body=>{
+    if(body.time===0)return Response.json(ready())
+    if(++read===2)return Response.json({...ready([],16),from:8})
+    return Response.json({...ready([line(47)],64),from:40})
+  }})
+  await h.click()
+  h.film.currentTime=43
+  fire(h.film,'seeking')
+  fire(h.film,'seeked')
+  await settle()
+  assert.equal(h.controller.session(),session)
+  t.mock.timers.tick(1000)
+  await settle()
+  assert.equal(h.controller.session(),undefined)
+  h.film.currentTime=47
+  h.film.play()
+  assert.equal(h.sources.length,0,'discard previously queued cues during a range conflict')
+  t.mock.timers.tick(1000)
+  await settle()
+  assert.equal(h.requests.at(-1).body.seek,true)
+  assert.equal(h.controller.session(),session)
+})
+
+test('persistent stale ranges stop with an accessible error instead of waiting forever',async t=>{
+  t.mock.timers.enable({apis:['setTimeout']})
+  const h=setup(t,{playing:true,respond:()=>Response.json({...ready([],64),from:56})})
+  h.waiting(true)
+  await h.click()
+  for(let i=0;i<5;i++){
+    t.mock.timers.tick(1000)
+    await settle()
+  }
+  assert.equal(h.controller.enabled(),false)
+  assert.equal(h.transfers[0].signal.aborted,true)
+  assert.match(h.status.textContent,/position.*stopped/i)
+  assert.equal(h.film.paused,true)
+  assert.equal(h.requests.at(-1).url,'/progressive/stop')
+})
+
+test('revocation can target a seek in flight while scene evidence remains withheld',async t=>{
+  const pending=Promise.withResolvers()
+  const h=setup(t,{respond:body=>body.seek?pending.promise:Response.json(ready())})
+  assert.equal(h.controller.sessionForRevocation(),undefined)
+  await h.click()
+  h.film.currentTime=12
+  h.film.seeking=true
+  fire(h.film,'seeking')
+  assert.equal(h.controller.session(),undefined)
+  assert.equal(h.controller.sessionForRevocation(),session)
+  h.film.seeking=false
+  fire(h.film,'seeked')
+  assert.equal(h.controller.session(),undefined)
+  assert.equal(h.controller.sessionForRevocation(),session)
+  h.controller.reset()
+  assert.equal(h.controller.sessionForRevocation(),undefined)
+  assert.equal(h.transfers[0].signal.aborted,true)
+  pending.resolve(Response.json(ready([line(14)])))
+  await settle()
+  assert.equal(h.requests.at(-1).url,'/progressive/stop')
+  assert.equal(h.sources.length,0)
+})
+
+test('revoking before the ID arrives stops only that start even after a fresh opt-in',async t=>{
+  const pending=Promise.withResolvers()
+  let first=true
+  const next='c'.repeat(32)
+  const h=setup(t,{open:()=>{
+    if(first){first=false;return pending.promise}
+    return Response.json({id:next})
+  }})
+  await h.click()
+  assert.equal(h.controller.enabled(),true)
+  assert.equal(h.controller.sessionForRevocation(),undefined)
+  h.controller.reset()
+  await h.click()
+  pending.resolve(Response.json({id:session}))
+  await settle()
+  assert.equal(h.controller.sessionForRevocation(),next)
+  assert.deepEqual(h.transfers.map(r=>r.id),[next])
+  assert.deepEqual(h.requests.filter(r=>r.url.endsWith('/stop')).map(r=>r.body.id),[session])
+})

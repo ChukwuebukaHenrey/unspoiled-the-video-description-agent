@@ -29,6 +29,26 @@ async function post(body,path='turn',headers={}){
 const base={item:'bowl',time:22}
 const local={item:'local',time:10,permitFrame:true,text:'What is she holding?'}
 
+test('a pending seek can be revoked without providing past or future evidence',async t=>{
+ const {handleProgressive}=await import('./progressive-http.mjs')
+ const revoked=[],reads=[]
+ t.mock.method(handleProgressive,'revoke',id=>revoked.push(id))
+ t.mock.method(handleProgressive,'completed',id=>{reads.push(id);return []})
+ const revokeSession='ba'.repeat(16)
+ const req={...local,revokeSession,permitFrame:false}
+ assert.equal((await post({...req,text:'What just happened?'})).action,'question')
+ assert.deepEqual(reads,[])
+ await post({...base,revokeSession,text:'Stop sending my movie'})
+ await post({...req,revokeSession:'invalid',text:'Stop sending my movie'})
+ assert.deepEqual(revoked,[])
+ const answer=await post({...req,text:'Stop sending my movie'})
+ assert.equal(answer.stopSharing,true)
+ assert.deepEqual(revoked,[revokeSession])
+ assert.deepEqual(reads,[])
+ await S.flush(2000)
+ assert.ok(!JSON.stringify(spans).includes(revokeSession))
+})
+
 test('only completed cues from the named sample are eligible, even after rewind',async()=>{
  assert.deepEqual(readCues('local'),[])
  assert.deepEqual(readCues('../../private'),[])

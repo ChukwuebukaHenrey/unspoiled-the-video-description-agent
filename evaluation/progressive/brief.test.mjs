@@ -1,0 +1,23 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {describeRun} from './brief.mjs'
+
+const sample={gpu:{sections:662,setup:69,analysis:3510,measured:{p95:9.1,overEight:18},
+ proposals:91,failed:2,traces:['private']},quality:{audited:36,specific:10,opportunities:20,
+ vague:3,unverified:1,priorAcrossCuts:0,details:['private']}}
+
+test('missing GPU clocks and missing speech fits never become a pass',()=>{
+ assert.match(describeRun('feature',{}),/Awaiting/)
+ const partial=describeRun('feature',sample)
+ assert.match(partial,/awaiting speech/i)
+ assert.doesNotMatch(partial,/private|on time/)
+ assert.throws(()=>describeRun('feature',{...sample,gpu:{...sample.gpu,analysis:'private'}}))
+})
+
+test('separate projections, failures and sampled recall from playback and full-film accuracy',()=>{
+ const timing={fitted:20,twoPreparedSections:{startup:31.52,lateWindows:41,lateLines:3,deliverable:17,worstDelay:5.8}}
+ const text=describeRun('feature',{...sample,delivery:timing})
+ for(const required of ['36','10 of 20','17 on time','3 late','41','31.52','2 unavailable','projection'])assert.ok(text.includes(required),required)
+ assert.doesNotMatch(text,/private/)
+ assert.throws(()=>describeRun('feature',{...sample,delivery:{...timing,fitted:19}}))
+})

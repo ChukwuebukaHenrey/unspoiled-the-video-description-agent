@@ -264,7 +264,10 @@ async function decide(body,follow,root,signal){
    if(action==='stop'||action==='stop_descriptions'){
     // Cut off byte requests before synthesis. The browser also aborts its
     // transfer, including a pending start with no session token yet.
-    if(local&&movie)handleProgressive.revoke(movie)
+    // During a seek the old timeline is ineligible for answers. The stop
+    // capability must never be used for evidence or bound to follow-ups.
+    const revoke=movie??(typeof body.revokeSession==='string'&&/^[a-f0-9]{32}$/.test(body.revokeSession)?body.revokeSession:undefined)
+    if(local&&revoke)handleProgressive.revoke(revoke)
     if(local||action==='stop')forgetContext(context)
     return {reply:stopReply(intent,local,body.player?.descriptions),...(local&&intent.stopSharing?{stopSharing:true}:{})}
    }

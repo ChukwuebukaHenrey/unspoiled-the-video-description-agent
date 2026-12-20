@@ -29,6 +29,14 @@ These are independent checks in Linux Chromium on the private preview. Timings i
 
 The release rerun opened the final section with [zero failures in 65.172 s](https://chukwuebuka-henry.sentry.io/explore/traces/trace/bac06c1780394979a234a599396bff85/). Across another 42.045 s of the same [dialogue segment](https://chukwuebuka-henry.sentry.io/explore/traces/trace/47f67aef97c64adcbcd569a0f69e0674/), initial preparation took 3.283 s and the minimum measured lead was 23.053 s. CPU load varied between runs.
 
+## Release checks after restart
+
+The final release review reproduced alternate video and audio tracks pointing to different content. The player limits description sharing to one playable video track with up to one audio track. It pauses playback when backgrounded, retries stale seeks, and keeps the stop control available during a seek while withholding stale evidence. New movie blocks wait during speech recognition.
+
+The first cold restart exposed a [speech worker failure](https://chukwuebuka-henry.sentry.io/explore/traces/trace/8ada945b34c84ef8b2330a606a3cac95/). A different Python version tried to load the native libraries on wake. After pinning Python 3.12 in the launcher, a [synthetic spoken stop](https://chukwuebuka-henry.sentry.io/explore/traces/trace/f0dae4327f8e4c99b281754d18746f54/) passed against a delayed test seek. No additional block left the browser. A separate [live server check](https://chukwuebuka-henry.sentry.io/explore/traces/trace/77626948de984df099e19046f5f1aa9b/) verified session closure while the normal release request was held back.
+
+The restarted preview processed the [last 3.84 seconds of the feature](https://chukwuebuka-henry.sentry.io/explore/traces/trace/242b18ffc73041a99a4affb3767f37d5/) in 55.76 seconds from the browser start, with no failure and no spoken line. The [dialogue run](https://chukwuebuka-henry.sentry.io/explore/traces/trace/7974ae3cd5474f5398148781cd98bb71/) played 42.05 seconds with a minimum lead of 23.032 seconds and zero waits across 41 polls. None of the nine checked windows had a speech gap. A lead in that excerpt says little about speed when inference and narration are required.
+
 ## Measured media stage
 
 | Film | Runtime | Windows | Frames | Median and p95 per window | Windows over 8 s | With at least 1.5 s for speech |

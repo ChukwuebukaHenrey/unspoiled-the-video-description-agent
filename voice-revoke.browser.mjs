@@ -96,8 +96,28 @@ async function verify(profile,spoken){
   assert.equal(await get('film').evaluate(v=>v.currentTime),8)
   assert.ok(await get('share').isChecked()&&await get('share-captions').isChecked())
   const second=await start()
+  // Simulate an old server status taking longer than recognition. We must be
+  // able to revoke the session without offering the old position as evidence.
+  const holdSeek=Promise.withResolvers()
+  let duringSeek=false
+  await page.route('**/progressive/status',async route=>{
+   if(route.request().postDataJSON().seek){duringSeek=true;await holdSeek.promise}
+   return route.fallback()
+  })
+  await get('film').evaluate(v=>{v.currentTime=16})
+  await until(()=>duringSeek,'Did not get a seek request')
+  const bytesAtSeek=sent
   if(spoken)await get('spoken').check()
-  const broad=await ask(spoken?null:'Stop uploading my movie')
+  const turnRequest=page.waitForRequest(r=>r.url().endsWith('/voice/turn'))
+  const broadReply=ask(spoken?null:'Stop uploading my movie')
+  const request=(await turnRequest).postDataJSON()
+  assert.equal(request.movieSession,undefined)
+  assert.equal(request.revokeSession,second.id)
+  second.releaseRead.resolve()
+  const broad=await broadReply
+  holdSeek.resolve()
+  await page.unroute('**/progressive/status')
+  assert.equal(sent,bytesAtSeek,'sent a late block while processing a stop request')
   assert.equal(broad.action,'stop_descriptions')
   assert.equal(broad.stopSharing,true)
   if(spoken){
@@ -125,6 +145,16 @@ async function verify(profile,spoken){
   assert.ok(await get('film').evaluate(v=>v.paused&&v.currentTime===0))
   // Withhold the server's reply and verify local withdrawal happens first.
   const fourth=await start(),hold=Promise.withResolvers()
+  await get('play').click()
+  await page.waitForFunction(()=>!document.querySelector('#film').paused)
+  await page.evaluate(()=>{
+   Object.defineProperty(document,'hidden',{configurable:true,value:true})
+   document.dispatchEvent(new Event('visibilitychange'))
+   delete document.hidden
+   document.dispatchEvent(new Event('visibilitychange'))
+  })
+  assert.equal(await get('film').evaluate(v=>v.paused),true,'lost narration in the background')
+  assert.match(await get('reply').innerText(),/Paused while you were away/i)
   await page.route('**/voice/turn',async r=>{await hold.promise;await r.fulfill({status:503,json:{}})})
   await get('play').click()
   await page.waitForFunction(()=>!document.querySelector('#film').paused)

@@ -38,11 +38,7 @@ script.write_text('\n'.join(block.splitlines()[1][3:8]+'  '+' '.join(block.split
 icon=out/'skydive.svg'
 shutil.copyfile(repo/'public/skydive.svg',icon)
 assets=[video,captions,vtt,script,icon]
-for name in ('DEV.md','README.md','RECORDING.md'):
-    target=out/name
-    shutil.copyfile(root/name,target)
-    assets.append(target)
-for src in (repo/'evaluation/progressive/REPORT.md',repo/'.local/progressive/observation.m4a'):
+for src in (root/'DEV.md',repo/'.local/progressive/observation.m4a'):
     target=out/src.name
     shutil.copyfile(src,target)
     assets.append(target)
@@ -62,7 +58,12 @@ for image in sorted((root/'evidence').glob('*.png')):
     alt=re.search(r'!\[(.*?)\]\(REPLACE_'+idx+r'_URL\)',draft)
     if alt:
         inputs.append((idx,'Image '+image.name))
-    figures.append('<details><summary>'+idx+' · '+escape(description)+'</summary><img src="'+href(target)+'" alt="'+escape(alt[1] if alt else description)+'"><pre>'+escape(tree.read_text())+'</pre></details>')
+    trace_id=re.search(r'^Trace — ([a-f0-9]{32})$',tree.read_text(),re.MULTILINE)[1]
+    hosted='https://chukwuebuka-henry.sentry.io/explore/traces/trace/'+trace_id+'/'
+    figures.append('<details><summary>'+idx+' · '+escape(description)+'</summary>'
+        '<p><a target="_blank" rel="noreferrer" href="'+hosted+'">Open trace '+idx+' in Sentry</a> (sign-in required) · '
+        '<a download href="'+href(target)+'">Download report '+idx+'</a></p>'
+        '<img src="'+href(target)+'" alt="'+escape(alt[1] if alt else description)+'"><pre>'+escape(tree.read_text())+'</pre></details>')
 assert sorted(k for k,_ in inputs)==sorted(re.findall(r'REPLACE_(\w+)_URL',draft))
 fields=''.join('<label>'+escape(label)+'<input required type="url" data-key="'+key+'" autocomplete="off" placeholder="https://"></label>' for key,label in inputs)
 document="""<!doctype html>
@@ -106,7 +107,8 @@ document.getElementById('links').addEventListener('submit',event=>{
  let filled=original
  for(const field of event.target.querySelectorAll('input')){
   const url=new URL(field.value)
-  if(url.protocol!=='https:'||url.username||url.password||/^(localhost|127\\.)|\\.preview\\.chatgpt\\.site$|--preview\\.chatgpt\\.site$/i.test(url.hostname)){
+  if(url.protocol!=='https:'||url.username||url.password||/^(localhost|127\\.)|\\.preview\\.chatgpt\\.site$|--preview\\.chatgpt\\.site$/i.test(url.hostname)||
+     /(^|\\.)sentry\\.io$/i.test(url.hostname)&&url.pathname.includes('/explore/traces/')){
    notice.textContent='Enter a public HTTPS URL without account credentials.';field.focus();return
   }
   filled=filled.replace('REPLACE_'+field.dataset.key+'_URL',()=>url.href.replaceAll('(','%28').replaceAll(')','%29'))
@@ -120,6 +122,31 @@ document.getElementById('select').addEventListener('click',()=>{draft.focus();dr
 page=out/'Review.html'
 page.write_text(document)
 assets.append(page)
+
+# Keep links within the ZIP clickable. Show other files as repository paths
+# so the offline copy doesn't ask readers to open nonexistent files.
+guides=(root/'README.md',root/'RECORDING.md',repo/'evaluation/progressive/REPORT.md')
+included={asset.relative_to(out).as_posix() for asset in assets} | {src.name for src in guides}
+def guide_text(src):
+    def local_link(match):
+        label,path=match.groups()
+        if path in included or (path.endswith('/') and any(name.startswith(path) for name in included)):
+            return match[0]
+        source=(src.parent/path).resolve(strict=True).relative_to(repo)
+        return f'{label} (`{source.as_posix()}` in the repository)'
+    return re.sub(r'\[([^\]\n]+)\]\(([^:?#\s)]+)\)',local_link,src.read_text())
+
+for src in guides:
+    target=out/src.name
+    text=guide_text(src)
+    if src.name=='REPORT.md' and any((repo/'.local/progressive-gpu').glob('*/unspoiled-results.json')):
+        verified=subprocess.check_output(['node','evaluation/progressive/brief.mjs'],cwd=repo,text=True).strip()
+        if verified:
+            status='GPU status at the last recorded check was **queued for both jobs**.'
+            assert status in text
+            text=text.replace(status,verified+'\n\n')
+    target.write_text(text)
+    assets.append(target)
 archive=out.parent/(out.name+'.zip')
 with zipfile.ZipFile(archive.with_suffix('.tmp'), 'w', compression=zipfile.ZIP_DEFLATED) as writer:
     for asset in assets:

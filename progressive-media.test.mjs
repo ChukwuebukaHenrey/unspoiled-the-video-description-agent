@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {existsSync} from 'node:fs'
+import {existsSync,mkdirSync,mkdtempSync,rmSync} from 'node:fs'
+import {execFile} from 'node:child_process'
+import {promisify} from 'node:util'
 import {canSpeak} from './voice-speak.mjs'
 import {probeMedia,prepareWindow,fitSpeech} from './progressive-media.mjs'
 
+const run=promisify(execFile)
 const original = 'data/sample/original.mp4'
 const vad = existsSync('.deps/vad.onnx')
 test('probe the licensed source without normalizing the whole movie',async()=>{
@@ -94,14 +97,46 @@ test('the private range bridge probes and seeks a licensed movie by bytes',{skip
   }
 })
 
-test('a video-only MP4 has no artificial speech and can use its whole window',async t=>{
-  const {execFileSync}=await import('node:child_process')
-  const {mkdirSync,mkdtempSync,rmSync}=await import('node:fs')
+async function fixture(t,options,extraInput=[]){
   mkdirSync('.local',{recursive:true})
-  const directory=mkdtempSync('.local/verify-silent-')
+  const directory=mkdtempSync('.local/verify-tracks-')
   t.after(()=>rmSync(directory,{recursive:true,force:true}))
-  const path=directory+'/mute.mp4'
-  execFileSync('ffmpeg',['-nostdin','-v','error','-i',original,'-t','1.5','-map','0:v:0','-c:v','copy',path])
+  const path=directory+'/sample.mp4'
+  await run('ffmpeg',['-nostdin','-v','error','-threads','1','-i',original,...extraInput,'-t','1.5',...options,path])
+  return path
+}
+
+test('rejects multiple audio tracks even when the second one is the default',async t=>{
+  // A silent first track would incorrectly make the entire dialogue track
+  // available for narration when the player chooses the second stream.
+  const path=await fixture(t,['-map','0:v:0','-map','1:a:0','-map','0:a:0','-c:v','copy',
+    '-c:a:0','aac','-c:a:1','copy','-disposition:a:0','0','-disposition:a:1','default'],
+    ['-f','lavfi','-i','anullsrc=sample_rate=48000:channel_layout=stereo'])
+  await assert.rejects(probeMedia(path),/unsupported movie/i)
+})
+
+test('rejects multiple playable video tracks before sampling',async t=>{
+  const path=await fixture(t,['-map','0:v:0','-map','0:v:0','-map','0:a:0','-c','copy'])
+  await assert.rejects(probeMedia(path),/unsupported movie/i)
+})
+
+test('a video with an attached cover still samples the single movie track',async t=>{
+  const path=await fixture(t,['-map','0:v:0','-map','1:v:0','-c:v:0','copy','-c:v:1','mjpeg',
+    '-threads:v:1','1','-disposition:v:1','attached_pic'],
+    ['-f','lavfi','-i','color=red:size=96x96:duration=0.04'])
+  const {stdout}=await run('ffprobe',['-v','error','-show_entries',
+    'stream_disposition=attached_pic','-of','json',path])
+  const {streams}=JSON.parse(stdout)
+  assert.deepEqual(streams.map(s=>s.disposition.attached_pic),[0,1])
+  const media=await probeMedia(path)
+  assert.equal(media.width,960)
+  assert.equal(media.height,410)
+  const sample=await prepareWindow(path,{start:0,end:1,media})
+  assert.equal(sample.frames[0].at,0)
+})
+
+test('a video-only MP4 has no artificial speech and can use its whole window',async t=>{
+  const path=await fixture(t,['-map','0:v:0','-c:v','copy'])
   const media=await probeMedia(path)
   assert.equal(media.hasAudio,false)
   const win=await prepareWindow(path,{start:0,end:1,media})

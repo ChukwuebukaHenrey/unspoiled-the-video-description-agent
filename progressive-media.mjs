@@ -42,14 +42,20 @@ export async function probeMedia(path,{signal}={}) {
     const {stdout} = await run('ffprobe',[...controls,...input,'-show_entries',fields,'-of','json'],
       {maxBuffer:128*1024,timeout:20000,killSignal:'SIGKILL',signal})
     const {format,streams} = JSON.parse(stdout)
-    const v = streams.find(stream=>stream.codec_type==='video')
-    const a = streams.find(stream=>stream.codec_type==='audio')
+    if (!Array.isArray(streams) || streams.length>32) throw invalid()
+    // Both samplers map 0:v:0 and 0:a:0. A browser can play a different
+    // track, so an alternate could put narration over dialogue or describe
+    // the wrong picture. Only non-playable cover art may follow the video.
+    const [v,...otherVideo] = streams.filter(stream=>stream.codec_type==='video')
+    const [a,...otherAudio] = streams.filter(stream=>stream.codec_type==='audio')
+    if (!v || v.disposition?.attached_pic || otherAudio.length ||
+        otherVideo.some(stream=>stream.disposition?.attached_pic!==1)) throw invalid()
     const duration = Number(v?.duration||format.duration)
     const {width,height} = v
     const fps = ratio(v.avg_frame_rate)
     const clock = ratio(v.time_base)
-    if (streams.length > 32 || !Number.isFinite(duration) || duration<=0 || duration>86400 ||
-        Number(format.duration)>86400 || v.disposition?.attached_pic ||
+    if (!Number.isFinite(duration) || duration<=0 || duration>86400 ||
+        Number(format.duration)>86400 ||
         ![width,height].every(n=>Number.isInteger(n)&&n>0&&n<=4096) || width*height>4096*2160 ||
         !(fps>0&&fps<=240) || !(clock>0&&clock<=1) ||
         (a && (!(a.channels>=1&&a.channels<=16) || !(Number(a.sample_rate)>0&&Number(a.sample_rate)<=384000)))) throw invalid()

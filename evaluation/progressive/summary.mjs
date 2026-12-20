@@ -64,7 +64,9 @@ export function summarize(jobName){
   sections:windows.length,measured:stats(windows.map(w=>w.seconds)),proposals:windows.filter(w=>w.events.length).length,
   failed:windows.filter(w=>w.reason==='unavailable').length,lateWithFixedStartup:windows.filter(w=>w.lateBy>0).length,
   primary:model('primary'),review:model('review'),traceSizes:groups.map(s=>s.length),traces}
- if(!timing)return {local,gpu,delivery:'Voice measurements pending'}
+ const {specific,opportunities,vague,unverified,priorAcrossCuts}=audit
+ const quality={audited:audit.audited??audit.windows,specific,opportunities,vague,unverified,priorAcrossCuts}
+ if(!timing)return {local,gpu,quality,delivery:'Voice measurements pending'}
  assert.equal(timing.mediaTrace,media.trace)
  assert.equal(timing.windows.length,windows.length)
  const fitted=timing.windows.filter(w=>w.sound)
@@ -84,7 +86,7 @@ export function summarize(jobName){
   assert.equal(w.sound,null)
   return {...w,modelSeconds:0,fitSeconds:0}
  })
- return {local,gpu,delivery:{trace:timing.trace,fitted:fitted.length,
+ return {local,gpu,quality,delivery:{trace:timing.trace,fitted:fitted.length,
   fixed:playbackSummary(fixed),twoPreparedSections:playbackSummary(measured),
   noGapEstimate:playbackSummary(projectPlayback(pruned))}}
 }

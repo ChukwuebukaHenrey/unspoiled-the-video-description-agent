@@ -75,7 +75,13 @@ fi
 node --use-system-ca --env-file=.env.sentry evaluation/progressive/kaggle-media.mjs render "$job"
 node --use-system-ca --env-file=.env.sentry evaluation/progressive/telemetry.mjs "$report" "$folder/run.ipynb"
 node evaluation/progressive/summary.mjs "$job"
+node evaluation/progressive/brief.mjs
 ~~~
+
+The brief names both films and contains only fixed text and checked counts.
+After a report arrives, rerun **python3 -B submission/package.py** with the
+original walkthrough in place. The private report and ZIP will include these
+results. The article stays a draft and is never published automatically.
 
 ## Reading the results
 

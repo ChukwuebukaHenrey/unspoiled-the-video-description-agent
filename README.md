@@ -22,9 +22,11 @@ See [conversation tests and traces](evaluation/voice/COMPANION.md) and [speech m
 
 See the [release measurements](evaluation/progressive/REPORT.md) and [current submission kit](submission/README.md).
 
-In **/watch**, choose an MP4 or MOV the browser can play. Select **Start descriptions** to allow the workspace to read video and audio on demand. A long session may transfer the entire movie. The server requests 512 KiB blocks, keeps up to 24 MiB in its input cache, and processes the file in eight-second sections. It retains a limited history of descriptions in memory for questions. The separate **Describe a clip** editor still accepts clips up to 40 MiB.
+In **/watch**, choose an MP4 or MOV the browser can play. Descriptions require one playable video track and at most one audio track so the dialogue detector checks the same soundtrack as the viewer. Select **Start descriptions** to allow the workspace to read video and audio on demand. A long session may transfer the entire movie. The server requests 512 KiB blocks, keeps up to 24 MiB in its input cache, and processes the file in eight-second sections. It retains a limited history of descriptions in memory for questions. The separate **Describe a clip** editor still accepts clips up to 40 MiB.
 
 Starting pauses playback to check up to 16 seconds of film. Press Play to watch now. **Wait for descriptions** also pauses whenever playback reaches the checked position. Leave it off to keep watching and skip late narration. **Stop descriptions** ends the transfer and drops queued audio. Say “Stop sending my movie” to also turn off frame and subtitle permissions. If the connection disappears, the server expires the session after 90 seconds without a status update, checked every 15 seconds.
+
+Switching tabs with descriptions active pauses playback. Bounded analysis can still run while paused. During microphone input and recognition, new movie blocks wait for the command. If the spoken command was submitted but the reply is lost, the player switches off sharing in case the command was a stop. A pending seek can be stopped even while the previous position is ineligible for questions.
 
 This is experimental. The CPU can take minutes per section. Qwen3-VL 4B can remain quiet, flag a cut, describe a visible change or ask for inspection. In the two-model configuration Qwen3.5 9B handles uncertain observations. A constrained renderer limits the words the agent can say. It can still miss action or misidentify an object. Only descriptions ending by the current playhead can be used for scene questions. A seek cancels outstanding work and starts new context.
 
@@ -90,6 +92,8 @@ Source selection and typing invalidate the selected approval. Decisions live in 
 On a managed Linux workspace with Node 24 and an authenticated HTTP preview, the registered command is `npm run preview`. It binds to all interfaces on the assigned port (default 3000). Use `npm run demo` for loopback access on your own computer. The player and recorded clips load immediately while the optional models start in the background.
 
 The wake launcher starts with a clean environment. On workspaces that need a managed proxy, the ignored `.env.preview` can supply the workspace's non-secret proxy and CA settings. Keep the existing Sentry setup in `.env.sentry`. After a restart, check `/watch`, video playback, and the latest Sentry delivery status in `.local/transport.jsonl`.
+
+Register the preview with the Python and Node executable directories first on its explicit PATH. Use the same Python minor version used to install `.deps` and `.local/voice-asr/packages`. The default system interpreter on wake can differ from the terminal. After a cold restart, run `APP_URL=http://127.0.0.1:3000 npm run test:progressive:revoke` to exercise recognition and synthesis. The presence of installed model files alone cannot verify the native libraries.
 
 ## Optional natural voice
 

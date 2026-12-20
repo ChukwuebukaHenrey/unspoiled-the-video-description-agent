@@ -1,6 +1,7 @@
 import {serveMovie as sendRanges} from './movie-source.js'
 
 const lead = 16
+const windowSeconds = 8 // Server seeks begin at the start of the containing analysis window.
 const count = (playback,event) => { playback[event]=Math.min(1_000_000,playback[event]+1) }
 const sessionKey = id => typeof id === 'string' && /^[a-f0-9]{32}$/.test(id)
 const clock = seconds => {
@@ -214,6 +215,39 @@ export function initProgressive({
   guard(active)
   active?.track?.advance()
  }
+ function acceptRange(s,{from,through,duration,state},at) {
+  // Aborting an older fetch does not guarantee that its seek was never
+  // applied. A valid range cannot jump ahead, or roll back without a seek.
+  const target=state==='ended' && duration>0 && Math.abs(duration-film.duration)<=2
+   ? Math.min(at,duration) : at
+  const aligned=Math.floor(target/windowSeconds)*windowSeconds
+  const stale=!Number.isFinite(from) || !Number.isFinite(through) || from<0 ||
+   through<from || through>film.duration+.5 || from>at+.05 ||
+   (!s.seek && (from+.05<s.from || through+.05<s.through)) ||
+   (s.seek && through+.05<target && Math.abs(from-aligned)>.05)
+  if (stale) {
+   s.seek=true
+   s.complete=false
+   s.through=0
+   s.track.clear()
+   progress.value=0
+   coverage.textContent=''
+   if (++s.rangeRetries>=4) fail(s,'Could not match the movie position. Try again.')
+   else {
+    guard(s)
+    announce('Rechecking the movie position. Retrying descriptions.')
+   }
+   return false
+  }
+  // Keep polling an aligned, slow first window instead of restarting the
+  // model each second. Withhold its evidence until it reaches our target.
+  if (s.seek) s.evidenceAt=target
+  if (s.evidenceAt!==undefined && through>=s.evidenceAt) s.evidenceAt=undefined
+  s.from=from
+  s.seek=false
+  s.rangeRetries=0
+  return true
+ }
  async function update(s,result,valid) {
   const {from,through,windows,skips,late,lines} = result
   // The movie's audio and video streams can end at slightly different times.
@@ -273,7 +307,8 @@ export function initProgressive({
   const timeout=setTimeout(()=>pending.abort(),15000)
   const valid=()=>current(s) && pending===s.poll
   try {
-   const response = await post('status',{id:s.id,time:film.currentTime,playing:!film.paused,playback:s.playback,
+   const time=film.currentTime
+   const response = await post('status',{id:s.id,time,playing:!film.paused,playback:s.playback,
     ...(s.seek?{seek:true}:{}),known:s.track.known()},pending.signal)
    if (!valid()) return
    if (response.status===404) return fail(s,'Session expired.')
@@ -281,7 +316,7 @@ export function initProgressive({
    const result = await response.json()
    if (!valid()) return
    if (!response.ok || result.state==='error') return fail(s,result.error || 'Analysis failed.')
-   s.seek=false
+   if (!acceptRange(s,result,time)) return
    s.failures=0
    await update(s,result,valid)
   } catch {
@@ -308,7 +343,7 @@ export function initProgressive({
   if (film.ended) return announce('Move back into the movie, then try again.')
   beforeToggle()
   const s={file,controller:new AbortController(),auto:!film.paused,ownPause:!film.paused,
-   buffering:wait.checked,through:0,failures:0,playback:{finished:0,interrupted:0,waits:0}}
+   buffering:wait.checked,through:0,from:0,rangeRetries:0,failures:0,playback:{finished:0,interrupted:0,waits:0}}
   active=s
   film.pause()
   button.textContent='Stop descriptions'
@@ -384,6 +419,7 @@ export function initProgressive({
   s.buffering=false
   if (wait.checked && !film.paused) film.pause()
   s.seek=true
+  s.rangeRetries=0
   s.poll?.abort()
   s.poll=null
   clearTimeout(s.timer)
@@ -417,7 +453,10 @@ export function initProgressive({
   return !!active && current(active)
  }
  function session() {
-  if (enabled() && !active.seek && !film.seeking) return active.id
+  if (enabled() && !active.seek && active.evidenceAt===undefined && !film.seeking) return active.id
  }
- return {reset,interrupt,session,enabled}
+ function sessionForRevocation() {
+  if (enabled()) return active.id
+ }
+ return {reset,interrupt,session,sessionForRevocation,enabled}
 }
