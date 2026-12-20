@@ -92,20 +92,41 @@ function help(q, entry, player) {
     return answer('narrator', 'Open Voice and timing for the Sintel sample. Under Voice, choose Heart or Michael. That setting only changes the sample narration.')
   }
   if (/^(?:(?:how to|can i) (?:upload|load|add|open|pick|select|choose|play|watch|import) (?:a |my |the |another |a new |a local |my own )?(?:film|file)(?: (?:from|on) (?:my|this|the) (?:phone|device|computer|laptop))?|where (?:is|can i find) (?:the )?(?:file picker|choose film(?: button)?))$/.test(q)) {
-    return answer('file', 'Tap Choose movie and pick a video on your device. It stays there. To upload a short MP4 for narration, open Describe a clip.')
+    return answer('file', 'Tap Choose movie to play a video on your device. Start descriptions shares movie data for narration. For a short narrated copy, use Describe a clip.')
   }
   if (/^(?:how to|can i) (?:close|remove|forget) (?:my |the |this )?(?:local )?(?:film|file)$/.test(q)) {
     return answer('file', 'With a device file selected, use Close local movie. This leaves the file on your device.')
   }
   if (/^(?:what|which) (?:file |film )?(?:formats|types) (?:can i (?:upload|play)|are supported|do you support)$/.test(q)) {
-    return answer('file', 'Choose movie uses the formats your browser can play. Describe a clip accepts an MP4 with sound, up to 60 seconds and 40 mebibytes.')
+    return answer('file', 'Choose movie plays formats your browser supports. Start descriptions accepts MP4 or MOV up to 4K and 24 hours. Describe a clip accepts an MP4 with sound, up to 60 seconds and 40 mebibytes.')
   }
-  if (/^(?:how to|can i) (?:add|create|generate|get|enable) (?:an? )?(?:audio descriptions?|narration)(?: (?:to|for|on) (?:my|this|the) film)?$/.test(q)) {
-    return answer('descriptions', 'Open Describe a clip to upload a short MP4 with sound, review suggested lines and make a narrated copy.')
+  if (/^(?:how to|can i) (?:stop (?:uploading|sending|sharing) (?:my |this |the )?(?:film|file)|(?:stop|cancel) (?:my |this |the )?(?:film )?upload)$/.test(q)) {
+    return answer('privacy', 'Say “Stop sending my movie” to turn off descriptions, frames and subtitle sharing. Stop descriptions only ends the movie transfer for narration.')
   }
-  if (/^(?:(?:how to|can i) (?:turn|switch) (?:on |off )?(?:the )?(?:audio descriptions?|narration)(?: on| off)?|(?:is|are) (?:the )?(?:audio descriptions?|narration) (?:enabled|on|off|available))$/.test(q)) {
-    return answer('descriptions', (own ? 'The player uses your file’s own audio.' : 'The library clips include narration in the soundtrack.') +
-      ' Open Voice and timing to switch the Sintel sample description on or off.')
+  if (/^(?:(?:start|enable|(?:turn|switch) on) (?:the )?(?:(?:audio )?descriptions?|narration)|(?:turn|switch) (?:the )?(?:(?:audio )?descriptions?|narration) on|start (?:describing|narrating) (?:my|this|the) film)$/.test(q)) {
+    if (!own) return answer('descriptions', 'Library clips include narration in the soundtrack. Choose a movie on your device to add descriptions.')
+    if (player.descriptions === true) return answer('descriptions', 'Audio descriptions are already on. Say “Stop descriptions” to turn them off.')
+    return answer('descriptions', 'To share your movie, tap Start descriptions. This sends video and audio to this workspace and can send the whole film over time.')
+  }
+  if (/^(?:(?:how to|can i) (?:add|create|generate|get|enable|start) (?:an? |the )?(?:(?:audio )?descriptions?|narration)(?: (?:to|for|on|of) (?:my|my own|this|the) film)?|describe my (?:own )?film)$/.test(q)) {
+    return answer('descriptions', 'Choose movie, then tap Start descriptions. This sends parts of your movie to this workspace and may send the whole file over time. For a short narrated copy, open Describe a clip.')
+  }
+  if (/^(?:(?:how to|can i) (?:turn|switch|stop|disable) (?:on |off )?(?:the )?(?:(?:audio )?descriptions?|narration)(?: on| off)?|(?:is|are) (?:the )?(?:(?:audio )?descriptions?|narration) (?:enabled|on|off|available))$/.test(q)) {
+    if (!own) return answer('descriptions', 'The library clips include narration in the soundtrack. Open Voice and timing to switch the Sintel sample description on or off.')
+    const state = typeof player.descriptions === 'boolean' ? 'Audio description is ' + onOff(player.descriptions) + '. ' : ''
+    return answer('descriptions', state + 'Start descriptions shares movie data for narration. Stop descriptions ends processing and playback of generated lines.')
+  }
+  if (/^(?:what can i ask|(?:how to|can i) ask)(?: you)?(?: (?:a question|questions))? about (?:my|my own|this|a|a local|a personal) film(?: (?:from|on) (?:my|this) (?:phone|device|computer|laptop))?$/.test(q)) {
+    return answer('descriptions', 'While Start descriptions is active, I can use completed descriptions. For more detail, allow Share current frame for a visual question or add subtitles and share recent lines for dialogue.')
+  }
+  if (/^why (?:are|is) (?:the )?(?:(?:audio )?descriptions?|narration) (?:late|slow|missing|behind|falling behind|skipped)$/.test(q)) {
+    return answer('descriptions', 'Movie analysis can take longer than playback. Pause to let it catch up. Late or uncertain lines and lines without a safe gap are skipped.')
+  }
+  if (/^(?:(?:how to|can i) (?:turn on |use )?wait for (?:audio )?descriptions|what (?:is|does) wait for (?:audio )?descriptions(?: do)?)$/.test(q)) {
+    return answer('descriptions', 'With a device movie, check Wait for descriptions. Playback will pause until 16 seconds or the rest of the film are checked. This may take minutes. Choose Stay paused to cancel an automatic restart.')
+  }
+  if (/^(?:(?:how to|can i) (?:stop (?:waiting|pausing)|turn off wait)|do i have to wait) for (?:audio )?descriptions$/.test(q)) {
+    return answer('descriptions', 'Uncheck Wait for descriptions. If playback paused to wait, choose Play now or say “Play.” Late lines may be skipped.')
   }
   if (/^(?:(?:which|what) (?:keyboard )?shortcuts (?:are (?:there|available)|can i use|do you support)|how to use (?:the |a )?keyboard|(?:what is )?(?:the )?(?:keyboard )?shortcut (?:for|to) (?:the microphone|voice commands|talk|speak)|how to cancel (?:a |my |the )?(?:command|request|question))$/.test(q)) {
     return answer('keyboard', 'Press Alt plus M to start listening. Press it again to finish, or Escape to cancel. Use Tab to move between controls.')
@@ -127,8 +148,11 @@ function help(q, entry, player) {
   if (/^(?:what (?:gets sent|do you send) to sentry|what do you (?:log|track)|what (?:data|information) (?:is tracked|does sentry receive))$/.test(q)) {
     return answer('privacy', 'Sentry gets timing, model usage and outcomes. Your voice clips, questions, replies and movie images stay out of those traces.')
   }
-  if (/^(?:what are (?:my|the) privacy (?:options|settings)|is (?:my|this) (?:film|file|data) (?:safe|private|uploaded|shared)|do you (?:upload|save|store|send|share|keep) (?:my|the) (?:film|file|data)(?: to the cloud)?|does (?:my|the) (?:film|file|data) leave (?:this|my) device|what (?:do you do with|happens to) (?:my|the) (?:film|file|data)|what (?:data )?(?:leaves my device|do you collect))$/.test(q)) {
-    return answer('privacy', 'Choose movie keeps the video on your device. With permission, a question can send one frame or up to six recent subtitle lines. Describe a clip uploads a copy until you delete the project.')
+  if (/^(?:what (?:happens )?if i start (?:audio )?descriptions?|(?:are you sending|do you send) (?:my|the) (?:film|file|data) to kaggle|does (?:my|the) film go to kaggle)$/.test(q)) {
+    return answer('privacy', 'Start descriptions sends video and audio to this workspace on demand. Over time it can send the whole file. Stop descriptions ends the transfer. Nothing goes to Kaggle.')
+  }
+  if (/^(?:what are (?:my|the) privacy (?:options|settings)|is (?:my|this) (?:film|file|data) (?:safe|private|uploaded|shared)|do you (?:upload|save|store|send|share|keep) (?:my|the) (?:whole |entire )?(?:film|file|data)(?: to the cloud)?|does (?:my|the) (?:film|file|data) leave (?:this|my) device|what (?:do you do with|happens to) (?:my|the) (?:film|file|data)|what (?:data )?(?:leaves my device|do you collect))$/.test(q)) {
+    return answer('privacy', 'Choose movie plays on your device. Start descriptions can send the whole file to this workspace in parts. Questions can share one frame or six subtitle lines with permission. Describe a clip uploads a copy until you delete the project.')
   }
   if (/^(?:how to|can i) (?:pause|resume|play|stop|rewind|restart|skip ahead|fast forward|go back|go forward|control playback)(?: (?:the |this |my )?film| it| (?:ten|five|\d+) seconds?)?$/.test(q)) {
     return answer('navigation', 'Try “Pause”, “Resume”, “Go back ten seconds”, “Skip ahead ten seconds”, “Start over” or “Stop”.')

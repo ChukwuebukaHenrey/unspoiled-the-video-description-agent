@@ -34,10 +34,10 @@ export function planTurn(text,items,item,scope){
  return {action:'question',text:intent.text||question,combined:!!pair}
 }
 
-export async function consult({question,scope,item,time,cues,dialogue,player,frames=[],permitFrame,permitCaptions,checkedCaptions,context,infer,inspect,signal,tool,combined:pause}){
+export async function consult({question,scope,item,time,cues,dialogue,player,frames=[],permitFrame,permitCaptions,checkedCaptions,context,movie,infer,inspect,signal,tool,combined:pause}){
  const allowed=scope==='in'
  const local=item==='local'
- const input={item,time,cues,dialogue,permitFrame,permitCaptions:permitCaptions||dialogue.length>0}
+ const input={item,time,cues,dialogue,permitFrame,permitCaptions:permitCaptions||dialogue.length>0,movie}
  const blocked=boundary[scope]
  if(blocked)return {outcome:blocked[0],source:'none',reply:blocked[1]}
  const record=memory.read(context,input)

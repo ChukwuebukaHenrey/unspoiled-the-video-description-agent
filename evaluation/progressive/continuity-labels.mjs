@@ -1,0 +1,117 @@
+// Independent visual reference for Sintel (Blender Foundation, CC BY 3.0).
+// Inspected FFmpeg contact sheets BEFORE opening results. Row s uses precisely
+// seconds s, s+2 and s+4. Frames between samples cannot justify an answer.
+// The digest pins all 333 JPEGs and their times via the original windows.json.
+export const sampleDigest='b0dc28f00d7f982c4c01307d0c80a492582e24a134d082eb3484e71bc7913d37'
+
+// A conservative match list for specific actions. Unmatched language needs
+// review, it is not proof that a claim is false. Some cuts contain a usable
+// sub-shot or direct contact. Score these separately from intact action shots.
+const person='A person ',woman='A (?:person|woman) ',man='A (?:person|man) ',animal='An animal '
+const action=(start,evidence,...verbs)=>entry(start,'action',evidence,verbs)
+const cut=(start,evidence,...verbs)=>entry(start,'cut',evidence,verbs)
+const quiet=(start,evidence)=>({start,kind:'quiet',evidence})
+const unclear=(start,evidence)=>({start,kind:'unclear',evidence})
+function entry(start,kind,evidence,verbs){
+  const match=verbs.length?new RegExp('^(?:'+verbs.join('|')+')\\.$'):undefined
+  return {start,kind,evidence,match}
+}
+
+export const sintel=[
+  quiet(0,'Fade from black to title.'),
+  quiet(8,'Camera crosses a snowy pass beneath text.'),
+  quiet(16,'Snowy ridge with text.'),
+  unclear(24,'Camera advances toward a distant figure and tracks in snow.'),
+  action(32,'A bundled figure lowers the staff and turns.',person+'(?:lowers a (?:staff|stick)|turns around)'),
+  cut(40,'A distant figure jumps with a weapon raised, then close combat.',person+'jumps'),
+  cut(48,'Two figures grapple with a long weapon across angles.'),
+  cut(56,'Blurred fight and a woman looking down in the snow.'),
+  cut(64,'After a view of a woman, a man lifts his face.',man+'looks up'),
+  cut(72,'An overhead view shows a woman falling back, then her face.',woman+'falls'),
+  cut(80,'Face in snow to distant glow in the hills.'),
+  cut(88,'Snow detail to distant traveler and title.'),
+  action(96,'A lone figure goes from upright to prone in snow.',person+'falls'),
+  unclear(104,'An ornate shaft comes into view by the fire. Its holder is obscured.'),
+  cut(112,'Hands lower a staff, a woman props herself up, then a reverse angle.',person+'(?:sets down|lowers) a (?:staff|stick)'),
+  cut(120,'A man extends a bowl. Both have hands on it at 124. Release is not sampled.',
+    man+'holds out a bowl',woman+'(?:touches|reaches for) a bowl',woman+'reaches out'),
+  cut(128,'A man lowers into a seat by 130. Cut to her face at 132.',man+'sits down'),
+  cut(136,'Steady bowl close-up, then a man with a beard.'),
+  cut(144,'Close-up disappears into black.'),
+  cut(152,'A city vista gives way to an alley.'),
+  cut(160,'Bins in the alley, then a woman lifting a lid.'),
+  action(168,'A woman turns and holds up a round object.',woman+'(?:turns around|lifts an object|picks up an object)'),
+  cut(176,'A woman turns, then runs and climbs onto a wall.',woman+'(?:runs|turns around)'),
+  cut(184,'Reverse angles of a small winged creature and a woman.'),
+  cut(192,'A kneeling woman leans closer and extends her hand.',woman+'(?:bends down|moves closer|reaches out|reaches for an object)'),
+  cut(200,'Fingers extend toward the creature. Cut to a smiling face.',person+'reaches out'),
+  cut(208,'A woman leans over the little animal. Close-up of wing.',woman+'bends down'),
+  cut(216,'Small animal lowers its head in her hands. Cut to bowl.'),
+  cut(224,'A bowl at frame edge gives way to a dark room.'),
+  quiet(232,'Camera and lighting reveal a sleeping figure.'),
+  unclear(240,'Camera moves toward a resting woman and animal.'),
+  cut(248,'Wing close-up, alley chase and a woman above crates.'),
+  cut(256,'Several views of a market chase.',woman+'runs'),
+  cut(264,'Market stall to a woman looking at something in her hand.'),
+  cut(272,'Reaction shots alternate with an animal spreading wings.'),
+  cut(280,'Winged creatures cross the sky. A woman climbs.',animal+'flies'),
+  cut(288,'Face near a ledge, then towers and flying creatures.',animal+'flies'),
+  cut(296,'In the closer shot a woman bends forward.',woman+'(?:bends down|looks down)'),
+  cut(304,'A woman runs among flying creatures, then looks up.',woman+'runs',animal+'flies'),
+  cut(312,'Smiling face to two flying creatures.',animal+'flies'),
+  cut(320,'Different sizes of creatures in flight, then a woman.',animal+'flies'),
+  cut(328,'A woman reaches toward an airborne animal across angles.',woman+'reaches out',animal+'flies'),
+  cut(336,'A flying creature recedes from a woman in successive views.',animal+'(?:flies|moves away)'),
+  unclear(344,'Camera pushes in as her facial expression changes.'),
+  cut(352,'Face dissolves to a barren landscape.'),
+  cut(360,'Superimposed face and distant hillside figure.'),
+  unclear(368,'Camera pans across dunes. A distant figure is difficult to resolve.'),
+  cut(376,'Dunes and face dissolve into forest.'),
+  cut(384,'Bamboo to rock wall. Figure against the wall.'),
+  cut(392,'Rock wall to a traveler walking uphill with a staff.',person+'(?:walks|carries a staff)'),
+  action(400,'A hooded figure raises their face then looks down.',person+'looks (?:up|down)'),
+  quiet(408,'Camera pans past a snow-covered overhang.'),
+  unclear(416,'A figure comes into view over snow in a whiteout.'),
+  cut(424,'Distant figure among stones from different angles.'),
+  cut(432,'An airborne figure with a weapon, then black.',person+'jumps'),
+  cut(440,'A woman and a man in alternating close-ups.'),
+  cut(448,'A man lowers his head before a closer angle.',man+'looks down'),
+  cut(456,'A man holds a staff toward a woman across a cut.',man+'holds out a staff'),
+  cut(464,'A woman examines a disk. Close-up of fingers on it.',woman+'touches an object'),
+  cut(472,'An emblem dissolves into a tree. A woman holds a staff.'),
+  cut(480,'Tree, face and cave entrance in different shots.'),
+  cut(488,'Boots pass crystals. New angle into cave.',person+'walks'),
+  unclear(496,'A distant shape near glowing embers in a dark cave.'),
+  cut(504,'Animal close-up to a woman beside rock.'),
+  cut(512,'Rock, face and a blurred background.'),
+  cut(520,'Scales, branches, then a woman holding a staff.'),
+  unclear(528,'Camera tracks behind a woman across the cave.'),
+  cut(536,'Alternating face and a small curled animal.'),
+  cut(544,'Flames, a hand behind rock, then distant creature.'),
+  cut(552,'A woman runs, turns to face the creature, then a close-up.',woman+'runs'),
+  cut(560,'Flames to a woman crouched near the animal.'),
+  cut(568,'Weapon and wings, then a woman prone in foreground.'),
+  cut(576,'A woman pushes herself up. Cut to wide views of combat.'),
+  cut(584,'Prone woman to flying creature to a blur.',animal+'flies'),
+  cut(592,'Creature lowers its head to touch a prone woman.',animal+'moves closer'),
+  cut(600,'A woman reaches for the staff. Cut to close combat.',woman+'(?:reaches out|reaches for a staff|touches a staff)'),
+  cut(608,'A woman grips a weapon, reverse shot of creature, then face.'),
+  cut(616,'Large creature slumps, then a woman seen in close-up.',animal+'falls'),
+  cut(624,'Close-up of a head and wing, then dark red pool.'),
+  cut(632,'A reflection and a superimposed landscape.'),
+  cut(640,'Reflection to close-ups of a woman examining her hand.'),
+  quiet(648,'A figure stands beside an immobile animal.'),
+  cut(656,'A woman raises her gaze, then a cave roof.',woman+'looks up'),
+  cut(664,'Animal close-up to the woman.'),
+  cut(672,'A woman runs, then abrupt darkness.',woman+'runs'),
+  cut(680,'Black gives way to rocks beside a tree.'),
+  quiet(688,'A person is already seated at the cliff edge.'),
+  action(696,'A seated person leans forward then straightens.',person+'bends down'),
+  action(704,'A woman opens her eyes, looks down and then up.',woman+'(?:opens their eyes|looks down|looks up)'),
+  action(712,'Boots come into view and step forward.',person+'(?:walks|comes into view)'),
+  action(720,'A woman walks away from the camera.',woman+'(?:walks|moves away)'),
+  action(728,'A distant person recedes as a small animal enters.',person+'(?:walks|moves away)',animal+'comes into view'),
+  action(736,'A small animal moves away over the ridge.',animal+'(?:moves away|walks|runs)'),
+  cut(744,'Empty ridge fades to black and credits.'),
+  ...Array.from({length:17},(_,i)=>quiet(752+i*8,i<4?'Credit text on black.':'Scrolling credits and static artwork.'))
+]

@@ -5,16 +5,16 @@ import {randomUUID} from 'node:crypto'
 // JPEG, recording, caller-provided history, or an open-ended model reply.
 export function makeMemory(now=Date.now,limit=256){
  const entries=new Map()
- function read(token,{item,time,permitFrame,permitCaptions}){
+ function read(token,{item,time,permitFrame,permitCaptions,movie}){
   if(typeof token!=='string'||token.length!==36)return null
   const state=entries.get(token)
   if(!state||state.expires<=now()){entries.delete(token);return null}
-  if(state.item!==item||time<state.time||!Number.isFinite(time))return null
+  if(state.item!==item||state.movie!==movie||time<state.time||!Number.isFinite(time))return null
   if(state.source==='vision'&&item==='local'&&!permitFrame)return null
   if(state.source==='dialogue'&&item==='local'&&!permitCaptions)return null
   return state
  }
- function save({item,time,cues=[],dialogue=[],answer}){
+ function save({item,time,cues=[],dialogue=[],answer,movie}){
   if(!answer?.reply||answer.outcome!=='answered')return
   const {source,reply}=answer
   let value
@@ -34,7 +34,7 @@ export function makeMemory(now=Date.now,limit=256){
   const stamp=now()
   for(const [id,state] of entries)if(state.expires<=stamp)entries.delete(id)
   if(entries.size>=limit)entries.delete(entries.keys().next().value)
-  entries.set(token,Object.freeze({item,time,source,...value,expires:stamp+10*60*1000}))
+  entries.set(token,Object.freeze({item,time,source,...(movie?{movie}:{}),...value,expires:stamp+10*60*1000}))
   return token
  }
  return {read,save,forget:token=>entries.delete(token)}

@@ -1,0 +1,20 @@
+UNSPOILED    /    SENTRY CLI    /    HOSTED TRACE REPORT
+The agent returned. Its model failed.
+
+Trace — c6b80d0e1b04417ca46a9d9c4989e7ab
+└─ gen_ai.invoke_agent — invoke_agent Unspoiled Voice  (1m 0.3s)  beb00202a906818d
+   ├─ gen_ai.execute_tool — execute_tool check_scope  (4ms)  80883eb4f0b15f17
+   ├─ gen_ai.execute_tool — execute_tool interpret_command  (1ms)  a043039a048d18b8
+   ├─ gen_ai.execute_tool — execute_tool limit_to_playhead  (1ms)  b4217943c90355e4
+   └─ gen_ai.execute_tool — execute_tool answer_scene  (1m 0.3s)  ad348ff58c0c83aa
+      ├─ gen_ai.execute_tool — execute_tool resolve_follow_up  (1ms)  978791c325d0c176
+      ├─ gen_ai.execute_tool — execute_tool read_player  (3ms)  998614d5167667ee
+      ├─ gen_ai.execute_tool — execute_tool search_dialogue  (1ms)  b154d9b14ed360ab
+      ├─ gen_ai.execute_tool — execute_tool search_movie_history  (1ms)  9ab3a2c299cde1d5
+      └─ gen_ai.execute_tool — execute_tool select_evidence  (1m 0.3s)  8d8826567fb27fef
+         └─ gen_ai.chat — chat Qwen3-VL-4B-Instruct-Q4_K_M  (1m 0.2s)  a0283970fafae5c3
+
+SELECTED JSON FIELDS    /    MILLISECONDS ROUNDED TO TWO DECIMALS
+invoke_agent    60,393.59 ms    span.status = ok
+voice.outcome = unknown    voice.evidence = none
+gen_ai.chat     60,292.90 ms    span.status = error

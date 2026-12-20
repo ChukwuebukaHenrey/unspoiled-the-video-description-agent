@@ -48,6 +48,17 @@ video:focus-visible{outline-offset:-5px;outline-color:var(--sky)}
 #device{padding:12px 24px 24px}
 #device label,.option{min-height:44px;gap:10px}
 #device p{color:#d4d4d4;max-width:65ch}
+.description-tools{border-bottom:1px solid #555;margin:4px 0 8px;padding:0 0 16px}
+.description-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 14px;margin-bottom:10px}
+.description-header h3{font-size:1.12rem}
+#describe-local{background:var(--lime);color:var(--ink);border-radius:24px 24px 24px 8px}
+#describe-local[data-active]{background:var(--sky)}
+.wait-tools{display:flex;align-items:center;flex-wrap:wrap;gap:4px 14px;margin:12px 0 4px}
+.wait-tools button{background:var(--sky);color:var(--ink);min-height:44px}
+.wait-tools label{font-weight:650}
+#device #description-status{margin-top:8px;color:white;font-weight:650}
+.description-buffer{margin-top:12px;font-variant-numeric:tabular-nums;font-size:.94rem}
+#description-progress{display:block;height:12px;width:100%;accent-color:var(--lime);margin-bottom:6px}
 .subtitle-tools,#thread{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .subtitle-tools{margin:16px 0 12px}
 .subtitle-tools button{background:#393939;color:white;font-size:.94rem}
@@ -132,6 +143,7 @@ footer p a{display:inline}
  .conversation{margin:14px 0}
  #help{margin-top:16px}
  #device{padding:8px 16px 16px}
+ #describe-local{width:100%}
 }
 @media(max-width:365px){.brand{padding:2px 8px}.brand img{width:24px}.sources button svg{display:none}.transport button{padding:0 9px}#position{font-size:.75rem}}
 @media(max-width:365px) and (max-height:620px){

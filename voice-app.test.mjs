@@ -123,6 +123,41 @@ test('status answers do not intercept movie questions, mixed requests or direct 
   }
 })
 
+test('personal movie advice explains consent, processing limits and the separate clip editor',()=>{
+  const local={item:'local'}
+  expect('How can I upload my movie?', 'file', /Choose movie.*Start descriptions.*Describe a clip/i)
+  expect('Which video formats are supported?', 'file', /MP4.*MOV.*4K.*24 hours/i)
+  expect('How do I add audio descriptions to my own movie?', 'descriptions', /Start descriptions.*Describe a clip/i,local)
+  expect('How do I start descriptions?', 'descriptions', /Start descriptions.*workspace/i,local)
+  expect('How do I stop audio descriptions?', 'descriptions', /Stop descriptions/i,local)
+  expect('Can you describe my own movie?', 'descriptions', /Start descriptions.*workspace/i,local)
+  expect('What happens if I start descriptions?', 'privacy', /video and audio.*workspace.*whole file/i,local)
+  expect('Do you upload my whole video?', 'privacy', /device.*Start descriptions.*whole file/i,local)
+  expect('Are you sending my movie to Kaggle?', 'privacy', /workspace.*Kaggle/i,local)
+  expect('What are my privacy options?', 'privacy', /device.*Start descriptions.*whole file.*frame/i,local)
+  expect('Why are descriptions late?', 'descriptions', /pause.*catch up/i,local)
+  expect('What does Wait for descriptions do?', 'descriptions', /pause.*16 seconds.*minutes/i,local)
+  expect('How can I stop waiting for descriptions?', 'descriptions', /uncheck.*Play now/i,local)
+  expect('Do I have to wait for descriptions?', 'descriptions', /uncheck.*Play now/i,local)
+  expect('Can I wait for descriptions?', 'descriptions', /Wait for descriptions.*pause/i,local)
+  expect('What can I ask about my movie?', 'descriptions', /completed descriptions.*frame.*subtitles/i,local)
+  expect('Can I ask you questions about my own video?', 'descriptions', /completed descriptions.*frame.*subtitles/i,local)
+  expect('How do I ask about a movie on my phone?', 'descriptions', /completed descriptions.*frame.*subtitles/i)
+  for(const question of ['What happened in my movie?','Describe this scene','What is she saying in my video?',
+    'Why did he start recording?', 'How do I start descriptions on YouTube?', 'Upload this movie and start descriptions']) {
+    assert.equal(answerApp({question, ...local}),null,question)
+  }
+})
+
+test('personal description status is independent of spoken replies and never invented',()=>{
+  const status = value=>({item:'local',player:{spoken:!value,descriptions:value}})
+  expect('Is audio description on?', 'descriptions', /description is on.*Stop descriptions/i,status(true))
+  expect('Are descriptions enabled?', 'descriptions', /description is off.*Start descriptions/i,status(false))
+  const unknown=expect('Is narration available?', 'descriptions', /Start descriptions/i,status('on'))
+  assert.doesNotMatch(unknown,/description is (?:on|off)/i)
+  expect('Is audio description on?', 'descriptions', /library clips/i,{player:{descriptions:true}})
+})
+
 test('conversational app questions preserve the boundary with real-world, account and story questions', async t => {
   for (const [q, topic, pattern] of [
     ['What can I ask?', 'capabilities', /play.*scene/i],

@@ -1,0 +1,21 @@
+UNSPOILED    /    SENTRY CLI    /    HOSTED TRACE REPORT
+What a successful model lookup cost
+
+Trace — fbfbd4988cde44f08b0fd4b1d9d8c5ce
+└─ gen_ai.invoke_agent — invoke_agent Unspoiled Voice  (26.7s)  8e5148d841065f8e
+   ├─ gen_ai.execute_tool — execute_tool check_scope  (2ms)  b0d223c41096b50b
+   ├─ gen_ai.execute_tool — execute_tool interpret_command  (1ms)  a9c805467fa9f5a4
+   ├─ gen_ai.execute_tool — execute_tool limit_to_playhead  (1ms)  ad2b134c981a26b8
+   └─ gen_ai.execute_tool — execute_tool answer_scene  (26.7s)  a42c59aa0b6d7278
+      ├─ gen_ai.execute_tool — execute_tool resolve_follow_up  (1ms)  82a31b21feb9245a
+      ├─ gen_ai.execute_tool — execute_tool read_player  (3ms)  9ad6b56bd7ef0015
+      ├─ gen_ai.execute_tool — execute_tool search_dialogue  (1ms)  baf15aa4624b7c22
+      ├─ gen_ai.execute_tool — execute_tool search_movie_history  (1ms)  b058ba1158c65df7
+      └─ gen_ai.execute_tool — execute_tool select_evidence  (26.7s)  a67f4eaead06f90c
+         └─ gen_ai.chat — chat Qwen3-VL-4B-Instruct-Q4_K_M  (26.7s)  b9ac70986ac010a5
+
+SELECTED JSON FIELDS    /    MILLISECONDS ROUNDED TO TWO DECIMALS
+invoke_agent    26,796.36 ms    span.status = ok
+voice.outcome = answered    voice.evidence = dialogue
+gen_ai.chat     26,776.79 ms    span.status = ok
+gen_ai.usage    252 input + 11 output = 263 tokens

@@ -1,0 +1,16 @@
+UNSPOILED    /    SENTRY CLI    /    HOSTED TRACE REPORT
+Two frames recovered a partial description
+
+Trace — 70621bad46c64d0b85781b63856080d7
+└─ gen_ai.invoke_agent — invoke_agent Progressive description  (2m 20.2s)  a89d47049dd4c06e
+   ├─ gen_ai.execute_tool — execute_tool sample_movie  (6.5s)  af5ad2e47e9c3800
+   ├─ gen_ai.execute_tool — execute_tool observe  (2m 10s)  afda3e38ce76fffc
+   │  ├─ gen_ai.execute_tool — execute_tool model_ready  (103ms)  8078bdcdc1a37aaa
+   │  └─ gen_ai.chat — chat Qwen3VL-4B-Instruct-Q4_K_M  (2m 9.9s)  a933c2fafd5acce8
+   └─ gen_ai.execute_tool — execute_tool fit_speech  (3.6s)  b16cd6919507bfa9
+
+SELECTED JSON FIELDS    /    MILLISECONDS ROUNDED TO TWO DECIMALS
+invoke_agent    140,284.99 ms    span.status = ok
+progressive.sampling = shot_trial    progressive.action = narrate
+gen_ai.chat     129,992.77 ms    span.status = ok
+gen_ai.usage    515 input + 19 output = 534 tokens

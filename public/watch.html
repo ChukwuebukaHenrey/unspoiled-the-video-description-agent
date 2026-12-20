@@ -35,8 +35,27 @@
    </div>
    <video id="film" playsinline controls preload="auto" aria-label="By the fire, edited audio description" src="/sample/modes/adaptive-heart.mp4"></video>
    <div id="device" hidden>
+    <section class="description-tools" aria-labelledby="local-description-heading">
+     <div class="description-header">
+      <h3 id="local-description-heading">Audio description</h3>
+      <button id="describe-local" type="button" aria-describedby="description-privacy description-status">Start descriptions</button>
+     </div>
+     <p id="description-privacy">Start sends portions of your movie, including video and audio, to this workspace on demand. Over time this can send the entire file. Nothing goes to Kaggle. While active, past descriptions can help answer your questions. Stop at any time.</p>
+     <p>Experimental · MP4 or MOV up to 4K and 24 hours. Analysis may fall behind playback.</p>
+     <div class="wait-tools">
+      <label><input id="wait-descriptions" type="checkbox" autocomplete="off" aria-describedby="description-wait">Wait for descriptions</label>
+      <button id="description-stay" type="button" aria-controls="film" hidden>Stay paused</button>
+      <button id="description-resume" type="button" aria-controls="film" hidden>Play now</button>
+     </div>
+     <p id="description-wait">Starting pauses playback to check ahead. Press Play to watch now. Turn on waiting to pause whenever playback catches up to analysis. Otherwise late lines are skipped. The CPU may need minutes for a few seconds of film.</p>
+     <p id="description-status" role="status" aria-atomic="true">Descriptions are off.</p>
+     <div class="description-buffer" hidden>
+      <progress id="description-progress" aria-label="Description progress" value="0" max="1"></progress>
+      <p id="description-coverage"></p>
+     </div>
+    </section>
     <label><input id="share" type="checkbox" aria-describedby="frame-info">Share current frame</label>
-    <p id="frame-info">For a visual question, send one still to this workspace. The movie stays on your device. No automatic narration is added.</p>
+    <p id="frame-info">For a visual question, send one still to this workspace. This permission is separate from audio description.</p>
     <div class="subtitle-tools">
      <button id="add-captions" type="button" aria-describedby="subtitle-info">Add subtitles</button>
      <input type="file" id="caption-file" accept=".srt,.vtt,text/vtt" hidden>
@@ -80,7 +99,7 @@
    <div><h3>Ask about the scene</h3><p>“What did she say?” “What did he give her?” Then ask “Why?” or “And before that?” Answers use what’s been shown so far. The agent can make mistakes.</p></div>
    <div><h3>Get player help</h3><p>“How much time is left?” “How do I change the voice?” Ask a question while playing or say “Pause and tell me what just happened.”</p></div>
    <div><h3>Follow up</h3><p>Unspoiled remembers the last scene reference for up to ten minutes. Say “Clear context” to start fresh. Seeking or changing films also clears it.</p></div>
-   <div><h3>Use your own movie</h3><p>Choose a video, then opt in to sharing a still or recent subtitles. You can say “Don’t send a frame” in a question.</p></div>
+   <div><h3>Use your own movie</h3><p>Choose a video, then press Start descriptions for narration. Say “Stop descriptions” to stop that transfer. You can share a still or recent subtitles separately for questions. Say “Stop sending my movie” to turn off all three permissions.</p></div>
   </div>
  </details>
 </main>

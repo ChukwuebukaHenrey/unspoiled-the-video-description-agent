@@ -1,0 +1,59 @@
+# Progressive description release check
+
+December 20, 2026 · Unspoiled voice player
+
+**Use the reviewed examples for the main demonstration.** Progressive narration is experimental. The real player can open a feature film, keep checking ahead through dialogue, queue spoken audio, clear it on rewind and stop sharing. An active visual scene can take much longer than playback on the workspace CPU. The model still misses meaningful events. No test establishes spoiler safety for all films.
+
+## Release scope
+
+The player opens a browser-playable movie locally. Only **Start descriptions** grants the workspace access to blocks of the movie, including its audio. The 40 MiB upload limit belongs to the separate short-clip editor. Streaming requests can transfer the whole movie and repeat portions after a seek. The server holds a 24 MiB block cache for each of up to three sessions and expires an inactive session after 90 seconds plus the cleanup interval. The player sends no user film to Kaggle.
+
+An eight-second window becomes eligible when its start is less than 24 seconds ahead. The player aims to prepare two windows before starting automatically. A viewer can press Play during startup or select **Wait for descriptions** to pause at later buffer boundaries. The default skips late starts. The browser respects mute, volume, play speed, audio interruptions, seeking and cancellation. The server separately records generated cues and client-reported completions. A completed audio buffer does not establish that a person heard it.
+
+The 4B model chooses silence, a cut, a description or an inspection. In the two-model configuration the 9B reviewer must independently agree on an inspected action. A fixed vocabulary excludes character names and unconstrained dialogue. It can still give a wrong physical description. Observation memory holds up to two changes for at most 16 seconds. Questions can refer to up to 128 completed descriptions from the current session. This limited memory does not establish character identity, track plot arcs across the film, or infer the director’s intent. Rewinding clears the old generation and its context. Automatically catching up preserves earlier completed lines.
+
+## Real browser measurements
+
+These are independent checks in Linux Chromium on the private preview. Timings include different background loads. Open the Sentry links with access to the Unspoiled project.
+
+| Check | Observed result |
+| --- | --- |
+| Local file and seek | Opened the 384,258,272-byte feature in **/watch**, went directly to 5,288 s and returned to 5,278 s. The warm test sent 6,770,912 bytes before Stop. The first cleared interval after rewind started at 5,272 s. |
+| [Cold start failure](https://chukwuebuka-henry.sentry.io/explore/traces/trace/f54a8442ac15451ab33b9e004c3079d8/) | A model HTTP 503 at startup consumed the final 3.84 s window. The player now distinguishes a failed check from an uneventful shot and waits for model readiness. Two consecutive inference failures stop analysis. |
+| [Cold retest](https://chukwuebuka-henry.sentry.io/explore/traces/trace/b0a8bed5e7f34e4892b4bf8bf7dcf2bb/) | Ten readiness waits took 20.61 s. The 4B call used 523 input and 6 output tokens. The browser reached the end after 144.819 s with zero failures, classified a cut and issued no line. |
+| [Dialogue excerpt](https://chukwuebuka-henry.sentry.io/explore/traces/trace/f94fde44f2d640e984961cd0a13ffe1f/) | The player started at 1,152 s. The first 16 s were ready after 8.072 s. Playback advanced 42.094 s in 42.942 s of wall time. Across 41 polls the minimum checked lead was 14.306 s. Nine windows lacked a usable speech slot. No visual call or new speech was needed. |
+| [Initial bowl check](https://chukwuebuka-henry.sentry.io/explore/traces/trace/902ccf11d6a248ee9a0b2ebcc90a4e7d/) | Three samples crossed a cut. The model was quiet. The next window [timed out](https://chukwuebuka-henry.sentry.io/explore/traces/trace/1307703bd42e4ab09c4f649f4f574443/) even with a 180 s model timeout. |
+| [Shot-aware trial](https://chukwuebuka-henry.sentry.io/explore/traces/trace/70621bad46c64d0b85781b63856080d7/) | The agent used frames at 124 s and 125 s and generated “A person takes a bowl.” Kokoro fit the line at 125.608–126.949 s. The model alone took 129.99 s with 515 input and 19 output tokens. The browser received the line after 141.827 s, then played it to completion once. The giver and preparation were missing. |
+| Same question at three positions | “What just happened?” yielded [no bowl before the action](https://chukwuebuka-henry.sentry.io/explore/traces/trace/4d27e8f75b724a8289ff744505793d71/), [the exact generated line after it played](https://chukwuebuka-henry.sentry.io/explore/traces/trace/227dd53809754a748796ef9a00918676/) and [no bowl after rewind](https://chukwuebuka-henry.sentry.io/explore/traces/trace/d7b80723e7c946139872f6b370dd2c7e/). The question was typed with spoken replies off. |
+| [Privacy control](https://chukwuebuka-henry.sentry.io/explore/traces/trace/d8a4b425b9b5429a896f182af54605e0/) | The voice API closed a real server session even while the browser’s usual stop request was held back. A separate [synthetic microphone](https://chukwuebuka-henry.sentry.io/explore/traces/trace/be58c44187ee429e8f9604c6c53d8282/) exercised speech recognition. No utterance can grant the initial movie permission. |
+
+The release rerun opened the final section with [zero failures in 65.172 s](https://chukwuebuka-henry.sentry.io/explore/traces/trace/bac06c1780394979a234a599396bff85/). Across another 42.045 s of the same [dialogue segment](https://chukwuebuka-henry.sentry.io/explore/traces/trace/47f67aef97c64adcbcd569a0f69e0674/), initial preparation took 3.283 s and the minimum measured lead was 23.053 s. CPU load varied between runs.
+
+## Measured media stage
+
+| Film | Runtime | Windows | Frames | Median and p95 per window | Windows over 8 s | With at least 1.5 s for speech |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [His Girl Friday](https://archive.org/details/HisGirlFriday) | 5,291.84 s | 662 | 1,985 | 0.960 s / 3.213 s | 0 | 62 |
+| [Sintel](https://archive.org/details/Sintel) | 888 s | 111 | 333 | 2.933 s / 10.167 s | 15 | 101 |
+
+These measurements cover FFmpeg and Silero with the local files. They exclude movie transfer, model inference, voice synthesis and browser scheduling. The feature-length pass used 874.822 s of sequential preparation. The [hosted sampling trace](https://chukwuebuka-henry.sentry.io/explore/traces/trace/090548d96c8945b49d14aa642b8c0b90/) contains 663 spans. The shorter film used 471.725 s, including 72 windows from earlier checkpoints and the final 39 in the [resumed trace](https://chukwuebuka-henry.sentry.io/explore/traces/trace/9746a6a0518a46458416e3e8e4225e9f/).
+
+A fixed observation normally ends four seconds into a section. Synthesis requires a gap of at least 250 ms after that point, then tests the entire measured waveform with margins. Of the feature’s 662 windows, 460 could not meet even the first condition. The updated player bypasses inference in those windows and breaks the model’s continuity assumption across the unchecked footage. Earlier completed answers remain available. Among 20 independently selected action examples, one had a full second available. A hypothetical two-second observation would raise this to six, at the risk of missing the end of a movement. Speech detection can be wrong. A computed gap is not a human review of the soundtrack.
+
+The separate shot-aware trial kept two or three observations in one probable shot. Across 48 manually inspected sample groups from Sintel, 32 fixed groups crossed an edit. The alternative crossed seven of 46 retained groups and withheld two. This measures sample selection. The live agent still missed the giver, and the [sitting trial](https://chukwuebuka-henry.sentry.io/explore/traces/trace/72583dffb403434a8b89be718c8d77cf/) chose silence. The trial remains off by default.
+
+## GPU test boundary
+
+Two private, free-only Kaggle notebooks were submitted with no sound, credentials, reference labels or user footage. The original short film job requested a T4 for 111 windows. A separate 662-window feature job included all 1,985 visual samples and the 3.84-second tail. The feature input used 256 × 192 JPEGs so the complete sequence fit one private notebook transfer. Both runs use the same bounded agent across all six trace segments. Neither notebook contains the later no-gap shortcut or the optional shot-aware sampler.
+
+GPU status at the last recorded check was **queued for both jobs**. No GPU timing, accuracy or real-time claim follows from the local media results. The [operator guide](kaggle.md) covers collecting the original reports, validating trace parentage and token counters, synthesizing accepted lines, checking overlap and scoring deadlines. The combined timing is a projection. The actual player runs on the workspace CPU.
+
+## Verification
+
+Run **npm test** for the full set or **npm run test:progressive** for the fast path. Browser checks use the Playwright installation in evaluation/accessibility. Set APP_URL to the local server. Run **npm run test:progressive:browser**, **npm run test:progressive:revoke** and **npm run test:progressive:dialogue**. The browser timing and interruption suite uses controlled replies and audio on keyboard and touch profiles. The separate live runs invoke the server directly. Neither emulation verifies Windows Narrator, Android TalkBack or comprehension by blind listeners.
+
+A two-hour synthetic replay exercised 900 sections, 47 cuts and 111 inspections with at most two remembered events and 148 bytes of serialized observation state. A second integration check used a generated moving MP4 and the real HTTP bridge, FFmpeg and timing policy with a deterministic observer and tone. These tests validate transport and state handling. They do not measure the model’s visual accuracy.
+
+For the shot experiment, start a private server with **UNSPOILED_SHOT_TRIAL=1**, then run **node evaluation/progressive/shot-live.cjs** against that server with the pinned sample available. The [listening sample generator](preview-shadow.mjs) uses the unedited shadow observations from a separate pass, renders the same Kokoro wording again, checks the duration against the measured gap and combines it with the original movie audio.
+
+His Girl Friday (1940), Columbia Pictures, directed by Howard Hawks. US public-domain [source information](https://commons.wikimedia.org/wiki/File:His_Girl_Friday_(1940).webm). The film and private test frames are excluded from the submission. Sintel © 2010 Blender Foundation, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The excerpt was trimmed and mixed with synthetic audio description.

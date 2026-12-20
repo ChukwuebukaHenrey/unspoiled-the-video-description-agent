@@ -1,6 +1,7 @@
 import {library,device} from './voice-library.js'
-import {interpret} from './voice-intent.js'
+import {interpret,stopIntent,stopReply} from './voice-intent.js'
 import {startMic} from './voice-mic.js'
+import {initProgressive} from './progressive.js'
 
 const $=id=>document.getElementById(id)
 const film=$('film'),picker=$('library'),file=$('file'),talk=$('talk'),play=$('play')
@@ -26,6 +27,13 @@ function resetCaptions(){
 const panel=talk.closest('section')
 const entries=()=>local?[...library,device]:library
 let selected=library[0],local=null,turn=null,lastAudio=null,context=null,sequence=0,answerAt=null
+const progressive=initProgressive({
+ film,button:$('describe-local'),status:$('description-status'),
+ progress:$('description-progress'),coverage:$('description-coverage'),
+ wait:$('wait-descriptions'),playNow:$('description-resume'),stay:$('description-stay'),
+ getFile:()=>selected.id==='local'&&film.src===selected.src ? selected.file : null,
+ busy:()=>!!turn||document.hidden,beforeToggle:clearContext,resume:start
+})
 const label=()=>selected.id==='local'?'your movie':selected.title
 const clock=n=>{
  const secs=Math.max(0,Math.floor(n||0))
@@ -46,7 +54,7 @@ function report(event,status='done',ticket,context){
  fetch('/voice/event',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event,status,ticket,context}),keepalive:true}).catch(()=>{})
 }
 async function post(path,payload,t){
- const res=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},
+ const res=await fetch(path,{method:'POST',redirect:'error',headers:{'Content-Type':'application/json'},
   body:JSON.stringify(payload),signal:t.controller.signal})
  const data=await res.json()
  if(!res.ok)throw Object.assign(new Error('Agent unavailable'),{userMessage:data.error})
@@ -87,11 +95,12 @@ function cancel(resume=false){
  if(!t)return
  finish(t,'cancelled')
  if(!t.ticket)report(t.capture?'mic':'cancel','cancelled')
- show('Cancelled.')
+ show(t.stopReply||'Cancelled.')
  if(resume&&t.prior)void start()
 }
 function begin(){
  const prior=turn?.prior??(!film.paused&&!film.ended)
+ progressive.interrupt()
  cancel()
  film.pause()
  const t={item:selected.id,time:film.currentTime,prior,controller:new AbortController()}
@@ -105,7 +114,7 @@ function begin(){
  t.timeout=setTimeout(()=>{
   if(turn!==t)return
   finish(t,'timeout')
-  show('That took too long. Try again, or use the playback controls.')
+  show(t.stopReply||'That took too long. Try again, or use the playback controls.')
   report('cancel','timeout')
  },105000)
  return t
@@ -155,6 +164,7 @@ async function speak(t,audio){
 function choose(id,owner){
  const entry=id==='local'?local:library.find(x=>x.id===id)
  if(!entry)return
+ progressive.reset()
  if(!owner||turn!==owner)cancel()
  film.pause()
  clearAnswer()
@@ -205,6 +215,28 @@ function frameAtPause(t){
  return canvas.toDataURL('image/jpeg',.82).split(',')[1]
 }
 
+// Drop the live transfer before waiting for speech. Calling reset is safe
+// even if the session is still starting. A toggle could grant consent.
+function withdraw(t,intent){
+ if(t.stopReply)return
+ const own=t.item==='local'
+ t.stopReply=stopReply(intent,own,t.descriptions)
+ clearTimeout(t.waitHint)
+ if(own){
+  progressive.reset()
+  if(intent.stopSharing){
+   share.checked=false
+   shareCaptions.checked=false
+  }
+ }
+ if(own||intent.action==='stop')setConversation()
+ if(intent.action==='stop'){
+  t.prior=false
+  t.time=0 // the expected seek must not cancel the spoken acknowledgement
+  film.currentTime=0
+ }
+}
+
 async function execute(t,data){
  const {action}=data
  t.action=action
@@ -225,7 +257,12 @@ async function execute(t,data){
   case 'play':resume=true;feedback='Playing '+label()+'.';break
   case 'pause':resume=false;feedback='Paused at '+clock(film.currentTime)+'.';break
   case 'restart':film.currentTime=0;resume=true;feedback='Playing from the beginning.';break
-  case 'stop':film.currentTime=0;resume=false;feedback='Stopped. Back at the beginning.';break
+  case 'stop':
+  case 'stop_descriptions':
+   withdraw(t,data)
+   resume=t.prior
+   feedback=t.stopReply
+   break
   case 'seek':feedback=seek(data.seconds);resume=resume&&film.currentTime<film.duration;break
   case 'mute':film.muted=data.muted;feedback=film.muted?'Movie muted.':'Movie sound on.';break
   case 'volume':{
@@ -292,20 +329,32 @@ async function submit(text){
   state(audio?'Transcribing':'Thinking','wait')
   show(audio?'Checking what you said…':'Checking your request…',true)
   const own=t.item==='local'
+  const movieSession=own&&progressive.session()
+  t.descriptions=own&&progressive.enabled()
   const params={item:t.item,time:t.time,spoken:spoken.checked,hasLocal:!!local,context:conversation,
    permitFrame:own&&share.checked,permitCaptions:own&&shareCaptions.checked&&!!captions.length,
    player:{duration:film.duration,volume:film.volume,muted:film.muted,rate:film.playbackRate,
-    playing:t.prior,hasLocal:!!local,spoken:spoken.checked,share:own&&share.checked}}
+    playing:t.prior,hasLocal:!!local,spoken:spoken.checked,share:own&&share.checked,
+    descriptions:t.descriptions}}
+  // A typed withdrawal takes effect even while the server is offline or
+  // busy. Send the original session token so the server can also revoke it.
+  const immediate=stopIntent(text)
+  if(immediate){
+   withdraw(t,immediate)
+   show(t.stopReply,spoken.checked)
+  }
   let data
-  try{data=await post('/voice/turn',{...params,text,audio},t)}
+  try{data=await post('/voice/turn',{...params,text,audio,...(movieSession?{movieSession}:{})},t)}
   catch(error){
    // Browser controls still work during network loss. Questions require the agent.
    const plain=error instanceof TypeError&&text&&/^(play|pause|resume|rewind|mute|unmute|stop|restart|go back|skip forward)( \d+ seconds?)?[.!]?$/i.test(text)
    const localAction=plain&&interpret(text,{items:entries(),selected:selected.id})
-   if(!localAction||!['select','play','pause','restart','stop','seek','mute','volume'].includes(localAction.action))throw error
-   data=localAction
+   if(immediate)data=immediate
+   else if(localAction&&['select','play','pause','restart','stop','seek','mute','volume'].includes(localAction.action))data=localAction
+   else throw error
   }
   if(turn!==t)return
+  if(immediate&&data.action!==immediate.action)data=immediate
   if(data.action==='frame'||data.action==='captions'){
    heard=data.text
    t.ticket=data.ticket
@@ -400,6 +449,7 @@ for(const [id,n] of [['back',-10],['forward',10]])$(id).onclick=()=>{
 picker.onchange=()=>{choose(picker.value);report('select')}
 $('choose').onclick=()=>{
  cancel()
+ progressive.interrupt()
  film.pause()
  file.value=''
  file.click()
@@ -411,8 +461,8 @@ file.onchange=()=>{
  if(video.size===0||video.type&&!video.type.startsWith('video/')){
   show('Please choose a nonempty video file.');report('file','error');return
  }
- if(local)URL.revokeObjectURL(local.src)
- local={...device,title:video.name,src:URL.createObjectURL(video)}
+ if(local){progressive.reset();URL.revokeObjectURL(local.src)}
+ local={...device,title:video.name,src:URL.createObjectURL(video),file:video}
  let option=picker.querySelector('[value=local]')
  if(!option){option=new Option('My movie','local');picker.add(option)}
  option.textContent='My movie'
@@ -445,7 +495,7 @@ shareCaptions.onchange=()=>{
  clearContext()
  show(shareCaptions.checked?'Recent subtitles are available for dialogue questions.':'Subtitle sharing is off.')
 }
-$('add-captions').onclick=()=>{cancel();film.pause();subtitleFile.value='';subtitleFile.click()}
+$('add-captions').onclick=()=>{cancel();progressive.interrupt();film.pause();subtitleFile.value='';subtitleFile.click()}
 subtitleFile.onchange=async()=>{
  const chosen=subtitleFile.files[0]
  if(!chosen||selected.id!=='local')return
@@ -499,9 +549,11 @@ film.addEventListener('error',()=>{
  report('media','error')
 })
 document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)progressive.interrupt()
  if(document.hidden&&turn)cancel()
 })
 window.addEventListener('pagehide',()=>{
+ progressive.reset()
  clearContext()
  if(context&&context.state!=='closed')void context.close().catch(()=>{})
 })

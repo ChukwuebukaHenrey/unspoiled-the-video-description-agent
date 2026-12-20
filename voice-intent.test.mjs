@@ -135,3 +135,28 @@ test('is pure and tolerates missing or malformed input', () => {
   check('play telephone', { action: 'unknown' }, { items: [null, { id: 'x', title: null, aliases: null }] });
   assert.equal(JSON.stringify(options), before);
 });
+
+test('only a complete instruction can revoke movie descriptions or all movie sharing', () => {
+  const local = { selected: 'local' };
+  for (const text of [
+    'Stop descriptions', 'Turn off audio description', 'Switch the audio descriptions off.',
+    'Please stop the narration.', 'Stop describing my movie', 'Disable audio descriptions',
+    'Could you please switch off narration for me?', 'Unspoiled, stop descriptions now.'
+  ]) check(text, {action: 'stop_descriptions'},local);
+  for (const text of [
+    'Stop uploading my movie', 'Stop sending my movie', 'Stop uploading this video.',
+    'Please stop sharing my film.', 'Cancel the movie upload', 'Stop the upload',
+    'Do not upload my video', 'Don’t send my movie', 'Stop sending parts of my movie.',
+    'Hey Unspoiled, please stop uploading my file.'
+  ]) check(text, {action: 'stop_descriptions', stopSharing:true},local);
+  for (const text of ['Stop my movie', 'stop movie', 'stop playing this film'])
+    check(text, {action:'stop'},local);
+  for (const text of [
+    'Why did she stop describing my movie?', 'Did he say stop descriptions?',
+    'How do I stop descriptions?', 'Can I stop uploading my movie?',
+    'Stop waiting for descriptions', 'Do not stop sending my movie', 'Never turn off narration',
+    'Stop descriptions and show the ending', 'Stop uploading my movie and play',
+    'Tell me what happens when I stop descriptions', 'Stop uploads on YouTube',
+    'Start descriptions', 'Turn on audio description', 'Begin uploading my movie'
+  ]) assert.ok(!['stop','stop_descriptions'].includes(interpret(text,local).action),text);
+});

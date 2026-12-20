@@ -10,11 +10,13 @@ import {runInference} from './inference-queue.mjs'
 import {planTurn,consult,forgetContext} from './voice-companion.mjs'
 import {classifyScope} from './voice-scope.mjs'
 import {readDialogue} from './voice-dialogue.mjs'
+import {handleProgressive} from './progressive-http.mjs'
 import {library,device} from './public/voice-library.js'
+import {stopReply} from './public/voice-intent.js'
 
 const run=promisify(execFile)
 const tracks=new Map()
-const clientEvents=new Set(['select','play','pause','stop','restart','seek','volume','mute','picker','question','list','help','unknown','cancel','mic','ended','file','media','capture','speech','captions','clear'])
+const clientEvents=new Set(['select','play','pause','stop','stop_descriptions','restart','seek','volume','mute','picker','question','list','help','unknown','cancel','mic','ended','file','media','capture','speech','captions','clear'])
 const states=new Set(['done','error','denied','empty','blocked','cancelled','timeout','unsupported','busy','ready','started'])
 const replies={
  list:'Choose By the fire, The telephone, or In the meadow. Say play, then the title.',
@@ -207,14 +209,19 @@ async function decide(body,follow,root,signal){
  root.setAttribute('voice.action',category(clientEvents,action))
  const permitFrame=local&&body.permitFrame===true
  const permitCaptions=local&&body.permitCaptions===true
+ // The one-time ticket already binds a follow-up to this movie. The browser
+ // does not need to share the session capability again with a frame or quote.
+ const movie=follow?follow.movie:
+  local&&typeof body.movieSession==='string'&&/^[a-f0-9]{32}$/.test(body.movieSession)?body.movieSession:undefined
  const context=typeof body.context==='string'&&body.context.length===36?body.context:undefined
  if(follow&&(!local||voice||body.at!==time||!follow.hash||follow.context!==context||
+  body.movieSession!==undefined&&body.movieSession!==follow.movie||
   (follow.kind==='frame'?!permitFrame:!permitCaptions)||
   follow.hash!==commandHash(text)||time!==follow.time||action!=='question'))throw invalid()
  if(action==='question'){
   let {cues,dialogue}=await tool('limit_to_playhead',span=>{
    const completed=c=>c.start>=0&&c.end<=time
-   const cues=scope==='in'?readCues(item).filter(completed):[]
+   const cues=scope==='in'?(movie?handleProgressive.completed(movie,time):readCues(item)).filter(completed):[]
    const dialogue=scope==='in'?readDialogue(item).filter(completed):[]
    span.setAttributes({'voice.completed_lines':cues.length,'voice.completed_dialogue':dialogue.length})
    return {cues,dialogue}
@@ -230,13 +237,13 @@ async function decide(body,follow,root,signal){
    dialogue=await tool('limit_device_captions',()=>recentCaptions(body.captions,time))
   }
   const answer=await tool('answer_scene',()=>consult({question:intent.text,scope,item,time,
-   player:body.player,cues,dialogue,context,frames,infer,signal,tool,combined:intent.combined,
+   player:body.player,cues,dialogue,context,movie,frames,infer,signal,tool,combined:intent.combined,
    permitFrame,permitCaptions:!follow&&permitCaptions,checkedCaptions:follow?.kind==='captions',inspect:()=>sampleFrame(item,time,signal)}))
   if(answer.request){
    if(follow)throw invalid()
    const kind=answer.request
    root.setAttribute('voice.outcome',kind+'_requested')
-   return {action:kind,text,ticket:remember({kind,hash:commandHash(text),time,context})}
+   return {action:kind,text,ticket:remember({kind,hash:commandHash(text),time,context,movie})}
   }
   root.setAttributes({'voice.outcome':answer.outcome,'voice.evidence':answer.source,'voice.topic':answer.topic||'scene',
     'voice.follow_up':!!answer.followUp,'voice.combined':!!answer.stayPaused})
@@ -254,7 +261,13 @@ async function decide(body,follow,root,signal){
     return {id:intent.id,autoplay:intent.autoplay,...(!intent.autoplay&&name?{reply:name+' is ready. Say play to start.'}:{})}
    }
    if(action==='pause')return {reply:'Paused.'}
-   if(action==='stop')return {reply:'Stopped. Back at the beginning.'}
+   if(action==='stop'||action==='stop_descriptions'){
+    // Cut off byte requests before synthesis. The browser also aborts its
+    // transfer, including a pending start with no session token yet.
+    if(local&&movie)handleProgressive.revoke(movie)
+    if(local||action==='stop')forgetContext(context)
+    return {reply:stopReply(intent,local,body.player?.descriptions),...(local&&intent.stopSharing?{stopSharing:true}:{})}
+   }
    if(action==='seek')return {seconds:intent.seconds}
    if(action==='mute')return {muted:intent.muted}
    if(action==='volume')return {delta:intent.delta}

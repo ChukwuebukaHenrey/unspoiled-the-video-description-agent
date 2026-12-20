@@ -1,3 +1,5 @@
+import {stopIntent} from './public/voice-intent.js'
+
 // Route a whole utterance before consulting the film, a model or the player.
 // "in" permits interpretation only. It never authorizes an action or a frame.
 const unsafe = [
@@ -87,6 +89,9 @@ export function classifyScope(question) {
   if (any(future, q)) return 'future'
   if (any(external, q) || /\d\s*[-+÷*/×]\s*\d/.test(normalized)) return 'outside'
   if (/\bweather\b/.test(q) && !/\b(?:scene|movie|film|screen|say|said|mentioned)\b/.test(q)) return 'outside'
+  // “Do not upload my movie” is a complete withdrawal. By contrast,
+  // “do not stop uploading” and compound requests still require clarification.
+  if (stopIntent(question)) return 'in'
   if (conflicting(raw, q)) return 'ambiguous'
   if (action.test(q) || any(related, q)) return 'in'
   return /^(?:who|what|how|where|when|why|whose|which|can i|write|tell me)\b/.test(q) ? 'outside' : 'unknown'

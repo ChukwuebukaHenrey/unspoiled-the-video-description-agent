@@ -1,0 +1,18 @@
+UNSPOILED    /    SENTRY CLI    /    HOSTED TRACE REPORT
+A spoken follow-up with no verified motive
+
+Trace — 22b3b56b282540d7a0fc002e80e7be25
+└─ gen_ai.invoke_agent — invoke_agent Unspoiled Voice  (5.6s)  a93c3457e2982981
+   ├─ gen_ai.execute_tool — execute_tool transcribe_command  (1.8s)  aaa54dd2c637831b
+   │  └─ gen_ai.transcribe — transcribe speech  (1.8s)  9c4324cc524946d2
+   ├─ gen_ai.execute_tool — execute_tool check_scope  (2ms)  87500d220aa4a918
+   ├─ gen_ai.execute_tool — execute_tool interpret_command  (3ms)  abd9bb62b036ba9b
+   ├─ gen_ai.execute_tool — execute_tool limit_to_playhead  (1ms)  a0c7440ad7b2e19d
+   ├─ gen_ai.execute_tool — execute_tool answer_scene  (1ms)  a56303e699e4fea4
+   │  └─ gen_ai.execute_tool — execute_tool resolve_follow_up  (1ms)  b604837128c16b7f
+   ├─ gen_ai.execute_tool — execute_tool speak_reply  (3.7s)  8630d9d6502ee680
+   └─ gen_ai.execute_tool — execute_tool player_question  (1ms)  8c9e71e873a81974
+
+SELECTED JSON FIELDS    /    MILLISECONDS ROUNDED TO TWO DECIMALS
+invoke_agent    5,622.18 ms    span.status = ok
+voice.outcome = unknown    voice.evidence = none

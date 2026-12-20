@@ -1,5 +1,7 @@
 import {handleStory,storyFile} from './story-http.mjs'
 import {handleVoice} from './voice-http.mjs'
+import {handleProgressive} from './progressive-http.mjs'
+import {reviewFile} from './submission/preview.mjs'
 import http from 'node:http'
 import fs from 'node:fs'
 import {cues} from './policy.mjs'
@@ -21,6 +23,7 @@ http.createServer(async(req,res)=>{
  const path=req.url
  res.setHeader('Cache-Control','no-store')
  if(path.startsWith('/voice/'))return handleVoice(req,res,send)
+ if(path.startsWith('/progressive/'))return handleProgressive(req,res,send)
  if(path==='/watch'){
   res.setHeader('Content-Security-Policy',"default-src 'self'; style-src 'self'; script-src 'self'; media-src 'self' blob:; img-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
   res.setHeader('Permissions-Policy','microphone=(self), camera=(), geolocation=()')
@@ -69,6 +72,14 @@ http.createServer(async(req,res)=>{
   if(path==='/studio')file='public/index.html'
   if(path==='/listen')file='public/listen.html'
   if(path==='/watch')file='public/watch.html'
+  const review=reviewFile(path,process.env.UNSPOILED_REVIEW_KIT)
+  if(review){
+   if(!fs.existsSync(review)||!fs.lstatSync(review).isFile())return send(res,404,{})
+   res.setHeader('Referrer-Policy','no-referrer')
+   if(review.endsWith('.zip'))res.setHeader('Content-Disposition','attachment; filename="Unspoiled-submission.zip"')
+   file=review
+  }
+  if(['/movie-source.js','/progressive.js'].includes(path))file='public'+path
   if(['/watch.js','/watch.css','/voice-mic.js','/voice-intent.js','/voice-library.js','/voice-captions.js'].includes(path))file='public'+path
   if(path==='/agent-listen')file='data/sample/agent/listen.html'
   if(path==='/listen-check')file='data/sample/gpu/listen.html'
@@ -90,11 +101,17 @@ http.createServer(async(req,res)=>{
   if(/^\/[a-f0-9]{32}\.mp4$/.test(path))file='.local'+path
   if(!file||!fs.existsSync(file))return send(res,404,{})
   const bytes=fs.readFileSync(file)
+  if(review?.endsWith('.html')){
+   const script=bytes.toString().match(/<script>([\s\S]*?)<\/script>/)?.[1]
+   if(!script)return send(res,404,{})
+   const hash=createHash('sha256').update(script).digest('base64')
+   res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-"+hash+"'; media-src 'self'; img-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+  }
   const range=/^bytes=(\d+)-(\d*)$/.exec(req.headers.range||'')
   const start=range?Number(range[1]):0,end=Math.min(bytes.length-1,range?.[2]?Number(range[2]):Infinity)
   if(start>end)return send(res,416,{})
   if(range)res.setHeader('Content-Range','bytes '+start+'-'+end+'/'+bytes.length)
-  res.writeHead(range?206:200,{'Content-Type':{js:'text/javascript',json:'application/json',css:'text/css',html:'text/html',jpg:'image/jpeg',mp4:'video/mp4',woff2:'font/woff2',svg:'image/svg+xml',png:'image/png',webp:'image/webp',avif:'image/avif',vtt:'text/vtt',m4a:'audio/mp4'}[file.split('.').pop()],'Accept-Ranges':'bytes','Content-Length':end-start+1})
+  res.writeHead(range?206:200,{'Content-Type':{js:'text/javascript',json:'application/json',css:'text/css',html:'text/html',jpg:'image/jpeg',mp4:'video/mp4',woff2:'font/woff2',svg:'image/svg+xml',png:'image/png',webp:'image/webp',avif:'image/avif',vtt:'text/vtt',m4a:'audio/mp4',md:'text/plain; charset=utf-8',txt:'text/plain; charset=utf-8',srt:'application/x-subrip',zip:'application/zip'}[file.split('.').pop()],'Accept-Ranges':'bytes','Content-Length':end-start+1})
   return res.end(bytes.subarray(start,end+1))
  }
  if(!['/evaluate','/review','/agent'].includes(path)||req.method!=='POST'||req.headers['content-type']!=='application/json')return send(res,400,{})

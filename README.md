@@ -12,11 +12,23 @@ Pause **By the fire** at 22 seconds and ask “What did he give her?” Follow w
 
 The examples use completed descriptions, selected [reviewed dialogue](data/sample/dialogue/README.md) and, for eligible visual questions, one frame up to the current position. The agent can quote the film, explain when a motive is unknown and decline a request for a future reveal. It may still misread a frame or select an irrelevant quote.
 
-For a video on your device say “Choose a movie”, then activate **Choose movie** in the browser. Your device controls the file picker. The movie stays in the browser. To ask about a visible detail, opt in to **Share current frame**. An eligible question can then send one small still to the server. Opening a video here does not create a description track. Use the separate **Describe a clip** workflow for that.
+For a video on your device say “Choose a movie”, then activate **Choose movie** in the browser. Your device controls the file picker. Playback starts locally and analysis is off by default. To ask about a visible detail, opt in to **Share current frame**. An eligible question can then send one small still to the server.
 
 For dialogue questions on your own movie, choose **Add subtitles**, select a matching SRT or VTT file, then turn on **Share recent subtitles for questions**. The file is parsed in the browser. On a dialogue request it can send up to six completed lines from the last minute. These lines are treated as unattributed quotes. Matching the subtitle timing to the movie matters for spoiler protection.
 
 See [conversation tests and traces](evaluation/voice/COMPANION.md) and [speech model setup](evaluation/voice/REPORT.md).
+
+## Progressive movie descriptions
+
+See the [release measurements](evaluation/progressive/REPORT.md) and [current submission kit](submission/README.md).
+
+In **/watch**, choose an MP4 or MOV the browser can play. Select **Start descriptions** to allow the workspace to read video and audio on demand. A long session may transfer the entire movie. The server requests 512 KiB blocks, keeps up to 24 MiB in its input cache, and processes the file in eight-second sections. It retains a limited history of descriptions in memory for questions. The separate **Describe a clip** editor still accepts clips up to 40 MiB.
+
+Starting pauses playback to check up to 16 seconds of film. Press Play to watch now. **Wait for descriptions** also pauses whenever playback reaches the checked position. Leave it off to keep watching and skip late narration. **Stop descriptions** ends the transfer and drops queued audio. Say “Stop sending my movie” to also turn off frame and subtitle permissions. If the connection disappears, the server expires the session after 90 seconds without a status update, checked every 15 seconds.
+
+This is experimental. The CPU can take minutes per section. Qwen3-VL 4B can remain quiet, flag a cut, describe a visible change or ask for inspection. In the two-model configuration Qwen3.5 9B handles uncertain observations. A constrained renderer limits the words the agent can say. It can still miss action or misidentify an object. Only descriptions ending by the current playhead can be used for scene questions. A seek cancels outstanding work and starts new context.
+
+The player uses the workspace models. The [Kaggle experiment](evaluation/progressive/kaggle.md) is a separate private batch benchmark on licensed frames. Personal movies from this player stay out of that benchmark. Use **npm run test:progressive** for the regression suite. With the local server running, set **APP_URL** to its loopback URL and run **npm run test:progressive:browser** for desktop and touch browser checks.
 
 ## Listen with a screen reader
 

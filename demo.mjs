@@ -25,7 +25,7 @@ async function start(port,model,encoder){
  const weights=base+model+'.gguf',vision=base+encoder+'.gguf'
  if(![runtime,weights,vision].every(f=>fs.existsSync(f))||await online(port))return
  const args=['-m',weights,'--mmproj',vision,'--host','127.0.0.1','--port',String(port),
-  '-ngl','0','-c','4096','-np','1','-t','4','--reasoning','off','--no-cache-prompt',
+  '-ngl','0','-c','4096','-np','1','-t','4','--reasoning','off','--no-cache-prompt','--no-warmup',
   '--image-min-tokens','48','--image-max-tokens','96']
  const child=spawn(runtime,args,{stdio:'ignore',env:{PATH:process.env.PATH}})
  children.add(child)

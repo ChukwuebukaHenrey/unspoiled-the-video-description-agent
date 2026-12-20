@@ -16,6 +16,33 @@ function polite(text) {
   return result;
 }
 
+// Withdrawal is deliberately one-way. Both the browser and the server use
+// these exact phrases so a typed withdrawal also works offline. Do not infer
+// consent or a withdrawal from a substring, a question or a model response.
+export function stopIntent(text) {
+  if (typeof text !== 'string' || text.length > 280 || /[.!?;]\s*[a-z0-9]/i.test(text)) return null;
+  const original = normalize(text).replace(/^(?:hey |ok(?:ay)? )?unspoiled /, '');
+  const command = polite(original).replace(/ (?:right )?now$/, '');
+  if (/^stop(?: it| playback|(?: playing)? (?:the |this |my )?(?:movie|film|video))?$/.test(command)) {
+    return {action: 'stop'};
+  }
+  const descriptions = /^(?:(?:stop|cancel|disable|(?:turn|switch) off) (?:the )?(?:(?:audio )?descriptions?|narration)|(?:turn|switch) (?:the )?(?:(?:audio )?descriptions?|narration) off|stop (?:describing|narrating)(?: (?:my |this |the )?(?:movie|film|video))?)$/;
+  if (descriptions.test(command)) return {action: 'stop_descriptions'};
+  const sharing = /^(?:stop (?:sending|uploading|sharing)|(?:dont|do not) (?:send|upload|share)) (?:parts of )?(?:my |this |the )?(?:movie|film|video|file)(?: to (?:this |the )?workspace)?$/;
+  const upload = /^(?:(?:cancel|stop|end) (?:my |this |the )?(?:(?:movie|film|video|file) )?(?:upload|transfer)|stop uploading)$/;
+  if (sharing.test(command) || upload.test(command)) return {action: 'stop_descriptions', stopSharing: true};
+  return null;
+}
+
+export function stopReply(intent, local, descriptions) {
+  if (intent.action === 'stop') return 'Stopped. Back at the beginning.' + (local ? ' Audio descriptions are off.' : '');
+  if (!local && intent.stopSharing) return 'No movie from this device is being sent. This library clip includes narration in the soundtrack.';
+  if (!local) return 'Library clips include narration in the soundtrack. Open Voice and timing to switch it off for the Sintel sample.';
+  if (intent.stopSharing) return 'Movie uploads, descriptions, frame sharing and subtitle sharing are off.';
+  if (descriptions === false) return 'Audio descriptions are already off.';
+  return 'Audio descriptions are off. This player has stopped sending movie data for narration.';
+}
+
 function titleId(target, items) {
   const wanted = withoutArticle(target);
   if (!wanted) return null;
@@ -51,6 +78,8 @@ export function interpret(text, { items = [], selected = null } = {}) {
   const original = normalize(text);
   const command = polite(original);
   if (!command) return { ...UNKNOWN };
+  const stop = stopIntent(text);
+  if (stop) return stop;
   // Short transcriptions can confuse “what” and “which”. Restrict this
   // recovery to a complete, read-only recap. Never fuzzy-match an action.
   if (/^(?:which|what(?:s| has| had)) just happened$/.test(command)) {
@@ -92,7 +121,6 @@ export function interpret(text, { items = [], selected = null } = {}) {
   if (/^(?:play|watch|start) my (?:movie|video|film)$/.test(command)) return { action: 'picker' };
   if (/^(?:restart|start over|start again|(?:play|start|replay)(?: (?:the )?(?:movie|film|video|it))? from (?:the )?(?:start|beginning)|go (?:back )?to (?:the )?(?:start|beginning))$/.test(command)) return { action: 'restart' };
   if (/^(?:pause|paws|hold on|wait|pause (?:it|playback|the (?:movie|film|video)))$/.test(command)) return { action: 'pause' };
-  if (/^(?:stop|stop (?:it|playback|the (?:movie|film|video)))$/.test(command)) return { action: 'stop' };
   if (/^(?:play|resume|continue|unpause|un pause|start|(?:play|resume|continue|start) (?:it|playback|the (?:movie|film|video)))$/.test(command)) return { action: 'play' };
   if (/^(?:play|resume|continue|start) (?:this|that|this one|that one|the selected (?:movie|film|video))$/.test(command) && selected !== null) return { action: 'play' };
   if (/^(?:mute|mute (?:it|the (?:sound|audio|volume))|(?:turn|switch) (?:the )?(?:sound|audio) off|(?:turn|switch) off (?:the )?(?:sound|audio))$/.test(command)) return { action: 'mute', muted: true };
