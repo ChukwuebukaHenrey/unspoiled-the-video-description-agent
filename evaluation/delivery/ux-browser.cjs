@@ -248,6 +248,18 @@ async function story(p){
  await p.locator('#erase').press('Enter')
  await p.waitForURL('**/story')
  await file.waitFor()
+ submitted=[]
+ events.splice(0,events.length,{index:0,begin:0,end:1,seen:.6,decision:'HOLD',reason:'not_confirmed',
+  steps:['choose_contact_view','inspect_extension']})
+ await p.goto('/story#'+job)
+ await p.locator('#review').waitFor()
+ assert.match(await p.locator('#status').innerText(),/suggested no lines/)
+ assert(await p.locator('#make').isDisabled())
+ const tools=p.locator('#events details')
+ assert(!await tools.evaluate(el=>el.open))
+ await tools.locator('summary').press('Enter')
+ assert.deepEqual(await tools.locator('li').allTextContents(),['choose contact view','inspect extension'])
+ await fit(p)
  console.log('Intercepted upload, name guard, shot review, lead edits, retry without loss, playback and empty results passed')
 }
 ;(async()=>{

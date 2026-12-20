@@ -44,9 +44,40 @@ export function matchContact(record,source){
 }
 
 const explicitRelease=/\b(previously held by|hands (?:it|the|an?|over|off)|passes|receives|accepts|takes? .{1,55} from|changes hands|no longer in contact|lets go|releases?)\b/i
+const ambiguousRelease=/\b(?:receiv(?:es?|ed|ing)|accepts?|takes?) or\b|\b(?:may|might|could|seems? to|appears? to|tries? to|possibly|does not|never) (?:receive|accept|take|pass|release|give|hand|let go)\w*\b/i
 const retained=/\b(keeps? (?:it|hold)|still (?:grips|holds|holding|touches|touching)|never (?:lets go|releases)|does not (?:release|take)|remains? (?:in|with)|refuses?|pulls? (?:it )?back|both (?:people|men|women|figures) (?:hold|grip|touch)|tries to|attempts to|almost|about to)\b/i
 const extension=/\b(extends?|holds? out|hold(?:s|ing)? .{1,45} out|offer(?:s|ing)?|towards?|forward)\b/i
 const motionPair=new Set(['LIFT','EXTEND'])
+
+// Compare only explicit singular subjects with the same direct object.
+// A pronoun or a missing subject cannot settle who retained the item.
+function conflictingHolder(notes,item){
+ const recipient=/\b([a-z]+) (?:now )?(?:receives|accepts|takes) (?:an? |the )?([a-z]+)\b/i.exec(notes.action)
+ const holder=/\b([a-z]+) (?:now )?(?:holds|grips|grasps) (?:an? |the )?([a-z]+)\b/i.exec(notes.last)
+ if(!recipient||!holder||![recipient,holder].every(m=>m[2].toLowerCase()===item))return false
+ const subjects=[recipient,holder].map(m=>m[1].toLowerCase())
+ return !subjects.some(s=>/^(he|she|they|it|who|one|person|someone|figure)$/.test(s))&&subjects[0]!==subjects[1]
+}
+
+// Sometimes one observer files the whole device under ITEM but names
+// the moving part in the sentence. Only use the common direction and
+// object when both independently describe the same outward path. A lift,
+// a destination person or a new holder would require separate evidence.
+export function jointExtension(pair,shot,prior){
+ if(pair?.length!==2||!['primary','review'].every(role=>pair.some(v=>v.role===role))||
+    ![...motionPair].every(state=>pair.some(v=>v.facts?.state===state))||
+    !prior?.observation||prior.end!==shot.start||
+    !/\bextends? (?:his |her |their |an? )?arm\b/i.test(shot.observation.last)||
+    /\b(?:never|not|tries|almost|seems|appears|pulls? back)\b/i.test(shot.observation.last))return
+ const out=pair.find(v=>v.facts.state==='EXTEND').facts
+ const up=pair.find(v=>v.facts.state==='LIFT').facts
+ const label=/^(?:A|The) (?:person|figure|hand) holds (?:a|an|the) ([a-z]+ [a-z]+) out towards? the (?:viewer|camera)\.$/.exec(out.line||'')?.[1]
+ const lifted=/^(?:A|The) (?:person|figure|hand) (?:lifts|raises) (?:a|an|the) ([a-z]+ [a-z]+) towards? the (?:viewer|camera)\.$/.exec(up.line||'')?.[1]
+ if(!label||label!==lifted||out.item!==label||!head(label)||speculative.test(label)||
+    ![label,label.split(' ')[0]].includes(up.item)||
+    !['first','last','action'].some(key=>(' '+words(prior.observation[key]).join(' ')+' ').includes(' '+label+' ')))return
+ return label
+}
 
 // The wide view at the start of a cut can identify a larger device and
 // the role of a moving component. A previous shot may support identity,
@@ -78,6 +109,10 @@ export function evidenceFor(record,shot,prior){
  if(!Object.hasOwn(movement,state)||!Object.hasOwn(movement,b.state))return {issue:'no_movement'}
  const current=shot.observation
  if(!current)return {issue:'missing_observer'}
+ if(record.kind==='extension'&&record.recovery?.sharedDirection&&jointExtension(views,shot,prior)){
+  return {state:'EXTEND',item:head(a.item),seen:Math.ceil(shot.frames.at(-1)*1000/24)/1000,
+   sharedDirection:true,history:false}
+ }
  if(state!==b.state){
   if(!motionPair.has(state)||!motionPair.has(b.state)||!extension.test(current.action))return {issue:'different_state'}
   state='EXTEND'
@@ -86,8 +121,9 @@ export function evidenceFor(record,shot,prior){
  let seen=Math.max(...views.map(v=>v.seen))
  if(history||a.state!==b.state)seen=Math.ceil(shot.frames.at(-1)*1000/24)/1000
  if(state==='TRANSFER'){
-  if(!item||!words(current.last).includes(item)||!explicitRelease.test(current.action+' '+current.last)||
-     retained.test(current.action+' '+current.last))return {issue:'unconfirmed_release'}
+  const evidence=current.action+' '+current.last
+  if(!item||!words(current.last).includes(item)||!explicitRelease.test(evidence)||
+     ambiguousRelease.test(evidence)||retained.test(evidence)||conflictingHolder(current,item))return {issue:'unconfirmed_release'}
  }
  if(state==='EXTEND'&&!extension.test(current.action+' '+current.last))return {issue:'different_state'}
  if(state==='USE'){
@@ -181,7 +217,7 @@ const cleanStatement=s=>typeof s==='string'&&s.trim().split(/\s+/).length<=12&&
 function canSay(source,evidence,view){
  const {facts}=view
  if(!cleanStatement(facts?.line))return false
- if(evidence.state==='EXTEND'&&/\b(?:from (?:his|her|the|a)|to (?:the|another|him|her|them)|(?:towards?|at) (?:an?|the|another|him|her|them))\b/i.test(facts.line))return false
+ if(evidence.state==='EXTEND'&&!evidence.sharedDirection&&/\b(?:from (?:his|her|the|a)|to (?:the|another|him|her|them)|(?:towards?|at) (?:an?|the|another|him|her|them))\b/i.test(facts.line))return false
  if(view.role!=='writer'&&head(facts.item)!==evidence.item)return false
  if(evidence.state==='USE'&&/\b(?:filled with|full of|containing|of|contents?|pours? (?!into\b|from\b|over\b|out\b))\b/i.test(facts.line))return false
  if(evidence.item)return supportedLine(source,view,evidence)
@@ -209,7 +245,7 @@ export async function reviewContact({record,event,shot,prior,ask,invoke,source,f
    return held(evidence.issue)
   }
   const {item,other,state,seen}=evidence
-  const candidates=record.attempts?.flat()||record.views
+  const candidates=record.recovery?.accepted?record.views:record.attempts?.flat()||record.views
   let selected=item&&candidates.find(v=>v.seen<=seen&&canSay(source,evidence,v)&&
    (state!=='USE'||head(v.facts.other)===other))
   if(!selected){

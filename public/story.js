@@ -84,6 +84,8 @@ function showEvents(events){
   const label={PROPOSE:'Suggested line. Check the action before mixing.',QUIET:'The agent chose silence.',HOLD:'Needs review. No line selected.'}
   const reason={
    verified_fact:'Check the object and the direction it moves.',
+   not_confirmed:'The second view could not verify the draft.',
+   agent_choice:'The agent did not find a clear enough action.',
    trajectory_uncertain:'The views did not establish the movement clearly enough to describe it.',
    speech_only:'The only reported action was speaking.',
    unverified_work:'The views did not confirm how the object was used.',
@@ -96,6 +98,8 @@ function showEvents(events){
    unconfirmed_release:'Check whether the first person let go.',
    repeated_transfer:'Check whether the same exchange is shown twice.',
    no_movement:'The reviewers could not confirm a new action.',
+   verified_possession:'Both views show who holds the item. Check how it got there.',
+   unconfirmed_subject:'The views did not agree on who or what was in the shot.',
    different_state:'The views disagree on whether the item changed hands.',
    unsupported_line:'The object description needs a second look.',
    different_implement:'Check which object was used and which was held.',
@@ -111,8 +115,21 @@ function showEvents(events){
    posture_only:'The body movement was kept without an uncertain second action.',
    review_unavailable:'The visual reviewer was unavailable.'
   }[e.reason]||''
-  const steps=(e.steps||[]).map(s=>s.replaceAll('_',' ')).join(', ')
-  card.querySelector('.action').textContent=label[e.decision]+' '+reason+(steps?' Tools used — '+steps+'.':'')
+  const action=card.querySelector('.action')
+  action.textContent=label[e.decision]+' '+reason
+  if(e.steps?.length){
+   const details=document.createElement('details')
+   const summary=document.createElement('summary')
+   summary.textContent='How the agent checked shot '+(e.index+1)
+   const tools=document.createElement('ol')
+   for(const step of e.steps){
+    const item=document.createElement('li')
+    item.textContent=step.replaceAll('_',' ')
+    tools.append(item)
+   }
+   details.append(summary,tools)
+   action.after(details)
+  }
   if(e.lead){
    card.querySelector('.action').textContent+=' Review the approach and handoff separately.'
    insert(card,e.lead,false,true)
@@ -155,9 +172,11 @@ async function poll(){
   $('#traces').textContent=(traces||[]).join(' · ')
   const mixing=rendering
   rendering=stage==='render'
+  const empty=stage==='ready'&&!state.output&&!state.events?.some(e=>e.line||e.lead?.line)
   const progress={scan:'Looking for movement…',observe:'Inspecting shot '+(i+1)+' of '+n+'…',
    track:'Tracking objects, view '+(i+1)+' of '+n+'…',resolve:'Checking who holds each item, view '+(i+1)+' of '+n+'…',
-   direct:'Choosing tools for shot '+(i+1)+' of '+n+'…',ready:'Review the suggestions before mixing.',
+   direct:'Choosing tools for shot '+(i+1)+' of '+n+'…',
+   ready:empty?'The agent suggested no lines. Play a shot to add your own description or leave it quiet.':'Review the suggestions before mixing.',
    check:'Checking draft against film, shot '+(i+1)+' of '+n+'…',render:'Measuring speech and mixing descriptions…',failed:error}[stage]
   if(status.textContent!==progress)status.textContent=progress
   update()

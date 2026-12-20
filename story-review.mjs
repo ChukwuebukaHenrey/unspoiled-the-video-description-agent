@@ -7,6 +7,8 @@ import {inspectTrajectory,checkManipulation} from './story-facts.mjs'
 // actual frames, without the primary model's notes, title or future context.
 import {parseDraft,permitted} from './story-agent.mjs'
 import {reviewContact} from './story-objects.mjs'
+import {recoverContact} from './story-contact.mjs'
+import {inspectPossession} from './story-possession.mjs'
 import {engine,ordered,python,read,save,trace,tool} from './story-tools.mjs'
 
 export function reviewRequest(line,images){
@@ -70,7 +72,15 @@ export async function reviewStory(dir,survey,drafts,{progress=()=>{},stop=()=>fa
     track:async frames=>JSON.parse(await python('track_action.py',dir,...frames.map(String)))}
    const focus=n=>[...ordered(dir,[n]),...ordered(dir,[n],'detail')]
    let revised=await readPreparation(request)
+   if(!revised&&record)request.record=await recoverContact(request)
    if(!revised)revised=record?await reviewContact({...request,focus,prior:survey.shots[event.index-1]}):await inspectDraft(request)
+   if(request.record?.recovery){
+    const {choice}=request.record.recovery
+    revised.recovery=request.record.recovery
+    const at=revised.steps.indexOf('compare_holders')
+    revised.steps.splice(at<0?revised.steps.length:at,0,'choose_contact_view',...(choice==='inspect_extension'?[choice]:[]))
+   }
+   if(record)revised=await inspectPossession({...request,event:revised})
    const prior=result.events.at(-1)
    revised=await describeParticipants({...request,event:revised},prior)
    if(revised.contact?.state==='TRANSFER'){
@@ -92,6 +102,8 @@ export async function reviewStory(dir,survey,drafts,{progress=()=>{},stop=()=>fa
    onEvent(revised,result)
   }
   root.setAttributes({'story.checked':drafts.events.filter(e=>e.line).length,
+   'story.alternate_checks':result.events.filter(e=>e.recovery).length,
+   'story.alternate_confirmed':result.events.filter(e=>e.recovery?.accepted).length,
    'story.speaker_checks':result.events.filter(e=>e.speaker).length,
    'story.path_checks':result.events.filter(e=>e.trajectory).length,
    'story.path_verified':result.events.filter(e=>e.fact?.verified).length,
