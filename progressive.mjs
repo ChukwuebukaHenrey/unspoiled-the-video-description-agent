@@ -103,6 +103,7 @@ export function createSession({source,duration,time,probeMedia,prepareWindow,pre
   const run=epoch
   const signal=run.controller.signal
   const start=through,end=Math.min(duration,start+interval)
+  const waitsAtStart=playback?.waits??0
   run.running=true
   void trace('Progressive description',async root=>{
    statusTrace(root,{'progressive.start':start,'progressive.end':end,
@@ -162,7 +163,11 @@ export function createSession({source,duration,time,probeMedia,prepareWindow,pre
     }
     windows++
     through=end
-    statusTrace(root,{'progressive.buffer_seconds':through-time,'progressive.missed_deadline':time>start&&playing})
+    // The movie is already paused when we learn that waiting was necessary.
+    // Count the edge once, without misclassifying later sections or manual pauses.
+    const held=(playback?.waits??0)>waitsAtStart
+    statusTrace(root,{'progressive.buffer_seconds':through-time,'progressive.held_playback':held,
+     'progressive.missed_deadline':held || (time>start&&playing)})
     if(through+interval<=time){
      skips+=Math.floor((time-through)/interval)
      reset({catchUp:true})

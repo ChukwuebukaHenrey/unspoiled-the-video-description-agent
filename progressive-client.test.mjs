@@ -316,6 +316,26 @@ test('optional waiting stops exactly at coverage and restarts only with a fresh 
   assert.deepEqual(h.requests.at(-1).body.playback,{finished:0,interrupted:0,waits:1})
 })
 
+test('a 25 ms media clock overrun does not require a third refill window',async t=>{
+  t.mock.timers.enable({apis:['setTimeout']})
+  let through=16
+  const h=setup(t,{playing:true,respond:()=>Response.json(ready([],through))})
+  h.waiting(true)
+  await h.click()
+  h.film.currentTime=16.025466
+  fire(h.film,'timeupdate')
+  assert.ok(h.film.paused)
+  through=24
+  t.mock.timers.tick(1000)
+  await settle()
+  assert.ok(h.film.paused)
+  through=32
+  t.mock.timers.tick(1000)
+  await settle()
+  assert.equal(h.film.paused,false)
+  assert.equal(h.requests.at(-1).body.playback.waits,1)
+})
+
 test('waiting during startup covers manual Play but unchecking offers a deliberate way out',async t=>{
   const pending=Promise.withResolvers()
   const h=setup(t,{respond:()=>pending.promise})

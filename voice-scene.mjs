@@ -222,7 +222,13 @@ function narrationAnswer(question, cues, time) {
     const last = relevant.at(-1)
     const offerIndex = recent.indexOf(last) - 1
     const offer = recent[offerIndex]?.text.match(offers)
-    return (offer && linkedReceipt(recent, offerIndex, offer)) || last?.text
+    const description = (offer && linkedReceipt(recent, offerIndex, offer)) || last?.text
+    // A whole eight-second section may have gone by without a safe line.
+    // Acknowledge the gap instead of presenting the last cue as current.
+    if (description && /\bjust\b/u.test(question) && time - last.end > 8) {
+      return 'My latest description for that was about ' + Math.round(time - last.end) + ' seconds ago. ' + description
+    }
+    return description
   }
   if (recap.test(question)) return cues.filter(cue => time - cue.end <= 45).slice(-3).map(cue => cue.text).join(' ')
   if (current.test(question)) return observation(relevant.at(-1))

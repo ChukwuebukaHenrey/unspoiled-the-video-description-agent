@@ -37,6 +37,28 @@ The first cold restart exposed a [speech worker failure](https://chukwuebuka-hen
 
 The restarted preview processed the [last 3.84 seconds of the feature](https://chukwuebuka-henry.sentry.io/explore/traces/trace/242b18ffc73041a99a4affb3767f37d5/) in 55.76 seconds from the browser start, with no failure and no spoken line. The [dialogue run](https://chukwuebuka-henry.sentry.io/explore/traces/trace/7974ae3cd5474f5398148781cd98bb71/) played 42.05 seconds with a minimum lead of 23.032 seconds and zero waits across 41 polls. None of the nine checked windows had a speech gap. A lead in that excerpt says little about speed when inference and narration are required.
 
+## Transition into action
+
+The standard player opened *His Girl Friday* at 43:36 with **Wait for descriptions** on. It checked 16 seconds in 4.195 seconds, played those 16 seconds, then paused once. Playing 32.602 seconds of film took 157.983 seconds after pressing Play. The audio clock confirmed one complete line, zero interruptions and zero late cues.
+
+The [first visual decision](https://chukwuebuka-henry.sentry.io/explore/traces/trace/558d798861f741f99563276524c2fefc/) produced “A woman lifts a hand.” Playback at 43:57.736 matched the verified speech gap. A frame review confirmed the gesture, though by then the men had begun to turn. The [following decision](https://chukwuebuka-henry.sentry.io/explore/traces/trace/99a5a55a2c354d2bbc4d284ffdc6c21e/) classified a cut and missed the men approaching and leaning out of the windows. A successful trace can still hide missed action.
+
+We asked “What just happened?” [before](https://chukwuebuka-henry.sentry.io/explore/traces/trace/fc8acf5d88ce40a295c59c1f5571d143/), [after](https://chukwuebuka-henry.sentry.io/explore/traces/trace/2bd5f81970c8470cb58c8a1d8d98a41d/) and [after rewind](https://chukwuebuka-henry.sentry.io/explore/traces/trace/048a892e03c043f2be6eee6b9a0a5be5/). Only the middle answer returned the gesture. It was almost ten seconds old. The player now dates a completed observation more than a section old when asked what just happened. We also fixed an extra section of waiting after the media clock stopped 25 ms past the buffer boundary. The new allowance only applies to refilling the buffer. Speech and question timing rules remain strict.
+
+The [second run](https://chukwuebuka-henry.sentry.io/explore/traces/trace/1f774b73decf403aacd98f6923317efc/) overlapped cold model loading and the test suite. Playing 32.537 seconds took 250.186 seconds. The first visual decision included 34.68 seconds for readiness and 132.39 seconds in the model. The player again paused once, resumed, completed the same line at the same timestamp and [missed the next movement](https://chukwuebuka-henry.sentry.io/explore/traces/trace/07dc7e4fb8944686b6b8c0b73429b8fa/). The [answer](https://chukwuebuka-henry.sentry.io/explore/traces/trace/1488390ed9b74d1d9777736fe633a089/) now said the last description was about ten seconds old. The [rewind](https://chukwuebuka-henry.sentry.io/explore/traces/trace/340c8df4c76c4a53bfd873f3103a1f18/) removed that answer again. These results do not isolate the effect of the timing fix.
+
+The two runs exposed a tracing bug. Counting only a moving playhead missed stalls because the browser had already paused itself. An in-memory Sentry transport test reproduces the 25 ms overrun and checks that a single pause affects only one window. We then verified the fix against hosted Sentry with a third run. A 32.502-second excerpt took 175.398 seconds to play, after initial preparation of 3.368 seconds. The same one line played, the next action was missed, and the answers correctly identified the old cue and cleared it after rewind.
+
+| Agent span in hosted Sentry | Start | Browser waits | Held playback in this section | Missed deadline |
+| --- | ---: | ---: | --- | --- |
+| [Before](https://chukwuebuka-henry.sentry.io/explore/traces/trace/558d798861f741f99563276524c2fefc/) | 2,632 s | 1 | Field absent | False |
+| [After](https://chukwuebuka-henry.sentry.io/explore/traces/trace/c544acb07c824011ab6603dab6bc9f1d/) | 2,632 s | 1 | True | True |
+| [Next section](https://chukwuebuka-henry.sentry.io/explore/traces/trace/9d2f3ab624da465cbdbd7c6f968da0cb/) | 2,640 s | 1 | False | False |
+
+The browser counter is cumulative. The last two columns describe the individual section. To verify in the Sentry events API, select the spans dataset and filter by the linked trace. Request the typed fields **tags[progressive.start,number]**, **tags[progressive.browser_waits,number]**, **tags[progressive.held_playback,boolean]** and **tags[progressive.missed_deadline,boolean]**. Untyped string lookups can return empty values. After film inference stopped, the editor workflow passed in 13.23 seconds under the original timeout. The complete app suite passed 537 tests with no skips or cancellations, followed by 30 accelerator checks. The accelerator checks exercise the bridge and runtime locally.
+
+To reproduce the live test, run **npm run test:progressive:action** with APP_URL set to the loopback app and save the output in .local/progressive/movie-crossing.log. The [listening sample script](preview-action.mjs) checks the source, exact cue times, browser completion and dialogue gap before [reconstructing the voice](https://chukwuebuka-henry.sentry.io/explore/traces/trace/0aeb1cb720a54ae1b181a26c0ac243d6/). It removes the pause from the listening excerpt. Run CPU-heavy suites separately. During the concurrent test, one editor workflow reached its 60-second test timeout.
+
 ## Measured media stage
 
 | Film | Runtime | Windows | Frames | Median and p95 per window | Windows over 8 s | With at least 1.5 s for speech |

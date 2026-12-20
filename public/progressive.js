@@ -268,7 +268,11 @@ export function initProgressive({
   const ahead = until-time
   s.through=result.state!=='probing' && checked ? until : 0
   s.complete=tail || s.through>0 && s.through>=duration-.01
-  const done = s.complete || s.through-time>=lead
+  // A timer can pause a frame past the section edge. Two new windows
+  // then look a few milliseconds short. Relax only the refill threshold,
+  // never the observation time or the end of a spoken line.
+  const refillSlack=s.auto && s.buffering && s.playback.waits>0 ? .05 : 0
+  const done = s.complete || s.through-time>=lead-refillSlack
   if (done) s.buffering=false
   guard(s)
   progress.max=Math.max(.01, duration-(checked?from:time))

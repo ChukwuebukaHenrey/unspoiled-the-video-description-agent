@@ -38,7 +38,7 @@ script.write_text('\n'.join(block.splitlines()[1][3:8]+'  '+' '.join(block.split
 icon=out/'skydive.svg'
 shutil.copyfile(repo/'public/skydive.svg',icon)
 assets=[video,captions,vtt,script,icon]
-for src in (root/'DEV.md',repo/'.local/progressive/observation.m4a'):
+for src in (root/'DEV.md',repo/'.local/progressive/observation.m4a',repo/'.local/progressive/feature-listening.m4a'):
     target=out/src.name
     shutil.copyfile(src,target)
     assets.append(target)
@@ -83,10 +83,17 @@ document="""<!doctype html>
 <p><a href="Unspoiled.mp4">Video</a> · <a href="Unspoiled.srt">Captions</a> · <a href="Transcript.txt">Transcript</a> · <a href="REPORT.md">Test report</a></p>
 <details><summary>Read the walkthrough</summary>"""+''.join(transcript)+"""</details>
 <h2>What the agent heard and said</h2>
+<h3>His Girl Friday · 43:52 to 44:08</h3>
+<p>This is the standard player’s result in a scene with dialogue and movement. We regenerated the voice at the measured time, using the original words. This excerpt leaves out the wait for processing.</p>
+<audio controls preload="none" src="feature-listening.m4a" aria-label="Feature film with one automatic description"></audio>
+<details><summary>Compare the description with the picture</summary><p>At 5.736 seconds, the agent says “A woman lifts a hand.” She raises her hand near the door. Next the men move to the windows and lean out. The agent misses that change. In the first run, 32.6 seconds of film took 158 seconds to play with waiting enabled.</p></details>
+<p><small><a href="https://archive.org/details/HisGirlFriday">His Girl Friday</a>, Columbia Pictures, 1940. US public domain. Short extract with added voice.</small></p>
+<h3>Sintel · 1:52 to 2:16</h3>
 <p>Listen to a 24-second extract from <em>Sintel</em>. An experimental pass produced just one description. The line was synthesized again from the unedited observation and mixed with the movie.</p>
 <audio controls preload="none" src="observation.m4a" aria-label="Bowl scene with the automatic line"></audio>
 <p><small>Sintel © 2010 Blender Foundation. CC BY 3.0. Source and adaptation details are in the draft.</small></p>
 <h2>Trace evidence</h2><p>These reports show Sentry CLI output. For the safest submission, include matching screenshots from the signed-in Sentry web dashboard as well. Each report has a text version.</p>
+<p>Compare the playback deadline <a href="https://chukwuebuka-henry.sentry.io/explore/traces/trace/558d798861f741f99563276524c2fefc/" target="_blank" rel="noreferrer">before the fix</a>, <a href="https://chukwuebuka-henry.sentry.io/explore/traces/trace/c544acb07c824011ab6603dab6bc9f1d/" target="_blank" rel="noreferrer">after the fix</a> and <a href="https://chukwuebuka-henry.sentry.io/explore/traces/trace/9d2f3ab624da465cbdbd7c6f968da0cb/" target="_blank" rel="noreferrer">in the next section</a>. The test report includes the values read back from Sentry.</p>
 """+''.join(figures)+"""
 <h2>Before the DEV post</h2>
 <ol><li>Check the <a href="README.md">entry checklist</a> for eligibility, rights, original start date and team details. Only one entry counts.</li>

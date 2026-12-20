@@ -6,6 +6,7 @@
     "test": "node --test",
     "test:progressive": "node --test --test-concurrency=2 movie-source.test.mjs progressive*.test.mjs shot-media.test.mjs evaluation/progressive/*.test.mjs",
     "test:progressive:dialogue": "node evaluation/progressive/dialogue-live.cjs",
+    "test:progressive:action": "LIVE_ACTION=1 node evaluation/progressive/dialogue-live.cjs",
     "test:progressive:browser": "node evaluation/progressive/browser.cjs && PROGRESSIVE_LIVE=1 node evaluation/progressive/browser.cjs",
     "test:progressive:revoke": "REVOKE_MIC=1 REVOKE_LIVE=1 node voice-revoke.browser.mjs",
     "test:accessibility": "npm --prefix evaluation/accessibility test",

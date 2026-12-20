@@ -21,6 +21,19 @@ const still = readFileSync(new URL('./data/frames/0-0.jpg', import.meta.url)).to
 const otherStill = readFileSync(new URL('./data/frames/0-1.jpg', import.meta.url)).toString('base64')
 const unexpected = () => { throw new Error('Unexpected frame analysis') }
 
+test('a gap after the last observation does not turn an old gesture into the current action',async()=>{
+  const cues=[{start:2637.736,end:2638.987,text:'A woman lifts a hand.'},
+    {start:2650,end:2652,text:'A man opens a window.'}]
+  const ask=time=>answerScene({question:'What just happened?',time,cues})
+  assert.equal((await ask(2639)).reply,cues[0].text)
+  const late=await ask(2648.602)
+  assert.equal(late.source,'narration')
+  assert.match(late.reply,/10 seconds ago/)
+  assert.ok(late.reply.includes(cues[0].text))
+  assert.doesNotMatch(late.reply,/window/)
+  assert.equal((await ask(2616)).source,'none')
+})
+
 test('recaps only completed narration and answers the last-action and repeat requests', async () => {
   const time = 20.5
   const answer = (question, current = time) => answerScene({question, time: current, cues: heart})
