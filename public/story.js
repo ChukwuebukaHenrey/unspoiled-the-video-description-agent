@@ -2,13 +2,49 @@ const $=s=>document.querySelector(s)
 const status=$('#status'),form=$('#upload-clip'),review=$('#review'),film=$('#film')
 const make=$('#make'),message=$('#message')
 const output=$('#output'),retry=$('#retry-progress')
-let id,loaded=false,timer,end,shotButton,rendering=false
+const compute=$('#compute-option'),gpu=$('#gpu'),remoteNote=$('#remote-note')
+const samples=$('#samples'),exampleButtons=[...samples.querySelectorAll('[data-example]')]
+const receiptForm=$('#receipt-form'),archive=$('#archive'),receiptMessage=$('#receipt-message')
+let id,loaded=false,timer,end,shotButton,rendering=false,pollRevision=0
 const base=()=>'/stories/'+id
-const json=async(path,options)=>{
+const json=async(path,options,allowEmptyAccepted=false)=>{
  const response=await fetch(path,options).catch(()=>{throw Error('Could not reach the workspace. Check your connection and try again.')})
+ if(allowEmptyAccepted&&response.status===202)return
  const data=await response.json().catch(()=>null)
  if(!response.ok||!data)throw Object.assign(Error(data?.error||'Clip unavailable. Try again.'),{status:response.status})
  return data
+}
+// Permission applies to one upload. Never persist or restore it with the
+// listening preferences, including on a browser back/forward restoration.
+function clearCompute(){
+ gpu.checked=false
+ gpu.disabled=compute.hidden||!$('#file').files.length||form.querySelector('button').disabled
+}
+$('#file').addEventListener('change',clearCompute)
+window.addEventListener('pageshow',clearCompute)
+json('/stories/compute').then(config=>{
+ compute.hidden=config.kaggle!==true
+ clearCompute()
+ for(const button of exampleButtons)
+  button.hidden=!Array.isArray(config.samples)||!config.samples.includes(button.dataset.example)
+ samples.hidden=!!id||exampleButtons.every(button=>button.hidden)
+}).catch(()=>{}) // Optional service. CPU analysis stays available.
+function busy(value){
+ form.querySelector('button').disabled=value
+ for(const button of exampleButtons)button.disabled=value
+ clearCompute()
+}
+for(const button of exampleButtons)button.onclick=async()=>{
+ if(id||button.disabled||button.hidden)return
+ busy(true)
+ samples.after(status)
+ status.textContent='Opening the saved example…'
+ try{
+  const data=await json('/stories/example/'+button.dataset.example,
+   {method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})
+  history.replaceState(null,'','#'+data.id)
+  open(data.id)
+ }catch(e){status.textContent=e.message;busy(false)}
 }
 for(const [field,key] of [['#mode','unspoiled.mode'],['#voice','unspoiled.narrator']]){
  const el=$(field)
@@ -16,6 +52,7 @@ for(const [field,key] of [['#mode','unspoiled.mode'],['#voice','unspoiled.narrat
  el.onchange=()=>{try{localStorage.setItem(key,el.value)}catch{}}
 }
 const fragment=id=>$(id).content.firstElementChild.cloneNode(true)
+let cueNumber=0
 function insert(section,e,blank=false,lead=false){
  const row=fragment('#cue'),time=row.querySelector('.seen'),line=row.querySelector('.line')
  const check=row.querySelector('[type=checkbox]')
@@ -31,8 +68,20 @@ function insert(section,e,blank=false,lead=false){
  time.max=(e.end-.001).toFixed(3)
  time.value=blank?e.begin:e.seen
  line.value=blank?'':e.line||''
+ const side=row.querySelector('.side-check')
+ side.id='side-check-'+(++cueNumber)
+ const flagSide=()=>{
+  const warn=/\b(?:left|right)[ -](?:hand(?:ed)?|arm|palm|wrist|fingers?|fist|glove|elbow)\b|\b(?:switches|changes) hands\b|\b(?:other|opposite) hand\b/i.test(line.value)
+  side.hidden=!warn
+  for(const control of [line,check]){
+   if(warn)control.setAttribute('aria-describedby',side.id)
+   else control.removeAttribute('aria-describedby')
+  }
+ }
+ flagSide()
  row.querySelector('.priority').value=e.priority||'main'
  for(const input of row.querySelectorAll('input:not([type=checkbox]),select'))input.oninput=()=>{
+  if(input===line)flagSide()
   line.setCustomValidity('')
   if(check.checked)message.textContent=label+' changed. Check the line again to include it.'
   check.checked=false
@@ -99,6 +148,7 @@ function showEvents(events){
    repeated_transfer:'Check whether the same exchange is shown twice.',
    no_movement:'The reviewers could not confirm a new action.',
    verified_possession:'Both views show who holds the item. Check how it got there.',
+   verified_reach:'Check who reaches for the item and what stays in the other person’s hands.',
    unconfirmed_subject:'The views did not agree on who or what was in the shot.',
    different_state:'The views disagree on whether the item changed hands.',
    unsupported_line:'The object description needs a second look.',
@@ -160,20 +210,80 @@ function showMix(mix){
   link.download='Unspoiled-'+mix.mode+'.'+link.dataset.type
  }
 }
+function showReceipt(receipt){
+ // Only an authenticated owner can retrieve the archive. The server
+ // provides numeric identifiers, never the origin or full URL.
+ const {run,artifact}=receipt||{}
+ const valid=[run,artifact].every(value=>Number.isSafeInteger(value)&&value>0)
+ const url=valid?'https://github.com/ChukwuebukaHenrey/unspoiled-gpu/actions/runs/'+run+'/artifacts/'+artifact:null
+ const link=$('#receipt-link')
+ if(link.getAttribute('href')===url)return
+ receiptForm.reset()
+ receiptMessage.textContent=''
+ receiptForm.hidden=!valid
+ if(valid)link.href=url
+ else link.removeAttribute('href')
+}
+archive.onchange=()=>{receiptMessage.textContent=''}
+receiptForm.onsubmit=async e=>{
+ e.preventDefault()
+ const button=receiptForm.querySelector('button'),file=archive.files[0],current=id
+ if(!current||button.disabled||receiptForm.hidden)return
+ if(!file?.size||file.size>4500000||!(/\.zip$/i.test(file.name))){
+  receiptMessage.textContent='Choose the original nonempty result ZIP up to 4.5 MB.'
+  archive.focus()
+  return
+ }
+ // A pending progress request may still have the previous stage. Avoid
+ // replacing a new review with that older result after this upload.
+ clearTimeout(timer)
+ pollRevision++
+ retry.hidden=true
+ button.disabled=archive.disabled=true
+ receiptMessage.textContent='Checking the result ZIP…'
+ try{
+  await json(base()+'/result',{method:'POST',headers:{'Content-Type':'application/zip'},body:file},true)
+  if(current!==id)return
+  receiptMessage.textContent='Result received. Checking progress…'
+  poll()
+ }catch(e){
+  if(current!==id)return
+  receiptMessage.textContent=e.message
+  timer=setTimeout(poll,2400)
+ }finally{button.disabled=archive.disabled=false}
+}
 async function poll(){
- const current=id
+ const current=id,revision=++pollRevision
+ clearTimeout(timer)
  retry.hidden=true
  try{
   const state=await json(base())
-  if(current!==id)return
+  if(current!==id||pollRevision!==revision)return
   if(!film.hasAttribute('src'))film.src=base()+'/film.mp4'
   $('#project').hidden=false
   const {stage,current:i,total:n,error,traces}=state
+  $('#sample-note').hidden=state.sample!==true
+  const example=state.sample===true&&exampleButtons.find(button=>button.dataset.example===state.example)
+  $('#clip-title').textContent=example?.textContent||'Original clip'
+  for(const credit of document.querySelectorAll('[data-credit]'))credit.hidden=!!example&&credit.dataset.credit!==state.example
+  remoteNote.hidden=state.sample===true||state.compute!=='kaggle'
+  showReceipt(stage==='gpu_result'&&!remoteNote.hidden?state.receipt:null)
+  if(remoteNote.hidden)$('#erase').removeAttribute('aria-describedby')
+  else $('#erase').setAttribute('aria-describedby','remote-note')
+  const delivery=state.sample===true?'':state.traceDelivery==='incomplete'?'Some traces may be missing from Sentry.':
+   state.traceDelivery==='local'?'Local timing only. These traces stay in this workspace.':''
+  $('#trace-delivery').hidden=!delivery
+  $('#trace-delivery').textContent=delivery
   $('#traces').textContent=(traces||[]).join(' · ')
   const mixing=rendering
   rendering=stage==='render'
   const empty=stage==='ready'&&!state.output&&!state.events?.some(e=>e.line||e.lead?.line)
   const progress={scan:'Looking for movement…',observe:'Inspecting shot '+(i+1)+' of '+n+'…',
+   gpu_prepare:'Preparing the clip for Kaggle…',
+   gpu_queue:'Requesting a private Kaggle GPU job…',
+   gpu_collect:'Waiting for Kaggle to finish. This can take several minutes.',
+   gpu_result:'Kaggle finished. Import the private result to continue.',
+   gpu_verify:'Checking the clip and GPU results before review…',
    track:'Tracking objects, view '+(i+1)+' of '+n+'…',resolve:'Checking who holds each item, view '+(i+1)+' of '+n+'…',
    direct:'Choosing tools for shot '+(i+1)+' of '+n+'…',
    ready:empty?'The agent suggested no lines. Play a shot to add your own description or leave it quiet.':'Review the suggestions before mixing.',
@@ -195,7 +305,7 @@ async function poll(){
   }
   timer=setTimeout(poll,2400)
  }catch(e){
-  if(current!==id)return
+  if(current!==id||pollRevision!==revision)return
   if(e.status===404)return unavailable()
   const notice=loaded?message:status
   notice.textContent='Could not check progress. Check again without reloading to keep your edits.'
@@ -218,15 +328,17 @@ function unavailable(){
  for(const link of document.querySelectorAll('[data-type]'))link.removeAttribute('href')
  $('#traces').textContent=message.textContent=$('#summary').textContent=''
  $('#project').hidden=review.hidden=$('#result').hidden=retry.hidden=true
+ showReceipt(null)
  form.hidden=false
- form.querySelector('button').disabled=false
+ samples.hidden=exampleButtons.every(button=>button.hidden)
+ busy(false)
  form.before(status)
  status.textContent='This clip is no longer available. Choose another MP4 to start again.'
  status.focus()
 }
 function open(job){
  id=job
- form.hidden=true
+ form.hidden=samples.hidden=true
  status.textContent='Checking progress…'
  poll()
 }
@@ -250,13 +362,22 @@ form.onsubmit=async e=>{
   return
  }
  const button=form.querySelector('button')
- button.disabled=true
+ if(button.disabled)return
+ const useGpu=!compute.hidden&&!gpu.disabled&&gpu.checked
+ const headers={'Content-Type':'video/mp4','X-Policy':encodeURIComponent(JSON.stringify(policy))}
+ if(useGpu)headers['X-Compute']='kaggle'
+ busy(true)
  status.textContent='Checking clip and dialogue…'
  try{
-  const data=await json('/stories',{method:'POST',headers:{'Content-Type':'video/mp4','X-Policy':encodeURIComponent(JSON.stringify(policy))},body:file})
+  const data=await json('/stories',{method:'POST',headers,body:file})
   history.replaceState(null,'','#'+data.id)
   open(data.id)
- }catch(e){status.textContent=e.message;button.disabled=false}
+ }catch(e){
+  const notice=e.status&&e.status<500?' Select Kaggle again to retry with a GPU.':
+   ' A Kaggle job may already be running. Check Kaggle before trying again.'
+  status.textContent=e.message+(useGpu?notice:'')
+  busy(false)
+ }
 }
 review.onsubmit=async e=>{
  e.preventDefault()
@@ -288,7 +409,8 @@ review.onsubmit=async e=>{
  }
 }
 $('#erase').onclick=async()=>{
- if(!confirm('Delete this clip, its descriptions and all mixes?'))return
+ const warning=remoteNote.hidden?'':' This will not cancel a submitted Kaggle job or remove copies from GitHub or Kaggle.'
+ if(!confirm('Delete this clip, its descriptions and all mixes from the workspace?'+warning))return
  try{
   await json(base(),{method:'DELETE'})
   clearTimeout(timer)

@@ -26,7 +26,7 @@ def verify(folder):
     original, mixed, voice = map(decode, [raw/'film.mp4', folder/'agent.mp4', folder/'agent-voice.m4a'])
     n = sample(plan['duration'])
     assert all(abs(len(wav)-n) < 1024 for wav in (mixed, voice))
-    holds = [(c['at']/24, c['pause']/24) for c in plan['cues'] if c['pause']]
+    holds = [(c.get('holdAt', c['at'])/24, c['pause']/24) for c in plan['cues'] if c['pause']]
     correlations = []
     # Check encoded speech windows after accounting for each inserted hold.
     for start, end in speech:

@@ -34,6 +34,48 @@ async function measure(dir,line,voice){
  }finally{fs.rmSync(tmp,{force:true})}
 }
 
+function rms(pcm){
+ let energy=0
+ for(let i=0;i<pcm.length;i+=2)energy+=pcm.readInt16LE(i)**2
+ return pcm.length?Math.sqrt(energy/(pcm.length/2)):0
+}
+
+// A voice that fits in a gap can still be buried in music. Measure the
+// original stereo track once, on the source clock. A mid-film hold starts
+// three frames before the voice. Only its remaining suffix meets the film.
+async function scoreFilter(input,dir,{frames,cues,voice}){
+ const windows=[]
+ for(const cue of cues){
+  // One frame is 2,000 bytes of 24 kHz mono PCM. A hold at the end
+  // comes after the original sound so it never offsets the take.
+  const skip=cue.pause&&cue.holdAt!==frames?(cue.pause-3)*2000:0
+  if(skip<Math.round(cue.seconds*48000))windows.push({cue,skip})
+ }
+ if(!windows.length)return ''
+ const {stdout}=await exec('ffmpeg',['-nostdin','-v','error','-i',input,'-vn',
+  '-ar','24000','-ac','2','-t',String(frames/24),'-f','s16le','pipe:1'],
+  {encoding:'buffer',maxBuffer:6*1024*1024,timeout:15000})
+ let envelope=''
+ for(const {cue:c,skip} of windows){
+  const take=fs.readFileSync(audio(dir,voice,c.line)).subarray(44+skip)
+  // At 24 kHz a stereo source frame occupies 4,000 bytes. Account for
+  // the -6 dB narration mix, mono-to-stereo pan and 3 dB of headroom.
+  const offset=c.at*4000
+  const level=rms(stdout.subarray(offset,offset+2*take.length))
+  const speech=rms(take)
+  // Some takes end in a few milliseconds of recording noise. Avoid
+  // turning the score down for a suffix below about -60 dBFS.
+  if(speech<32||level<=.25*speech)continue
+  const gain=Math.max(.18,.25*speech/level)
+  // The scheduler uses a 200 ms speech guard for every audible suffix.
+  // Keep ramps within 150 ms and never stack adjacent attenuation.
+  const a=c.at*2000,b=a+take.length
+  const ramp=gain+'+'+(1-gain)+'*clip(max('+a+'-n,n-'+b+')/7200,0,1)'
+  envelope=envelope?'min('+envelope+','+ramp+')':ramp
+ }
+ return envelope?",aeval=exprs='val(ch)*("+envelope+")':c=same":''
+}
+
 export function makeTrack(dir,events,options={}){
  return buildTrack(dir,events.filter(e=>e.approved===true),options,false)
 }
@@ -49,7 +91,7 @@ export function auditionAgent(dir,out,credit){
 async function buildTrack(dir,events,{mode='adaptive',voice='heart',out,credit='',input=dir+'/film.mp4',stop=()=>false,origin='editor'},raw){
  if(!modes.includes(mode)||!['heart','michael'].includes(voice))throw Error('Unknown preference')
  const source=read(dir+'/source.json')
- const {frames}=read(dir+'/survey.json')
+ const {frames,shots}=read(dir+'/survey.json')
  const check=()=>{if(stop())throw Error('Stopped')}
  return trace('Narration timing',async root=>{
   const measured=[]
@@ -59,13 +101,14 @@ async function buildTrack(dir,events,{mode='adaptive',voice='heart',out,credit='
    const seconds=await tool('measure_voice',()=>measure(dir,e.line,voice))
    measured.push({...e,seconds})
   }
-  const plan=await tool('find_gaps',()=>(raw?scheduleProposals:schedule)({frames,speech:source.speech},measured,mode))
+  const plan=await tool('find_gaps',()=>(raw?scheduleProposals:schedule)({frames,shots,speech:source.speech},measured,mode))
   plan.origin=origin
   plan.trace=root.spanContext().traceId
   plan.voice=voice
   for(const cue of plan.cues){
    tool(cue.pause?'extend_pause':'use_gap',()=>{},{
-    'story.index':cue.index,'story.phase':cue.phase||'main','story.priority':cue.priority,'story.pause_frames':cue.pause,'story.at_frame':cue.at})
+    'story.index':cue.index,'story.phase':cue.phase||'main','story.priority':cue.priority,'story.pause_frames':cue.pause,
+    'story.at_frame':cue.at,...(cue.pause?{'story.hold_frame':cue.holdAt??cue.at}:{})})
   }
   for(const item of plan.skipped)tool('leave_quiet',()=>{},{'story.index':item.index,'story.reason':item.reason})
   root.setAttributes({'story.mode':mode,'story.voice':voice,'story.origin':origin,'story.lines':plan.cues.length,
@@ -79,18 +122,22 @@ async function buildTrack(dir,events,{mode='adaptive',voice='heart',out,credit='
 async function render(input,dir,{frames,cues,voice,extra},out,credit,raw){
  const args=['-i',input],filters=[],pieces=[],sounds=[],vtt=[]
  const holds=[]
- for(const {at,pause} of cues){
+ for(const cue of cues){
+  const {pause}=cue,at=cue.holdAt??cue.at
   if(!pause)continue
   if(holds.at(-1)?.at===at)holds.at(-1).pause+=pause
   else holds.push({at,pause})
  }
- const parts=holds.length+1
+ // A hold at film end already includes the last piece of the source.
+ const segments=holds.at(-1)?.at===frames?holds:[...holds,{at:frames,pause:0}]
+ const parts=segments.length
  const split=(kind)=>Array.from({length:parts},(_,i)=>'['+kind+i+']').join('')
- const audioFormat='aresample=48000,aformat=channel_layouts=stereo,apad=whole_len='+(frames*2000)
+ const gain=await scoreFilter(input,dir,{frames,cues,voice})
+ const audioFormat='aresample=48000,aformat=channel_layouts=stereo,apad=whole_len='+(frames*2000)+gain
  if(holds.length){
   filters.push('[0:v]split='+parts+split('v'),'[0:a]'+audioFormat+',asplit='+parts+split('a'))
   let start=0
-  for(const [i,{at,pause}] of [...holds,{at:frames,pause:0}].entries()){
+  for(const [i,{at,pause}] of segments.entries()){
    filters.push('[v'+i+']trim=start_frame='+start+':end_frame='+at+',setpts=PTS-STARTPTS,tpad=stop_mode=clone:stop='+pause+'[pic'+i+']')
    // Suppress a click at each inserted break. Fades are eight ms wide
    // and the scheduler keeps both edges away from detected words.

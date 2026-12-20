@@ -1,0 +1,23 @@
+[
+  {
+    "example": "telephone",
+    "trial": "targeted",
+    "trace": "944d53dfd8134dd08a75ffe647afc210",
+    "lines": 1,
+    "sha256": "235d6017282a4ba79a1548b3ff801275370abf47afcf7674bb33919362ae7617"
+  },
+  {
+    "example": "llamigos",
+    "trial": "targeted",
+    "trace": "d4f85067f1ef4172843e55f32eb617f1",
+    "lines": 2,
+    "sha256": "9286a89800d363ccde05bed30a064e396fa903a51982a7ed4490efed16ac66d4"
+  },
+  {
+    "example": "holdout",
+    "trial": "targeted",
+    "trace": "80904fd063054321b00281c5d68e1c7a",
+    "lines": 1,
+    "sha256": "043ba4b622269f0a233f9649f14cd2f2a12305ffc4d24864fc51415fe24a8b21"
+  }
+]

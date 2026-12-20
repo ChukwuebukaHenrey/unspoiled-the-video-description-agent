@@ -62,7 +62,7 @@ export function investigate(recent,current){
  return {view:pending.view,previousIndex:pending.index}
 }
 
-const facts=new Set(['PICKUP','FALL','TRACK','MOVE','LIFT','LOWER','HOLD'])
+const facts=new Set(['PICKUP','FALL','TRACK','MOVE','LIFT','LOWER','HOLD','DEPART','TRANSFER'])
 const contacts={
  USE:['USE','POUR','SCOOP','STIR','CUT','APPLY','POSITION'],
  EXTEND:['EXTEND','LIFT_EXTEND'],LIFT:['LIFT'],SHARE:['SHARE'],TRANSFER:['TRANSFER']
@@ -122,7 +122,17 @@ function observation(event,source){
   if(fact.verified!==true||!facts.has(fact.action)||!['attempt','observed'].includes(fact.status))return
   if(fact.status==='attempt')status='attempt'
   action=fact.action
-  fields=labels(event,fact,['actor','item'],source)
+  if(action==='TRANSFER'){
+   if(!event.steps?.includes('inspect_exchange')||status!=='observed'||!receipt.test(event.line)||
+      !fact.actor||!fact.recipient||!fact.item||fact.actor===fact.recipient||
+      !Array.isArray(fact.frames)||fact.frames.length!==4||!fact.frames.every((f,i)=>Number.isInteger(f)&&
+       f/24>=event.begin-.0005&&f/24<=event.seen&&(!i||f>fact.frames[i-1])))return
+   fields=labels(event,fact,['actor','item','recipient'],source)
+  }else{
+   if(action==='DEPART'&&(!event.steps?.includes('inspect_departure')||!fact.item||
+      !event.trajectory?.verified||!/\b(?:flies (?:off|from)|takes off from) the hand\.$/i.test(event.line)))return
+   fields=labels(event,fact,['actor','item'],source)
+  }
  }else if(contact){
   const {state}=contact
   action=contact.action||state

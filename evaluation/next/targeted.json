@@ -1,0 +1,452 @@
+{
+  "batches": {
+    "targeted": {
+      "clips": [
+        "telephone",
+        "llamigos",
+        "holdout"
+      ],
+      "gpu": "T4",
+      "loadDeltaMiB": {
+        "4B": 3689,
+        "9B": 6168
+      },
+      "jobSeconds": 225.55,
+      "totalSeconds": 386.352,
+      "setupAndTeardownSeconds": 160.802,
+      "modelTiming": {
+        "4B": {
+          "downloadAndCheckSeconds": 28.676,
+          "startupSeconds": 76.884,
+          "firstCallSeconds": 102.567
+        },
+        "9B": {
+          "downloadAndCheckSeconds": 65.97,
+          "startupSeconds": 26.721,
+          "firstCallSeconds": 21.347
+        }
+      },
+      "imageTokenLimit": 224,
+      "preflightSeconds": 7.107,
+      "cudaSetupSeconds": 17.247,
+      "modelSetupSeconds": 132.428,
+      "secondaryWaitSeconds": 0.0,
+      "setupSeconds": 156.783,
+      "cleanupSeconds": 4.02
+    }
+  },
+  "clips": {
+    "telephone": {
+      "source": "69bc169276c6d64e39ae8ec47088d35dee16405e220bae3915cb63a9facf0c79",
+      "importSeconds": 2.493,
+      "analysisSeconds": 150.722,
+      "renderSeconds": 10.353,
+      "modelCalls": {
+        "4B": 15,
+        "9B": 10
+      },
+      "traces": {
+        "input": {
+          "trace": "e8d31ab6bc594756bb0513a60beff106",
+          "remoteMatched": true,
+          "spans": 5,
+          "seconds": 2.4904,
+          "models": {},
+          "tokens": {
+            "input": 0,
+            "output": 0
+          },
+          "cacheHits": 0,
+          "tools": 0
+        },
+        "observed": {
+          "trace": "9e0856e5e95446d8943afda9d387a123",
+          "remoteMatched": true,
+          "spans": 6,
+          "seconds": 104.9343,
+          "models": {
+            "Qwen3-VL-4B-Instruct-Q4_K_M": 2
+          },
+          "tokens": {
+            "input": 1530,
+            "output": 105
+          },
+          "cacheHits": 0,
+          "tools": 3
+        },
+        "contacts": {
+          "trace": "f08311e44aa141409c19eac14f64df06",
+          "remoteMatched": true,
+          "spans": 5,
+          "seconds": 23.2986,
+          "models": {
+            "Qwen3.5-9B-Q4_K_M": 1,
+            "Qwen3-VL-4B-Instruct-Q4_K_M": 1
+          },
+          "tokens": {
+            "input": 1774,
+            "output": 172
+          },
+          "cacheHits": 0,
+          "tools": 2
+        },
+        "drafts": {
+          "trace": "f185bdb7d179421fb93aea7b14fb96a4",
+          "remoteMatched": true,
+          "spans": 9,
+          "seconds": 0.9468,
+          "models": {
+            "Qwen3-VL-4B-Instruct-Q4_K_M": 4
+          },
+          "tokens": {
+            "input": 737,
+            "output": 27
+          },
+          "cacheHits": 0,
+          "tools": 4
+        },
+        "recheck": {
+          "trace": "4847717ad4224eb68a70b26f8c49480b",
+          "remoteMatched": true,
+          "spans": 5,
+          "seconds": 4.1523,
+          "models": {
+            "Qwen3.5-9B-Q4_K_M": 1,
+            "Qwen3-VL-4B-Instruct-Q4_K_M": 1
+          },
+          "tokens": {
+            "input": 2178,
+            "output": 54
+          },
+          "cacheHits": 0,
+          "tools": 2
+        },
+        "review": {
+          "trace": "6297bbb49e614374bdc7de7e47baf827",
+          "remoteMatched": true,
+          "spans": 27,
+          "seconds": 17.3739,
+          "models": {
+            "Qwen3.5-9B-Q4_K_M": 8,
+            "Qwen3-VL-4B-Instruct-Q4_K_M": 7
+          },
+          "tokens": {
+            "input": 8853,
+            "output": 174
+          },
+          "cacheHits": 0,
+          "tools": 11,
+          "reviewResults": {
+            "compare_draft_to_film.keep": 1
+          }
+        },
+        "final": {
+          "trace": "f938fbaa6a2442d084878ce92df0ce89",
+          "remoteMatched": true,
+          "spans": 3,
+          "seconds": 0.0071,
+          "models": {},
+          "tokens": {
+            "input": 0,
+            "output": 0
+          },
+          "cacheHits": 0,
+          "tools": 2
+        },
+        "mix": {
+          "trace": "944d53dfd8134dd08a75ffe647afc210",
+          "remoteMatched": true,
+          "spans": 7,
+          "seconds": 10.3469,
+          "models": {},
+          "tokens": {
+            "input": 0,
+            "output": 0
+          },
+          "cacheHits": 0,
+          "tools": 6
+        }
+      },
+      "sameNormalizedInput": true,
+      "samePolicy": true,
+      "reusedNormalizedForComparison": true
+    },
+    "llamigos": {
+      "source": "10b05a9d4c8e117e5dcb10295e1c054ac9dfda86bd952a1c134866cb9b030ce2",
+      "importSeconds": 7.629,
+      "analysisSeconds": 25.335,
+      "renderSeconds": 11.37,
+      "modelCalls": {
+        "4B": 16,
+        "9B": 5
+      },
+      "traces": {
+        "input": {
+          "trace": "f5387472e2154e288a6265c3dc7349f5",
+          "remoteMatched": true,
+          "spans": 5,
+          "seconds": 7.6267,
+          "models": {},
+          "tokens": {
+            "input": 0,
+            "output": 0
+          },
+          "cacheHits": 0,
+          "tools": 0
+        },
+        "observed": {
+          "trace": "806724e38a094461aeb44201995ef1c9",
+          "remoteMatched": true,
+          "spans": 12,
+          "seconds": 10.8219,
+          "models": {
+            "Qwen3-VL-4B-Instruct-Q4_K_M": 5
+          },
+          "tokens": {
+            "input": 3825,
+            "output": 289
+          },
+          "cacheHits": 0,
+          "tools": 6
+        },
+        "contacts": {
+          "trace": "5b3a9d15a9f64970ac129afcd914b26d",
+          "remoteMatched": true,
+          "spans": 1,
+          "seconds": 0.0003,
+          "models": {},
+          "tokens": {
+            "input": 0,
+            "output": 0
+          },
+          "cacheHits": 0,
+          "tools": 0
+        },
+        "drafts": {
+          "trace": "c0b189f04daa453cb0aa18f191e8a3dc",
+          "remoteMatched": true,
+          "spans": 21,
+          "seconds": 2.2811,
+          "models": {
+            "Qwen3-VL-4B-Instruct-Q4_K_M": 9
+          },
+          "tokens": {
+            "input": 1747,
+            "output": 62
+          },
+          "cacheHits": 0,
+          "tools": 11
+        },
+        "recheck": {
+          "trace": "9a05629fbb1f4939b454bdd9d7025a40",
+          "remoteMatched": true,
+          "spans": 1,
+          "seconds": 0.0003,
+          "models": {},
+          "tokens": {
+            "input": 0,
+            "output": 0
+          },
+          "cacheHits": 0,
+          "tools": 0
+        },
+        "review": {
+          "trace": "cee64f49a6834edfabd492b5b8f74b8d",
+          "remoteMatched": true,
+          "spans": 15,
+          "seconds": 12.2249,
+          "models": {
+            "Qwen3.5-9B-Q4_K_M": 5,
+            "Qwen3-VL-4B-Instruct-Q4_K_M": 2
+          },
+          "tokens": {
+            "input": 6370,
+            "output": 58
+          },
+          "cacheHits": 0,
+          "tools": 7,
+          "reviewResults": {
+            "compare_draft_to_film.keep": 3,
+            "read_independent.protected": 1,
+            "recover_action.unsupported": 1
+          },
+          "evidenceChecks": [
+            {
+              "tool": "inspect_exchange",
+              "field": "story.verified",
+              "workerValue": false,
+              "hostedFieldPresent": false
+            }
+          ]
+        },
+        "final": {
+          "trace": "8c7474b4080a4357bb0ffca72f2f07ec",
+          "remoteMatched": true,
+          "spans": 3,
+          "seconds": 0.0022,
+          "models": {},
+          "tokens": {
+            "input": 0,
+            "output": 0
+          },
+          "cacheHits": 0,
+          "tools": 2
+        },
+        "mix": {
+          "trace": "d4f85067f1ef4172843e55f32eb617f1",
+          "remoteMatched": true,
+          "spans": 7,
+          "seconds": 11.3656,
+          "models": {},
+          "tokens": {
+            "input": 0,
+            "output": 0
+          },
+          "cacheHits": 0,
+          "tools": 6
+        }
+      },
+      "sameNormalizedInput": true,
+      "samePolicy": true,
+      "reusedNormalizedForComparison": true
+    },
+    "holdout": {
+      "source": "c655e5b37a27f996019e22235ee4f40c8bb4354d49cabb291ff6d859fd166602",
+      "importSeconds": 5.616,
+      "analysisSeconds": 49.21,
+      "renderSeconds": 10.794,
+      "modelCalls": {
+        "4B": 23,
+        "9B": 13
+      },
+      "traces": {
+        "input": {
+          "trace": "28eb296e77cf47448511de66279e5841",
+          "remoteMatched": true,
+          "spans": 5,
+          "seconds": 5.6114,
+          "models": {},
+          "tokens": {
+            "input": 0,
+            "output": 0
+          },
+          "cacheHits": 0,
+          "tools": 0
+        },
+        "observed": {
+          "trace": "487bba0e74554082aeea6d8962d88eff",
+          "remoteMatched": true,
+          "spans": 16,
+          "seconds": 13.7918,
+          "models": {
+            "Qwen3-VL-4B-Instruct-Q4_K_M": 7
+          },
+          "tokens": {
+            "input": 5355,
+            "output": 358
+          },
+          "cacheHits": 0,
+          "tools": 8
+        },
+        "contacts": {
+          "trace": "a230219c9b854c20ae037e66272dd5a9",
+          "remoteMatched": true,
+          "spans": 1,
+          "seconds": 0.0002,
+          "models": {},
+          "tokens": {
+            "input": 0,
+            "output": 0
+          },
+          "cacheHits": 0,
+          "tools": 0
+        },
+        "drafts": {
+          "trace": "f3807d303c0749e5aed63283dd8376a2",
+          "remoteMatched": true,
+          "spans": 31,
+          "seconds": 3.4025,
+          "models": {
+            "Qwen3-VL-4B-Instruct-Q4_K_M": 14
+          },
+          "tokens": {
+            "input": 2600,
+            "output": 91
+          },
+          "cacheHits": 0,
+          "tools": 16
+        },
+        "recheck": {
+          "trace": "a79def6822844955b6499738ba722741",
+          "remoteMatched": true,
+          "spans": 1,
+          "seconds": 0.0002,
+          "models": {},
+          "tokens": {
+            "input": 0,
+            "output": 0
+          },
+          "cacheHits": 0,
+          "tools": 0
+        },
+        "review": {
+          "trace": "1659733f1dbe4f5eacfbdf4ee7127646",
+          "remoteMatched": true,
+          "spans": 30,
+          "seconds": 32.0112,
+          "models": {
+            "Qwen3.5-9B-Q4_K_M": 13,
+            "Qwen3-VL-4B-Instruct-Q4_K_M": 2
+          },
+          "tokens": {
+            "input": 13819,
+            "output": 227
+          },
+          "cacheHits": 0,
+          "tools": 14,
+          "reviewResults": {
+            "compare_draft_to_film.keep": 7,
+            "read_independent.unsupported": 5
+          },
+          "evidenceChecks": [
+            {
+              "tool": "inspect_departure",
+              "field": "story.actions_match",
+              "workerValue": false,
+              "hostedFieldPresent": false
+            }
+          ]
+        },
+        "final": {
+          "trace": "6909dec3835849a68577678e0285c8eb",
+          "remoteMatched": true,
+          "spans": 3,
+          "seconds": 0.0017,
+          "models": {},
+          "tokens": {
+            "input": 0,
+            "output": 0
+          },
+          "cacheHits": 0,
+          "tools": 2
+        },
+        "mix": {
+          "trace": "80904fd063054321b00281c5d68e1c7a",
+          "remoteMatched": true,
+          "spans": 7,
+          "seconds": 10.7901,
+          "models": {},
+          "tokens": {
+            "input": 0,
+            "output": 0
+          },
+          "cacheHits": 0,
+          "tools": 6
+        }
+      },
+      "sameNormalizedInput": true,
+      "samePolicy": true,
+      "reusedNormalizedForComparison": false
+    }
+  }
+}

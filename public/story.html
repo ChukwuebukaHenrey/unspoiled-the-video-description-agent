@@ -23,14 +23,53 @@
    <p id="reveal-help">Leave the time blank to hide this name throughout the clip.</p>
   </details>
   <p>This workspace retains a processed copy, frames and descriptions until you delete them. The private project link grants access to the clip. Traces record timing and decisions without the film or script.</p>
+  <div id="compute-option" hidden>
+   <label for="gpu"><input type="checkbox" id="gpu" aria-describedby="gpu-help" autocomplete="off" disabled>Use a Kaggle GPU for this clip</label>
+   <p id="gpu-help">The workspace CPU is the default. For clips you have permission to share, this option sends a processed copy (up to 11 MiB) with sound and any protected name to private GitHub and Kaggle storage. Copies may remain there after you delete the clip here. Kaggle uses shared free GPU time only. Startup can take several minutes.</p>
+  </div>
   <button class="primary">Follow the action</button>
  </form>
+ <section id="samples" class="card" aria-labelledby="examples-title" hidden>
+  <h2 id="examples-title">Saved GPU examples</h2>
+  <p><a href="/listen-check">Listen to the unedited recordings</a> or open a review below. Neither starts a new job. The agent can miss actions or describe them incorrectly. You choose which lines to approve.</p>
+  <div class="row">
+   <button type="button" data-example="telephone" hidden>Elephants Dream</button>
+   <button type="button" data-example="llamigos" hidden>Llamigos</button>
+   <button type="button" data-example="holdout" hidden>Sprite Fright</button>
+  </div>
+ </section>
  <p id="status" role="status" tabindex="-1"></p>
  <button id="retry-progress" type="button" hidden>Check progress again</button>
  <section id="project" hidden>
-  <div class="row"><h2>Original clip</h2><button id="erase">Delete clip</button></div>
+  <div class="row"><h2 id="clip-title">Original clip</h2><button id="erase">Delete clip</button></div>
+  <p id="remote-note" hidden>Kaggle GPU selected. Deleting here removes the workspace copy only. A submitted job can still run, and copies may remain on GitHub and Kaggle.</p>
+  <div id="sample-note" hidden>
+   <p>Saved GPU example. No clip was uploaded or new GPU job started. Check each suggested line against the film before approving it.</p>
+   <details>
+    <summary>Example film credits</summary>
+    <p>These excerpts were trimmed and converted for review. Your mix may add narration and pauses.</p>
+    <ul>
+     <li data-credit="telephone">Elephants Dream © 2006 Blender Foundation / Netherlands Media Art Institute / www.elephantsdream.org · CC BY 2.5</li>
+     <li data-credit="llamigos">Caminandes 3 – Llamigos © 2016 Blender Foundation, produced by Blender Institute · CC BY 4.0</li>
+     <li data-credit="holdout">Sprite Fright © 2021 Blender Foundation, produced by Blender Studio · CC BY 4.0</li>
+    </ul>
+   </details>
+  </div>
+  <form id="receipt-form" class="card" aria-labelledby="receipt-title" hidden>
+   <h3 id="receipt-title">Import a private result</h3>
+   <p id="receipt-help">Kaggle finished, but the workspace could not download the result. There’s no need to run the notebook again. The owner can download and import the original ZIP within one day. Keep the file unchanged so the app can verify it.</p>
+   <a id="receipt-link" target="_blank" rel="noreferrer noopener">Download private result</a> <span>(GitHub, new tab)</span>
+   <label for="archive">Matching result ZIP · up to 4.5 MB</label>
+   <input id="archive" type="file" accept=".zip,application/zip" required aria-describedby="receipt-help">
+   <button class="primary">Import ZIP</button>
+   <p id="receipt-message" role="status"></p>
+  </form>
   <video id="film" playsinline controls preload="metadata" aria-label="Original clip"></video>
-  <details><summary>Processing trace IDs</summary><p id="traces"></p></details>
+  <details id="trace-details">
+   <summary>Processing trace IDs</summary>
+   <p id="trace-delivery" hidden></p>
+   <p id="traces"></p>
+  </details>
   <form id="review" novalidate hidden>
    <h2>What should the listener hear?</h2>
    <p>Play each shot and check who acts and who receives. Only move a line earlier if the action is already clear. End it with punctuation and check its box to include it. An edit clears that check.</p>
@@ -67,6 +106,7 @@
 <template id="cue">
  <div class="cue" role="group">
   <label><span class="line-label">Description</span><input class="line" type="text" maxlength="150" placeholder="Leave empty for silence"></label>
+  <p class="side-check" hidden>Check the person's own left and right. Replay the shot and compare both hands at the start and end before approving this line.</p>
   <div class="row">
    <label>First visible (seconds)<input class="seen" type="number" required step="0.001"></label>
    <label>Importance<select class="priority"><option value="main">Key action</option><option value="detail">Detail</option></select></label>

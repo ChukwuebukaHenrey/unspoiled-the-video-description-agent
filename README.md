@@ -2,6 +2,16 @@
 
 A single-editor prototype for writing and auditioning audio descriptions against real footage. Read [the implementation plan](PLAN.md) for the delivery schedule and release criteria.
 
+## GPU reviews and private uploads
+
+For a cold listen, open **/listen-check**. Play each saved GPU recording before opening its notes or the footage. This path plays the agent’s original audio and uses no inference time. No listening responses are collected.
+
+The [current comparison](evaluation/next/REPORT.md) documents five GPU passes, the audio-only assessment, known errors and release checks. The editor and listening page use the fifth pass. The [captioned demo](evaluation/next/demo/README.md) shows the initial GPU failure and third-pass recovery.
+
+Open **/story** and choose a saved review to inspect an actual Kaggle T4 run immediately. Each review starts with every line unchecked. You can play a shot, compare its suggestion with the image, change it, choose playback timing and export a mix. Saved examples do not start a GPU job. [Test results and known misses](evaluation/next/REPORT.md) · [Private worker setup](evaluation/accelerator/README.md) · [Film credits](data/sample/gpu/README.md).
+
+New uploads use the workspace CPU by default. A private owner can enable the Kaggle checkbox for each clip. Selecting it copies the normalized movie, audio and any protected name to private GitHub and Kaggle storage. Each Kaggle notebook starts cold. Local deletion cannot recall a remote submission or guarantee removal of remote copies.
+
 ## Action-aware narration
 
 Open **/agent-listen** for unedited agent recordings from *Sintel*, *Elephants Dream*, *Big Buck Bunny* and *Caminandes 3 – Llamigos*. Switch between the full mix and narration, skip to the first line, or select a sentence in the transcript to replay it. The fourth example preserves a failed first pass. Its warning comes before the player.
@@ -93,7 +103,7 @@ Choose Upload video. The MP4 must have an audio track, last 1.5–60 seconds, be
 
 The server normalizes video to 960×540 at 24 fps. A local detector finds runs of three or more consecutive 32 ms windows of probable speech. It reserves 200 ms margins around speech and selects up to twelve 1.5–6 second pauses. The detector estimates hard cuts on the normalized frames using FFmpeg scdet (3.8 threshold at 320×180). Inside each pause, only the longest continuous shot of at least 1.5 seconds is retained. A tie favors the later shot. Flashes can split one scene and subtle cuts can be missed. Existing uploads keep their previous timings. Each audition clip includes up to three extra seconds. The model receives three frames from inside the pause. No qualifying pause means the upload is rejected. The app does not yet parse subtitles or offer manual boundary adjustments.
 
-The original upload and normalized working file are removed after a successful import. Derived clips, images, protected name metadata and renders remain in .local until you delete the project. Browser storage indexes projects by filename and keeps approvals. A private project URL contains a random access key. Treat it as sensitive. Use the owner-only preview or loopback, never an open public server. The private Cloud preview uses the optional demo launcher to bring back the local 4B server on wake.
+The legacy studio removes the original upload and normalized working file after import. The action editor retains the normalized film for review until project deletion. Derived clips, images, protected name metadata and renders remain in .local until you delete the project. Browser storage indexes projects by filename and keeps approvals. A private project URL contains a random access key. Treat it as sensitive. Use the owner-only preview or loopback, never an open public server. The private Cloud preview uses the optional demo launcher to bring back the local 4B server on wake.
 
 Run `node upload-errors.mjs` to verify invalid inputs. For browser testing install Playwright, point CHROMIUM to the local Chromium executable and set APP_URL to the running server. Run `LIVE=1 node upload-browser.cjs` with the model online or omit LIVE for manual editing only. The test creates and deletes its own upload.
 
@@ -168,7 +178,7 @@ Use the normal 4B llama.cpp server with `npm start` as above. The optional `npm 
 
 The default editor uses 4B on port 18821 and contacts 9B on port 18742 only for uncertain reviews. To enable the second opinion, start another llama.cpp server on port 18742 with the same flags, Qwen3.5-9B-Q4_K_M and its F16 vision encoder. Alternatively place the verified 9B weights and encoder beside the 4B pair. The demo launcher starts both local servers on machines with at least 14 GiB of system memory. This is a conservative CPU launcher default for two models. A separately managed secondary server can run on any machine that can accommodate it. If 9B is offline, referred lines are held for review and can be retried.
 
-A private Kaggle benchmark session ends after scoring and provides no ongoing service to the editor. Set `UNSPOILED_AGENT_MODEL=4B` or `UNSPOILED_AGENT_MODEL=9B` to reproduce the earlier single-reviewer path. In these modes, generation and visual checks use 4B. The additional tracking tools require hybrid mode.
+The original 16-case benchmark runs independently. The private story editor can submit a separate GPU notebook per upload. Set `UNSPOILED_AGENT_MODEL=4B` or `UNSPOILED_AGENT_MODEL=9B` to reproduce the earlier single-reviewer path. In these modes, generation and visual checks use 4B. The additional tracking tools require hybrid mode.
 
 For regression tests, run `npm test` after installing dependencies. The browser tests use Playwright with Chromium, a running editor, and optional APP_URL and CHROMIUM environment variables. The first one mocks model responses. The second exercises recorded results. The third uses real inference on the default 4B configuration.
 

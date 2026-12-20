@@ -94,6 +94,7 @@ async function retryDirection(ctx,trajectory,steps){
 }
 
 const verbs={TRACK:['flies by','flies past','flutters by','flutters past','flies away'],
+ DEPART:['flies from the hand','flies off the hand','takes off from the hand'],
  FALL:['falls','drops','falls down','drops down'],PICKUP:['picks up','lifts']}
 const alternatives=values=>values.map(x=>JSON.stringify(x)).join(' | ')
 export function trajectoryWriter(fact){
@@ -105,6 +106,7 @@ export function trajectoryWriter(fact){
   ...(actor?['object ::= ("a " | "an " | "the ") '+JSON.stringify(item)]:[])
  ].join('\n')
  const task={FALL:'The item drops freely. Use the item as the subject.',
+  DEPART:'The subject takes flight from a hand. Use the item as the subject. Keep the departure point.',
   PICKUP:'The actor lifts the item from a resting surface into their grip. Use the actor as subject and the verb picks up.',
   TRACK:'The subject flies past. Use the item as the subject. Omit destination and contact.'}
  return {stage:'describe_trajectory',responseGrammar,prompt:
@@ -120,8 +122,66 @@ export function checkTrajectoryLine(line,fact,source,seen){
   ['the','a','an'].some(d=>core===actor+' '+v+' '+d+' '+item):core===item+' '+v)
 }
 
+// A release and a departure may be several seconds apart. Resample the
+// final interval without mentioning the draft or identifying the subject.
+const supportGrammar=[
+ 'root ::= "ITEM: " [a-z]{2,20} "\\nFIRST: " state "\\nLAST: " state',
+ 'state ::= "HAND" | "SURFACE" | "FLYING" | "FALLING" | "ABSENT" | "UNCLEAR"'
+].join('\n')
+function parseSupport(value){
+ const m=/^ITEM: ([a-z]{2,20})\nFIRST: (HAND|SURFACE|FLYING|FALLING|ABSENT|UNCLEAR)\nLAST: (HAND|SURFACE|FLYING|FALLING|ABSENT|UNCLEAR)$/.exec(value||'')
+ if(m&&label(m[1])===m[1]&&!/^(?:subject|creature|animal|person|palm|arm|wing|holding|surface|flying|falling)$/.test(m[1]))
+  return {item:m[1],action:m[2]+'_'+m[3]}
+}
+export async function inspectDeparture(ctx){
+ const {shot,event,source,stop}=ctx
+ const o=shot.observation,f=shot.frames
+ if(ctx.record||event.reason!=='second_view'||event.decision!=='PROPOSE'||event.contact||event.lead||event.approved!==undefined||
+    event.index!==shot.index||!permitted(source,event.line,event.seen)||
+    !o||!airborne.test(o.action)||!/\b(?:flying|airborne|flies|fluttering)\b/i.test(o.last)||
+    !/\b(?:hands?|palm)\b/i.test(o.first)||!/\b(?:releases?|lets go|takes? off|flies|flutters?)\b/i.test(event.line)||
+    /\b(?:not|never|almost|maybe|might|appears?|seems?|possibly|tries|before)\b/i.test([o.action,o.last,event.line].join(' '))||
+    !Array.isArray(f)||f.length<3)return event
+ const a=f.at(-2),b=f.at(-1),frames=[a,Math.floor((a+b)/2),b]
+ if(!Number.isFinite(event.seen)||event.seen>=event.end||!frames.every((n,i)=>Number.isInteger(n)&&
+    n>=shot.start&&n<shot.end&&n/24<=event.seen&&(!i||n>frames[i-1])))return event
+ if(stop())throw Error('Stopped')
+ const steps=[...event.steps,'inspect_departure']
+ const pending={...event,steps}
+ try{
+  await ctx.sample(frames)
+  const views=await readPair(ctx,'inspect_departure',role=>({
+   stage:'inspect_departure',images:ctx.images(frames),responseGrammar:supportGrammar,
+   prompt:(role==='primary'?'Track the small moving subject across the three images. ':'Independently compare what supports the smaller subject in the first and final pictures. ')+
+    'ITEM is one lowercase common noun for this subject, or unknown. Report FIRST and LAST separately. HAND only if resting in or on a hand. SURFACE for resting elsewhere. FLYING requires visible airborne travel under its own power. FALLING for a free drop. ABSENT if out of view. When uncertain choose UNCLEAR. Do not infer a destination.'
+  }),parseSupport)
+  const item=views[0]?.item
+  if(!item||!views.every(v=>v?.item===item&&v.action==='HAND_FLYING')||
+    ![o.first,o.last].every(s=>s.toLowerCase().match(/[a-z]+/g)?.includes(item)))return pending
+  const fact={item,action:'DEPART'}
+  steps.push('describe_trajectory')
+  const line=await ctx.invoke('describe_trajectory',async span=>{
+   for(const role of ['primary','review']){
+    if(stop())throw Error('Stopped')
+    const draft=await ctx.ask(trajectoryWriter(fact),role)
+    if(stop())throw Error('Stopped')
+    if(checkTrajectoryLine(draft,fact,source,event.seen)){
+     span?.setAttribute('story.writer',role)
+     return draft
+    }
+   }
+  },{'story.shot':event.index})
+  if(line)return {...pending,line,priority:'main',reason:'verified_fact',bounded:true,
+   trajectory:{kind:'flight',frames,verified:true},fact:{...fact,status:'observed',verified:true}}
+ }catch{
+  if(stop())throw Error('Stopped')
+ }
+ return pending
+}
+
 export async function inspectTrajectory(ctx){
  const {event,shot,source,stop}=ctx
+ if(event.fact?.verified)return event
  const kind=pathTask(ctx)
  if(!kind)return event
  const steps=[...event.steps,'inspect_trajectory']

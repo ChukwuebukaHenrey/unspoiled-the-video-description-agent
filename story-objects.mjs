@@ -63,20 +63,59 @@ function conflictingHolder(notes,item){
 // the moving part in the sentence. Only use the common direction and
 // object when both independently describe the same outward path. A lift,
 // a destination person or a new holder would require separate evidence.
-export function jointExtension(pair,shot,prior){
+function outwardLabel(pair){
  if(pair?.length!==2||!['primary','review'].every(role=>pair.some(v=>v.role===role))||
-    ![...motionPair].every(state=>pair.some(v=>v.facts?.state===state))||
-    !prior?.observation||prior.end!==shot.start||
-    !/\bextends? (?:his |her |their |an? )?arm\b/i.test(shot.observation.last)||
-    /\b(?:never|not|tries|almost|seems|appears|pulls? back)\b/i.test(shot.observation.last))return
+    ![...motionPair].every(state=>pair.some(v=>v.facts?.state===state)))return
  const out=pair.find(v=>v.facts.state==='EXTEND').facts
  const up=pair.find(v=>v.facts.state==='LIFT').facts
  const label=/^(?:A|The) (?:person|figure|hand) holds (?:a|an|the) ([a-z]+ [a-z]+) out towards? the (?:viewer|camera)\.$/.exec(out.line||'')?.[1]
  const lifted=/^(?:A|The) (?:person|figure|hand) (?:lifts|raises) (?:a|an|the) ([a-z]+ [a-z]+) towards? the (?:viewer|camera)\.$/.exec(up.line||'')?.[1]
  if(!label||label!==lifted||out.item!==label||!head(label)||speculative.test(label)||
-    ![label,label.split(' ')[0]].includes(up.item)||
+    ![label,label.split(' ')[0]].includes(up.item))return
+ return label
+}
+
+export function jointExtension(pair,shot,prior){
+ const label=outwardLabel(pair)
+ if(!label||!prior?.observation||prior.end!==shot.start||
+    !/\bextends? (?:his |her |their |an? )?arm\b/i.test(shot.observation.last)||
+    /\b(?:never|not|tries|almost|seems|appears|pulls? back)\b/i.test(shot.observation.last)||
     !['first','last','action'].some(key=>(' '+words(prior.observation[key]).join(' ')+' ').includes(' '+label+' ')))return
  return label
+}
+
+// Direct extension rechecks may name a device in one ITEM slot while
+// both descriptions name its moving part. Require a matching wide view
+// and the same current frames. Discard any claim of a lift for now.
+function movingPart(record,shot,prior){
+ if(record.kind!=='extension'||record.recovery||record.attempts?.length!==2||
+    record.attempts[0]?.length!==2||record.attempts[0].some(v=>v.facts)||
+    !prior?.observation||prior.end!==shot.start||prior.index+1!==shot.index||
+    record.index!==shot.index||!Array.isArray(shot.frames)||shot.frames.length<4)return
+ const label=outwardLabel(record.views)
+ if(!label)return
+ const device=label.split(' ')[0]
+ const lift=record.views.find(v=>v.facts.state==='LIFT')
+ if(lift.facts.item!==device||!head(device)||
+    !['first','last','action'].some(k=>words(prior.observation[k]).includes(device)))return
+ const {first,action,last}=shot.observation
+ const notes=[first,action,last].join(' ')
+ if(!/\b(?:holding|holds|grips|carrying)\b/i.test(first)||
+    !/\b(?:raises|lifts)\b.{1,45}\bextend(?:s|ing)? it (?:towards?|forward)\b/i.test(action)||
+    explicitRelease.test(notes)||claimOfRelease.test(notes)||speculative.test(notes)||
+    retained.test(notes)||/\b(?:without|no longer|pulls? back|drops?)\b/i.test(notes))return
+ const frames=[prior.frames?.at(-1),shot.frames[1],shot.frames[2],shot.frames.at(-1)]
+ const seen=Math.ceil(frames.at(-1)*1000/24)/1000
+ if(frames.some((n,i)=>!Number.isInteger(n)||(i?n<shot.start||n>=shot.end||n<=frames[i-1]:n<prior.start||n>=shot.start))||
+    record.views.some(v=>v.seen!==seen||v.frames?.length!==frames.length||frames.some((n,i)=>v.frames[i]!==n)))return
+ return {state:'EXTEND',item:head(label),label,sharedDirection:true,seen,history:false}
+}
+
+export function contactLabel(contact,record){
+ const labels=record?.views.map(v=>v.facts?.item)||[]
+ let label=labels.length===2&&labels[0]===labels[1]?labels[0]:undefined
+ if(contact.state==='EXTEND'&&contact.label&&contact.label===outwardLabel(record?.views))label=contact.label
+ return label&&head(label)===contact.item&&/^[a-z]+( [a-z]+)?$/.test(label)?label:contact.item
 }
 
 // The wide view at the start of a cut can identify a larger device and
@@ -115,6 +154,8 @@ export function evidenceFor(record,shot,prior){
  }
  if(state!==b.state){
   if(!motionPair.has(state)||!motionPair.has(b.state)||!extension.test(current.action))return {issue:'different_state'}
+  const part=movingPart(record,shot,prior)
+  if(part)return part
   state='EXTEND'
  }
  const {item,history}=commonItem(views,shot,prior)
@@ -245,7 +286,9 @@ export async function reviewContact({record,event,shot,prior,ask,invoke,source,f
    return held(evidence.issue)
   }
   const {item,other,state,seen}=evidence
-  const candidates=record.recovery?.accepted?record.views:record.attempts?.flat()||record.views
+  if(evidence.label&&(!Number.isFinite(event.seen)||seen>event.seen||seen>=event.end||
+     record.views.some(v=>!permitted(source,v.facts.line,seen))))return held('unsupported_line')
+  const candidates=record.recovery?.accepted||evidence.label?record.views:record.attempts?.flat()||record.views
   let selected=item&&candidates.find(v=>v.seen<=seen&&canSay(source,evidence,v)&&
    (state!=='USE'||head(v.facts.other)===other))
   if(!selected){
@@ -273,6 +316,7 @@ export async function reviewContact({record,event,shot,prior,ask,invoke,source,f
    return held('unsupported_line')
   }
   const contact={state,item,other,history:evidence.history,origin:selected.role}
+  if(evidence.label)contact.label=evidence.label
   span?.setAttributes({'story.decision':'PROPOSE','story.state':state,'story.named':!!item,'story.history':evidence.history,
    'story.line_source':selected.role,'story.evidence_ms':Math.round(seen*1000)})
   return {...base,steps,seen,priority:'main',decision:'PROPOSE',reason:'observed_contact',contact,line:selected.facts.line}

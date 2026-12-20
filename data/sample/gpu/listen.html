@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'self'; media-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Unspoiled · Listening check</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark;background:#1d1d1d;color:#fafafa;font:112.5%/1.5 system-ui,sans-serif}
+body{max-width:38rem;margin:auto;padding:clamp(1rem,5vw,2.5rem);overflow-wrap:anywhere}
+header,h3{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+header{font-size:1.2rem;font-weight:700;letter-spacing:-.04em}
+a{display:inline-block;color:#d4e700;padding:.65rem 0}
+h1,h2,h3{line-height:1.12;letter-spacing:-.04em;margin:0}
+h1{font-size:clamp(2.15rem,7vw,3.5rem);margin-top:1.7rem;text-wrap:balance}
+h2{font-size:1.75rem;color:#d4e700}
+h3{font-size:1.18rem;justify-content:space-between;margin-bottom:.65rem}
+span{font-size:.92rem;letter-spacing:0;color:#d4d4d4;font-weight:450;font-variant-numeric:tabular-nums}
+main>p{margin-top:.8rem}section,footer{margin-top:2rem}
+section>p,footer{color:#d6d6d6;font-size:1rem}
+article{border:1px solid #626262;border-radius:1rem;background:#2a2a2a;padding:1rem;margin:.75rem 0}
+article p{margin-bottom:0}
+audio{display:block;width:100%;min-width:0}
+.group+.group h2{color:#7acaff}
+details{border-top:1px solid #626262}
+details p{white-space:pre-line}
+summary{cursor:pointer;padding:.85rem 0;font-weight:650;color:#fff}
+:focus-visible,audio:focus-within{outline:3px solid #ffd193;outline-offset:4px}
+</style></head>
+<body>
+<header><svg aria-hidden="true" width="34" height="34" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="#ff5c00">
+  <path fill-rule="evenodd" d="M12.2 12.4A16.1 16.1 0 0 1 39 5.3a16.1 16.1 0 0 1 20 19.9 16.1 16.1 0 0 1-7.2 26.4A16.1 16.1 0 0 1 25 58.7 16.1 16.1 0 0 1 5 38.8a16.1 16.1 0 0 1 7.2-26.4Z
+  M28.8 21.9c-4.4-1.7-8.3 1.9-6.9 6.5l4.2 13.4c1.7 5.7 9.5 5.3 10.1-.7l.2-1.8c.1-1.1 1-2 2.1-2.1l2.1-.3c5.7-.7 6.3-8.1.9-10.1Z"/>
+</svg>
+Unspoiled</header>
+<main>
+<h1>What did you hear?</h1>
+<p>Listen once at a comfortable volume before opening the notes. After each clip, tell the scene in your own words. What happened first and next? What was hard to follow or hear? It’s fine to be unsure.</p>
+
+<section class="group" aria-labelledby="section-0">
+<h2 id="section-0">GPU runs</h2><p>These tests use a cloud GPU for visual analysis. The recordings keep the agent’s words exactly as generated.</p>
+
+<article>
+<h3>GPU 1 <span>8.5 seconds</span></h3>
+<audio aria-label="GPU 1" controls preload="metadata" src="/sample/gpu/GPU-1.m4a">This browser cannot play the recording.</audio>
+</article>
+<article>
+<h3>GPU 2 <span>21.4 seconds</span></h3>
+<audio aria-label="GPU 2" controls preload="metadata" src="/sample/gpu/GPU-2.m4a">This browser cannot play the recording.</audio>
+</article>
+<article>
+<h3>GPU 3 <span>19.1 seconds</span></h3>
+<audio aria-label="GPU 3" controls preload="metadata" src="/sample/gpu/GPU-3.m4a">This browser cannot play the recording.</audio>
+</article>
+</section>
+</main>
+<footer>
+<p>Keep your responses in your own notes. This page does not record your answers.</p>
+<details><summary>After listening · Narration and timing</summary><p>Each line comes from the unedited mix plan. Times are in playback seconds, including pauses. These are the agent’s claims. They can be wrong or incomplete.
+
+GPU 1
+5.13–8.31 s   The bald figure lifts and holds out the telephone receiver.
+
+GPU 2
+4.25–6.16 s   creature lifts head and erects ears.
+17.25–19.05 s   Llama lowers head toward berries.
+
+GPU 3
+6.17–8.97 s   Girl shifts notebook to left hand while stepping forward.</p></details>
+<details><summary>Film credits and licenses · Reveals titles</summary><p>Unspoiled used trimmed, resized excerpts and mixed in synthesized narration with automatic timing, volume changes and pauses. Where a run has no recording, this pack includes no audio from that run. The licenses below cover the original films.
+
+GPU 1 · Elephants Dream © copyright 2006, Blender Foundation / Netherlands Media Art Institute / www.elephantsdream.org
+https://archive.org/details/ElephantsDream
+CC BY 2.5 · https://creativecommons.org/licenses/by/2.5/
+
+GPU 2 · Caminandes 3 – Llamigos © 2016 Blender Foundation, directed by Pablo Vazquez
+https://archive.org/details/CaminandesLlamigos
+CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/
+
+GPU 3 · Sprite Fright © 2021 Blender Foundation, produced by Blender Studio, directed by Matthew Luhn and co-directed by Hjalti Hjálmarsson
+https://archive.org/details/sprite-fright-2021
+CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/</p></details>
+<a href="/story">Review the scenes in the editor</a>
+</footer>
+<script src="/listen-check.js"></script>
+</body></html>

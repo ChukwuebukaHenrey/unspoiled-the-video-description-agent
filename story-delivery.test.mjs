@@ -27,6 +27,8 @@ async function serve(){
   })
   const prompt=JSON.parse(body).messages[0].content[0].text
   const content=prompt.startsWith('Three consecutive')?'FIRST: A door.\nLAST: A doorway.\nACTION: A door opens.':
+   prompt.startsWith('Read the ordered frames')?'VISIBLE: door\nACTION: A door opens.':
+   prompt.startsWith('Choose the most informative')?'DRAFT':
    prompt.startsWith('You direct')?'MAIN: A door opens.':prompt.startsWith('Do these')?'YES':'KEEP'
   return Response.json({choices:[{message:{content},finish_reason:'stop'}],usage:{prompt_tokens:20,completion_tokens:10}})
  }

@@ -62,6 +62,9 @@ http.createServer(async(req,res)=>{
   if(path==='/studio')file='public/index.html'
   if(path==='/listen')file='public/listen.html'
   if(path==='/agent-listen')file='data/sample/agent/listen.html'
+  if(path==='/listen-check')file='data/sample/gpu/listen.html'
+  if(path==='/listen-check.js')file='public/listen-check.js'
+  if(/^\/sample\/gpu\/GPU-[123]\.m4a$/.test(path))file='data'+path
   if(['/agent-listen.js','/agent-listen.css'].includes(path))file='public'+path
   if(/^\/sample\/agent\/(?:bowl|telephone|meadow|llamigos|short|grip)(?:-voice\.m4a|\.(?:mp4|m4a|vtt))$/.test(path))file='data'+path
   if(path==='/visual-review'){

@@ -11,6 +11,7 @@ p{margin:12px 0 18px;font-size:16px;color:#505050;overflow-wrap:anywhere}
 .row label.confirm{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
 .cue{border-top:1px solid #ddd;padding:12px 0}
 .cue .row{margin-top:12px}
+.side-check{padding:12px 16px;background:var(--mist);border-left:4px solid var(--ink);border-radius:0 14px 14px 0;color:var(--ink);margin:12px 0}
 video{border-radius:8px 32px 32px;margin-top:14px}
 #film{max-height:44vh}
 details{margin:18px 0}
@@ -19,5 +20,16 @@ summary{cursor:pointer;padding:10px 0;display:list-item}
 .add{background:var(--lilac)}
 .seek{background:var(--sky)}
 #erase{background:white}
+#compute-option{background:var(--mist);border-radius:8px 24px 24px;margin:18px 0;padding:10px 16px 16px}
+#compute-option label{display:flex;align-items:center;gap:10px;cursor:pointer;min-height:44px;font-size:16px}
+#compute-option:has(:checked){box-shadow:inset 4px 0 var(--sky)}
+#gpu-help{margin:0}
+#samples .row{justify-content:flex-start}
+#samples button{background:var(--sky);flex:1 1 150px}
+#sample-note li{overflow-wrap:anywhere}
+#receipt-link{font-size:16px;font-weight:600}
+#receipt-form label,#receipt-form button{margin-top:16px}
+#receipt-message{margin-bottom:0;color:var(--ink)}
+#receipt-message:empty{margin:0}
 .downloads{margin-top:18px}
 @media(max-width:410px){.row label{flex-basis:100%}.head-actions .open{padding:0 10px;font-size:13px}}

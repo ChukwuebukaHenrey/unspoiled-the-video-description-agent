@@ -11,12 +11,33 @@ const handling=/\b(hold(?:s|ing)?|grips?|hand(?:s)?|grasp(?:s|ing)?|lift(?:s|ing
 const unresolved=/\b(small |other |unidentified |different )?(object|item|something) (in (?:the |one |their |his |her )?hand|no longer)|\b(?:other|each) hand\b|\b(?:fills?|pours?|scoop(?:s|ing)?|drains?|dips?)\b/i
 const negative=/\b(?:no (?:one|person|people|movement|hands?)|without (?:contact|touching)|no visible person|does not|doesn't|never)\b/i
 
+// A second subject in the last view can be near a prop without receiving
+// it. Detect a continued outward reach even in abbreviated observations
+// ("raises a parcel, extending it forward" or "extends parcel toward ...").
+// This only selects the wide and close checks. Neither motion is proved.
+function raisedOutward({first,action,last}){
+ if(!/\b(?:holds?|holding|grips?|gripping|grasps?|grasping|carries|carrying)\b/i.test(first)||
+    /\b(?:not|without|never|almost|tries to|attempts to)\b/i.test(action))return false
+ const lift=/\b(?:raises?|lifts?) (?:an? |the |his |her |their )?([a-z]+(?: [a-z]+)?)(?=[,.;]| and\b|$)/i.exec(action)
+ if(!lift)return false
+ const item=lift[1].toLowerCase().split(' ').at(-1)
+ if(/^(?:arms?|hands?|fingers?|heads?|eyes?|legs?|shoulders?|it)$/.test(item)||
+    !first.toLowerCase().match(/[a-z]+/g)?.includes(item))return false
+ for(const text of [action,last]){
+  if(negative.test(text)||/\b(?:not|without|almost|tries to|attempts to)\b/i.test(text))continue
+  const out=/\bextend(?:s|ing)? (?:an? |the |his |her |their )?([a-z]+(?: [a-z]+)?) (?:towards?|forward)\b/i.exec(text)
+  if(out&&[item,'it'].includes(out[1].toLowerCase().split(' ').at(-1)))return true
+ }
+ return false
+}
+
 export function contactKind(shot){
  const o=shot?.observation
  if(!o||shot.frames.length<4||shot.end-shot.start<12||negative.test(o.action))return
  const combined=o.first+' '+o.last+' '+o.action
  if(take.test(combined))return 'exchange'
  if(present.test(o.action+' '+o.last)&&!/\bextends? (?:an?|the) (?:arm|hand|finger)\b/i.test(o.action))return 'extension'
+ if(raisedOutward(o))return 'extension'
  if(handling.test(combined)&&unresolved.test(combined))return 'inventory'
 }
 

@@ -39,8 +39,8 @@ def verify(letter, path=None):
         assert shots == read(path/'observed.json')['shots']
     decisions = read(path/'final.json')['events']
     # FFmpeg clones the last displayed frame before a pause. A cue in a
-    # natural gap starts on its selected frame. Time is in 24 fps ticks.
-    src = [cue['at']-int(cue['pause']>0) for cue in cues]
+    # natural gap or before a terminal hold starts on its selected frame.
+    src = [cue['at']-int(cue['pause']>0 and cue.get('holdAt', cue['at']) == cue['at']) for cue in cues]
     dst = [round(24*cue['start']) for cue in cues]
     source = pictures(project/'film.mp4',set(src))
     rendered = pictures(path/'agent.mp4',set(dst))

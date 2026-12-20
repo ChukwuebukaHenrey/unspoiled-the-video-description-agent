@@ -21,7 +21,7 @@ def frame(t):
 
 def verify(original, speech, plan, movie):
     frames = plan['frames']
-    pauses = [(c['at'], c['pause']) for c in plan['cues'] if c['pause']]
+    pauses = [(c.get('holdAt', c['at']), c['pause']) for c in plan['cues'] if c['pause']]
     assert frames + sum(n for _, n in pauses) == round(24 * plan['duration'])
     assert plan['mode'] != 'standard' or not pauses
     shifted = []

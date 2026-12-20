@@ -1,7 +1,7 @@
 // A local change is evidence of motion, not a description. Decompose the
 // action into roles before asking a writer to turn it into speech.
 import {permitted} from './story-agent.mjs'
-import {head} from './story-objects.mjs'
+import {head,contactLabel} from './story-objects.mjs'
 
 const who='actor ::= "MAN" | "WOMAN" | "PERSON" | "UNKNOWN"'
 const noun='noun ::= [a-zA-Z] [a-zA-Z -]{0,29}'
@@ -334,8 +334,7 @@ export async function describeParticipants(ctx,previous){
   previous.index===event.index-1&&previous.contact.item===contact.item&&event.begin>=previous.end&&event.begin-previous.end<.25
  const context=priorUse?prior?.frames[2]:undefined
  const history=previousImage(context!==undefined&&context<shot.start?context:undefined,images)
- const labels=record.views.map(v=>v.facts?.item)
- const label=labels.length===2&&labels[0]===labels[1]&&head(labels[0])===contact.item&&/^[a-z]+( [a-z]+)?$/.test(labels[0])?labels[0]:contact.item
+ const label=contactLabel(contact,record)
  const attempted={...event,steps:[...event.steps,'identify_participants']}
  return invoke('follow_holder',async span=>{
   const indices=[...new Set([available[0],available[Math.floor(available.length/2)],available.at(-1)])]
@@ -350,6 +349,9 @@ export async function describeParticipants(ctx,previous){
   }
   span?.setAttributes({'story.confirmed':!!facts,'story.continued':!!facts?.linked,'story.evidence_frame':indices.at(-1)})
   if(!facts)return attempted
+  // For a disputed moving part, only the dedicated motion comparison
+  // can add a lift. Holder identification cannot settle its path.
+  if(contact.label&&facts.action==='LIFT_EXTEND')facts.action='EXTEND'
   facts.label=label
   const spoken=await writeAction(ctx,facts,event.seen)
   if(!spoken)return attempted

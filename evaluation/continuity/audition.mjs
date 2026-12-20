@@ -51,7 +51,8 @@ try{
    if(matched.bounded)assert(c.at<Math.round(matched.end*24))
    for(const key of ['line','priority','seen'])assert.equal(c[key],matched[key])
    assert(c.at>=c.seen*24-1e-6&&c.start>=last&&c.end<=plan.duration)
-   if(c.pause)assert(!src.speech.some(([a,b])=>a<=c.at/24&&b>=c.at/24))
+   const hold=(c.holdAt??c.at)/24
+   if(c.pause)assert(!src.speech.some(([a,b])=>a<=hold&&b>=hold))
    extra+=c.pause
    last=c.end
   }

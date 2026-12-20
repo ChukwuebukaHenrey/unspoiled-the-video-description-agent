@@ -1,7 +1,7 @@
 // Split an early physical change from a later outcome. A later view can
 // trigger an investigation, but cannot be used to date or write an early cue.
 import {readPair,writeAction} from './story-actions.mjs'
-import {head} from './story-objects.mjs'
+import {contactLabel} from './story-objects.mjs'
 
 const attempt=/\b(may|might|seems|before|not|never|tries|starts|begins|attempts|almost|about to|halfway)\b/i
 const kindOfPose=text=>/\bsits down\b/i.test(text)?'SIT':/\b(stands up|gets up)\b/i.test(text)?'STAND':undefined
@@ -16,10 +16,7 @@ export function movementTask(event,previous,record){
   return {kind:'approach',actor:prior.actor,item:prior.item}
  }
  if(c?.state==='EXTEND'&&c.item&&c.action!=='LIFT_EXTEND'&&!/\b(lifts|raises|picks up)\b/i.test(event.line)){
-  const labels=record?.views.map(view=>view.facts?.item)||[]
-  const label=labels.length===2&&labels[0]===labels[1]&&head(labels[0])===c.item&&
-    /^[a-z]+( [a-z]+)?$/.test(labels[0])?labels[0]:c.item
-  return {kind:'lift',item:c.item,label}
+  return {kind:'lift',item:c.item,label:contactLabel(c,record)}
  }
  const action=kindOfPose(event.line)
  if(!c&&action)return {kind:'posture',action}

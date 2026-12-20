@@ -25,7 +25,7 @@ try{
     const out=(film==='fire'?folder:path)+'/'+key
     const plan=await makeTrack(dir,events,{input,credit,mode,voice,out,origin:'edited_sample'})
     save(path+'/'+key+'.json',plan)
-    const holds=plan.cues.filter(c=>c.pause).map(({at,pause})=>[at/24,pause/24])
+    const holds=plan.cues.filter(c=>c.pause).map(({at,pause,holdAt})=>[(holdAt??at)/24,pause/24])
     if(film==='fire')manifest[key]=holds
     console.log(film,key,plan.trace,plan.duration,plan.cues.map(c=>c.index+(c.pause?'!':'')).join(' '),plan.skipped)
    }

@@ -1,0 +1,8 @@
+[
+  ["cold", "We ran the same five seconds from scratch on a Kaggle GPU.", "The notebook took just over six minutes, including setup."],
+  ["calls", "Sentry timed the first visual call at 107 seconds.", "The next took less than two."],
+  ["listen", "Listen to the unedited result."],
+  ["review", "This time, the agent missed the lift.", "It called the receiver a black object."],
+  ["recovered", "One model saw a lift. The other saw the receiver held out.", "Both named the receiver, so the agent rechecked the motion."],
+  ["credits", "The lift is back. In another film, the agent invented a cage.", "An editor must approve each line before export."]
+]

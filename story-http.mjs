@@ -2,12 +2,11 @@ import fs from 'node:fs'
 import {randomBytes,randomUUID} from 'node:crypto'
 import {importProject} from './pipeline.mjs'
 import {Invalid,maxBytes,token} from './uploads.mjs'
-import {read,save,survey,withRun} from './story-tools.mjs'
-import {inspectObjects,inspectDisputes} from './story-contact.mjs'
-import {direct} from './story.mjs'
+import {read,save,withRun} from './story-tools.mjs'
+import {analyzeStory} from './story-analysis.mjs'
+import {analyzeOnKaggle,enabled as gpuEnabled,maxFilm,maxZip,GPUError,examples,openExample,
+ exampleCredit,receiveArchive,finishJob} from './story-gpu.mjs'
 import {permitted} from './story-agent.mjs'
-import {finalizeStory} from './story-final.mjs'
-import {reviewStory} from './story-review.mjs'
 import {makeTrack} from './story-render.mjs'
 import {modes} from './story-timing.mjs'
 
@@ -83,9 +82,11 @@ function launch(dir,stage,run){
  const stop=()=>isStopped(dir)
  stop.signal=controller.signal
  Promise.resolve().then(()=>run(progress,stop,status)).then(()=>{
-  progress('ready')
- }).catch(()=>{
-  status.error=stage==='render'?'The voice or video could not be rendered. Try shorter lines.':'Scene analysis did not finish. Check local models and try again.'
+  if(status.stage!=='gpu_result')progress('ready')
+ }).catch(error=>{
+  status.error=stage==='render'?'The voice or video could not be rendered. Try shorter lines.':
+   error instanceof GPUError?error.message:status.compute==='kaggle'?'The GPU result could not be verified. Check the private job.':
+   'Scene analysis did not finish. Check local models and try again.'
   // If storage itself failed, GET will report the interrupted job once
   // this worker exits. Do not turn a failed progress write into a crash.
   try{progress(stage==='render'?'ready':'failed')}catch{}
@@ -95,6 +96,9 @@ function launch(dir,stage,run){
 }
 
 async function start(req,res,send){
+ const compute=req.headers['x-compute']??'cpu'
+ if(!['cpu','kaggle'].includes(compute))return send(res,400,{error:'Choose a valid compute option.'})
+ if(compute==='kaggle'&&!gpuEnabled())return send(res,503,{error:'Private GPU processing is unavailable.'})
  if(contentType(req)!=='video/mp4')return send(res,415,{error:'Choose an MP4 with audio.'})
  if(Number(req.headers['content-length'])>maxBytes)return send(res,413,{error:'Choose a file under 40 MiB.'})
  if(busy())return send(res,429,{error:'Another clip is processing. Try again shortly.'})
@@ -104,22 +108,11 @@ async function start(req,res,send){
   const {id,trace}=await importProject(req,true)
   dir='.local/'+id
   if(res.destroyed){remove(dir);return}
-  save(state(dir),{stage:'scan',traces:[trace]})
-  launch(dir,'scan',(progress,stop,status)=>withRun(randomUUID(),async()=>{
-   const observation=await survey(dir,{progress,stop})
-   status.traces.push(observation.trace)
-   const ledger=await inspectObjects(dir,observation,{progress,stop})
-   status.traces.push(ledger.trace)
-   const planned=await direct(dir,observation,{progress,stop})
-   status.traces.push(planned.trace)
-   const contacts=await inspectDisputes(dir,observation,ledger,{progress,stop})
-   status.traces.push(contacts.trace)
-   const checked=await reviewStory(dir,observation,planned,{progress,stop,contacts})
-   status.traces.push(checked.trace)
-   if(stop())return
-   const final=await finalizeStory(dir,observation,planned,checked)
-   status.traces.push(final.trace)
-  }))
+  if(compute==='kaggle'&&fs.statSync(dir+'/film.mp4').size>maxFilm)
+   throw new Invalid('The normalized clip exceeds the 11 MiB GPU limit. Shorten it or use the workspace CPU.')
+  save(state(dir),{stage:'scan',compute,traces:[trace]})
+  launch(dir,'scan',(progress,stop,status)=>compute==='kaggle'?analyzeOnKaggle(dir,progress,stop,status):
+   withRun(randomUUID(),()=>analyzeStory(dir,{progress,stop,traces:status.traces})))
   return send(res,202,{id})
  }catch(e){
   if(dir&&!active.has(dir))remove(dir)
@@ -145,7 +138,7 @@ async function render(req,res,dir,send){
   launch(dir,'render',async(_progress,stop,status)=>{
    const key=randomBytes(16).toString('hex')
    try{
-    const plan=await makeTrack(dir,events,{mode,voice,out:dir+'/'+key,stop})
+    const plan=await makeTrack(dir,events,{mode,voice,out:dir+'/'+key,stop,credit:exampleCredit(status.example)})
     if(stop())return
     const last=status.output?.key
     status.traces.push(plan.trace)
@@ -161,13 +154,42 @@ async function render(req,res,dir,send){
  }catch(e){return send(res,400,{error:e instanceof Invalid?e.message:'Invalid request.'})}
 }
 
+async function result(req,res,dir,send){
+ if(contentType(req)!=='application/zip')return send(res,415,{error:'Choose the private result ZIP.'})
+ if(Number(req.headers['content-length'])>maxZip)return send(res,413,{error:'The result is too large.'})
+ if(busy()||read(state(dir)).stage!=='gpu_result')return send(res,409,{error:'No report is pending for this clip.'})
+ uploading=true
+ try{
+  const chunks=[]
+  let size=0
+  for await(const chunk of req){
+   size+=chunk.length
+   if(size>maxZip)return send(res,413,{error:'The result is too large.'})
+   chunks.push(chunk)
+  }
+  if(!exists(dir))return send(res,404,{})
+  await receiveArchive(dir,Buffer.concat(chunks))
+  if(!exists(dir))return send(res,404,{})
+  launch(dir,'gpu_verify',(progress,stop,status)=>finishJob(dir,progress,stop,status))
+  return send(res,202,{})
+ }catch{return send(res,422,{error:'This ZIP does not match the private result for this clip.'})}
+ finally{uploading=false}
+}
 export async function handleStory(req,res,send){
+ if(req.url==='/stories/compute'&&req.method==='GET')return send(res,200,{kaggle:gpuEnabled(),samples:examples()})
+ const sample=/^\/stories\/example\/([a-z]+)$/.exec(req.url)
+ if(sample&&req.method==='POST'){
+  if(contentType(req)!=='application/json')return send(res,415,{})
+  if(Number(req.headers['content-length'])>32||req.headers['transfer-encoding'])return send(res,413,{})
+  const value=openExample(sample[1])
+  return send(res,value?201:404,value||{})
+ }
  if(req.url==='/stories'&&req.method==='POST')return start(req,res,send)
- const match=/^\/stories\/([0-9a-f]{32})(?:\/(render))?$/.exec(req.url)
+ const match=/^\/stories\/([0-9a-f]{32})(?:\/(render|result))?$/.exec(req.url)
  if(!match)return send(res,404,{})
  const dir='.local/'+match[1]
  if(!exists(dir)||isStopped(dir))return send(res,404,{})
- if(match[2]&&req.method==='POST')return render(req,res,dir,send)
+ if(match[2]&&req.method==='POST')return (match[2]==='render'?render:result)(req,res,dir,send)
  if(!match[2]&&req.method==='DELETE'){
   const job=active.get(dir)
   // Revoke the capability on disk before acknowledging deletion. A job
@@ -183,8 +205,9 @@ export async function handleStory(req,res,send){
   let status
   try{
    status=read(state(dir))
-   if(!active.has(dir)&&!['failed','ready'].includes(status.stage))
-    status={stage:'failed',error:'Analysis was interrupted. Delete and retry this clip.'}
+   if(!active.has(dir)&&!['failed','ready','gpu_result'].includes(status.stage))
+    status={stage:'failed',compute:status.compute,error:status.compute==='kaggle'?
+     'Analysis was interrupted. Check the private job before retrying.':'Analysis was interrupted. Delete and retry this clip.'}
    if(status.stage==='ready')status.events=read(dir+'/suggestions.json').events.map(
     ({index,begin,end,seen,line,priority,steps,decision,reason,lead})=>({index,begin,end,seen,line,priority,steps,decision,reason,
      ...(lead?{lead:{index,begin,end:lead.end,seen:lead.seen,line:lead.line,priority:lead.priority}}:{})}))

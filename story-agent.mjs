@@ -12,9 +12,21 @@ const lenses={
 const tools={HANDS:'follow_hands',POSTURE:'compare_postures',CONTEXT:'check_continuity'}
 const camera='Use only visible facts in chronological order. No guesses, names or intent. Exactly three short lines.\nFIRST: starting state\nLAST: final state\nACTION: important visible change or no change.'
 const normalize=s=>s.toLowerCase().replace(/[^a-z0-9]/g,'')
+// Constrain the wire format, never the subject or action. A malformed free
+// text reply used to look like the model deliberately declined to speak.
+export function commandGrammar(options,labels=['MAIN']){
+ const actions=options.map(value=>JSON.stringify(value))
+ const lines=labels.map(label=>JSON.stringify(label+': ')+' description')
+ return [
+  'root ::= '+[...actions,...lines].join(' | '),
+  'description ::= word (" " word){1,9} "."',
+  'word ::= [a-zA-Z] [a-zA-Z\\x27-]{0,23}'
+ ].join('\n')
+}
 // Let the director choose a concrete action at the same time as its tool.
 // A separate six-way constrained classifier tended to abstain on every action.
-const choices=(state,allow,repair)=>({stage:repair?'revise':'direct',prompt:
+const choices=(state,allow,repair)=>({stage:repair?'revise':'direct',
+ responseGrammar:commandGrammar([...allow,'QUIET','HOLD'],['MAIN','DETAIL']),prompt:
  'You direct audio descriptions for blind moviegoers. Choose ONE command for the current shot. If there is a visible action, write its simplest true part, even if some details are unclear. Use a short present-tense sentence with the actor. Preserve attempts and direction. Include both people in an exchange. Do not invent names, intentions or a completed action. Use past notes only for continuity.\n'+
  'MAIN: <sentence> for a new physical action or important reveal.\nDETAIL: <sentence> for a small visible change.\nQUIET for conversation, unchanged poses, incidental motion or repetition.\n'+
  (allow.length?'If you need a closer look, request one view using only its name. '+allow.map(k=>({HANDS:'HANDS for uncertain object contact.',POSTURE:'POSTURE for unclear body movement.',CONTEXT:'CONTEXT for an interrupted action.'}[k])).join(' ')+'\n':'')+
