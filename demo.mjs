@@ -34,6 +34,10 @@ async function start(port,model,encoder){
  child.once('exit',down)
  for(let i=0;i<60&&children.has(child)&&!await online(port);i++)await sleep(300)
 }
+// Serve the player and recorded clips immediately on wake. Loading the
+// optional model weights must not block the preview's HTTP listener.
+await import('./server.mjs')
+
 // Keep the editor usable on small CPU machines. Externally managed servers
 // on either loopback port are always available to the reviewer.
 const ram=Math.min(totalmem(),process.constrainedMemory?.()||Infinity)
@@ -41,4 +45,3 @@ const services=[start(18821,'Qwen3VL-4B-Instruct-Q4_K_M','mmproj-Qwen3VL-4B-Inst
 if(process.env.UNSPOILED_AGENT_MODEL!=='4B'&&ram>=14*2**30)
  services.push(start(18742,'Qwen3.5-9B-Q4_K_M','mmproj-F16'))
 await Promise.all(services)
-await import('./server.mjs')

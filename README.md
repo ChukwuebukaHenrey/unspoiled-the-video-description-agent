@@ -67,6 +67,12 @@ Open http://127.0.0.1:4317 for the home page, /studio for the editor or /listen 
 
 Source selection and typing invalidate the selected approval. Decisions live in localStorage in this browser. Avoid simultaneous tabs. An unapproved edit is lost on navigation. The exported file is a timed text description track. It does not contain audio. This editor displays spoilers to the reviewer.
 
+## Private Cloud preview
+
+On a managed Linux workspace with Node 24 and an authenticated HTTP preview, the registered command is `npm run preview`. It binds to all interfaces on the assigned port (default 3000). Use `npm run demo` for loopback access on your own computer. The player and recorded clips load immediately while the optional models start in the background.
+
+The wake launcher starts with a clean environment. On workspaces that need a managed proxy, the ignored `.env.preview` can supply the workspace's non-secret proxy and CA settings. Keep the existing Sentry setup in `.env.sentry`. After a restart, check `/watch`, video playback, and the latest Sentry delivery status in `.local/transport.jsonl`.
+
 ## Optional natural voice
 
 The cloud preview has two local Kokoro voices. The studio, telephone demo, uploads and API default to Heart. You can select Michael in the editor or on the listener page. The browser remembers the preference for new drafts. The four recorded comparison clips use Heart. Switching voices requires a fresh measurement and approval. Older approvals using an unavailable or retired voice keep their text for review and cannot be exported with stale timings.
