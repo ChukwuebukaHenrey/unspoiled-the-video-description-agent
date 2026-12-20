@@ -47,8 +47,15 @@ video{display:block;flex:1 0 auto;max-height:62vh;min-height:0;width:100%;aspect
 video:focus-visible{outline-offset:-5px;outline-color:var(--sky)}
 #device{padding:12px 24px 24px}
 #device label,.option{min-height:44px;gap:10px}
-#frame-info{color:#d4d4d4;max-width:65ch}
-#forget{margin-top:12px;background:#393939}
+#device p{color:#d4d4d4;max-width:65ch}
+.subtitle-tools,#thread{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.subtitle-tools{margin:16px 0 12px}
+.subtitle-tools button{background:#393939;color:white;font-size:.94rem}
+#add-captions{background:var(--sky);color:var(--ink)}
+#thread{justify-content:space-between;color:#505050;font-size:.92rem;margin-bottom:9px}
+#clear-thread{min-height:44px;text-decoration:underline;text-underline-offset:3px;padding:0 6px}
+#clear-thread:hover{background:var(--mist)}
+#device input{flex-shrink:0}
 .assistant{padding:clamp(20px,2vw,32px);background:white;color:var(--ink);border-bottom-right-radius:10px;display:flex;flex-direction:column}
 .agent-heading{flex-wrap:wrap}
 .state{display:inline-flex;align-items:center;gap:7px;color:#505050;font-size:.91rem}

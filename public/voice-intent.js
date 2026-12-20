@@ -58,6 +58,7 @@ export function interpret(text, { items = [], selected = null } = {}) {
   }
   const catalog = Array.isArray(items) ? items : [];
   if (/^(?:cancel|cancel that|never mind|nevermind|forget it|dismiss)$/.test(command)) return { action: 'cancel' };
+  if (/^(?:clear|forget|reset) (?:the |this |my )?(?:context|conversation)$/.test(command)) return { action: 'clear' };
 
   // Explicit title requests are resolved against the supplied catalog, never a
   // fixed list or a fuzzy guess. Titles may themselves contain command words.

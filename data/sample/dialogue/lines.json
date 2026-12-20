@@ -1,0 +1,20 @@
+{
+  "bowl": [
+    {"start":0.65, "end":3.36, "speaker":"he", "text":"This blade has a dark past."},
+    {"start":5.08, "end":8.10, "speaker":"he", "text":"It has shed much innocent blood."},
+    {"start":11.48, "end":14.45, "speaker":"he", "text":"You’re a fool for traveling alone so completely unprepared."},
+    {"start":16.44, "end":18.52, "speaker":"he", "text":"You’re lucky your blood’s still flowing."},
+    {"start":21.20, "end":21.98, "speaker":"she", "text":"Thank you."},
+    {"start":26.42, "end":29.02, "speaker":"he", "text":"What brings you to the land of the Gatekeepers?"},
+    {"start":32.16, "end":34.22, "speaker":"she", "text":"I’m searching for someone."},
+    {"start":34.42, "end":36.34, "speaker":"he", "text":"Someone very dear?"},
+    {"start":36.87, "end":38.42, "speaker":"he", "text":"A kindred spirit?"},
+    {"start":40.38, "end":41.50, "speaker":"she", "text":"A dragon."}
+  ],
+  "telephone": [
+    {"start":3.13, "end":4.96, "speaker":"unknown", "text":"You’re not paying attention."},
+    {"start":5.70, "end":9.14, "speaker":"unknown", "text":"I just want to answer the phone."},
+    {"start":13.76, "end":15.90, "speaker":"unknown", "text":"Look… I mean, listen."}
+  ],
+  "meadow": []
+}

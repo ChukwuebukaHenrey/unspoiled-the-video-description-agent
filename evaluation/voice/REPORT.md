@@ -1,5 +1,7 @@
 # Voice player verification
 
+This report covers the first player release. See [conversation and scope verification](COMPANION.md) for the expanded player, regression results, privacy checks and traces.
+
 The new **/watch** page accepts a single spoken or typed English command at a time. The microphone requires an explicit gesture. For example, press **Alt + M**, allow access, and say “Play the telephone” after the tone. Use **Escape** to cancel. The first skip link on the player goes directly to the microphone.
 
 ## What ran

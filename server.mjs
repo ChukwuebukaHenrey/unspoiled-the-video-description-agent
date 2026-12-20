@@ -69,7 +69,7 @@ http.createServer(async(req,res)=>{
   if(path==='/studio')file='public/index.html'
   if(path==='/listen')file='public/listen.html'
   if(path==='/watch')file='public/watch.html'
-  if(['/watch.js','/watch.css','/voice-mic.js','/voice-intent.js','/voice-library.js'].includes(path))file='public'+path
+  if(['/watch.js','/watch.css','/voice-mic.js','/voice-intent.js','/voice-library.js','/voice-captions.js'].includes(path))file='public'+path
   if(path==='/agent-listen')file='data/sample/agent/listen.html'
   if(path==='/listen-check')file='data/sample/gpu/listen.html'
   if(path==='/listen-check.js')file='public/listen-check.js'

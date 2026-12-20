@@ -6,11 +6,17 @@ Unspoiled lets you watch a described clip, ask about what you have seen so far, 
 
 Choose **Voice player** on the home page or go to **/watch**. Press **Alt + M** or tap **Talk to Unspoiled**, allow the microphone and speak after the tone. Each press takes one short English command. Tap again to finish early. Press Escape to cancel. You can also type a command or leave **Speak replies** off to use a screen reader.
 
-Try “List movies”, “Play the telephone”, “Pause”, “Go back five seconds” and “What just happened?” The film pauses during a question and resumes after an audible reply if it was playing. **Hear reply** recovers from blocked audio. The three sample clips include narration. Questions use completed descriptions or a single frame up to the current position. Future questions are declined. Visual answers can still be wrong.
+Try “List movies”, “Play the telephone”, “Pause”, “Go back five seconds” and “What just happened?” The film pauses during a question and resumes after an audible reply if it was playing. Say “Pause and tell me what just happened” to stay paused. **Hear reply** recovers from blocked audio.
+
+Pause **By the fire** at 22 seconds and ask “What did he give her?” Follow with “Why?”, “How much time is left?” and “What did he do before that?” The player keeps the last scene reference through a question about the app. Say “Clear context” or use the button to start again. Seeking, changing films and changing permissions also clear the reference. It expires after ten minutes.
+
+The examples use completed descriptions, selected [reviewed dialogue](data/sample/dialogue/README.md) and, for eligible visual questions, one frame up to the current position. The agent can quote the film, explain when a motive is unknown and decline a request for a future reveal. It may still misread a frame or select an irrelevant quote.
 
 For a video on your device say “Choose a movie”, then activate **Choose movie** in the browser. Your device controls the file picker. The movie stays in the browser. To ask about a visible detail, opt in to **Share current frame**. An eligible question can then send one small still to the server. Opening a video here does not create a description track. Use the separate **Describe a clip** workflow for that.
 
-See [setup and verification](evaluation/voice/REPORT.md) for optional local speech models, Sentry evidence, device limitations and repeatable tests.
+For dialogue questions on your own movie, choose **Add subtitles**, select a matching SRT or VTT file, then turn on **Share recent subtitles for questions**. The file is parsed in the browser. On a dialogue request it can send up to six completed lines from the last minute. These lines are treated as unattributed quotes. Matching the subtitle timing to the movie matters for spoiler protection.
+
+See [conversation tests and traces](evaluation/voice/COMPANION.md) and [speech model setup](evaluation/voice/REPORT.md).
 
 ## Listen with a screen reader
 

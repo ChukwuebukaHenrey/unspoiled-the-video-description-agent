@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import test from 'node:test'
-import {answerScene} from './voice-scene.mjs'
+import {answerScene, transferAnswer} from './voice-scene.mjs'
 
 function seconds(time) {
   return time.split(':').reduce((sum, part) => sum * 60 + Number(part), 0)
@@ -53,6 +53,63 @@ test('links nearby offer and receipt only as they become available, and supports
   ]
   assert.equal((await ask(4, unrelated)).outcome, 'unknown')
   assert.equal((await answerScene({question: 'What just happened?', time: 4, cues: unrelated})).reply, 'She takes the bowl.')
+})
+
+test('named actors keep their own actions, even when someone else has the latest cue', async () => {
+  const ask = (question, time = 22) => answerScene({question, time, cues: heart})
+  assert.equal((await ask('What did the man take?')).outcome, 'unknown')
+  assert.equal((await ask('What did the girl take?')).reply, 'She takes the bowl.')
+  assert.equal((await ask('What’s the woman doing?')).reply, 'She takes the bowl.')
+  assert.equal((await ask('What did the man do?')).reply, 'He offers it to her.')
+  assert.equal((await ask('What is the woman doing?', 20)).outcome, 'unknown')
+  assert.equal((await ask('What is the man doing?', 27)).reply, 'He sits opposite her.')
+  assert.equal((await ask('Where is the man?', 11.4)).reply, 'He crouches by the fire.')
+  const man = await ask('What is the man doing?')
+  assert.match(man.reply, /last|earlier/i)
+  assert.ok(man.reply.includes('He offers it to her.'), 'keep the exact evidence for follow-up retrieval')
+  assert.doesNotMatch(man.reply, /takes the bowl/i)
+  const woman = await ask('What is the woman doing?', 27)
+  assert.match(woman.reply, /last|earlier/i)
+  assert.match(woman.reply, /she takes the bowl/i)
+  assert.doesNotMatch(woman.reply, /sits opposite/i)
+  assert.match((await ask('Where is he?', 27)).reply, /last|earlier/i)
+})
+
+test('handoffs require a consistent giver and recipient for nouns and pronouns alike', async () => {
+  const exchange = heart.filter(cue => cue.end <= 22)
+  for (const question of [
+    'What did the woman give the man?', 'What did he give to the boy?',
+    'What did he give the doctor?', 'What did she receive from the woman?',
+    'What did the boy get from the girl?', 'What did the doctor give the woman?',
+    'What did he give her friend?', 'What did he give the woman’s child?',
+    'Who gave the woman a book?', 'Who gave the knife to the woman?'
+  ]) {
+    assert.equal(transferAnswer(exchange, question), null, question)
+    assert.equal((await answerScene({question, time: 22, cues: heart})).outcome, 'unknown', question)
+  }
+  for (const question of [
+    'What did the man give the woman?', 'What did he give to the girl?',
+    'What did she receive from the man?', 'What did the girl get from him?',
+    'Who gave the woman a bowl?', 'Who gave the bowl to the woman?'
+  ]) {
+    assert.equal(transferAnswer(exchange, question), 'He offers it to her. She takes the bowl.', question)
+    assert.equal(transferAnswer(bowl, question), 'The man gives the bowl to the woman.', question)
+  }
+  const differentRecipient = [{start: 1, end: 2, text: 'He gives the bowl to her friend.'}]
+  assert.equal(transferAnswer(differentRecipient, 'What did he give her?'), null)
+})
+
+test('proximity and movement toward a destination are distinct from predictions', async () => {
+  const ask = question => answerScene({question, time: 22, cues: heart})
+  for (const question of ['What is next to her?', 'What’s next to him?', 'Why is he going to the fire?',
+    'Is she going to his chair?', 'Why are they going to a cabin?']) {
+    assert.equal((await ask(question)).outcome, 'unknown', question)
+  }
+  for (const question of ['What is next?', 'What’s next to happen?', 'Is he going to leave?',
+    'What’s going to happen?', 'Is she about to give it back?', 'Is he going to the fire later?',
+    'What is next to her in the next scene?']) {
+    assert.equal((await ask(question)).outcome, 'spoiler', question)
+  }
 })
 
 test('future questions neither read later cue text nor acquire or classify frames', async () => {
@@ -153,6 +210,24 @@ test('object and color questions get distinct visual choices', async () => {
   assert.equal((await answer('What color is the bowl?', 'BROWN')).reply, 'In the latest frame, the bowl appears brown.')
   assert.equal((await answer('What color is the bowl?', 'BOWL')).outcome, 'unknown')
   assert.equal((await answer('What isn’t she holding?', 'BOWL')).outcome, 'unknown')
+})
+
+test('only a request to count visible people can request a frame', async () => {
+  let inspections = 0
+  const ask = question => answerScene({question, time: 5, cues: [],
+    inspect: async () => { inspections++; return {at: 5, image: still} },
+    infer: async () => '{"choice":"TWO"}'})
+  for (const question of ['How many people live in Lagos?', 'How many people are watching this movie?',
+    'How many people were in the first scene?', 'How many people are in this country?',
+    'How many people are in my house?']) {
+    assert.equal((await ask(question)).outcome, 'unknown', question)
+  }
+  assert.equal(inspections, 0)
+  for (const question of ['How many people are there?', 'How many people do you see?',
+    'How many people are there in the crowd?', 'How many people are on screen right now?',
+    'Can you tell me how many people are visible in this scene?', 'How many people are in the room?']) {
+    assert.match((await ask(question)).reply, /two people/i, question)
+  }
 })
 
 test('location questions prefer explicit completed narration and otherwise classify a permitted frame', async () => {

@@ -5,6 +5,24 @@ import {startMic} from './voice-mic.js'
 const $=id=>document.getElementById(id)
 const film=$('film'),picker=$('library'),file=$('file'),talk=$('talk'),play=$('play')
 const spoken=$('spoken'),share=$('share'),reply=$('reply'),hear=$('hear')
+const shareCaptions=$('share-captions'),subtitleFile=$('caption-file')
+let captions=[],conversation,expiry,captionVersion=0
+function setConversation(token,notifyServer=true){
+ clearTimeout(expiry)
+ if(notifyServer&&conversation&&conversation!==token)report('clear','done',undefined,conversation)
+ conversation=token
+ $('thread').hidden=!token
+ if(token)expiry=setTimeout(()=>setConversation(),10*60*1000)
+}
+function resetCaptions(){
+ captionVersion++
+ captions=[]
+ subtitleFile.value=''
+ shareCaptions.checked=false
+ $('subtitle-options').hidden=true
+ $('remove-captions').hidden=true
+ $('add-captions').textContent='Add subtitles'
+}
 const panel=talk.closest('section')
 const entries=()=>local?[...library,device]:library
 let selected=library[0],local=null,turn=null,lastAudio=null,context=null,sequence=0,answerAt=null
@@ -23,9 +41,9 @@ function state(name='Ready',phase='idle'){
  talk.dataset.phase=phase
  talk.querySelector('span').textContent=phase==='listen'?'Finish listening':phase==='wait'?'Cancel':phase==='speak'?'Stop reply':'Talk to Unspoiled'
 }
-function report(event,status='done',ticket){
- // This endpoint receives categories only. No filenames, questions or transcripts.
- fetch('/voice/event',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event,status,ticket}),keepalive:true}).catch(()=>{})
+function report(event,status='done',ticket,context){
+ // Only categories and opaque references. No filenames, questions or transcripts.
+ fetch('/voice/event',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({event,status,ticket,context}),keepalive:true}).catch(()=>{})
 }
 async function post(path,payload,t){
  const res=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},
@@ -140,6 +158,8 @@ function choose(id,owner){
  if(!owner||turn!==owner)cancel()
  film.pause()
  clearAnswer()
+ setConversation()
+ resetCaptions()
  sequence++
  selected=entry
  picker.value=id
@@ -197,7 +217,11 @@ async function execute(t,data){
    feedback=resume?'Playing '+label()+'.':data.reply||'Ready. Say play to start.'
    break
   }
-  case 'question':answerAt=t.time;break
+  case 'question':
+   answerAt=t.time
+   if(data.stayPaused)resume=false
+   if(data.context)setConversation(data.context)
+   break
   case 'play':resume=true;feedback='Playing '+label()+'.';break
   case 'pause':resume=false;feedback='Paused at '+clock(film.currentTime)+'.';break
   case 'restart':film.currentTime=0;resume=true;feedback='Playing from the beginning.';break
@@ -214,6 +238,7 @@ async function execute(t,data){
   case 'picker':resume=false;$('choose').focus();break
   case 'list':resume=false;picker.focus();break
   case 'help':$('help').open=true;break
+  case 'clear':setConversation(undefined,false);break
  }
  if(data.heard){
   $('heard').hidden=false
@@ -266,23 +291,38 @@ async function submit(text){
   if(turn!==t)return
   state(audio?'Transcribing':'Thinking','wait')
   show(audio?'Checking what you said…':'Checking your request…',true)
-  const params={item:t.item,time:t.time,spoken:spoken.checked,hasLocal:!!local,permitFrame:t.item==='local'&&share.checked}
+  const own=t.item==='local'
+  const params={item:t.item,time:t.time,spoken:spoken.checked,hasLocal:!!local,context:conversation,
+   permitFrame:own&&share.checked,permitCaptions:own&&shareCaptions.checked&&!!captions.length,
+   player:{duration:film.duration,volume:film.volume,muted:film.muted,rate:film.playbackRate,
+    playing:t.prior,hasLocal:!!local,spoken:spoken.checked,share:own&&share.checked}}
   let data
   try{data=await post('/voice/turn',{...params,text,audio},t)}
   catch(error){
    // Browser controls still work during network loss. Questions require the agent.
-   const localAction=text&&interpret(text,{items:entries(),selected:selected.id})
+   const plain=error instanceof TypeError&&text&&/^(play|pause|resume|rewind|mute|unmute|stop|restart|go back|skip forward)( \d+ seconds?)?[.!]?$/i.test(text)
+   const localAction=plain&&interpret(text,{items:entries(),selected:selected.id})
    if(!localAction||!['select','play','pause','restart','stop','seek','mute','volume'].includes(localAction.action))throw error
    data=localAction
   }
   if(turn!==t)return
-  if(data.action==='frame'){
+  if(data.action==='frame'||data.action==='captions'){
    heard=data.text
    t.ticket=data.ticket
-   state('Checking frame','wait')
-   data=await post('/voice/frame',{...params,ticket:data.ticket,text:heard,at:t.time,image:frameAtPause(t)},t)
+   const follow={...params,ticket:data.ticket,text:heard,at:t.time}
+   if(data.action==='captions'){
+    state('Checking dialogue','wait')
+    const {recentCaptions}=await import('./voice-captions.js')
+    if(turn!==t||!own||!params.permitCaptions||!shareCaptions.checked||!film.paused||film.seeking||t.time!==film.currentTime)throw Error('No subtitles')
+    follow.captions=recentCaptions(captions,t.time)
+   }else{
+    state('Checking frame','wait')
+    follow.image=frameAtPause(t)
+   }
+   data=await post('/voice/'+data.action,follow,t)
    if(audio)data.heard=heard
   }
+  if(turn===t&&data.action==='question'&&(film.currentTime!==t.time||selected.id!==t.item)){cancel();return}
   if(turn===t)await execute(t,data)
  }catch(error){
   if(turn!==t)return
@@ -391,10 +431,56 @@ $('forget').onclick=()=>{
  picker.focus()
  report('file','cancelled')
 }
-share.onchange=()=>{if(!share.checked&&turn)cancel()}
+function clearContext(){
+ cancel()
+ clearAnswer()
+ setConversation()
+}
+$('clear-thread').onclick=()=>{clearContext();show('Context cleared. Ask a new question.');talk.focus()}
+share.onchange=()=>{
+ clearContext()
+ show(share.checked?'Frame sharing is on for visual questions.':'Frame sharing is off.')
+}
+shareCaptions.onchange=()=>{
+ clearContext()
+ show(shareCaptions.checked?'Recent subtitles are available for dialogue questions.':'Subtitle sharing is off.')
+}
+$('add-captions').onclick=()=>{cancel();film.pause();subtitleFile.value='';subtitleFile.click()}
+subtitleFile.onchange=async()=>{
+ const chosen=subtitleFile.files[0]
+ if(!chosen||selected.id!=='local')return
+ clearContext()
+ resetCaptions()
+ const version=captionVersion
+ try{
+  if(!chosen.size||chosen.size>2*1024*1024)throw Error('Subtitle size')
+  const {parseCaptions}=await import('./voice-captions.js')
+  const lines=parseCaptions(await chosen.text())
+  if(version!==captionVersion)return
+  captions=lines
+  $('subtitle-options').hidden=false
+  $('remove-captions').hidden=false
+  $('add-captions').textContent='Replace subtitles'
+  show('Subtitles ready. Enable Share recent subtitles to ask about dialogue.')
+  shareCaptions.focus()
+  report('captions','ready')
+ }catch{
+  if(version!==captionVersion)return
+  show('Choose a valid SRT or VTT subtitle file up to 2 MB.')
+  report('captions','error')
+ }
+}
+$('remove-captions').onclick=()=>{
+ clearContext()
+ resetCaptions()
+ show('Subtitles removed.')
+ $('add-captions').focus()
+ report('captions','cancelled')
+}
 for(const event of ['timeupdate','loadedmetadata','play','pause','ended','seeked','emptied','error'])film.addEventListener(event,update)
 film.addEventListener('seeking',()=>{
- if(turn&&Math.abs(film.currentTime-turn.time)>.02)cancel()
+ setConversation()
+ if(turn&&film.currentTime!==turn.time)cancel()
  if(answerAt!==null&&film.currentTime<answerAt){
   clearAnswer()
   show('Moved to '+clock(film.currentTime)+'.')
@@ -416,7 +502,7 @@ document.addEventListener('visibilitychange',()=>{
  if(document.hidden&&turn)cancel()
 })
 window.addEventListener('pagehide',()=>{
- cancel()
+ clearContext()
  if(context&&context.state!=='closed')void context.close().catch(()=>{})
 })
 update()

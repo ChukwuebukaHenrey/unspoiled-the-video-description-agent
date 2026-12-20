@@ -6,7 +6,8 @@
     "test": "node --test",
     "test:accessibility": "npm --prefix evaluation/accessibility test",
     "test:voice": "node --test voice-*.test.mjs",
-    "test:voice:browser": "node evaluation/voice/mic.cjs && node evaluation/voice/platform.cjs && node evaluation/voice/spoken-browser.cjs && node evaluation/voice/scene-browser.cjs",
+    "test:voice:browser": "node evaluation/voice/mic.cjs && node evaluation/voice/platform.cjs && node evaluation/voice/companion-browser.cjs && node evaluation/voice/spoken-browser.cjs && node evaluation/voice/spoken-companion.cjs && node evaluation/voice/scene-browser.cjs",
+    "test:voice:replay": "node evaluation/voice/replay.mjs && node evaluation/voice/grounding.mjs",
     "preview": "HOST=0.0.0.0 PORT=${PORT:-3000} node --use-system-ca --env-file-if-exists=.env.preview --env-file-if-exists=.env.sentry demo.mjs",
     "demo": "node --env-file-if-exists=.env.sentry demo.mjs",
     "start": "node --env-file-if-exists=.env.sentry server.mjs"

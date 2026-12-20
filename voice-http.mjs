@@ -7,16 +7,19 @@ import {createHash,randomUUID} from 'node:crypto'
 import * as S from '@sentry/node'
 import {model} from './visual.mjs'
 import {runInference} from './inference-queue.mjs'
-import {interpret} from './public/voice-intent.js'
+import {planTurn,consult,forgetContext} from './voice-companion.mjs'
+import {classifyScope} from './voice-scope.mjs'
+import {readDialogue} from './voice-dialogue.mjs'
 import {library,device} from './public/voice-library.js'
 
 const run=promisify(execFile)
 const tracks=new Map()
-const clientEvents=new Set(['select','play','pause','stop','restart','seek','volume','mute','picker','question','list','help','unknown','cancel','mic','ended','file','media','capture','speech'])
+const clientEvents=new Set(['select','play','pause','stop','restart','seek','volume','mute','picker','question','list','help','unknown','cancel','mic','ended','file','media','capture','speech','captions','clear'])
 const states=new Set(['done','error','denied','empty','blocked','cancelled','timeout','unsupported','busy','ready','started'])
 const replies={
  list:'Choose By the fire, The telephone, or In the meadow. Say play, then the title.',
- help:'Say play the telephone, pause, go back five seconds, or ask what just happened. To watch your own file, say choose a movie.',
+ help:'Say play the telephone, pause, or choose a movie. Ask what just happened, then ask why. Say clear context to start a new conversation.',
+ clear:'Context cleared. Ask a new question.',
  picker:'Use the Choose movie button to select a file on your device.',
  unknown:'I didn’t catch that. Try play, pause, or what just happened?',
  cancel:'Cancelled.'
@@ -65,15 +68,16 @@ async function sampleFrame(id,time,signal){
  })
 }
 
-async function infer({prompt,images,signal}){
+async function infer({prompt,images,signal,choices:codes}){
  return runInference(()=>S.startSpan({op:'gen_ai.chat',name:'chat '+model,attributes:{
   'gen_ai.operation.name':'chat','gen_ai.provider.name':'llama.cpp','gen_ai.request.model':model,
-  'voice.image_count':images.length
+  'voice.image_count':images.length,'voice.task':codes?'evidence_selection':'vision'
  }},async span=>{
   const timeout=AbortSignal.timeout(60000)
   const result=await fetch('http://127.0.0.1:18821/v1/chat/completions',{
    method:'POST',headers:{'Content-Type':'application/json'},signal:signal?AbortSignal.any([timeout,signal]):timeout,
    body:JSON.stringify({model,temperature:0,seed:42,max_tokens:48,
+    ...(codes?{response_format:{type:'json_object',schema:{type:'object',properties:{choice:{type:'string',enum:codes}},required:['choice'],additionalProperties:false}}}:{}),
     messages:[{role:'user',content:[{type:'text',text:prompt},...images.map(image=>({
      type:'image_url',image_url:{url:'data:image/jpeg;base64,'+image}
     }))]}]})
@@ -188,45 +192,63 @@ async function decide(body,follow,root,signal){
  const {time}=body
  const local=item==='local'
  if(!(local||library.some(x=>x.id===item))||!Number.isFinite(time)||time<0||time>(local?86400:90))throw invalid()
- if(body.audio!==undefined&&body.text!==undefined||!follow&&body.image!==undefined)throw invalid()
+ if(body.audio!==undefined&&(body.text!==undefined||follow)||
+    body.image!==undefined&&follow?.kind!=='frame'||body.captions!==undefined&&follow?.kind!=='captions')throw invalid()
  const voice=body.audio!==undefined
- root.setAttributes({'voice.source':local?'device':'example','voice.input':follow?'frame':voice?'microphone':'keyboard'})
+ root.setAttributes({'voice.source':local?'device':'example','voice.input':follow?.kind??(voice?'microphone':'keyboard')})
  const text=voice?await recognize(body.audio,signal):body.text
  if(!safeText(text))throw voice?fail(...errors.ASR_NO_SPEECH):invalid()
  const items=local||body.hasLocal===true?[...library,device]:library
- const intent=await tool('interpret_command',()=>interpret(text,{items,selected:item}))
+ const scope=await tool('check_scope',()=>classifyScope(text))
+ root.setAttribute('voice.scope',scope)
+ const intent=await tool('interpret_command',()=>planTurn(text,items,item,scope))
  const {action}=intent
  const result={action}
  root.setAttribute('voice.action',category(clientEvents,action))
- if(follow&&(!local||voice||body.permitFrame!==true||body.at!==time||!follow.hash||
+ const permitFrame=local&&body.permitFrame===true
+ const permitCaptions=local&&body.permitCaptions===true
+ const context=typeof body.context==='string'&&body.context.length===36?body.context:undefined
+ if(follow&&(!local||voice||body.at!==time||!follow.hash||follow.context!==context||
+  (follow.kind==='frame'?!permitFrame:!permitCaptions)||
   follow.hash!==commandHash(text)||time!==follow.time||action!=='question'))throw invalid()
  if(action==='question'){
-  const {answerScene}=await import('./voice-scene.mjs')
-  const cues=await tool('limit_to_playhead',span=>{
-   const safe=readCues(item).filter(c=>c.start>=0&&c.end<=time)
-   span.setAttribute('voice.completed_lines',safe.length)
-   return safe
+  let {cues,dialogue}=await tool('limit_to_playhead',span=>{
+   const completed=c=>c.start>=0&&c.end<=time
+   const cues=scope==='in'?readCues(item).filter(completed):[]
+   const dialogue=scope==='in'?readDialogue(item).filter(completed):[]
+   span.setAttributes({'voice.completed_lines':cues.length,'voice.completed_dialogue':dialogue.length})
+   return {cues,dialogue}
   })
-  let frames=[],needsFrame=false
-  if(follow){
+  const frames=[]
+  if(follow?.kind==='frame'){
    await tool('validate_device_frame',()=>checkStill(body.image))
-   frames=[{at:time,image:body.image}]
+   frames.push({at:time,image:body.image})
   }
-  const answer=await tool('answer_scene',()=>answerScene({question:intent.text,time,cues,frames,infer,signal,
-   inspect:local?()=>{needsFrame=true;return null}:()=>sampleFrame(item,time,signal)}))
-  const requestFrame=needsFrame&&body.permitFrame===true&&answer.outcome==='unknown'
-  root.setAttributes({'voice.outcome':requestFrame?'frame_requested':answer.outcome,'voice.evidence':answer.source})
+  if(follow?.kind==='captions'){
+   if(!Array.isArray(body.captions)||body.captions.length>6)throw invalid()
+   const {recentCaptions}=await import('./public/voice-captions.js')
+   dialogue=await tool('limit_device_captions',()=>recentCaptions(body.captions,time))
+  }
+  const answer=await tool('answer_scene',()=>consult({question:intent.text,scope,item,time,
+   player:body.player,cues,dialogue,context,frames,infer,signal,tool,combined:intent.combined,
+   permitFrame,permitCaptions:!follow&&permitCaptions,checkedCaptions:follow?.kind==='captions',inspect:()=>sampleFrame(item,time,signal)}))
+  if(answer.request){
+   if(follow)throw invalid()
+   const kind=answer.request
+   root.setAttribute('voice.outcome',kind+'_requested')
+   return {action:kind,text,ticket:remember({kind,hash:commandHash(text),time,context})}
+  }
+  root.setAttributes({'voice.outcome':answer.outcome,'voice.evidence':answer.source,'voice.topic':answer.topic||'scene',
+    'voice.follow_up':!!answer.followUp,'voice.combined':!!answer.stayPaused})
   if(answer.outcome==='unavailable'){
    failure(root)
-   root.setAttribute('voice.failure',signal.aborted?'cancelled':'vision_unavailable')
-  }
-  if(requestFrame){
-   return {action:'frame',text,ticket:remember({hash:commandHash(text),time})}
+   const failureType=answer.topic==='evidence_selection'?'selection_unavailable':'vision_unavailable'
+   root.setAttribute('voice.failure',signal.aborted?'cancelled':failureType)
   }
   Object.assign(result,answer)
-  if(needsFrame&&answer.outcome==='unknown')result.reply='For a movie on this device, turn on “Share current frame” to ask about what’s visible.'
  }else{
   Object.assign(result,await tool('plan_'+category(clientEvents,action),()=>{
+   if(action==='clear')forgetContext(context)
    if(action==='select'){
     const name=items.find(entry=>entry.id===intent.id)?.title
     return {id:intent.id,autoplay:intent.autoplay,...(!intent.autoplay&&name?{reply:name+' is ready. Say play to start.'}:{})}
@@ -258,7 +280,7 @@ export async function handleVoice(req,res,send){
   void import('./voice-speak.mjs').then(module=>module.warmSpeech()).catch(()=>{})
   return send(res,200,{microphone:asr?.asrReady()===true})
  }
- if(req.method!=='POST'||!['/voice/turn','/voice/event','/voice/frame'].includes(path))return send(res,404,{})
+ if(req.method!=='POST'||!['/voice/turn','/voice/event','/voice/frame','/voice/captions'].includes(path))return send(res,404,{})
  const controller=new AbortController()
  res.on('close',()=>{if(!res.writableEnded)controller.abort()})
  if(active>=8)return send(res,429,{error:'Voice agent is busy. Please try again.'})
@@ -272,13 +294,14 @@ export async function handleVoice(req,res,send){
    const event=category(clientEvents,follow?.action||body.event)
    const status=category(states,body.status)
    const trace=await linked(()=>tool('player_'+event,span=>{
+    if(event==='clear'&&status==='done')forgetContext(body.context)
     span.setAttributes({'voice.action':event,'voice.status':status,'voice.input':'player'})
     if(['error','denied','blocked','timeout'].includes(status))failure(span)
     return span.spanContext().traceId
    }))
    return send(res,200,{trace})
   }
-  if(path==='/voice/frame'&&!follow?.hash)throw invalid()
+  if(path!=='/voice/turn'&&(!follow?.hash||path!=='/voice/'+follow.kind))throw invalid()
   const start=performance.now()
   const result=await linked(()=>S.startSpan({op:'gen_ai.invoke_agent',name:'invoke_agent Unspoiled Voice',
    attributes:{'gen_ai.operation.name':'invoke_agent','gen_ai.agent.name':'Unspoiled Voice'}},async root=>{

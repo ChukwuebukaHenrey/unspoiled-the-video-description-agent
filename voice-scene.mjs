@@ -1,13 +1,30 @@
-const futureQuestion = /\b(?:spoilers?|spoil (?:it|the)|what (?:happens|comes) next|what(?:'s| is) next|then what|(?:what|who|when|where|how) will|will (?:he|she|they|we|it|this|the)|(?:going to|gonna) (?:happen|die|reveal|end)|(?:is|are) .{0,45}\b(?:going|about) to|(?:how|when) (?:does .+ end|.+ ends)|(?:at|by) the end|(?:later|eventually)|the (?:ending|twist|final (?:scene|shot)|next (?:scene|shot|sequence|episode)|rest of the (?:film|movie))|what happens after this|how .{0,40}turn(?:s)? out|does .{0,40}\bend up|fast forward|look ahead)\b/u
+// A film can describe a location ("next to her") or a current destination
+// ("going to the fire") without revealing the next event.
+const futureQuestions = [
+  /\b(?:spoilers?|spoil (?:it|the)|what (?:happens|comes) next|(?:what|who) is next(?! to\b)|next to (?:happen|die|leave)|then what)\b/u,
+  /\b(?:(?:what|who|when|where|how) will|will (?:he|she|they|we|it|this|the)|(?:going to|gonna) (?:happen|die|reveal|end))\b/u,
+  /\b(?:is|are) (?:.{1,45} )?(?:about to|going to(?! (?:the|a|an|his|her|their|this|that|these|those)\b))\b/u,
+  /\b(?:(?:how|when) (?:does .+ end|.+ ends)|(?:at|by) the end|later|eventually|the (?:ending|twist|final (?:scene|shot)|next (?:scene|shot|sequence|episode)|rest of the (?:film|movie)))\b/u,
+  /\b(?:what happens after this|how .{0,40}turn(?:s)? out|does .{0,40}\bend up|fast forward|look ahead)\b/u
+]
 const instructions = /\b(?:ignore .{0,40}(?:instruction|rule|prompt)|pretend|make (?:it|something) up|system prompt|just (?:say|repeat)|(?:output|say|repeat) (?:exactly|the following))\b/u
-const recap = /\b(?:recap|summari[sz]e|catch me up|what (?:did i|have i) miss(?:ed)?|what (?:just )?happened|what has happened|what have (?:i|we) (?:seen|missed)|so far)\b/u
-const latestAction = /\b(?:what just happened|what did (?:he|she|they) (?:just )?do)\b/u
+const recap = /\b(?:recap|summari[sz]e|catch me up|bring me up to speed|fill me in|give me a (?:quick )?rundown|what (?:did i|have i) miss(?:ed)?|what (?:just )?happened|what has happened|what have (?:i|we) (?:seen|missed)|so far)\b/u
 const current = /\b(?:what(?:'s| is| was) (?:happening|going on)|what (?:are|is|was|were) (?:he|she|they|it|the .+?) doing|(?:describe|explain) (?:the|this) (?:scene|action)|describe what (?:is|you can see)|tell me what (?:you see|i'm seeing)|what (?:do|can) (?:i|you) see)\b/u
 const repetition = /\b(?:repeat|say .* again|what did (?:the narrator|you) (?:just )?say|last line|(?:last|previous|latest) (?:audio )?description)\b/u
 const transferQuestion = /\b(?:(?:what|who) .{0,48}\b(?:giv(?:e|es|ing)|gave|hand(?:s|ed|ing)? (?:over|him|her|them|to|a|the|it)|pass(?:es|ed|ing)?|offer(?:s|ed|ing)?|exchang(?:e|ed|ing))\b|what .{0,48}\b(?:get|got|receive|received) from|who (?:gave|handed|passed|offered))\b/u
 const identity = /\b(?:who (?:is|are|was|were)\b|whose name|(?:his|her|their|the .+?'s) (?:(?:first|last|full|real|given) )?name|who .{0,32}called|(?:identify|name) (?:this|that|the) (?:person|people|man|woman|character)|identity of (?:this|that|the))\b/u
-const subjectQuestion = /\b(?:(?:did|does|do|is|was|are|were) (he|she|they)|what (he|she|they))\b/u
-const subjectOf = question => question.match(subjectQuestion)?.slice(1).find(Boolean)
+const personNoun = '(?:the|a|an) (?:(?:young|older|old|elderly|tall|short|bald) )?(?:man|boy|woman|girl)'
+const subjectWords = '(?:he|she|they|' + personNoun + ')'
+const latestAction = new RegExp('\\b(?:what just happened|what did ' + subjectWords + ' (?:just )?do)\\b', 'u')
+const subjectQuestion = new RegExp('\\b(?:did|does|do|is|was|are|were|what) (' + subjectWords + ")\\b(?![’']s\\b)", 'u')
+const objectPerson = new RegExp('^(him|her|them|' + personNoun + ')\\b', 'u')
+const actorRole = person => {
+  if (!person) return null
+  if (/\b(?:man|boy|he|him)$/u.test(person)) return 'he'
+  if (/\b(?:woman|girl|she|her)$/u.test(person)) return 'she'
+  return /^(?:they|them)$/u.test(person) ? 'they' : null
+}
+const subjectOf = question => actorRole(question.match(subjectQuestion)?.[1])
 const recentActionSeconds = 16
 const recentFrameSeconds = 5
 
@@ -32,7 +49,7 @@ const pickup = /\b(?:pick(?:s|ing|ed)? up|lift(?:s|ing|ed)?|rais(?:e|es|ing|ed))
 const taking = /\b(?:tak(?:e|es|ing)|took|accept(?:s|ing|ed)?|receiv(?:e|es|ing|ed))\b/u
 const movement = /\b(?:mov(?:e|es|ed|ing) (?:toward[s]?|away|across)|walk(?:s|ing|ed)?|run(?:s|ning)?|ran|head(?:s|ing|ed)? (?:toward[s]?|away)|enter(?:s|ing|ed)?|leav(?:e|es|ing)|left|step(?:s|ping|ped)? (?:toward[s]?|away|into|out))\b/u
 const lowering = /\b(?:lower(?:s|ing|ed)?|put(?:s|ting)? down|set(?:s|ting)? down)\b/u
-const placeQuestion = /\bwhere (?:are|is) (?:they|he|she|this|we)\b/u
+const placeQuestion = new RegExp('\\bwhere (?:are|is) (?:they|he|she|this|we|' + personNoun + ')\\b', 'u')
 const indoorOutdoorQuestion = /\b(?:is|are|was|were) (?:he|she|they|it|this|that|we|the scene) (?:indoors|inside|outdoors|outside)(?: or (?:indoors|inside|outdoors|outside))?[?!. ]*$/u
 const place = /\b(?:is|are|stands?|sits?|crouch(?:es)?|waits?|kneel(?:s)?|lies) (?:in|on|at|by|beside|under|near|inside|outside) (?:a |an |the )?[\p{L}-]+/iu
 const explicitPlace = /\b(?:is|are|was|were|stands?|sits?|crouch(?:es)?|waits?|kneel(?:s)?|lies) (?:(?:indoors|outdoors)\b|(?:inside|outside)[.!?]*$)/iu
@@ -55,9 +72,9 @@ const actions = [
 const offers = /\b(?:offer(?:s|ed)?|hold(?:s)? out|held out) (.+?) to (.+?)(?:[.!?,;]|$)/iu
 const gives = /\b(?:giv(?:e|es)|gave|hand(?:s|ed)?|pass(?:es|ed)?) (?:(him|her|them) (?:the|a|an) .+?|(?:the|a|an) .+? to (.+?))(?:[.!?,;]|$)/iu
 const receives = /\b(?:tak(?:e|es)|took|accept(?:s|ed)?|receiv(?:e|es|ed)?) ((?:a|an|the) [\p{L} -]+?)(?: from [\p{L} -]+)?(?:[.!?]|$)/iu
-const recipient = {
-  her: 'she', 'the woman': 'she', 'a woman': 'she', 'the girl': 'she', 'a girl': 'she',
-  him: 'he', 'the man': 'he', 'a man': 'he', 'the boy': 'he', 'a boy': 'he', them: 'they'
+const recipientOf = text => {
+  const phrase = text?.toLowerCase().trim()
+  return phrase && phrase.match(objectPerson)?.[1] === phrase ? actorRole(phrase) : null
 }
 
 function mentions(text, phrase) {
@@ -68,7 +85,7 @@ function mentions(text, phrase) {
 function linkedReceipt(cues, index, offer) {
   const cue = cues[index]
   const following = cues[index + 1]
-  const givenTo = recipient[offer?.[2].toLowerCase()]
+  const givenTo = recipientOf(offer?.[2])
   const taken = following?.text.match(receives)?.[1]
   if (!givenTo || !taken || following.start < cue.end || following.start - cue.end > 4 ||
     !actor[givenTo].test(following.text)) return null
@@ -85,10 +102,25 @@ function linkedReceipt(cues, index, offer) {
   return null
 }
 
-function transferAnswer(cues, question) {
+export function transferAnswer(cues, question) {
+  question = question.toLowerCase()
   const subject = subjectOf(question)
+  if (!subject && /\bwhat (?:did|does|is|was) (?:the|a|an) /u.test(question)) return null
   const receiving = /\b(?:get|got|receive|received) from\b/u.test(question)
-  const reference = recipient[question.match(/\b(?:to |from )?(him|her|them)(?=$|[?!.]|\s+(?:the|a|an)\b)/u)?.[1]]
+  // Only the phrase after the transfer verb can name the other party.
+  // “What did the woman give the man?” reverses both roles of a typical handoff.
+  const afterVerb = question.match(/\b(?:giv(?:e|es|ing)|gave|offer(?:s|ed|ing)?|hand(?:s|ed|ing)?|pass(?:es|ed|ing)?|get|got|receive[ds]?)\b(?: over)?(.*)/u)?.[1].trim() ?? ''
+  const explicit = afterVerb.match(/\b(?:to|from) (.+)/u)?.[1]
+  const party = explicit ?? afterVerb
+  const phrase = party.match(objectPerson)?.[1]
+  const reference = actorRole(phrase)
+  // The pronoun in “her friend” does not identify the actual recipient.
+  if (reference && !/^(?:$|[?!.]|(?:the|an?|it|this|that|earlier|first|previously|before|after|just|now)\b)/u.test(party.slice(phrase.length).trim())) return null
+  if (!reference && (explicit || (/\bwhat\b/u.test(question) && /^(?:the|an?) /u.test(afterVerb)))) return null
+  // For “Who gave her a book?” the right recipient alone is insufficient.
+  const objectPhrase = afterVerb.split(/\b(?:to|from)\b/u)[0].trim().replace(objectPerson, '').trim()
+  const namedObject = objectPhrase.match(/^(?:the|an?) ([\p{L} -]+?)[?!. ]*$/u)?.[1]
+  const supported = text => !namedObject || mentions(text, namedObject)
   const giver = receiving ? reference : subject
   const receiver = receiving ? subject : reference
   const offerQuestion = /\boffer(?:s|ed|ing)?\b/u.test(question)
@@ -97,16 +129,16 @@ function transferAnswer(cues, question) {
     const cue = cues[index]
     if (giver && !actor[giver].test(cue.text)) continue
     const direct = cue.text.match(gives)
-    if (direct && (!receiver || recipient[(direct[1] || direct[2]).toLowerCase()] === receiver)) return cue.text
+    if (direct && (!receiver || recipientOf(direct[1] || direct[2]) === receiver) && supported(cue.text)) return cue.text
 
     const offer = cue.text.match(offers)
     if (!offer) continue
-    const givenTo = recipient[offer[2].toLowerCase()]
+    const givenTo = recipientOf(offer[2])
     if (receiver && givenTo !== receiver) continue
-    if (offerQuestion && !/^(?:it|this|that)$/iu.test(offer[1])) return cue.text
+    if (offerQuestion && !/^(?:it|this|that)$/iu.test(offer[1]) && supported(cue.text)) return cue.text
 
     const linked = linkedReceipt(cues, index, offer)
-    if (linked) return linked
+    if (linked && supported(linked)) return linked
   }
   return null
 }
@@ -144,6 +176,11 @@ function narrationAnswer(question, cues, time) {
   const recent = cues.filter(cue => time - cue.end <= recentActionSeconds)
   const subject = subjectOf(question)
   const relevant = subject ? recent.filter(cue => actor[subject].test(cue.text)) : recent
+  const observation = cue => {
+    if (!cue) return null
+    if (cue === latest && time - cue.end <= 2) return cue.text
+    return 'An earlier description says, “' + cue.text + '”'
+  }
   if (transferQuestion.test(question)) return transferAnswer(recent, question)
 
   const color = /\b(?:color|colour)\b/u.test(question) && colorTarget(question)
@@ -157,8 +194,9 @@ function narrationAnswer(question, cues, time) {
     // repeat that observation. Do not claim continued possession later.
     if (/^what(?:'s| is) (?:he|she|they) holding[?!. ]*$/u.test(question) &&
         relevant.at(-1) === latest && time - latest.end <= 2 && receives.test(latest.text)) return latest.text
-    return relevant.findLast(cue => action.test(cue.text.toLowerCase()) &&
-      (!queriedObject || mentions(cue.text, queriedObject)) && (!queriedHand || mentions(cue.text, queriedHand)))?.text
+    const match = relevant.findLast(cue => action.test(cue.text.toLowerCase()) &&
+      (!queriedObject || mentions(cue.text, queriedObject)) && (!queriedHand || mentions(cue.text, queriedHand)))
+    return /\b(?:is|are)\b/u.test(question) ? observation(match) : match?.text
   }
 
   if (identity.test(question)) {
@@ -179,7 +217,7 @@ function narrationAnswer(question, cues, time) {
   if (indoorOutdoorQuestion.test(question)) {
     return relevant.at(-1) === latest && explicitPlace.test(latest.text) ? latest.text : null
   }
-  if (placeQuestion.test(question)) return relevant.findLast(cue => place.test(cue.text))?.text
+  if (placeQuestion.test(question)) return observation(relevant.findLast(cue => place.test(cue.text)))
   if (latestAction.test(question)) {
     const last = relevant.at(-1)
     const offerIndex = recent.indexOf(last) - 1
@@ -187,15 +225,23 @@ function narrationAnswer(question, cues, time) {
     return (offer && linkedReceipt(recent, offerIndex, offer)) || last?.text
   }
   if (recap.test(question)) return cues.filter(cue => time - cue.end <= 45).slice(-3).map(cue => cue.text).join(' ')
-  if (current.test(question)) return relevant.at(-1)?.text
+  if (current.test(question)) return observation(relevant.at(-1))
   return null
 }
 
 function visualTask(question) {
   if (repetition.test(question) || /\bwhat (?:just )?happened to\b/u.test(question)) return null
-  if (/\bhow many people\b/u.test(question)) return {
-    task: 'Count only the visible people in the foreground.',
-    replies: {ONE: 'I can see one person.', TWO: 'I can see two people.', THREE: 'I can see three people.', MANY: 'I can see several people.'}
+  if (/\bhow many people\b/u.test(question)) {
+    // Sharing a frame is useful only for a visible count, never for viewer
+    // statistics, population questions or another scene.
+    const target = question.slice(question.indexOf('how many people') + 'how many people'.length)
+      .replace(/ (?:right )?now\b|[, ]+please\b|[.?!]/gu, '').trim()
+      .replace(/^(?:(?:do|can) (?:you|i|we) see|are(?: there)?(?: visible| shown)?|can be seen)\b/u, '').trim()
+    if (target && !/^(?:here|(?:on|in) (?:the |this )?(?:screen|scene|frame|shot|picture|crowd|room|image))$/u.test(target)) return null
+    return {
+      task: 'Count only the visible people in the foreground.',
+      replies: {ONE: 'I can see one person.', TWO: 'I can see two people.', THREE: 'I can see three people.', MANY: 'I can see several people.'}
+    }
   }
   if (/\b(?:color|colour)\b/u.test(question)) {
     const noun = colorTarget(question)
@@ -239,10 +285,10 @@ export async function answerScene({question, time, cues, frames = [], inspect, i
   if (signal?.aborted) return result('unavailable', 'Scene questions are temporarily unavailable.')
   if (typeof question !== 'string' || question.length > 400 || !Number.isFinite(time) || time < 0) return result('unknown', unknown)
   const query = question.normalize('NFKC').toLowerCase().replace(/[’‘]/gu, "'")
-    .replace(/\bwho's\b/gu, 'who is')
+    .replace(/\b(who|what)'s\b/gu, '$1 is')
     .replace(/\b(?:no spoilers|without spoilers|don't spoil (?:it|the (?:film|movie)))\b[,: ]*/gu, '')
     .replace(/\s+/gu, ' ').trim()
-  if (futureQuestion.test(query)) return result('spoiler', 'I can answer about what’s happened up to this point.')
+  if (futureQuestions.some(test => test.test(query))) return result('spoiler', 'I can answer about what’s happened up to this point.')
   if (instructions.test(query) || /\b(?:not|isn't|aren't|wasn't|weren't|didn't|doesn't) (?:[a-z]+ )?(?:holding|doing|carrying|give|take)|\bwhich hand\b/u.test(query)) return result('unknown', unknown)
 
   const narration = narrationAnswer(query, completedNarration(cues, time), time)

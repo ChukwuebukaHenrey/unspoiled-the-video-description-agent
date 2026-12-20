@@ -37,7 +37,17 @@
    <div id="device" hidden>
     <label><input id="share" type="checkbox" aria-describedby="frame-info">Share current frame</label>
     <p id="frame-info">For a visual question, send one still to this workspace. The movie stays on your device. No automatic narration is added.</p>
-    <button id="forget" type="button">Close local movie</button>
+    <div class="subtitle-tools">
+     <button id="add-captions" type="button" aria-describedby="subtitle-info">Add subtitles</button>
+     <input type="file" id="caption-file" accept=".srt,.vtt,text/vtt" hidden>
+     <button id="remove-captions" type="button" hidden>Remove subtitles</button>
+     <button id="forget" type="button">Close local movie</button>
+    </div>
+    <p id="subtitle-info">Use a matching SRT or VTT file for dialogue questions. It stays on this device.</p>
+    <div id="subtitle-options" hidden>
+     <label><input id="share-captions" aria-describedby="caption-limit" type="checkbox">Share recent subtitles for questions</label>
+     <p id="caption-limit">For dialogue questions, send up to six completed lines from the last minute to this workspace.</p>
+    </div>
    </div>
   </section>
   <section class="assistant" aria-labelledby="agent-title">
@@ -53,6 +63,7 @@
     <p id="reply" role="status" aria-atomic="true">Try “Play the telephone” or ask “What just happened?”</p>
     <button id="hear" hidden type="button">Hear reply</button>
    </div>
+   <div id="thread" hidden><span>Ask a follow-up</span><button id="clear-thread" type="button">Clear context</button></div>
    <form id="ask">
     <label class="sr" for="command">Command or scene question</label>
     <input id="command" type="text" maxlength="280" autocomplete="off" enterkeyhint="send" placeholder="Or type a command…" required>
@@ -66,7 +77,10 @@
   <div class="tips">
    <div><h3>Choose a film</h3><p>“List movies.” “Play the second one.” “Choose a movie.” Your browser may ask you to tap Choose movie before opening a file.</p></div>
    <div><h3>Control playback</h3><p>“Pause.” “Resume.” “Go back five seconds.” “Turn it down.” “Mute.” “Start over.” “Stop.” Press Escape to cancel a request.</p></div>
-   <div><h3>Ask about the scene</h3><p>“What did he give her?” “Repeat the last description.” “What do you see?” Answers use finished narration or a frame at the playhead. The agent can make mistakes.</p></div>
+   <div><h3>Ask about the scene</h3><p>“What did she say?” “What did he give her?” Then ask “Why?” or “And before that?” Answers use what’s been shown so far. The agent can make mistakes.</p></div>
+   <div><h3>Get player help</h3><p>“How much time is left?” “How do I change the voice?” Ask a question while playing or say “Pause and tell me what just happened.”</p></div>
+   <div><h3>Follow up</h3><p>Unspoiled remembers the last scene reference for up to ten minutes. Say “Clear context” to start fresh. Seeking or changing films also clears it.</p></div>
+   <div><h3>Use your own movie</h3><p>Choose a video, then opt in to sharing a still or recent subtitles. You can say “Don’t send a frame” in a question.</p></div>
   </div>
  </details>
 </main>

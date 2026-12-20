@@ -54,7 +54,12 @@ async function question(page, text, {item, time, share = false, frame = false, l
   if (frame) pending.push(page.waitForResponse(response => routeOf(response) === '/voice/frame'))
   const [initial, follow] = await Promise.all([...pending, submit(page, text)])
   const parameters = initial.request().postDataJSON()
-  assert.deepEqual(parameters, {item, time: parameters.time, spoken: false, hasLocal: true, permitFrame: share, text})
+  const {player,context,...turn}=parameters
+  assert.deepEqual(turn, {item, time: parameters.time, spoken: false, hasLocal: true, permitFrame: share, permitCaptions:false, text})
+  assert.deepEqual(Object.keys(player).sort(), ['duration','hasLocal','muted','playing','rate','share','spoken','volume'])
+  assert.equal(player.playing,false)
+  assert.equal(player.share,share)
+  if(context)assert.match(context,/^[a-f0-9-]{36}$/)
   assert.ok(at(parameters.time, time), `Expected ${time}s, received ${parameters.time}s`)
   const first = await resultOf(initial, label)
   if (!frame) {
@@ -96,8 +101,8 @@ function checkPrivacy(requests, frameCount) {
     const raw = request.postData()
     assert.ok(!raw.includes(localTitle), 'A request included the local movie filename')
     const body = JSON.parse(raw)
-    const allowed = url.pathname === '/voice/event' ? ['event', 'status', 'ticket'] :
-      ['item', 'time', 'spoken', 'hasLocal', 'permitFrame', 'text', ...(url.pathname === '/voice/frame' ? ['ticket', 'at', 'image'] : [])]
+    const allowed = url.pathname === '/voice/event' ? ['event', 'status', 'ticket', 'context'] :
+      ['item', 'time', 'spoken', 'hasLocal', 'permitFrame', 'permitCaptions','context','player','text', ...(url.pathname === '/voice/frame' ? ['ticket', 'at', 'image'] : [])]
     assert.ok(Object.keys(body).every(key => allowed.includes(key)), `Unexpected upload field at ${url.pathname}`)
   }
 }

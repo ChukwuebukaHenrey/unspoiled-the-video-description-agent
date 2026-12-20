@@ -42,6 +42,7 @@ test('handles current-player controls and polite ASR forms', () => {
     restart: ['restart', 'start over', 'start again', 'play from the beginning', 'play the video from the start', 'go back to the beginning'],
     help: ['help', 'show me the commands', 'what can I say?', 'what can you do?'],
     cancel: ['cancel', 'cancel that', 'never mind', 'forget it'],
+    clear: ['Clear context', 'Could you clear the conversation please?', 'Forget this conversation'],
   })) for (const phrase of phrases) check(phrase, { action });
   check('play that one', { action: 'unknown' }, { items });
 });
