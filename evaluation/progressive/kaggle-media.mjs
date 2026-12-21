@@ -3,7 +3,7 @@
 import {existsSync,readFileSync,writeFileSync,mkdirSync,renameSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {probeMedia,prepareWindow,fitSpeech} from '../../progressive-media.mjs'
-import {gpuFolders,verifyProvider} from './telemetry.mjs'
+import {gpuFolders,validProvider,verifyProvider} from './telemetry.mjs'
 import * as S from '@sentry/node'
 
 const valid=x=>Number.isFinite(x)&&x>=0
@@ -120,6 +120,15 @@ export function verifyWindow(m,w,i,duration){
   }
 }
 
+export function verifySpeechCheckpoint(cached,provider,run,trace,count){
+  check(validProvider(provider))
+  check(provider==='kaggle'||typeof run==='string'&&run.length>0)
+  // Existing Kaggle and Modal checkpoints have no provider field.
+  check(cached.provider===provider||(['kaggle','modal'].includes(provider)&&cached.provider===undefined))
+  check(cached.run===run&&cached.trace===trace)
+  check(Array.isArray(cached.rows)&&cached.rows.length<=count)
+}
+
 async function render(film,provider){
   const {media:source,output:folder}=gpuFolders(film,provider)
   const {samples,duration}=filmFor(film),count=Math.ceil(duration/8)
@@ -133,10 +142,10 @@ async function render(film,provider){
   const spoken=folder+'/spoken'
   mkdirSync(spoken,{mode:0o700,recursive:true})
   const checkpoint=spoken+'/fit.partial'
-  const cached=existsSync(checkpoint)?parse(checkpoint):{run:job.run,trace:media.trace,rows:[]}
-  check(!existsSync(spoken+'/timing.json')&&cached.run===job.run&&cached.trace===media.trace)
+  const cached=existsSync(checkpoint)?parse(checkpoint):{provider,run:job.run,trace:media.trace,rows:[]}
+  check(!existsSync(spoken+'/timing.json'))
+  verifySpeechCheckpoint(cached,provider,job.run,media.trace,count)
   const rows=cached.rows
-  check(Array.isArray(rows)&&rows.length<=count)
   const timing=await trace('speech',async span=>{
     span.setAttribute('progressive.inference_compute',provider)
     span.setAttribute('progressive.resumed',rows.length)

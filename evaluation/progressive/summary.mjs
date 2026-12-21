@@ -49,8 +49,8 @@ export function summarize(jobName,provider='kaggle'){
  const report=load(output+'/unspoiled-results.json')
  verifyProvider(report,provider)
  const timing=existsSync(output+'/spoken/timing.json')?load(output+'/spoken/timing.json'):null
- if(timing&&(provider==='modal'||timing.provider!==undefined||timing.run!==undefined)){
-  assert.ok(timing.provider===provider&&typeof timing.run==='string'&&timing.run===report.jobs[0].run)
+ if(timing&&(provider!=='kaggle'||timing.provider!==undefined||timing.run!==undefined)){
+  assert.ok(timing.provider===provider&&typeof timing.run==='string'&&timing.run.length>0&&timing.run===report.jobs[0].run)
  }
  const audit=feature?auditFeature(report,timing?{timing,media}:undefined):auditReport(report)
  assert.equal(audit.errors.length,0)

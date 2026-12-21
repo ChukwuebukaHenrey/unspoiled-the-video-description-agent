@@ -22,38 +22,46 @@ test('preserve real GPU clocks and model usage, strip all unrecognized metadata'
   assert.equal(g[0].end_timestamp,job.spans.find(s=>s.span_id===g[0].span_id).end_timestamp)
  }
 })
-test('Modal uses the pinned samples and isolated run output for both films',()=>{
+test('Modal and Colab use the pinned samples and isolated run output for both films',()=>{
  for(const film of ['full','feature']){
   const media='.local/progressive-gpu/'+film
   assert.deepEqual(gpuFolders(film),{media,output:media})
   assert.deepEqual(gpuFolders(film,'modal'),{media,output:'.local/progressive-modal/'+film})
+  assert.deepEqual(gpuFolders(film,'colab'),{media,output:'.local/progressive-colab/'+film})
  }
  assert.throws(()=>gpuFolders('../full','modal'))
  assert.throws(()=>gpuFolders('full','unknown'))
  assert.throws(()=>gpuFolders('revision','modal'))
+ assert.throws(()=>gpuFolders('repeat','colab'))
+ assert.throws(()=>gpuFolders('full','colab/../modal'))
  assert.equal(gpuFolders('repeat').output,'.local/progressive-gpu/repeat')
 })
 
 test('provider labels stay fixed across retries and cannot be overridden in model spans',()=>{
  const clone=structuredClone(job)
  for(const s of clone.spans)s.attributes['progressive.compute']='private-photo'
- const groups=gpuSegments(clone,'modal')
- assert.deepEqual(groups,gpuSegments(clone,'modal'))
- assert.doesNotMatch(JSON.stringify(groups),/private-photo/)
- assert.ok(groups.flat().every(s=>s.attributes['progressive.compute'].value==='modal'))
+ for(const provider of ['modal','colab']){
+  const groups=gpuSegments(clone,provider)
+  assert.deepEqual(groups,gpuSegments(clone,provider))
+  assert.doesNotMatch(JSON.stringify(groups),/private-photo/)
+  assert.ok(groups.flat().every(s=>s.attributes['progressive.compute'].value===provider))
+ }
  assert.ok(gpuSegments(clone).flat().every(s=>s.attributes['progressive.compute'].value==='kaggle'))
  assert.throws(()=>gpuSegments(clone,'private-photo'))
 })
 
-test('legacy Kaggle reports remain valid and missing or mismatched Modal tags fail closed',()=>{
+test('legacy Kaggle reports remain valid and missing or mismatched Modal and Colab tags fail closed',()=>{
  const report=provider=>({accelerator:{provider}})
  assert.doesNotThrow(()=>verifyProvider(report()))
  assert.doesNotThrow(()=>verifyProvider(report('kaggle')))
- assert.doesNotThrow(()=>verifyProvider(report('modal'),'modal'))
- for(const wrong of [undefined,'kaggle',null,'other']){
-  assert.throws(()=>verifyProvider(report(wrong),'modal'))
+ for(const provider of ['modal','colab']){
+  assert.doesNotThrow(()=>verifyProvider(report(provider),provider))
+  assert.throws(()=>verifyProvider(report(provider)))
+  for(const wrong of [undefined,'kaggle',null,'other','modal','colab']){
+   if(wrong!==provider)assert.throws(()=>verifyProvider(report(wrong),provider))
+  }
  }
- assert.throws(()=>verifyProvider(report('modal')))
+ for(const accelerator of [null,'colab',[],false])assert.throws(()=>verifyProvider({accelerator}))
  assert.throws(()=>verifyProvider(report('other'),'other'))
 })
 test('reject forged tool names, cross-segment parents, impossible times or usage',()=>{

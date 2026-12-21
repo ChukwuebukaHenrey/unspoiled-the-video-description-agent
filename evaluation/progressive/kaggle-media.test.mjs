@@ -1,6 +1,17 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import {projectPlayback} from './kaggle-media.mjs'
+import {projectPlayback,verifySpeechCheckpoint} from './kaggle-media.mjs'
+
+test('speech timing resumes only from the same Colab run and media measurements',()=>{
+  const checkpoint={provider:'colab',run:'run-1',trace:'media-1',rows:[{}]}
+  const resume=(changes,provider='colab')=>verifySpeechCheckpoint({...checkpoint,...changes},provider,'run-1','media-1',1)
+  assert.doesNotThrow(()=>resume({}))
+  assert.throws(()=>resume({provider:'other'},'other'))
+  for(const changes of [{provider:undefined},{provider:'modal'},{provider:'kaggle'},{run:'run-2'},{trace:'media-2'},{rows:[{},{}]}]){
+    assert.throws(()=>resume(changes))
+  }
+  for(const legacy of ['kaggle','modal'])assert.doesNotThrow(()=>resume({provider:undefined},legacy))
+})
 
 const costs=Array.from({length:7},(_,i)=>({
   start:i*8,mediaSeconds:1,modelSeconds:2,fitSeconds:1,line:i*8+4

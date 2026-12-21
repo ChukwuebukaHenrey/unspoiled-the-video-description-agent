@@ -8,7 +8,8 @@ import {gpuFolders} from './telemetry.mjs'
 const runs={feature:['His Girl Friday',662,36],full:['Sintel',111,111]}
 export function describeRun(job,{gpu,quality,delivery}){
  const [name,expected,labels]=runs[job]
- const title='### '+name+(gpu?.provider==='modal'?' (Modal)':'')+'\n\n'
+ const label=gpu?.provider==='modal'?' (Modal)':gpu?.provider==='colab'?' (Colab)':''
+ const title='### '+name+label+'\n\n'
  if(!gpu||typeof gpu==='string')return title+'Awaiting a validated GPU report.'
  const {sections,setup,analysis,measured:{p95,overEight},proposals,failed}=gpu
  const {audited,specific,opportunities,vague,unverified,priorAcrossCuts}=quality
@@ -20,7 +21,8 @@ export function describeRun(job,{gpu,quality,delivery}){
  assert.ok(specific<=opportunities&&opportunities<=audited)
  seconds(setup,analysis,p95)
  const setupText=gpu.warmStart?'The GPU was already warm. ':'GPU setup took '+setup+' s. '
- const analysisText=title+setupText+'Analysis took '+analysis+' s over '+sections+
+ const scope=gpu.provider==='colab'?'Inference ran inside Colab. Browser transfer and network latency were not measured. ':''
+ const analysisText=title+scope+setupText+'Analysis took '+analysis+' s over '+sections+
   ' windows, with a p95 of '+p95+' s, '+overEight+' over eight seconds and '+failed+' unavailable. The agent proposed '+proposals+' lines.\n\n'+
   'Across '+audited+' reference windows, the agent described '+specific+' of '+opportunities+
   ' labelled actions specifically. There were '+vague+' vague and '+unverified+' unverified proposals, with prior context retained across '+

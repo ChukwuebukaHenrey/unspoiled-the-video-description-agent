@@ -12,12 +12,12 @@ const need=condition=>{if(!condition)throw Error('Invalid progressive GPU trace'
 const isId=(s,n)=>typeof s==='string'&&s.length===n&&/^[a-f0-9]+$/.test(s)&&!/^(0+)$/.test(s)
 const typed=value=>({type:typeof value==='number'?Number.isInteger(value)?'integer':'double':typeof value,value})
 
-const validProvider=provider=>provider==='kaggle'||provider==='modal'
+export const validProvider=provider=>['kaggle','modal','colab'].includes(provider)
 
 // The original Kaggle runner predates provider tags. Only those reports
 // can omit the tag. Never use a report-supplied value as a path or label.
 export function verifyProvider({accelerator},provider='kaggle'){
- need(validProvider(provider)&&accelerator&&
+ need(validProvider(provider)&&accelerator&&typeof accelerator==='object'&&!Array.isArray(accelerator)&&
   (accelerator.provider===provider||(provider==='kaggle'&&accelerator.provider===undefined)))
 }
 
@@ -25,7 +25,7 @@ export function gpuFolders(job,provider='kaggle'){
  need(validProvider(provider)&&(['full','feature'].includes(job)||
   provider==='kaggle'&&['repeat','revision'].includes(job)))
  const media='.local/progressive-gpu/'+job
- return {media,output:provider==='modal'?'.local/progressive-modal/'+job:media}
+ return {media,output:provider==='kaggle'?media:'.local/progressive-'+provider+'/'+job}
 }
 
 export function gpuSegments({spans,windows,traces},provider='kaggle'){

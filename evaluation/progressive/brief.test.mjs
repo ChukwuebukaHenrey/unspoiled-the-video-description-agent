@@ -36,3 +36,14 @@ test('warm Modal playback projections distinguish model transfer from browser ji
  assert.match(text,/model round trips/)
  assert.doesNotMatch(text,/GPU setup took|excludes transfer/)
 })
+
+test('Colab identifies in-notebook timings even before speech projections are available',()=>{
+ const gpu={...sample.gpu,provider:'colab',metadata:'private'}
+ const timing={fitted:20,twoPreparedSections:{startup:31.52,lateWindows:41,lateLines:3,deliverable:17,worstDelay:5.8}}
+ for(const delivery of [undefined,timing]){
+  const text=describeRun('feature',{...sample,gpu,delivery})
+  assert.match(text,/His Girl Friday \(Colab\)/)
+  assert.match(text,/Browser transfer and network latency were not measured/)
+  assert.doesNotMatch(text,/Modal|model round trips|private/)
+ }
+})
