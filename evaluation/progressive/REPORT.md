@@ -87,3 +87,20 @@ A two-hour synthetic replay exercised 900 sections, 47 cuts and 111 inspections 
 For the shot experiment, start a private server with **UNSPOILED_SHOT_TRIAL=1**, then run **node evaluation/progressive/shot-live.cjs** against that server with the pinned sample available. The [listening sample generator](preview-shadow.mjs) uses the unedited shadow observations from a separate pass, renders the same Kokoro wording again, checks the duration against the measured gap and combines it with the original movie audio.
 
 His Girl Friday (1940), Columbia Pictures, directed by Howard Hawks. US public-domain [source information](https://commons.wikimedia.org/wiki/File:His_Girl_Friday_(1940).webm). The film and private test frames are excluded from the submission. Sintel © 2010 Blender Foundation, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The excerpt was trimmed and mixed with synthetic audio description.
+
+## December 21 update
+
+At 03:12 UTC both private Kaggle jobs still reported `QUEUED`. The service
+returned no reason or start time. The [Modal alternative](modal.md) adds
+a private per-request benchmark that includes the network trip in model
+latency. Both inputs passed the checksum check. A rehearsal with simulated
+responses covered all 773 windows and 12 trace segments locally. That
+exercise checked transport and trace structure. A separate CPU check
+using the first six real Sintel windows returned six responses in 461.4
+seconds for 48 seconds of footage. Regression tests overlapped the CPU
+run, so this is an integration check with contention. No CPU speed
+comparison should use it as an isolated measurement.
+
+Modal account authorization, the
+owner's out-of-pocket limit check, real L4 inference and the corresponding
+hosted traces remain pending.

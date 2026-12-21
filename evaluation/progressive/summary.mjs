@@ -4,7 +4,7 @@ import {readFileSync,existsSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {possibleSlots} from '../../progressive-media.mjs'
 import {projectPlayback} from './kaggle-media.mjs'
-import {gpuSegments} from './telemetry.mjs'
+import {gpuFolders,gpuSegments,verifyProvider} from './telemetry.mjs'
 import {auditFeature} from './feature-audit.mjs'
 import {auditReport} from './continuity.mjs'
 const round=n=>Math.round(n*1000)/1000
@@ -38,21 +38,25 @@ export function measureMedia({windows,trace},duration){
 function playbackSummary({windows,...rest}){
  return {...rest,startup:round(rest.startup),worstDelay:round(Math.max(...windows.map(w=>w.lateBy)))}
 }
-export function summarize(jobName){
+export function summarize(jobName,provider='kaggle'){
  assert.ok(['full','feature'].includes(jobName))
- const folder='.local/progressive-gpu/'+jobName+'/'
- const load=name=>JSON.parse(readFileSync(folder+name,'utf8'))
+ const {media:source,output}=gpuFolders(jobName,provider)
+ const load=path=>JSON.parse(readFileSync(path,'utf8'))
  const feature=jobName==='feature'
- const media=load('measured.json')
+ const media=load(source+'/measured.json')
  const local=measureMedia(media,feature?5291.84:888)
- if(!existsSync(folder+'unspoiled-results.json'))return {local,gpu:'Report not received'}
- const report=load('unspoiled-results.json')
- const timing=existsSync(folder+'spoken/timing.json')?load('spoken/timing.json'):null
+ if(!existsSync(output+'/unspoiled-results.json'))return {local,gpu:'Report not received'}
+ const report=load(output+'/unspoiled-results.json')
+ verifyProvider(report,provider)
+ const timing=existsSync(output+'/spoken/timing.json')?load(output+'/spoken/timing.json'):null
+ if(timing&&(provider==='modal'||timing.provider!==undefined||timing.run!==undefined)){
+  assert.ok(timing.provider===provider&&typeof timing.run==='string'&&timing.run===report.jobs[0].run)
+ }
  const audit=feature?auditFeature(report,timing?{timing,media}:undefined):auditReport(report)
  assert.equal(audit.errors.length,0)
  const job=report.jobs[0]
  const {windows,spans,traces}=job
- const groups=gpuSegments(job)
+ const groups=gpuSegments(job,provider)
  const model=role=>{
   const calls=spans.filter(s=>s.op==='gen_ai.chat'&&s.attributes['story.role']===role)
   const seconds=calls.map(c=>c.end_timestamp-c.start_timestamp)
@@ -60,7 +64,7 @@ export function summarize(jobName){
   return {calls:calls.length,failed:calls.filter(c=>c.attributes['progressive.failed']).length,
    first:seconds.length?round(seconds[0]):null,warm:stats(seconds.slice(1)),input:tokens('input'),output:tokens('output')}
  }
- const gpu={setup:round(report.accelerator.setup_seconds),analysis:round(job.seconds),
+ const gpu={provider,warmStart:provider==='modal'&&report.accelerator.warm_start===true,setup:round(report.accelerator.setup_seconds),analysis:round(job.seconds),
   sections:windows.length,measured:stats(windows.map(w=>w.seconds)),proposals:windows.filter(w=>w.events.length).length,
   failed:windows.filter(w=>w.reason==='unavailable').length,lateWithFixedStartup:windows.filter(w=>w.lateBy>0).length,
   primary:model('primary'),review:model('review'),traceSizes:groups.map(s=>s.length),traces}
@@ -91,4 +95,4 @@ export function summarize(jobName){
   noGapEstimate:playbackSummary(projectPlayback(pruned))}}
 }
 
-if(import.meta.main) console.log(JSON.stringify(summarize(process.argv[2]),null,2))
+if(import.meta.main) console.log(JSON.stringify(summarize(process.argv[2],process.argv[3]),null,2))

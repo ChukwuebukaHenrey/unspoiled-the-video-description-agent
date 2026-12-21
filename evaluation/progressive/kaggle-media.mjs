@@ -3,6 +3,7 @@
 import {existsSync,readFileSync,writeFileSync,mkdirSync,renameSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {probeMedia,prepareWindow,fitSpeech} from '../../progressive-media.mjs'
+import {gpuFolders,verifyProvider} from './telemetry.mjs'
 import * as S from '@sentry/node'
 
 const valid=x=>Number.isFinite(x)&&x>=0
@@ -119,10 +120,12 @@ export function verifyWindow(m,w,i,duration){
   }
 }
 
-async function render(folder,film){
+async function render(film,provider){
+  const {media:source,output:folder}=gpuFolders(film,provider)
   const {samples,duration}=filmFor(film),count=Math.ceil(duration/8)
-  const media=parse(folder+'/measured.json')
+  const media=parse(source+'/measured.json')
   const report=parse(folder+'/unspoiled-results.json')
+  verifyProvider(report,provider)
   const job=report.jobs[0]
   check(job.digest===samples&&report.protocol==='unspoiled-story-1'&&report.benchmark==='progressive-v1')
   check(report.jobs.length===1&&job.windows.length===count&&media.windows.length===count)
@@ -135,6 +138,7 @@ async function render(folder,film){
   const rows=cached.rows
   check(Array.isArray(rows)&&rows.length<=count)
   const timing=await trace('speech',async span=>{
+    span.setAttribute('progressive.inference_compute',provider)
     span.setAttribute('progressive.resumed',rows.length)
     for(let i=rows.length;i<count;i++){
       const m=media.windows[i],w=job.windows[i]
@@ -164,6 +168,8 @@ async function render(folder,film){
     return rows
   })
   timing.mediaTrace=media.trace
+  timing.provider=provider
+  timing.run=job.run
   timing.measured=projectPlayback(timing.windows)
   timing.fixed=projectPlayback(timing.windows,16)
   save(spoken+'/timing.json',timing)
@@ -173,12 +179,12 @@ async function render(folder,film){
 }
 
 if(import.meta.main){
-  const [task,job='full']=process.argv.slice(2)
-  check(['prepare','render'].includes(task)&&['full','repeat','revision','feature'].includes(job))
-  const folder='.local/progressive-gpu/'+job
+  const [task,job='full',provider='kaggle']=process.argv.slice(2)
+  check(['prepare','render'].includes(task))
+  const {media}=gpuFolders(job,provider)
   const {hosted}=await import('../../pipeline.mjs')
   check(hosted&&process.env.NODE_ENV!=='production')
-  const id=await (task==='prepare'?prepare:render)(folder,job)
+  const id=await (task==='prepare'?prepare(media,job):render(job,provider))
   const flushed=await S.flush(30000)
   const receipts=readFileSync('.local/transport.jsonl','utf8').trim().split('\n')
     .map(row=>JSON.parse(row)).filter(item=>item.trace===id)

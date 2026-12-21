@@ -12,7 +12,24 @@ const need=condition=>{if(!condition)throw Error('Invalid progressive GPU trace'
 const isId=(s,n)=>typeof s==='string'&&s.length===n&&/^[a-f0-9]+$/.test(s)&&!/^(0+)$/.test(s)
 const typed=value=>({type:typeof value==='number'?Number.isInteger(value)?'integer':'double':typeof value,value})
 
-export function gpuSegments({spans,windows,traces}){
+const validProvider=provider=>provider==='kaggle'||provider==='modal'
+
+// The original Kaggle runner predates provider tags. Only those reports
+// can omit the tag. Never use a report-supplied value as a path or label.
+export function verifyProvider({accelerator},provider='kaggle'){
+ need(validProvider(provider)&&accelerator&&
+  (accelerator.provider===provider||(provider==='kaggle'&&accelerator.provider===undefined)))
+}
+
+export function gpuFolders(job,provider='kaggle'){
+ need(validProvider(provider)&&(['full','feature'].includes(job)||
+  provider==='kaggle'&&['repeat','revision'].includes(job)))
+ const media='.local/progressive-gpu/'+job
+ return {media,output:provider==='modal'?'.local/progressive-modal/'+job:media}
+}
+
+export function gpuSegments({spans,windows,traces},provider='kaggle'){
+ need(validProvider(provider))
  need(windows.length>=6&&windows.length<=662&&spans.length<=windows.length*6&&traces.length===6&&new Set(traces).size===6)
  const ids=new Set(),items=new Set()
  const segments=traces.map((trace_id,part)=>{
@@ -30,7 +47,7 @@ export function gpuSegments({spans,windows,traces}){
     'sentry.op':op,'sentry.origin':'manual','sentry.trace_lifecycle':'stream',
     'sentry.segment.id':root.span_id,'sentry.segment.name':root.name,'sentry.environment':'unspoiled-dev',
     'sentry.sdk.name':'sentry.javascript.node','sentry.sdk.version':S.SDK_VERSION,
-    'sentry.release':'unspoiled@'+pkg.version,'progressive.compute':'kaggle'
+    'sentry.release':'unspoiled@'+pkg.version,'progressive.compute':provider
    }
    if(segment){
     need(parent_span_id===undefined&&a['progressive.segment']===part)
@@ -80,8 +97,9 @@ export function gpuSegments({spans,windows,traces}){
 }
 
 if(import.meta.main){
- const [file,check]=process.argv.slice(2)
+ const [file,check,provider='kaggle']=process.argv.slice(2)
  const result=JSON.parse(readFileSync(file))
+ verifyProvider(result,provider)
  need(result.protocol==='unspoiled-story-1'&&result.jobs.length===1&&/T4|P100|L4|A100/i.test(result.accelerator?.gpu))
  const job=result.jobs[0]
  const notebook=JSON.parse(readFileSync(check))
@@ -92,7 +110,7 @@ if(import.meta.main){
  need(input.sha256===job.digest&&createHash('sha256').update(input.data).digest('hex')===job.digest)
  const source=JSON.parse(input.data)
  need(source.length===job.windows.length&&job.windows.every((w,i)=>w.start===source[i].start&&w.end===source[i].end))
- const segments=gpuSegments(job)
+ const segments=gpuSegments(job,provider)
  const {hosted}=await import('../../pipeline.mjs')
  need(hosted)
  const client=S.getClient(),transport=client.getTransport()
