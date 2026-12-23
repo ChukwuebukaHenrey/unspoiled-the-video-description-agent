@@ -6,7 +6,7 @@ In *Sintel*, a man scolds a young woman for traveling alone. She says, “Thank 
 
 Unspoiled is a movie player for blind and low-vision viewers. It describes actions between lines of dialogue and lets you pause to ask a question. When you rewind, the agent has to forget what comes next.
 
-[Watch the player in action (74 seconds)](submission/launch/Player.mp4) · [Read the recording](submission/launch/Player.vtt) · [Read the short film](submission/launch/Transcript.txt) · [DEV challenge write-up](submission/launch/DEV.md)
+[**Watch the Unspoiled demo on YouTube**](https://www.youtube.com/watch?v=BZ4IL4AnxZc) · [Watch the player in action (74 seconds)](submission/launch/Player.mp4) · [Read the recording](submission/launch/Player.vtt) · [Read the short film](submission/launch/Transcript.txt) · [DEV challenge write-up](submission/launch/DEV.md)
 
 ![Unspoiled paused at 22 seconds in By the fire. The speaking indicator lights up as the agent reads back the warning about traveling alone.](submission/launch/voice-player.png)
 

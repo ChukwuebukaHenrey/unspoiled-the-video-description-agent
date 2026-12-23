@@ -1,6 +1,6 @@
 # Unspoiled · Sentry Agent Tracing Challenge
 
-[Read the article](DEV.md) · [Watch the working player](Player.mp4) · [Read the captioned exchange](Player.vtt) · [Read Behind Her](Transcript.txt) · [English film captions](Behind-Her.vtt)
+[Watch Behind Her on YouTube](https://www.youtube.com/watch?v=BZ4IL4AnxZc) · [Read the article](DEV.md) · [Watch the working player](Player.mp4) · [Read the captioned exchange](Player.vtt) · [Read Behind Her](Transcript.txt) · [English film captions](Behind-Her.vtt)
 
 **Behind Her** is the 2 minute 59.75 second film. The separate 74-second screen recording shows the working player answering a typed question, handling a synthetic microphone follow-up, refusing to spoil the ending and opening a movie on the device. Processing waits are shortened in the recording. The table below uses the original Sentry timings.
 
