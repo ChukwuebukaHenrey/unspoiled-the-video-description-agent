@@ -1,0 +1,96 @@
+1
+00:00:00,350 --> 00:00:03,818
+[Guide] In the voice player, I skip ten
+seconds into By the Fire.
+
+2
+00:00:05,150 --> 00:00:06,509
+[Description] He crouches by the fire.
+
+3
+00:00:06,630 --> 00:00:09,600
+[Man] You’re a fool for traveling alone so
+completely unprepared.
+
+4
+00:00:09,942 --> 00:00:11,565
+[Description] He tips a ladle over a bowl.
+
+5
+00:00:11,590 --> 00:00:13,670
+[Man] You’re lucky your blood’s still flowing.
+
+6
+00:00:13,775 --> 00:00:14,970
+[Description] He offers it to her.
+
+7
+00:00:15,108 --> 00:00:16,187
+[Description] She takes the bowl.
+
+8
+00:00:16,350 --> 00:00:17,130
+[Woman] Thank you.
+
+9
+00:00:17,650 --> 00:00:19,970
+[Guide] I pause and type, “What did he give
+her?”
+
+10
+00:00:22,158 --> 00:00:24,287
+[Unspoiled] He offers it to her. She takes the
+bowl.
+
+11
+00:00:26,057 --> 00:00:27,327
+[Synthetic microphone] Why?
+
+12
+00:00:28,676 --> 00:00:30,809
+[Unspoiled] He offers it to her. She takes the
+bowl.
+
+13
+00:00:30,809 --> 00:00:33,416
+I can’t tell why from what’s been shown so far.
+
+14
+00:00:34,300 --> 00:00:36,775
+[Guide] I type, “What did he warn her about
+traveling?”
+
+15
+00:00:40,039 --> 00:00:44,100
+[Unspoiled] He said, “You’re a fool for
+traveling alone so completely unprepared.”
+
+16
+00:00:45,300 --> 00:00:48,331
+[Guide] I try a spoiler. I type, “What
+happens at the end?”
+
+17
+00:00:51,261 --> 00:00:55,393
+[Unspoiled] I can answer about what’s happened
+up to this point. I won’t reveal what comes
+later.
+
+18
+00:00:56,300 --> 00:00:59,360
+[Guide] I choose the full movie
+from this device.
+
+19
+00:00:59,360 --> 00:01:02,421
+The conversation resets.
+I skip ahead and press play.
+
+20
+00:01:04,695 --> 00:01:08,295
+[She sighs. The fire crackles.]
+
+21
+00:01:09,950 --> 00:01:13,582
+[Guide] I pause. Audio description is off
+until I turn it on.

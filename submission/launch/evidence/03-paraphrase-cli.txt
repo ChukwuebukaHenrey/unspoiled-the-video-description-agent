@@ -1,0 +1,28 @@
+Trace 6b2a674109ea495b90c126117f9aaef8
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+╭───────────┬────────────────────────────────────────────────────╮
+│ Root      │ [gen_ai.invoke_agent] invoke_agent Unspoiled Voice │
+│ Duration  │ 33.31s                                             │
+│ Spans     │ 11                                                 │
+│ Projects  │ unspoiled                                          │
+│ Started   │ 2026-12-20 17:59:51                                │
+│ Replay ID │ none                                               │
+╰───────────┴────────────────────────────────────────────────────╯
+
+─── Span Tree ───
+
+Trace — 6b2a674109ea495b90c126117f9aaef8
+└─ gen_ai.invoke_agent — invoke_agent Unspoiled Voice  (33.3s)  a40109cab290da1a
+   ├─ gen_ai.execute_tool — execute_tool check_scope  (1ms)  82528a62a6534f24
+   ├─ gen_ai.execute_tool — execute_tool interpret_command  (1ms)  a4f3a6beb9ef05b5
+   ├─ gen_ai.execute_tool — execute_tool limit_to_playhead  (1ms)  bfe285aedbb9507e
+   └─ gen_ai.execute_tool — execute_tool answer_scene  (33.3s)  8e61ced7245ed4f5
+      ├─ gen_ai.execute_tool — execute_tool resolve_follow_up  (1ms)  8c12d8c27e88f202
+      ├─ gen_ai.execute_tool — execute_tool read_player  (1ms)  89b94c0a87c3824d
+      ├─ gen_ai.execute_tool — execute_tool search_dialogue  (1ms)  9ff60b7341ae6eb6
+      ├─ gen_ai.execute_tool — execute_tool search_movie_history  (7ms)  b2274fd58865265b
+      └─ gen_ai.execute_tool — execute_tool select_evidence  (33.2s)  b7cee3d30bff3195
+         └─ gen_ai.chat — chat Qwen3-VL-4B-Instruct-Q4_K_M  (33.2s)  8a2ce1a111390c73
+
+11 span(s) have attribute data. Use --json to see full details.

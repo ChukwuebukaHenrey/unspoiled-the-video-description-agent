@@ -1,0 +1,95 @@
+UNSPOILED  /  Behind Her
+English transcript  ·  2 min 59.75 s
+
+00:00   [Wind whistles across the pass.]
+00:00   [Audio description] High in the mountains,
+00:02   [Audio description] a trail of footprints curves through the snow.
+00:06   [Audio description] A young woman leans on a wooden staff.
+00:10   [Audio description] She lowers her scarf.
+00:15   [Audio description] Behind her,
+00:15   [Audio description] a man leaps from the ridge.
+00:17   [James] Come on! Turn around!
+00:19   [Friend, off screen] What, me?
+00:20   [James] Not you! Her!
+00:21   [Weapons clash.]
+00:21   [Audio description] She blocks the blow with her staff.
+00:24   [Narrator] Unspoiled describes the action
+00:26   [Narrator] for blind and low vision viewers.
+00:28   [Narrator] Ask what you missed,
+00:30   [Narrator] without spoiling what comes next.
+00:32   [Narrator] Did you catch the two words
+00:34   [Narrator] that made James shout?
+00:36   [Audio description] Behind her.
+00:37   [Narrator] James is blind.
+00:39   [Narrator] For a moment,
+00:41   [Narrator] he knew something she didn’t.
+00:43   [Narrator] Would she turn around in time?
+00:45   [Narrator] He had to wait and see.
+00:47   [Weapons clash.]
+00:49   [Narrator] Later, in the same film,
+00:51   [Narrator] she’s warming herself by a fire.
+00:53   [Narrator] Listen to this exchange.
+00:56   [Man] You’re a fool for traveling alone so completely unprepared.
+00:59   [Liquid pours.]
+01:00   [Man] You’re lucky your blood’s still flowing.
+01:02   [The fire crackles.]
+01:04   [Woman] Thank you.
+01:05   [Narrator] It sounds like
+01:06   [Narrator] she’s thanking him for telling her off.
+01:10   [Narrator] Now listen again,
+01:12   [Narrator] with audio description.
+01:14   [Audio description] He crouches by the fire.
+01:15   [Man] You’re a fool for traveling alone
+01:17   [Man] so completely unprepared.
+01:19   [Audio description] He tips a ladle over a bowl.
+01:21   [Man] You’re lucky your blood’s still flowing.
+01:23   [Audio description] He offers it to her.
+01:24   [Audio description] She takes the bowl.
+01:25   [Woman] Thank you.
+01:27   [Narrator] He’s scolding her,
+01:29   [Narrator] and taking care of her at the same time.
+01:32   [Narrator] Unspoiled fits the action between their lines,
+01:34   [Narrator] so you get both sides of that moment.
+01:37   [Narrator] If you missed a line,
+01:39   [Narrator] you can pause and ask.
+01:41   [Narrator] “What did he warn her about traveling?”
+01:45   [Unspoiled] He said, “You’re a fool for traveling alone,
+01:47   [Unspoiled] so completely unprepared.”
+01:49   [Narrator] Remember that question about traveling alone?
+01:52   [Narrator] In one test, Unspoiled took over a minute
+01:54   [Narrator] to say it couldn’t answer.
+01:56   [Narrator] The app counted any reply as a success.
+01:59   [Narrator] Sentry Agent Tracing
+02:01   [Narrator] showed us where that minute went.
+02:03   [Narrator] Our voice agent found the warning
+02:04   [Narrator] in one millisecond.
+02:06   [Narrator] But it still asked an AI model
+02:08   [Narrator] which line of dialogue to read back.
+02:10   [Narrator] That request timed out.
+02:12   [Narrator] So we changed how Unspoiled works.
+02:14   [Narrator] When there’s one clear answer,
+02:15   [Narrator] we skip that AI step.
+02:17   [Narrator] This time, selecting the answer
+02:19   [Narrator] took four milliseconds.
+02:20   [Narrator] But asking the same question in different words
+02:22   [Narrator] still took thirty-three seconds.
+02:24   [Narrator] Hear how the agent described the handoff.
+02:27   [Automatic description] A person takes a bowl.
+02:29   [Narrator] It missed who offered it.
+02:31   [Narrator] To test for spoilers,
+02:32   [Narrator] we used our edited track.
+02:34   [Narrator] At twelve seconds, we asked,
+02:36   [Narrator] “What just happened?”
+02:38   [Unspoiled] He crouches by the fire.
+02:40   [Narrator] Ten seconds later.
+02:41   [Unspoiled] He offers it to her.
+02:43   [Unspoiled] She takes the bowl.
+02:44   [Narrator] Now rewind.
+02:45   [Unspoiled] He crouches by the fire.
+02:47   [Narrator] Only the second answer mentioned the bowl.
+02:50   [Wind returns.]
+02:50   [Narrator] James got a warning she didn’t.
+02:52   [Audio description] Behind her.
+02:53   [James] Come on! Turn around!
+02:55   [Narrator] Unspoiled.
+02:56   [Narrator] Hear the action. Keep the suspense.

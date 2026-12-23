@@ -1,0 +1,22 @@
+traceId  c6b80d0e1b04417ca46a9d9c4989e7ab
+  gen_ai.invoke_agent  60393.59 ms  span.status=ok
+  voice.outcome=unknown  voice.evidence=none
+  gen_ai.chat  60292.9 ms  span.status=error
+  gen_ai.usage.input_tokens=n/a  gen_ai.usage.output_tokens=n/a
+
+traceId  5e8b28a6f03349b28756e98aec261ebf
+  gen_ai.invoke_agent  4.24 ms  span.status=ok
+  voice.outcome=answered  voice.evidence=dialogue
+  gen_ai.chat  0 calls
+
+traceId  6b2a674109ea495b90c126117f9aaef8
+  gen_ai.invoke_agent  33310.54 ms  span.status=ok
+  voice.outcome=answered  voice.evidence=dialogue
+  gen_ai.chat  33241.27 ms  span.status=ok
+  gen_ai.usage.input_tokens=256  gen_ai.usage.output_tokens=11
+
+traceId  fbfbd4988cde44f08b0fd4b1d9d8c5ce
+  gen_ai.invoke_agent  26796.36 ms  span.status=ok
+  voice.outcome=answered  voice.evidence=dialogue
+  gen_ai.chat  26776.79 ms  span.status=ok
+  gen_ai.usage.input_tokens=252  gen_ai.usage.output_tokens=11

@@ -1,0 +1,25 @@
+Trace 5e8b28a6f03349b28756e98aec261ebf
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+╭───────────┬────────────────────────────────────────────────────╮
+│ Root      │ [gen_ai.invoke_agent] invoke_agent Unspoiled Voice │
+│ Duration  │ 4ms                                                │
+│ Spans     │ 8                                                  │
+│ Projects  │ unspoiled                                          │
+│ Started   │ 2026-12-20 18:06:23                                │
+│ Replay ID │ none                                               │
+╰───────────┴────────────────────────────────────────────────────╯
+
+─── Span Tree ───
+
+Trace — 5e8b28a6f03349b28756e98aec261ebf
+└─ gen_ai.invoke_agent — invoke_agent Unspoiled Voice  (4ms)  b312a3d9768889dc
+   ├─ gen_ai.execute_tool — execute_tool check_scope  (1ms)  a7522984fd42da8e
+   ├─ gen_ai.execute_tool — execute_tool interpret_command  (1ms)  ba5befc637bc0765
+   ├─ gen_ai.execute_tool — execute_tool limit_to_playhead  (1ms)  a956ad43bbe291df
+   └─ gen_ai.execute_tool — execute_tool answer_scene  (1ms)  9bf091fa9b5f0eb1
+      ├─ gen_ai.execute_tool — execute_tool resolve_follow_up  (1ms)  ad01e67882c8398d
+      ├─ gen_ai.execute_tool — execute_tool read_player  (1ms)  ae3f4ac4aaaa597d
+      └─ gen_ai.execute_tool — execute_tool search_dialogue  (1ms)  8b43ba1e6ef6923a
+
+8 span(s) have attribute data. Use --json to see full details.

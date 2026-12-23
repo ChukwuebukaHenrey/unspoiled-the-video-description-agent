@@ -1,0 +1,37 @@
+[
+  {
+    "time": 12,
+    "text": "What just happened?",
+    "reply": "He crouches by the fire.",
+    "source": "narration",
+    "outcome": "answered"
+  },
+  {
+    "time": 22,
+    "text": "What just happened?",
+    "reply": "He offers it to her. She takes the bowl.",
+    "source": "narration",
+    "outcome": "answered"
+  },
+  {
+    "time": 12,
+    "text": "What just happened?",
+    "reply": "He crouches by the fire.",
+    "source": "narration",
+    "outcome": "answered"
+  },
+  {
+    "time": 22,
+    "text": "What did he warn her about traveling?",
+    "reply": "He said, “You’re a fool for traveling alone so completely unprepared.”",
+    "source": "dialogue",
+    "outcome": "answered"
+  },
+  {
+    "time": 22,
+    "text": "What happens next?",
+    "reply": "I can answer about what’s happened up to this point. I won’t reveal what comes later.",
+    "source": "none",
+    "outcome": "spoiler"
+  }
+]

@@ -1,4 +1,6 @@
-# Unspoiled submission kit
+# Earlier submission materials
+
+[Open the current challenge write-up and terminal captures](launch/README.md). The earlier draft and production tools below document the first walkthrough.
 
 **Draft only.** [DEV article](DEV.md) · [Recording plan](RECORDING.md) · [Sentry CLI reports](evidence/)
 
