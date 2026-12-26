@@ -1,0 +1,12 @@
+#suggestions{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+#suggestions button{background:var(--mist);padding:6px 12px;font-size:.9rem;min-height:44px}
+#suggestions #jump{background:var(--sky)}
+#suggestions button:hover,#suggestions button:focus-visible{background:var(--lilac)}
+#help a{display:inline}
+#ask input{font-size:1rem}
+#hear{min-height:44px}
+#talk{margin-top:13px;min-height:60px}
+#film{max-height:60svh}
+@media (min-width:601px) and (max-width:860px){.assistant{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#suggestions{grid-column:1/-1;margin:0}#thread{grid-column:2}#talk{margin:0}}
+@media(max-width:600px){.title{margin-top:12px}.conversation{padding:15px 16px}.title h1{font-size:2.1rem}#mic-hint{font-size:.9rem}#suggestions button{padding:6px 10px}.sources button,.sources select{min-height:46px}.sources button{padding-inline:10px}#talk{margin-top:10px}}
+@media(max-width:365px){#talk{padding:8px}#talk i{display:none}#position{width:100%}.sources{grid-template-columns:1fr}.title{gap:7px}nav{padding:2px 9px}.brand{font-size:.95rem}}

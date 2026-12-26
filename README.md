@@ -3,6 +3,7 @@
 </h1>
 
 <p align="center">
+  <a href="https://unspoiled-1sg.pages.dev/"><strong>Try Unspoiled</strong></a> &nbsp; · &nbsp;
   <a href="https://www.youtube.com/watch?v=BZ4IL4AnxZc"><strong>Watch the 3-minute demo</strong></a> &nbsp; · &nbsp;
   <a href="submission/launch/Transcript.txt">Transcript</a> &nbsp; · &nbsp;
   <a href="#try-it-locally">Quick start</a> &nbsp; · &nbsp;
@@ -17,6 +18,12 @@ In *Sintel*, a man scolds a young woman for traveling alone. She says, “Thank 
 [![The Unspoiled voice player paused at 22 seconds. The reply reads, “He offers it to her. She takes the bowl.”](docs/images/handoff.png)](docs/TOUR.md)
 
 [Listen to the original scene](docs/audio/by-the-fire-original.m4a) · [Listen with description](data/sample/modes/adaptive-heart.m4a) · [Read the timed descriptions](data/sample/modes/adaptive-heart.vtt) · [Watch the actual player (74 s)](submission/launch/Player.mp4)
+
+## Try it on your phone
+
+[Pause at 0:22 in the voice player](https://unspoiled-1sg.pages.dev/watch?at=22) and ask **“What did he give her?”** Then ask **“Why?”** Rewind ten seconds and ask **“What just happened?”** The answer changes as you move back through the scene.
+
+The [browser demo](https://unspoiled-1sg.pages.dev/) uses prepared narration, timed dialogue and in-browser question handling. You can [switch between six narration mixes](https://unspoiled-1sg.pages.dev/listen) and [hear the unedited recordings](https://unspoiled-1sg.pages.dev/agent-listen). Voice input depends on browser support. New video analysis and Sentry tracing run in the full app. [Build and test the Pages demo](pages/README.md).
 
 ## Try it locally
 
