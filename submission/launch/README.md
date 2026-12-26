@@ -17,7 +17,7 @@ Each terminal screenshot captures the output of the official Sentry CLI for a ho
 
 In the first run, the search took under a millisecond. The trace establishes its duration. The model call failed before a line was selected. On the second run, the dialogue tool itself returned the warning without asking the model. The [article](DEV.md) explains why the top-level request had looked successful.
 
-To repeat the five offline checks, start the [local player](../../README.md#try-it-in-one-scene), then run the following from the repository root.
+To repeat the five offline checks, start the [local player](../../README.md#try-it-locally), then run the following from the repository root.
 
 ```sh
 node submission/launch/verify-scene.mjs

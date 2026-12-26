@@ -1,89 +1,136 @@
-# Unspoiled
+<h1 align="center">
+  <a href="https://www.youtube.com/watch?v=BZ4IL4AnxZc"><img src="docs/images/unspoiled.png" alt="Unspoiled. Hear the action. Keep the suspense. Watch the Sentry Agent Tracing Challenge demo." width="100%"></a>
+</h1>
 
-**Hear the action. Keep the suspense.**
+<p align="center">
+  <a href="https://www.youtube.com/watch?v=BZ4IL4AnxZc"><strong>Watch the 3-minute demo</strong></a> &nbsp; · &nbsp;
+  <a href="submission/launch/Transcript.txt">Transcript</a> &nbsp; · &nbsp;
+  <a href="#try-it-locally">Quick start</a> &nbsp; · &nbsp;
+  <a href="docs/TOUR.md">Product tour</a> &nbsp; · &nbsp;
+  <a href="#the-missing-minute">Sentry traces</a>
+</p>
 
-In *Sintel*, a man scolds a young woman for traveling alone. She says, “Thank you.” Listen again with audio description. While he’s telling her off, he’s handing her a bowl.
+**Unspoiled is a voice-controlled movie player for blind and low-vision viewers.** It describes action between lines of dialogue. Pause to ask what you missed, then pick up where you left off.
 
-Unspoiled is a movie player for blind and low-vision viewers. It describes actions between lines of dialogue and lets you pause to ask a question. When you rewind, the agent has to forget what comes next.
+In *Sintel*, a man scolds a young woman for traveling alone. She says, “Thank you.” What did she thank him for? Listen again with audio description. While he’s telling her off, he’s handing her a bowl.
 
-[**Watch the Unspoiled demo on YouTube**](https://www.youtube.com/watch?v=BZ4IL4AnxZc) · [Watch the player in action (74 seconds)](submission/launch/Player.mp4) · [Read the recording](submission/launch/Player.vtt) · [Read the short film](submission/launch/Transcript.txt) · [DEV challenge write-up](submission/launch/DEV.md)
+[![The Unspoiled voice player paused at 22 seconds. The reply reads, “He offers it to her. She takes the bowl.”](docs/images/handoff.png)](docs/TOUR.md)
 
-![Unspoiled paused at 22 seconds in By the fire. The speaking indicator lights up as the agent reads back the warning about traveling alone.](submission/launch/voice-player.png)
+[Listen to the original scene](docs/audio/by-the-fire-original.m4a) · [Listen with description](data/sample/modes/adaptive-heart.m4a) · [Read the timed descriptions](data/sample/modes/adaptive-heart.vtt) · [Watch the actual player (74 s)](submission/launch/Player.mp4)
 
-## Try it in one scene
+## Try it locally
 
-Use Node.js 24. The included scene and the typed questions below work without a GPU, model downloads or Sentry credentials.
+The included scene and typed questions run with **Node.js 24**. No GPU, model download or Sentry account is needed for this example.
 
 ```sh
+git clone https://github.com/ChukwuebukaHenrey/unspoiled-the-video-description-agent.git
+cd unspoiled-the-video-description-agent
 npm ci
 npm start
 ```
 
-Open [the voice player](http://127.0.0.1:4317/watch), choose **By the fire**, turn **Speak replies** off and type in the command field. Try asking **“What just happened?”** at each of these points.
+Open [the voice player](http://127.0.0.1:4317/watch), select **By the fire** and turn off **Speak replies** for the typed demo. Ask **“What just happened?”** at three points.
 
-| Where you pause | The agent’s reply on the edited track |
+| Pause at | What Unspoiled says on the edited track |
 | --- | --- |
-| 0:12 | He crouches by the fire. |
-| 0:22 | He offers it to her. She takes the bowl. |
-| Back at 0:12 | He crouches by the fire. |
+| [0:12](docs/images/mobile-before.png) | “He crouches by the fire.” |
+| [0:22](docs/images/mobile-handoff.png) | “He offers it to her. She takes the bowl.” |
+| Rewind to 0:12 | “He crouches by the fire.” |
 
-At 0:22, try “What did he give her?” and then “Why?” The agent can describe the handoff. It can’t establish his motive. Ask “What happens next?” to hear how it handles a request for a spoiler.
+A rewind clears the previous conversation reference. The agent can no longer use the handoff to answer a follow-up. At 0:22, try **“Why?”** and **“What happens next?”** to hear how it handles uncertain motives and spoilers.
 
-[Check the recorded answers](submission/launch/scene-check.json) · [Try a longer conversation](evaluation/voice/COMPANION.md) · [Set up speech, local models and the editor](GUIDE.md)
+For spoken commands, [install Whisper](evaluation/voice/REPORT.md) and [configure Kokoro](GUIDE.md#optional-natural-voice). Press <kbd>Alt</kbd> + <kbd>M</kbd> or **Talk to Unspoiled**, wait for the tone and speak. Press <kbd>Esc</kbd> to cancel. The [recorded scene](http://127.0.0.1:4317/listen) already includes narration.
 
-For microphone input, install [Whisper](evaluation/voice/REPORT.md) with `bash evaluation/voice/asr-setup.sh`. With speech configured, press **Alt + M** or **Talk to Unspoiled**, wait for the tone and speak. Press **Escape** to cancel. For spoken replies, follow the [voice setup](GUIDE.md#optional-natural-voice). The [listener](http://127.0.0.1:4317/listen) already has recorded descriptions.
+## Explore the app
 
-## How the agent decides what it can say
+| [Start watching](docs/TOUR.md#choose-a-scene) | [Review a description](docs/TOUR.md#review-a-line) |
+| --- | --- |
+| [![Home page with shortcuts to the voice player, described scene and unedited clips.](docs/images/home.png)](docs/TOUR.md#choose-a-scene) | [![Studio showing a Charade cue, its timing checks and the scene timeline.](docs/images/studio.png)](docs/TOUR.md#review-a-line) |
+| Choose a movie, switch voices or compare narration with the original soundtrack. | Check a suggested line against the footage, adjust its timing and export approved cues. |
 
-1. The [voice handler](voice-http.mjs) limits the available dialogue and descriptions to lines that have finished playing. Seeking or switching films clears the conversation reference.
-2. The [companion](voice-companion.mjs) checks the question against the current scene and player state. It can resolve a follow-up, quote dialogue, look back at an action or request a permitted frame. Exact playback commands are handled separately.
-3. For unfamiliar wording, [Qwen3-VL-4B](voice-choice.mjs) runs through llama.cpp and can select a numbered observation, choose a help topic or abstain. The application validates that selection before speaking. A model response cannot trigger a player command.
+[Mobile walkthrough](docs/TOUR.md#ask-a-follow-up) · [Screen reader guide](GUIDE.md#listen-with-a-screen-reader) · [Personal video controls](GUIDE.md#progressive-movie-descriptions)
 
-For personal movies, playback starts locally. Frame sharing, sharing recent subtitles and progressive description each require a choice in the player. Progressive description can transfer the whole movie over time. See the [guide](GUIDE.md#progressive-movie-descriptions) for data handling and limits.
+## How the agent decides
 
-## The minute Sentry helped us find
+1. **Limit the evidence.** The [voice handler](voice-http.mjs) only uses dialogue and descriptions that have finished playing. A new film or seek resets the conversation.
+2. **Choose a source.** The [agent](voice-companion.mjs) checks for a follow-up, reads player state, searches dialogue or looks back at an action. For eligible visual questions it can request a frame with permission.
+3. **Check the answer.** For unfamiliar wording, [Qwen3-VL-4B](voice-choice.mjs) running through llama.cpp can select an eligible observation, choose a player help topic or abstain. The app validates the selection. Only recognized commands can change playback.
 
-At 0:22 we asked **“What did he warn her about traveling?”** A minute later the agent said it lacked enough detail. The server had returned a reply, so its top-level operation said **OK**.
+The [description agent](progressive-agent.mjs) can inspect an action more closely or stay quiet. The optional two-model configuration sends uncertain observations to Qwen3.5-9B for review. [See how progressive processing works](evaluation/progressive/REPORT.md).
 
-Sentry Agent Tracing showed a different story inside that request. Searching the dialogue took less than a millisecond. Asking the model to choose a line took **60.29 seconds** and timed out. We changed [dialogue lookup](voice-dialogue.mjs) to return a clear match directly and made a model timeout visible as a failed turn.
+## The missing minute
 
-| CPU run | Server agent time | Model input / output tokens | Trace |
-| --- | ---: | ---: | --- |
-| Original question, timeout | 60.39 s | Unreported | [Before](submission/launch/evidence/01-timeout-cli.txt) |
-| Same question after the change | 4.24 ms | No model call | [After](submission/launch/evidence/02-lookup-cli.txt) |
-| “What risk did he mention when she was on her own?” | 33.31 s | 256 / 11 | [Paraphrase](submission/launch/evidence/03-paraphrase-cli.txt) |
-| Earlier successful run of the original question | 26.80 s | 252 / 11 | [Token comparison](submission/launch/evidence/04-tokens-cli.txt) |
+<img src="docs/images/sentry.png" alt="" width="34" align="left">
 
-The 4.24 ms is the server’s selection time. The typed request took 98 ms round trip, excluding speech. These are single runs under varying load. The earlier successful call used 263 tokens for an answer the new lookup could retrieve directly. Local inference had no per-token API fee. Hardware and electricity costs were not measured.
+**Sentry Agent Tracing** helped us find a failure that looked successful. At 22 seconds we asked, “What did he warn her about traveling?” After more than a minute, Unspoiled replied that it lacked enough detail. The request was marked **OK** because the app had returned a reply.
+
+The trace showed that searching the dialogue took less than a millisecond. Asking the model to choose a line took **60.29 seconds** and timed out. We changed [the dialogue tool](voice-dialogue.mjs) to return a clear match directly. A timeout now marks the turn as failed and tells the listener the model is unavailable.
 
 ### Before the fix
 
-![Sentry CLI tree for the failed turn. Inside select_evidence, a Qwen chat call takes nearly the entire minute.](submission/launch/evidence/01-timeout-cli.png)
+Follow `select_evidence` down to `gen_ai.chat`. Almost the entire minute went into that one model call. [Read the trace as text](submission/launch/evidence/01-timeout-cli.txt).
+
+![Sentry CLI trace of 11 spans. The agent spends about a minute in Qwen after checking dialogue.](submission/launch/evidence/01-timeout-cli.png)
 
 ### After the fix
 
-![Sentry CLI tree for the same question after the fix. The last tool is search_dialogue and no chat call runs.](submission/launch/evidence/02-lookup-cli.png)
+The same question ends at `search_dialogue`. The model call disappears. [Read the trace as text](submission/launch/evidence/02-lookup-cli.txt).
 
-[All four terminal captures and accessible text](submission/launch/README.md) · [Timing, status and token fields](submission/launch/evidence/fields-jq.txt)
+![Sentry CLI trace of eight spans. The direct lookup finishes in about four milliseconds.](submission/launch/evidence/02-lookup-cli.png)
 
-The Node SDK records `gen_ai.invoke_agent` for a turn, `gen_ai.execute_tool` for tool calls and `gen_ai.chat` for inference. Compare `voice.outcome` and `voice.evidence` with the span status to see what the listener received. To trace a run in your own Sentry project, set `SENTRY_DSN` in a local, ignored `.env.sentry`, restart the server and repeat the question. The screenshots above show hosted data retrieved through Sentry’s CLI.
+### What changed for the listener?
 
-## Verification and limits
+| Typed question on CPU | Server agent time | Model tokens in / out |
+| --- | ---: | ---: |
+| Original wording, timeout | 60.39 s | Unreported |
+| Same wording after the fix | 4.24 ms | No model call |
+| [“What risk did he mention when she was on her own?”](submission/launch/evidence/03-paraphrase-cli.png) | 33.31 s | 256 / 11 |
+| [Earlier successful run of the original wording](submission/launch/evidence/04-tokens-cli.png) | 26.80 s | 252 / 11 |
 
-The December 23 check passed 544 automated tests and 52 typed requests in Chromium. The browser set includes 27 original requests, seven variants and 18 additional cases. Correct refusals count as passes. These checks do not establish usability for blind viewers or native screen reader compatibility.
+The fixed request took **98 ms round trip** excluding speech. The **4.24 ms** measures only the server’s answer selection. These are individual runs under varying load. A paraphrase still took 33 seconds. The earlier successful run shows the 263 tokens direct lookup avoided in this example. Local inference had no per-token API fee. Electricity and hardware costs were unmeasured.
+
+<details>
+<summary><strong>Inspect the Sentry fields and reproduce the trace</strong></summary>
+
+The Node SDK records each turn as `gen_ai.invoke_agent`, tool calls as `gen_ai.execute_tool` and model calls as `gen_ai.chat`. Compare `voice.outcome` and `voice.evidence` with the span status to see whether a listener got an answer.
+
+Set `SENTRY_DSN` in a local, ignored `.env.sentry` and restart the server. Repeat the question at 0:22. In your Sentry project, find the latest **Unspoiled Voice** trace and expand **answer_scene**. The direct match should end in **search_dialogue**. Testing the paraphrase with Qwen requires the [local model setup](GUIDE.md#optional-live-inference).
+
+The two trees above are terminal captures of hosted traces retrieved with Sentry’s CLI. The image below shows [a selection of fields](submission/launch/evidence/selected.jq) extracted from the matching JSON.
+
+![Selected trace fields. The timed-out model call has an error under a successful parent. The fixed request uses dialogue directly.](submission/launch/evidence/fields-jq.png)
+
+[Read the fields as text](submission/launch/evidence/fields-jq.txt) · [All four CLI captures and text equivalents](submission/launch/README.md#sentry-evidence)
+
+</details>
+
+## Tests and limitations
+
+**544 automated tests and 52 typed browser requests passed** in the December 23 run. Some requests passed by declining to answer. [Accessibility testing](evaluation/accessibility/REPORT.md) used emulated devices and automated checks. Native screen readers and listening sessions with blind viewers still need evaluation.
+
+The fireside demo uses **edited narration**. At [2:27 in the film](https://www.youtube.com/watch?v=BZ4IL4AnxZc&t=147s), the automatic version says “A person takes a bowl.” It misses who offered it. Generating new descriptions can also fall behind playback on CPU.
+
+<details>
+<summary><strong>Run the checks</strong></summary>
+
+Use the [development setup](GUIDE.md#run-locally) for the full suite. For the second group, leave the app running in a separate terminal. The browser harness expects Chromium at `/usr/bin/chromium` or the path set in `CHROMIUM`.
 
 ```sh
 npm test -- --test-concurrency=1
-# With the app running and Chromium installed
-npm ci --prefix evaluation/accessibility
-node evaluation/voice/replay.mjs
-node submission/launch/verify-scene.mjs
 ```
 
-The full development environment uses Linux, Node 24, Python 3.12 and FFmpeg. See the [setup guide](GUIDE.md#run-locally) for additional dependencies and [accessibility checks](evaluation/accessibility/REPORT.md) for device coverage.
+```sh
+node submission/launch/verify-scene.mjs
+npm ci --prefix evaluation/accessibility
+node evaluation/voice/replay.mjs
+```
 
-The fireside example uses an **edited** description. In an automatic test the agent said, “A person takes a bowl.” It missed the giver. [Hear the research recordings](http://127.0.0.1:4317/agent-listen) or [read the results](evaluation/progressive/REPORT.md). Generating new descriptions can fall behind playback on CPU.
+[Expected scene answers](submission/launch/scene-check.json) · [Voice tests](evaluation/voice/COMPANION.md) · [GPU experiments](evaluation/next/REPORT.md)
 
-## Credits
+</details>
 
-[*Sintel*](https://durian.blender.org/), © 2010 Blender Foundation, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The excerpts were trimmed, reframed, retimed, captioned and mixed with description. See the [sample notes](data/sample/README.md), [other film credits](data/sample/gpu/README.md) and [demo credits](submission/launch/README.md#credits).
+## License and credits
+
+The project code is available under the [MIT License](LICENSE). Films, typefaces and third-party marks retain their own terms.
+
+[*Sintel*](https://durian.blender.org/) © 2010 Blender Foundation, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Excerpts were trimmed, reframed, retimed, captioned and mixed with audio description. [Charade source](GUIDE.md#material) · [Other film credits](data/sample/gpu/README.md) · [Demo and Sentry logo credits](submission/launch/README.md#credits) · [DM Sans](public/home/OFL.txt) · [Phosphor icons](public/home/marks.svg)
