@@ -1,6 +1,6 @@
 # Recording the Unspoiled demo
 
-[DEV draft](DEV.md) · [Hosted trace reports](evidence/) · [Publication checklist](README.md)
+[Current demo](launch/README.md) · [Hosted trace reports](evidence/) · [Publication checklist](README.md)
 
 The official challenge asks for a video or working link that shows the agent running. The public challenge and rules pages specify no duration limit. Aim for roughly two minutes. Keep the film, the question and the actual reply audible. Use English captions, include a transcript and let the narration describe what changes on screen.
 
@@ -36,4 +36,4 @@ If the recording is shorter, retain the interaction, a failure and fix, and the 
 
 `/workspace/Unspoiled-GPU-walkthrough.mp4` is a separate earlier film-description demo. The file was checked locally with `ffprobe` and SHA-256. It is 169.792 seconds with H.264 video, AAC audio and a selectable English mov_text track. The SHA-256 is `988b4c9a8b3ff77f1571245dd691bcfcdfc2bc761fe936e890d6ff832fc28513`. See [walkthrough notes](../evaluation/next/demo/README.md) and [WebVTT captions](../evaluation/next/demo/walkthrough.vtt).
 
-The older video demonstrates scene analysis and the telephone lift on Kaggle. It predates the voice companion. If using it, state that distinction in **Demo** and pair it with the [GPU trace](../evaluation/delivery/evidence/gpu-review.png) and the matching [earlier investigation](../evaluation/delivery/SUBMISSION.md). Use one DEV entry only. Credit *Elephants Dream*, © copyright 2006, Blender Foundation / Netherlands Media Art Institute / www.elephantsdream.org, [CC BY 2.5](https://creativecommons.org/licenses/by/2.5/), trimmed and resized with pauses, captions and synthetic narration. The later still is from *[Sprite Fright](https://studio.blender.org/films/sprite-fright/)*, © 2021 Blender Foundation, produced by Blender Studio, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The older video demonstrates scene analysis and the telephone lift on Kaggle. It predates the voice companion. If using it, state that distinction in **Demo** and pair it with the [GPU trace](../evaluation/delivery/evidence/gpu-review.png) and the matching [GPU report](../evaluation/next/REPORT.md). Use one DEV entry only. Credit *Elephants Dream*, © copyright 2006, Blender Foundation / Netherlands Media Art Institute / www.elephantsdream.org, [CC BY 2.5](https://creativecommons.org/licenses/by/2.5/), trimmed and resized with pauses, captions and synthetic narration. The later still is from *[Sprite Fright](https://studio.blender.org/films/sprite-fright/)*, © 2021 Blender Foundation, produced by Blender Studio, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

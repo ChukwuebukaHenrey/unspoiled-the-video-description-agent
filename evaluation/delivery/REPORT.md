@@ -51,6 +51,6 @@ With those private project inputs and hosted records available, use `python -B e
 
 ## Release scope
 
-This is a private single-editor prototype for short MP4s. CPU processing can take minutes per scene. Anyone with a private project link can access that project until deletion. Neither long-film reliability, live screen-reader behavior nor accessibility for blind audiences has been established. Use the [workflow tests](QA.md), [browser checks](UX.md), [demo checks](demo/QA.md), [challenge checklist](CHALLENGE.md) and [unpublished submission](SUBMISSION.md) when evaluating the build. The recordings and the report can be reviewed without access to a Sentry account.
+This is a private single-editor prototype for short MP4s. CPU processing can take minutes per scene. Anyone with a private project link can access that project until deletion. Neither long-film reliability, live screen-reader behavior nor accessibility for blind audiences has been established. Use the [workflow tests](QA.md), [browser checks](UX.md), [demo checks](demo/QA.md) and [challenge checklist](CHALLENGE.md) when evaluating the build. The recordings and the report can be reviewed without access to a Sentry account.
 
 Film credits and license links accompany the [player](../../data/sample/agent/listen.html). The excerpts are resized, trimmed and mixed with synthetic narration and measured pauses.

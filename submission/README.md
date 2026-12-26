@@ -1,12 +1,14 @@
 # Earlier submission materials
 
-[Open the current challenge write-up and terminal captures](launch/README.md). The earlier draft and production tools below document the first walkthrough.
+[Open the current demo and terminal captures](launch/README.md). The recording plan and production tools below document the first walkthrough.
 
-**Draft only.** [DEV article](DEV.md) · [Recording plan](RECORDING.md) · [Sentry CLI reports](evidence/)
+[Recording plan](RECORDING.md) · [Sentry CLI reports](evidence/)
 
 The **Sentry Agent Tracing Challenge** closes **Sunday, December 27, 2026 at 11:59 PM PST**, which is **Monday, December 28 at 7:59 AM UTC or 8:59 AM WAT**. It opened December 9 at 9 AM PST. Winners are scheduled for January 7, 2027. The sponsor's clock controls receipt.
 
 I checked the [challenge and submission template](https://dev.to/challenges/sentry-2026-12-02), [contest terms](https://dev.to/page/sentry-2026-12-02-contest-rules) and [general rules](https://dev.to/page/official-hackathon-rules) directly on December 20, 2026. Read the current rules before entering.
+
+The optional packaging scripts `package.py` and `link-draft.py` read a local `submission/DEV.md`. Drafts stay outside the public repository. The demo and test suite run without them.
 
 ## Before publication
 

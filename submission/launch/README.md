@@ -1,6 +1,6 @@
 # Unspoiled · Sentry Agent Tracing Challenge
 
-[Watch Behind Her on YouTube](https://www.youtube.com/watch?v=BZ4IL4AnxZc) · [Read the article](DEV.md) · [Watch the working player](Player.mp4) · [Read the captioned exchange](Player.vtt) · [Read Behind Her](Transcript.txt) · [English film captions](Behind-Her.vtt)
+[Watch Behind Her on YouTube](https://www.youtube.com/watch?v=BZ4IL4AnxZc) · [Watch the working player](Player.mp4) · [Read the captioned exchange](Player.vtt) · [Read Behind Her](Transcript.txt) · [English film captions](Behind-Her.vtt)
 
 **Behind Her** is the 2 minute 59.75 second film. The separate 74-second screen recording shows the working player answering a typed question, handling a synthetic microphone follow-up, refusing to spoil the ending and opening a movie on the device. Processing waits are shortened in the recording. The table below uses the original Sentry timings.
 
@@ -15,7 +15,7 @@ Each terminal screenshot captures the output of the official Sentry CLI for a ho
 | What risk did he mention when she was on her own? | 33.31 s | [Paraphrase](evidence/03-paraphrase-cli.png) | [Model call](evidence/03-paraphrase-cli.txt) |
 | Earlier successful run of the first question | 26.80 s | [Token comparison](evidence/04-tokens-cli.png) | [Model call](evidence/04-tokens-cli.txt) |
 
-In the first run, the search took under a millisecond. The trace establishes its duration. The model call failed before a line was selected. On the second run, the dialogue tool itself returned the warning without asking the model. The [article](DEV.md) explains why the top-level request had looked successful.
+In the first run, the search took under a millisecond. The trace establishes its duration. The model call failed before a line was selected. On the second run, the dialogue tool itself returned the warning without asking the model. The first request looked successful because the app returned a reply even though the model timed out. [See both traces in the README](../../README.md#the-missing-minute).
 
 To repeat the five offline checks, start the [local player](../../README.md#try-it-locally), then run the following from the repository root.
 

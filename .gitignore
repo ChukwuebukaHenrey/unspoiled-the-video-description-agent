@@ -3,3 +3,8 @@ node_modules/
 .env*
 .local/
 __pycache__/
+
+# Keep unpublished article drafts local.
+/submission/DEV.md
+/submission/launch/DEV.md
+/evaluation/delivery/SUBMISSION.md
