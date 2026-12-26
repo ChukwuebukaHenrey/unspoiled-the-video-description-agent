@@ -1,10 +1,10 @@
 <h1 align="center">
-  <a href="https://www.youtube.com/watch?v=BZ4IL4AnxZc"><img src="docs/images/unspoiled.png" alt="Unspoiled. Hear the action. Keep the suspense. Watch the Sentry Agent Tracing Challenge demo." width="100%"></a>
+  <a href="https://www.youtube.com/watch?v=ClQjvFVfVdg"><img src="docs/images/unspoiled.png" alt="Unspoiled. Hear the action. Keep the suspense. Watch the Sentry Agent Tracing Challenge demo." width="100%"></a>
 </h1>
 
 <p align="center">
   <a href="https://unspoiled-1sg.pages.dev/"><strong>Try Unspoiled</strong></a> &nbsp; · &nbsp;
-  <a href="https://www.youtube.com/watch?v=BZ4IL4AnxZc"><strong>Watch the 3-minute demo</strong></a> &nbsp; · &nbsp;
+  <a href="https://www.youtube.com/watch?v=ClQjvFVfVdg"><strong>Watch the 3-minute demo</strong></a> &nbsp; · &nbsp;
   <a href="submission/launch/Transcript.txt">Transcript</a> &nbsp; · &nbsp;
   <a href="#try-it-locally">Quick start</a> &nbsp; · &nbsp;
   <a href="docs/TOUR.md">Product tour</a> &nbsp; · &nbsp;
@@ -115,7 +115,7 @@ The Sentry screenshots above show how long each step took. To see why the first 
 
 **544 automated tests and 52 typed browser requests passed** in the December 23 run. Some requests passed by declining to answer. [Accessibility testing](evaluation/accessibility/REPORT.md) used emulated devices and automated checks. Native screen readers and listening sessions with blind viewers still need evaluation.
 
-The fireside demo uses **edited narration**. At [2:27 in the film](https://www.youtube.com/watch?v=BZ4IL4AnxZc&t=147s), the automatic version says “A person takes a bowl.” It misses who offered it. Generating new descriptions can also fall behind playback on CPU.
+The fireside demo uses **edited narration**. At [2:27 in the film](https://www.youtube.com/watch?v=ClQjvFVfVdg&t=147s), the automatic version says “A person takes a bowl.” It misses who offered it. Generating new descriptions can also fall behind playback on CPU.
 
 <details>
 <summary><strong>Run the checks</strong></summary>

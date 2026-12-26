@@ -1,6 +1,6 @@
 # A scene in Unspoiled
 
-[Back to the README](../README.md) · [Watch the demo](https://www.youtube.com/watch?v=BZ4IL4AnxZc) · [Read the transcript](../submission/launch/Transcript.txt)
+[Back to the README](../README.md) · [Watch the demo](https://www.youtube.com/watch?v=ClQjvFVfVdg) · [Read the transcript](../submission/launch/Transcript.txt)
 
 Start with your ears. Listen to [the original audio](audio/by-the-fire-original.m4a), then [the same scene with description](../data/sample/modes/adaptive-heart.m4a). Listen for what happens between “You’re lucky your blood’s still flowing” and “Thank you.”
 

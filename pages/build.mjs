@@ -8,7 +8,7 @@ const src=path=>readFileSync(path,'utf8')
 const save=(path,body)=>{mkdirSync(dirname(out+'/'+path),{recursive:true});writeFileSync(out+'/'+path,body)}
 const repo='https://github.com/ChukwuebukaHenrey/unspoiled-the-video-description-agent'
 const tour=repo+'/blob/main/docs/TOUR.md'
-const movie='https://www.youtube.com/watch?v=BZ4IL4AnxZc'
+const movie='https://www.youtube.com/watch?v=ClQjvFVfVdg'
 const base=new URL(process.env.PUBLIC_ORIGIN||'https://unspoiled-1sg.pages.dev').origin
 if(!base.startsWith('https://'))throw Error('Use the public HTTPS origin')
 const description='Hear the action between lines of dialogue. Ask what you missed and get answers about the movie so far, without spoilers.'
