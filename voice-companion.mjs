@@ -57,12 +57,11 @@ export async function consult({question,scope,item,time,cues,dialogue,player,fra
  if(!allowed)return clarification()
  const app=await tool('read_player',()=>answerApp({question,item,time,player}))
  if(app)return finish({...app,source:'app',outcome:'answered'})
- const line=await tool('search_dialogue',()=>answerDialogue({question,dialogue,time}))
+ const line=await tool('search_dialogue',()=>answerDialogue({question,dialogue,time,unattributed:local}))
  if(line){
   if(wantsSubtitles)return {request:'captions'}
   const found=dialogue.some(d=>line.includes('“'+d.text+'”'))
   if(local&&privateImage&&!found)return finish({reply:'I won’t send subtitles. I can’t verify that dialogue from the player alone.',source:'none',outcome:'unknown'})
-  if(local&&!found&&dialogue.length)return finish({reply:'I can’t identify the speaker. The last subtitle reads “'+dialogue.at(-1).text+'”',source:'dialogue',outcome:'answered'})
   if(local&&checkedCaptions&&!dialogue.length)return finish({reply:'There’s no completed subtitle in the last minute at this point.',source:'none',outcome:'unknown'})
   if(local&&!found&&!dialogue.length)return finish({reply:'To ask about dialogue on this device, add a subtitle file and allow recent lines for questions.',source:'none',outcome:'unknown'})
   return finish({reply:line,source:found?'dialogue':'none',outcome:found?'answered':'unknown'})

@@ -87,6 +87,8 @@ async function test(browser,origin,live){
   await p.check('#share-captions')
   await p.click('#forward');await media()
   await ask('What did she say?',/safe line/i)
+  await ask('What did she say about the safe line?',/can’t identify.*safe line/i)
+  await ask('What did she say about the train?',/only check|don’t have/i)
   await p.click('#forget')
   await media()
   await open('/watch?at=22')

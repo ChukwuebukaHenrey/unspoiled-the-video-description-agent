@@ -212,3 +212,30 @@ test('earliest repeated handoff and earlier meetings use the requested evidence 
   const unrelated = [cue('We met before dawn.', 18, 'she')]
   uncertain(ask('Have they met before?', 22, bowl, unrelated))
 })
+
+test('place names need a unique completed location reference from the requested speaker',()=>{
+ const text='What did the woman call this place?'
+ const track=[cue('Welcome to the city of Ash.',3,'she'),cue('Welcome to the valley of Rain.',7,'she')]
+ uncertain(ask(text,2.999,[],track))
+ known(ask(text,3,[],track),/city of Ash/,'dialogue')
+ uncertain(ask('What did the man call this place?',4,[],track))
+ uncertain(ask(text,8,[],track))
+ uncertain(ask(text,8,[],[cue('Are we going to the city of Ash?',4,'she')]))
+})
+
+test('present-tense requests for the next action respect the latest completed event',()=>{
+ const text='What does the rabbit do after picking it up?'
+ assert.equal(ask(text,15,meadow).outcome,'spoiler')
+ known(ask(text,24,meadow),/mouth/)
+ uncertain(ask('Who built the woman’s umbrella?',8,[cue('She closes her umbrella.',7)]))
+})
+
+test('a passing subject anchors a later event without guessing the object or action',()=>{
+ const track=[cue('A bird flies past.',2),cue('The blue object breaks.',5)]
+ const q='What happens to the blue thing after the bird goes by?'
+ assert.equal(ask(q,4.999,track).outcome,'spoiler')
+ known(ask(q,5,track),/breaks/)
+ uncertain(ask(q.replace('blue','red'),5,track))
+ uncertain(ask(q.replace('bird','plane'),5,track))
+ uncertain(ask(q.replace('goes by','lands'),5,track))
+})

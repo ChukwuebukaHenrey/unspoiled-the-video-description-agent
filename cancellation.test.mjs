@@ -26,3 +26,18 @@ test('deletion aborts the current request without cancelling the next or calling
  assert.equal((await done)[2].value,'YES')
  assert.equal(sent,2)
 })
+
+test('cancelling a queued turn settles before the busy worker finishes without letting others jump ahead',async()=>{
+ const queue=oneAtATime(),busy=Promise.withResolvers(),cancelled=new AbortController()
+ const calls=[]
+ const first=queue(()=>busy.promise)
+ const middle=queue(()=>calls.push('cancelled'),cancelled.signal)
+ const last=queue(()=>calls.push('last'))
+ await Promise.resolve()
+ cancelled.abort()
+ try{
+  await Promise.race([assert.rejects(middle,{name:'AbortError'}),new Promise((_,fail)=>setTimeout(()=>fail(Error('Still queued')),250))])
+  assert.deepEqual(calls,[])
+ }finally{busy.resolve();await Promise.all([first,last])}
+ assert.deepEqual(calls,['last'])
+})
