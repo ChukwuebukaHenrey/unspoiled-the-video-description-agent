@@ -13,6 +13,8 @@
 
 **Unspoiled is a voice-controlled movie player for blind and low-vision viewers.** It describes action between lines of dialogue. Pause to ask what you missed, then pick up where you left off.
 
+**Solo submission.** I built Unspoiled on my own. Both GitHub accounts listed as contributors are mine ([`@ChukwuebukaHenrey`](https://github.com/ChukwuebukaHenrey) and [`@Chukwuebuka-the-dev`](https://github.com/Chukwuebuka-the-dev)).
+
 In *Sintel*, a man scolds a young woman for traveling alone. She says, “Thank you.” What did she thank him for? Listen again with audio description. While he’s telling her off, he’s handing her a bowl.
 
 [![The Unspoiled voice player paused at 22 seconds. The reply reads, “He offers it to her. She takes the bowl.”](docs/images/handoff.png)](docs/TOUR.md)
