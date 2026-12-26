@@ -1,0 +1,526 @@
+[
+  {
+    "traceId": "07d852c3731f43da87e9606798c63e6d",
+    "spans": [
+      {
+        "op": "gen_ai.invoke_agent",
+        "duration_ms": 0.636101,
+        "status": "ok",
+        "outcome": "answered",
+        "evidence": "dialogue"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.061989,
+        "status": "ok",
+        "tool": "check_scope"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.041962,
+        "status": "ok",
+        "tool": "interpret_command"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.022888,
+        "status": "ok",
+        "tool": "limit_to_playhead"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.226974,
+        "status": "ok",
+        "tool": "answer_scene"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.018835,
+        "status": "ok",
+        "tool": "resolve_follow_up"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.032902,
+        "status": "ok",
+        "tool": "read_player"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.089884,
+        "status": "ok",
+        "tool": "search_dialogue"
+      }
+    ]
+  },
+  {
+    "traceId": "593adc310ee8482f97b2631407f43f09",
+    "spans": [
+      {
+        "op": "gen_ai.invoke_agent",
+        "duration_ms": 1.159906,
+        "status": "ok",
+        "outcome": "spoiler",
+        "evidence": "none"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.066042,
+        "status": "ok",
+        "tool": "check_scope"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.043154,
+        "status": "ok",
+        "tool": "interpret_command"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.01812,
+        "status": "ok",
+        "tool": "limit_to_playhead"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.824928,
+        "status": "ok",
+        "tool": "answer_scene"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.022888,
+        "status": "ok",
+        "tool": "resolve_follow_up"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.051022,
+        "status": "ok",
+        "tool": "read_player"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.020027,
+        "status": "ok",
+        "tool": "search_dialogue"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.478029,
+        "status": "ok",
+        "tool": "search_movie_history"
+      }
+    ]
+  },
+  {
+    "traceId": "5bbf288fc4c64e4d8c3b59c23ecdbc98",
+    "spans": [
+      {
+        "op": "gen_ai.invoke_agent",
+        "duration_ms": 0.874996,
+        "status": "ok",
+        "outcome": "answered",
+        "evidence": "narration"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.070095,
+        "status": "ok",
+        "tool": "check_scope"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.039816,
+        "status": "ok",
+        "tool": "interpret_command"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.021935,
+        "status": "ok",
+        "tool": "limit_to_playhead"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.329971,
+        "status": "ok",
+        "tool": "answer_scene"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.021935,
+        "status": "ok",
+        "tool": "resolve_follow_up"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.033855,
+        "status": "ok",
+        "tool": "read_player"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.019073,
+        "status": "ok",
+        "tool": "search_dialogue"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.07391,
+        "status": "ok",
+        "tool": "search_movie_history"
+      }
+    ]
+  },
+  {
+    "traceId": "7162827f6e2f4e7b9673cad1bf54215b",
+    "spans": [
+      {
+        "op": "gen_ai.invoke_agent",
+        "duration_ms": 1.704216,
+        "status": "error",
+        "outcome": "unavailable",
+        "evidence": "none",
+        "failure": "selection_unavailable"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.067949,
+        "status": "ok",
+        "tool": "check_scope"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.044107,
+        "status": "ok",
+        "tool": "interpret_command"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.020981,
+        "status": "ok",
+        "tool": "limit_to_playhead"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 1.287937,
+        "status": "error",
+        "tool": "answer_scene"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.022173,
+        "status": "ok",
+        "tool": "resolve_follow_up"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.036955,
+        "status": "ok",
+        "tool": "read_player"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.019073,
+        "status": "ok",
+        "tool": "search_dialogue"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.172138,
+        "status": "ok",
+        "tool": "search_movie_history"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.730991,
+        "status": "error",
+        "tool": "select_evidence"
+      },
+      {
+        "op": "voice.queue",
+        "duration_ms": 0.052929,
+        "status": "ok"
+      },
+      {
+        "op": "gen_ai.chat",
+        "duration_ms": 0.349998,
+        "status": "error",
+        "model": "Qwen3-VL-4B-Instruct-Q4_K_M",
+        "failure": "invalid_response"
+      }
+    ]
+  },
+  {
+    "traceId": "80b57ffdfada4cd28925c8ca9aa0d562",
+    "spans": [
+      {
+        "op": "gen_ai.invoke_agent",
+        "duration_ms": 6553.676844,
+        "status": "ok",
+        "outcome": "answered",
+        "evidence": "dialogue"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.109196,
+        "status": "ok",
+        "tool": "check_scope"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.550985,
+        "status": "ok",
+        "tool": "interpret_command"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.084162,
+        "status": "ok",
+        "tool": "limit_to_playhead"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 6552.252054,
+        "status": "ok",
+        "tool": "answer_scene"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.026941,
+        "status": "ok",
+        "tool": "resolve_follow_up"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.106096,
+        "status": "ok",
+        "tool": "read_player"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 1.803875,
+        "status": "ok",
+        "tool": "search_dialogue"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 5.676985,
+        "status": "ok",
+        "tool": "search_movie_history"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 6533.861876,
+        "status": "ok",
+        "tool": "select_evidence"
+      },
+      {
+        "op": "voice.queue",
+        "duration_ms": 0.277996,
+        "status": "ok"
+      },
+      {
+        "op": "gen_ai.chat",
+        "duration_ms": 6531.693935,
+        "status": "ok",
+        "model": "Qwen3-VL-4B-Instruct-Q4_K_M",
+        "input_tokens": "256",
+        "output_tokens": "11"
+      }
+    ]
+  },
+  {
+    "traceId": "8bc3417eb5764da29780baa7a96502fd",
+    "spans": [
+      {
+        "op": "gen_ai.invoke_agent",
+        "duration_ms": 1.401901,
+        "status": "ok",
+        "outcome": "unknown",
+        "evidence": "none"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.069857,
+        "status": "ok",
+        "tool": "check_scope"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.0422,
+        "status": "ok",
+        "tool": "interpret_command"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.020027,
+        "status": "ok",
+        "tool": "limit_to_playhead"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 1.023054,
+        "status": "ok",
+        "tool": "answer_scene"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.019073,
+        "status": "ok",
+        "tool": "resolve_follow_up"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.036001,
+        "status": "ok",
+        "tool": "read_player"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.017166,
+        "status": "ok",
+        "tool": "search_dialogue"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.077009,
+        "status": "ok",
+        "tool": "search_movie_history"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.61512,
+        "status": "ok",
+        "tool": "select_evidence"
+      },
+      {
+        "op": "gen_ai.chat",
+        "duration_ms": 0.339985,
+        "status": "ok",
+        "model": "Qwen3-VL-4B-Instruct-Q4_K_M"
+      }
+    ]
+  },
+  {
+    "traceId": "e4046da7bc17410fade2e35b41610ad3",
+    "spans": [
+      {
+        "op": "gen_ai.invoke_agent",
+        "duration_ms": 3.55196,
+        "status": "ok",
+        "outcome": "answered",
+        "evidence": "narration"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.080824,
+        "status": "ok",
+        "tool": "check_scope"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.061035,
+        "status": "ok",
+        "tool": "interpret_command"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.044107,
+        "status": "ok",
+        "tool": "limit_to_playhead"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 2.87509,
+        "status": "ok",
+        "tool": "answer_scene"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.041962,
+        "status": "ok",
+        "tool": "resolve_follow_up"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.052929,
+        "status": "ok",
+        "tool": "read_player"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.041008,
+        "status": "ok",
+        "tool": "search_dialogue"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.128984,
+        "status": "ok",
+        "tool": "search_movie_history"
+      }
+    ]
+  },
+  {
+    "traceId": "ef179440f7dc4aea9a97e82ac2a11314",
+    "spans": [
+      {
+        "op": "gen_ai.invoke_agent",
+        "duration_ms": 0.961065,
+        "status": "ok",
+        "outcome": "answered",
+        "evidence": "narration"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.061989,
+        "status": "ok",
+        "tool": "check_scope"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.041962,
+        "status": "ok",
+        "tool": "interpret_command"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.025988,
+        "status": "ok",
+        "tool": "limit_to_playhead"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.435114,
+        "status": "ok",
+        "tool": "answer_scene"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.02408,
+        "status": "ok",
+        "tool": "resolve_follow_up"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.038862,
+        "status": "ok",
+        "tool": "read_player"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.022888,
+        "status": "ok",
+        "tool": "search_dialogue"
+      },
+      {
+        "op": "gen_ai.execute_tool",
+        "duration_ms": 0.084877,
+        "status": "ok",
+        "tool": "search_movie_history"
+      }
+    ]
+  }
+]

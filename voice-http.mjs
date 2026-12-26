@@ -3,7 +3,7 @@
 import {readFileSync} from 'node:fs'
 import {promisify} from 'node:util'
 import {execFile} from 'node:child_process'
-import {createHash,randomUUID} from 'node:crypto'
+import {createHash,createHmac,randomUUID} from 'node:crypto'
 import * as S from '@sentry/node'
 import {model} from './visual.mjs'
 import {runInference} from './inference-queue.mjs'
@@ -33,7 +33,11 @@ const limit=850000
 const elapsed=start=>Math.max(0,Math.round(performance.now()-start))
 const category=(set,key)=>set.has(key)?key:'unknown'
 const tool=(name,fn)=>S.startSpan({op:'gen_ai.execute_tool',name:'execute_tool '+name,
- attributes:{'gen_ai.operation.name':'execute_tool','gen_ai.tool.name':name}},fn)
+ attributes:{'gen_ai.operation.name':'execute_tool','gen_ai.tool.name':name}},async span=>{
+  const result=await fn(span)
+  if(result?.outcome==='unavailable')failure(span)
+  return result
+ })
 const failure=span=>span.setStatus({code:2,message:'internal_error'})
 
 export function readCues(id){
@@ -70,26 +74,65 @@ async function sampleFrame(id,time,signal){
  })
 }
 
-async function infer({prompt,images,signal,choices:codes}){
- return runInference(()=>S.startSpan({op:'gen_ai.chat',name:'chat '+model,attributes:{
+// A queued turn has not called a model yet. Keep these timings disjoint.
+async function infer(args){
+ const wait=S.startInactiveSpan({name:'Wait for inference slot',op:'voice.queue'})
+ let started=false
+ try{
+  return await runInference(()=>{
+   started=true
+   wait.end()
+   return callModel(args)
+  },args.signal)
+ }finally{
+  if(!started){
+   wait.setStatus({code:2,message:args.signal?.aborted?'cancelled':'internal_error'})
+   wait.end()
+  }
+ }
+}
+
+async function callModel({prompt,images,signal,choices:codes}){
+ return S.startSpan({op:'gen_ai.chat',name:'chat '+model,attributes:{
   'gen_ai.operation.name':'chat','gen_ai.provider.name':'llama.cpp','gen_ai.request.model':model,
   'voice.image_count':images.length,'voice.task':codes?'evidence_selection':'vision'
  }},async span=>{
   const timeout=AbortSignal.timeout(60000)
-  const result=await fetch('http://127.0.0.1:18821/v1/chat/completions',{
-   method:'POST',headers:{'Content-Type':'application/json'},signal:signal?AbortSignal.any([timeout,signal]):timeout,
-   body:JSON.stringify({model,temperature:0,seed:42,max_tokens:48,
-    ...(codes?{response_format:{type:'json_object',schema:{type:'object',properties:{choice:{type:'string',enum:codes}},required:['choice'],additionalProperties:false}}}:{}),
-    messages:[{role:'user',content:[{type:'text',text:prompt},...images.map(image=>({
-     type:'image_url',image_url:{url:'data:image/jpeg;base64,'+image}
-    }))]}]})
-  })
-  if(!result.ok)throw new Error('Visual reviewer unavailable')
-  const {choices,usage}=await result.json()
-  if(usage)span.setAttributes({'gen_ai.usage.input_tokens':usage.prompt_tokens,'gen_ai.usage.output_tokens':usage.completion_tokens})
-  if(choices?.[0]?.finish_reason!=='stop')throw new Error('Incomplete observation')
-  return choices[0].message.content.trim()
- }),signal)
+  let reason='transport'
+  try{
+   const result=await fetch('http://127.0.0.1:18821/v1/chat/completions',{
+    method:'POST',headers:{'Content-Type':'application/json'},signal:signal?AbortSignal.any([timeout,signal]):timeout,
+    body:JSON.stringify({model,temperature:0,seed:42,max_tokens:48,
+     ...(codes?{response_format:{type:'json_object',schema:{type:'object',properties:{choice:{type:'string',enum:codes}},required:['choice'],additionalProperties:false}}}:{}),
+     messages:[{role:'user',content:[{type:'text',text:prompt},...images.map(image=>({
+      type:'image_url',image_url:{url:'data:image/jpeg;base64,'+image}
+     }))]}]})
+   })
+   if(!result.ok){
+    reason='http_error'
+    throw Error('Model unavailable')
+   }
+   reason='invalid_response'
+   const {choices,usage}=await result.json()
+   if(usage)span.setAttributes({'gen_ai.usage.input_tokens':usage.prompt_tokens,'gen_ai.usage.output_tokens':usage.completion_tokens})
+   if(choices?.[0]?.finish_reason!=='stop'){
+    reason='incomplete'
+    throw Error('Incomplete observation')
+   }
+   const text=choices[0].message.content.trim()
+   if(codes){
+    // UNKNOWN is an allowed model decision. A broken response is an outage.
+    const value=JSON.parse(text)
+    if(!value||Object.keys(value).length!==1||!codes.includes(value.choice))throw Error('Invalid selection')
+   }
+   return text
+  }catch(error){
+   if(signal?.aborted)reason='cancelled'
+   else if(timeout.aborted||error.name==='TimeoutError')reason='timeout'
+   span.setAttribute('voice.failure',reason)
+   throw Error('Model request failed')
+  }
+ })
 }
 
 async function bodyOf(req){
@@ -287,6 +330,15 @@ async function decide(body,follow,root,signal){
  return result
 }
 
+// Playback grouping is independent of the credential used to recall context.
+// Never forward raw client identifiers, even when they look like UUIDs.
+const playbackKey=randomUUID()
+function playbackTrace(body){
+ const id=body.playbackId
+ if(typeof id!=='string'||!(/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/.test(id)))return
+ return createHmac('sha256',playbackKey).update(id).digest('hex').slice(0,32)
+}
+
 let active=0
 export async function handleVoice(req,res,send){
  const path=req.url
@@ -305,7 +357,11 @@ export async function handleVoice(req,res,send){
   const body=await bodyOf(req)
   const follow=path==='/voice/turn'?null:consume(body.ticket)
   if(path!=='/voice/turn'&&body.ticket!==undefined&&!follow)throw invalid()
-  const linked=fn=>follow?.link.sentryTrace?S.continueTrace(follow.link,fn):S.startNewTrace(fn)
+  const playback=playbackTrace(body)
+  const linked=fn=>S.withIsolationScope(()=>{
+   if(playback)S.setConversationId(playback)
+   return follow?.link.sentryTrace?S.continueTrace(follow.link,fn):S.startNewTrace(fn)
+  })
   if(path==='/voice/event'){
    const event=category(clientEvents,follow?.action||body.event)
    const status=category(states,body.status)
@@ -321,6 +377,10 @@ export async function handleVoice(req,res,send){
   const start=performance.now()
   const result=await linked(()=>S.startSpan({op:'gen_ai.invoke_agent',name:'invoke_agent Unspoiled Voice',
    attributes:{'gen_ai.operation.name':'invoke_agent','gen_ai.agent.name':'Unspoiled Voice'}},async root=>{
+   // Manual spans in streaming mode do not always inherit the SDK scope.
+   const group=S.getIsolationScope().getScopeData().conversationId
+   if(group)root.setAttribute('gen_ai.conversation.id',group)
+   if(playback&&Number.isInteger(body.seekCount))root.setAttribute('voice.seek_count',Math.max(0,Math.min(100,body.seekCount)))
    const trace=root.spanContext().traceId
    try{
     const data=await decide(body,follow,root,controller.signal)

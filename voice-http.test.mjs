@@ -207,3 +207,42 @@ test('revoke is one-way and local, reports the right scope and never requests me
  assert.ok(!JSON.stringify(stops).includes(id))
  assert.ok(!JSON.stringify(stops).includes('Stop sending my movie'))
 })
+
+test('selector outages propagate through tools, legitimate UNKNOWN remains healthy',async t=>{
+ const request={...base,text:'What risk did he mention when she was on her own?'}
+ let content
+ t.mock.method(globalThis,'fetch',async()=>Response.json({choices:[{finish_reason:'stop',message:{content}}]}))
+ for(const [value,valid] of [['{',false],['{"choice":"D99"}',false],['{"choice":"D1","extra":true}',false],['{"choice":"UNKNOWN"}',true]]){
+  content=value
+  const r=await post(request)
+  assert.equal(r.outcome,valid?'unknown':'unavailable')
+  await S.flush(1500)
+  const turn=spans.filter(s=>s.trace_id===r.trace)
+  const relevant=turn.filter(s=>/^(chat |execute_tool (select_evidence|answer_scene)|invoke_agent )/.test(s.name))
+  assert.equal(relevant.length,4)
+  for(const s of relevant)assert.equal(s.status==='error',!valid,s.name)
+  const queue=turn.find(s=>s.name==='Wait for inference slot')
+  assert.ok(queue.end_timestamp<=turn.find(s=>s.name.startsWith('chat ')).start_timestamp)
+  assert.ok(!JSON.stringify(turn).includes(request.text))
+ }
+})
+
+test('only a pseudonymous playback ID survives rewind, and it cannot restore an answer',async()=>{
+ const playbackId=crypto.randomUUID()
+ const ask=extra=>post({...base,text:'What just happened?',playbackId,...extra})
+ const a=await ask({seekCount:0})
+ const b=await ask({time:12,seekCount:1,context:a.context})
+ const c=await ask({playbackId:crypto.randomUUID()})
+ const d=await ask({playbackId:'private filename'})
+ assert.match(a.reply,/bowl/)
+ assert.doesNotMatch(b.reply,/bowl/)
+ await S.flush(1500)
+ const attributes=r=>spans.find(s=>s.trace_id===r.trace&&s.name.startsWith('invoke_agent ')).attributes
+ const group=r=>attributes(r)['gen_ai.conversation.id']?.value
+ assert.ok(group(a))
+ assert.equal(group(a),group(b))
+ assert.notEqual(group(c),group(a))
+ assert.equal(group(d),undefined)
+ assert.equal(attributes(b)['voice.seek_count'].value,1)
+ for(const privateValue of [playbackId,a.context,'private filename'])assert.ok(!JSON.stringify(spans).includes(privateValue))
+})

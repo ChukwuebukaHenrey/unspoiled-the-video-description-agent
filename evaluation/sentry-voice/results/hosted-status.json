@@ -1,0 +1,98 @@
+[
+  {
+    "trace": "593adc310ee8482f97b2631407f43f09",
+    "span.op": "gen_ai.invoke_agent",
+    "span.status": "ok",
+    "count()": 1
+  },
+  {
+    "trace": "07d852c3731f43da87e9606798c63e6d",
+    "span.op": "gen_ai.invoke_agent",
+    "span.status": "ok",
+    "count()": 1
+  },
+  {
+    "trace": "80b57ffdfada4cd28925c8ca9aa0d562",
+    "span.op": "gen_ai.execute_tool",
+    "span.status": "ok",
+    "count()": 9
+  },
+  {
+    "trace": "8bc3417eb5764da29780baa7a96502fd",
+    "span.op": "gen_ai.invoke_agent",
+    "span.status": "ok",
+    "count()": 1
+  },
+  {
+    "trace": "7162827f6e2f4e7b9673cad1bf54215b",
+    "span.op": "gen_ai.chat",
+    "span.status": "error",
+    "count()": 1
+  },
+  {
+    "trace": "07d852c3731f43da87e9606798c63e6d",
+    "span.op": "gen_ai.execute_tool",
+    "span.status": "ok",
+    "count()": 7
+  },
+  {
+    "trace": "8bc3417eb5764da29780baa7a96502fd",
+    "span.op": "gen_ai.chat",
+    "span.status": "ok",
+    "count()": 1
+  },
+  {
+    "trace": "7162827f6e2f4e7b9673cad1bf54215b",
+    "span.op": "gen_ai.execute_tool",
+    "span.status": "error",
+    "count()": 2
+  },
+  {
+    "trace": "593adc310ee8482f97b2631407f43f09",
+    "span.op": "gen_ai.execute_tool",
+    "span.status": "ok",
+    "count()": 8
+  },
+  {
+    "trace": "8bc3417eb5764da29780baa7a96502fd",
+    "span.op": "gen_ai.execute_tool",
+    "span.status": "ok",
+    "count()": 9
+  },
+  {
+    "trace": "7162827f6e2f4e7b9673cad1bf54215b",
+    "span.op": "gen_ai.invoke_agent",
+    "span.status": "error",
+    "count()": 1
+  },
+  {
+    "trace": "80b57ffdfada4cd28925c8ca9aa0d562",
+    "span.op": "gen_ai.invoke_agent",
+    "span.status": "ok",
+    "count()": 1
+  },
+  {
+    "trace": "80b57ffdfada4cd28925c8ca9aa0d562",
+    "span.op": "voice.queue",
+    "span.status": "ok",
+    "count()": 1
+  },
+  {
+    "trace": "80b57ffdfada4cd28925c8ca9aa0d562",
+    "span.op": "gen_ai.chat",
+    "span.status": "ok",
+    "count()": 1
+  },
+  {
+    "trace": "7162827f6e2f4e7b9673cad1bf54215b",
+    "span.op": "voice.queue",
+    "span.status": "ok",
+    "count()": 1
+  },
+  {
+    "trace": "7162827f6e2f4e7b9673cad1bf54215b",
+    "span.op": "gen_ai.execute_tool",
+    "span.status": "ok",
+    "count()": 7
+  }
+]

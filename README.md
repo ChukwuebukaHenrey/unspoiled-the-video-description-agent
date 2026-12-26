@@ -8,7 +8,8 @@
   <a href="submission/launch/Transcript.txt">Transcript</a> &nbsp; · &nbsp;
   <a href="#try-it-locally">Quick start</a> &nbsp; · &nbsp;
   <a href="docs/TOUR.md">Product tour</a> &nbsp; · &nbsp;
-  <a href="#the-missing-minute">Sentry traces</a>
+  <a href="#the-missing-minute">Sentry traces</a> &nbsp; · &nbsp;
+  <a href="evaluation/sentry-voice/">Benchmark</a>
 </p>
 
 **Unspoiled is a voice-controlled movie player for blind and low-vision viewers.** It describes action between lines of dialogue. Pause to ask what you missed, then pick up where you left off.
@@ -113,9 +114,21 @@ The Sentry screenshots above show how long each step took. To see why the first 
 
 </details>
 
+## When “I don’t know” is a bug
+
+At seven seconds in *Big Buck Bunny*, a butterfly has flown past. Ask “What happens to the red thing after the butterfly goes by?” and the player should hold back. Ask again at 10.5 seconds and it should say **“The red object falls.”** Our first attempt gave the same vague answer both times. The agent now checks whether the event following the butterfly has finished playing.
+
+In a separate test we deliberately sent the agent a broken model reply. Sentry showed a successful turn even though the agent couldn’t read the response. We added validation and traced the failure through both tools to the parent agent. A deliberate spoiler refusal still counts as healthy.
+
+[![Comparison of selected Sentry fields for a controlled malformed reply. The model, selection tool, scene tool and agent changed from ok to error. The listener outcome changed from unknown to unavailable.](evaluation/sentry-voice/results/failure.png)](evaluation/sentry-voice/results/traces.json)
+
+*Chart from Sentry CLI exports. [Read the fields](evaluation/sentry-voice/results/hosted-status.json) or [see the original dashboard screenshots](submission/launch/evidence/).*
+
+On the same 36 scenarios, **25 passed before and 36 passed after fixes**. Real model calls fell from six to four and reported usage fell from 1,313 to 852 tokens. Median typed response time stayed near 4 ms. The four questions that still needed Qwen took about 4–7 seconds. These results cover known test cases. The [full benchmark](evaluation/sentry-voice/) includes the misses, reruns, six further questions and [all 168 measured turns](evaluation/sentry-voice/results/turns.csv).
+
 ## Tests and limitations
 
-**544 automated tests and 52 typed browser requests passed** in the December 23 run. Some requests passed by declining to answer. [Accessibility testing](evaluation/accessibility/REPORT.md) used emulated devices and automated checks. Native screen readers and listening sessions with blind viewers still need evaluation.
+**553 automated tests and 52 typed browser requests passed** in the December 26 run. Some requests passed by declining to answer. [Accessibility testing](evaluation/accessibility/REPORT.md) used emulated devices and automated checks. Native screen readers and listening sessions with blind viewers still need evaluation.
 
 The fireside demo uses **edited narration**. At [2:27 in the film](https://www.youtube.com/watch?v=ClQjvFVfVdg&t=147s), the automatic version says “A person takes a bowl.” It misses who offered it. Generating new descriptions can also fall behind playback on CPU.
 

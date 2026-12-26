@@ -175,6 +175,22 @@ function motive(query, lines, dialogue) {
     : unknown('I can’t confirm that action or its reason from the scene so far.')
 }
 
+// Only quote explicit current-location language. Destinations, guesses
+// and multiple possible places cannot establish the current location.
+function locationReference(query, spoken) {
+  const naming = /\b(?:call|called|name|named|mention|mentioned|refer to)\b/u
+  if (!/\b(?:place|location|land|region|where (?:he|she|we|they) (?:is|are))\b/u.test(query) ||
+      !naming.test(query) || /\b(?:from|going|go|headed|destination|before|after|first|previous|not|never|else|earlier)\b/u.test(query)) return null
+  if (!/\b(?:what|which|where)\b/u.test(query) || /\b(?:why|who|made|built|owns|lives|what happened|country|person|animal|object)\b/u.test(query)) return null
+  const speaker = actor(query.split(naming)[0])
+  const hits = spoken.filter(line =>
+    (!speaker || speaker==='they' || speaker===line.speaker) &&
+    /^(?:what brings (?:you|him|her|them) to|welcome to|(?:we are|we're|you are|you're) (?:now )?in|this (?:place )?is(?: called)?) (?:the )?(?:land|valley|city|town|kingdom|village|island|region) of [\p{L} '-]+$/u.test(line.words))
+  return hits.length===1 ? known('The line was “'+hits[0].text+'”','dialogue')
+    : unknown('I can’t confirm a place name from that dialogue yet.')
+}
+
+const passingSubject = words => words.match(/^(?:a |an |the )?([a-z]+) (?:goes by|went by|passes by|passed by|flies past|flew past)$/u)?.[1]
 const temporal = /\b(?:earlier|previously|first|at the (?:beginning|start)|before|after|previous action)\b/u
 const directDialogue = /\b(?:say|said|says|speech|dialogue|line|description|repeat|spoke|speak|told)\b/u
 const app = /\b(?:app|volume|settings|microphone|player|muted|pause|upload|rewind|playback|description|screen reader|narrator|keyboard|controls?)\b/u
@@ -186,6 +202,11 @@ export function answerHistory({question, time, cues, dialogue} = {}) {
   if (/\b(?:did i|was i|i watch|news|share this)\b/u.test(query)) return null
   const lines = completed(cues, time)
   const spoken = completed(dialogue, time)
+  const place = locationReference(query,spoken)
+  if (place) return place
+  if (/^who (?:made|built|created|crafted|designed|forged|manufactured) (?:his|her|their|the [a-z]+['’]s) /u.test(query)) {
+    return unknown('I can’t verify who made that from the scene so far.')
+  }
   if ((meeting.test(query) || relation.test(query)) &&
       (actor(query) || /\b(?:these two|those two|their|them|his|her|characters|the two)\b/u.test(query))) {
     return relationship(query, lines, spoken)
@@ -209,14 +230,22 @@ export function answerHistory({question, time, cues, dialogue} = {}) {
   if (anchor) {
     const [, focus, direction, reference] = anchor
     const ref = reference.trim()
+    // Require an explicit event for a passing subject. A noun match alone
+    // could bind to an earlier cue where that same subject was stationary.
+    const passing = passingSubject(ref)
     const implicit = /^(?:|that|this|it|then|now|that happened|this happened)$/u.test(ref)
     const subject = actor(focus)
-    const target = implicit ? lines.at(-1) :
+    const target = passing ? lines.findLast(line => passingSubject(line.words) === passing) :
+      implicit ? lines.at(-1) :
       (actionOf(ref) || objects(ref).length ? findEvent(lines, ref, false, subject) : null)
     if (!target) return unknown()
     const before = direction === 'before'
     const nearby = lines.filter(line => before ? line.end <= target.start : line.start >= target.end)
-    const selected = findEvent(nearby, focus, !before)
+    if (!before && !nearby.length && /^what (?:does|do|happens)\b/u.test(focus)) {
+      return {outcome:'spoiler',source:'none',reply:'I can describe what’s happened so far. I won’t give away what comes next.'}
+    }
+    const event = focus.trim().replace(/\b(red|blue|green|yellow|white|black|orange|purple|brown|pink|gr[ae]y) thing\b/u,'$1 object')
+    const selected = findEvent(nearby, event, !before)
     return selected ? known(selected.text) : unknown('I haven’t heard a matching description for that part yet.')
   }
 

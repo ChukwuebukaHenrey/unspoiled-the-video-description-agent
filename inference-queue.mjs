@@ -17,11 +17,26 @@ export function oneAtATime(){
   const prior=tail
   let release
   tail=new Promise(resolve=>{release=resolve})
+  // Let the caller leave immediately on abort, but keep its place in
+  // the chain until the preceding job has really released the worker.
+  let onAbort,acquired=false
   try{
-   await prior
+   signal?.throwIfAborted()
+   if(signal){
+    const interrupted=new Promise((_,reject)=>{
+     onAbort=()=>reject(signal.reason)
+     signal.addEventListener('abort',onAbort,{once:true})
+    })
+    await Promise.race([prior,interrupted])
+    signal.removeEventListener('abort',onAbort)
+   }else await prior
+   acquired=true
    signal?.throwIfAborted()
    return await cancellation.run(signal,task)
-  }finally{release()}
+  }finally{
+   if(acquired)release()
+   else prior.then(release)
+  }
  }
 }
 export const runInference=oneAtATime()

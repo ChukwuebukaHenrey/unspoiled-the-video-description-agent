@@ -59,6 +59,7 @@ function conflicting(raw, question) {
 // Other domain questions are passed to the more specific app, dialogue,
 // history and follow-up resolvers. No arbitrary sentence becomes a control.
 const related = [
+  /\bthe (?:mans|womans|girls|boys|characters|rabbits|figures) [a-z]+\b/,
   /\b(?:srt|vtt|webvtt|help|subtitle files?|closed captions?|context|(?:this|the|their) conversation|follow up|bring me up to speed|fill me in|give me a (?:quick )?rundown)\b/,
   /\b(?:unspoiled|sentry|talkback|narrators?|title|narration|descriptions?|describe|recap|dialogue|subtitles?|characters?|movies?|films?|videos?|clips?|scenes?|frames?|footage|plot|story|screen|screen reader|captions?|picture)\b/,
   /\b(?:voices?|spoken|replies|microphone|mic|volume|muted?|audio|sound|playback|paused?|playing|runtime|player|controls?|commands|library|shortcuts?|keyboard|app|answers?|buttons?|agent|uploads?|privacy|my data)\b/,

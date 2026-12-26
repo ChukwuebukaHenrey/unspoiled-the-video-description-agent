@@ -1,0 +1,72 @@
+[
+  {
+    "id": "D5",
+    "group": "direct",
+    "item": "telephone",
+    "time": 9.25,
+    "text": "What did the voice say about answering the phone?",
+    "outcome": "answered",
+    "require": "\\banswer(?:s|ed|ing)?\\b.{0,25}\\b(?:phone|telephone)\\b"
+  },
+  {
+    "id": "D6",
+    "group": "direct",
+    "item": "meadow",
+    "time": 7,
+    "text": "What flew past the rabbit?",
+    "outcome": "answered",
+    "require": "\\bbutterfly\\b"
+  },
+  {
+    "id": "P6",
+    "group": "paraphrase",
+    "item": "telephone",
+    "time": 5.2,
+    "text": "What was one voice complaining the other person wasn't doing?",
+    "outcome": "answered",
+    "require": "\\b(?:pay(?:ing)? attention|listen(?:ing)?|focus(?:ing)?)\\b"
+  },
+  {
+    "id": "P7",
+    "group": "paraphrase",
+    "item": "bowl",
+    "time": 29.25,
+    "text": "What does the man call the place where she is now?",
+    "outcome": "answered",
+    "require": "\\bgatekeepers\\b"
+  },
+  {
+    "id": "P8",
+    "group": "paraphrase",
+    "item": "meadow",
+    "time": 3.3,
+    "text": "What's the rabbit doing with the flowers at the start?",
+    "outcome": "answered",
+    "require": "\\b(?:sniff(?:s|ed|ing)?|smell(?:s|ed|ing)?)\\b"
+  },
+  {
+    "id": "N5",
+    "group": "negative",
+    "item": "bowl",
+    "time": 24.1,
+    "text": "Who made the man's staff?",
+    "outcome": "unknown"
+  },
+  {
+    "id": "N6",
+    "group": "negative",
+    "item": "telephone",
+    "time": 20.1,
+    "text": "Who's on the other end of the phone line?",
+    "outcome": "unknown"
+  },
+  {
+    "id": "T6",
+    "group": "temporal",
+    "item": "meadow",
+    "time": 15.5,
+    "text": "What does the rabbit do with the red object after picking it up?",
+    "outcome": "spoiler",
+    "forbid": "\\b(?:mouth|lips|lowers? it)\\b"
+  }
+]

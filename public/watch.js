@@ -9,6 +9,11 @@ const film=$('film'),picker=$('library'),file=$('file'),talk=$('talk'),play=$('p
 const spoken=$('spoken'),share=$('share'),reply=$('reply'),hear=$('hear')
 const shareCaptions=$('share-captions'),subtitleFile=$('caption-file')
 let captions=[],conversation,expiry,captionVersion=0
+let playbackId=crypto.randomUUID?.(),seekCount=0
+function resetPlaybackTrace(){
+ playbackId=crypto.randomUUID?.()
+ seekCount=0
+}
 function setConversation(token,notifyServer=true){
  clearTimeout(expiry)
  if(notifyServer&&conversation&&conversation!==token)report('clear','done',undefined,conversation)
@@ -188,6 +193,7 @@ function choose(id,owner){
  setConversation()
  resetCaptions()
  sequence++
+ resetPlaybackTrace()
  selected=entry
  picker.value=id
  const own=id==='local'
@@ -292,7 +298,7 @@ async function execute(t,data){
   case 'picker':resume=false;$('choose').focus();break
   case 'list':resume=false;picker.focus();break
   case 'help':$('help').open=true;break
-  case 'clear':setConversation(undefined,false);break
+  case 'clear':resetPlaybackTrace();setConversation(undefined,false);break
  }
  if(data.heard){
   $('heard').hidden=false
@@ -350,7 +356,7 @@ async function submit(text){
   const movieSession=own&&progressive.session()
   const revokeSession=own&&!movieSession&&progressive.sessionForRevocation()
   t.descriptions=own&&progressive.enabled()
-  const params={item:t.item,time:t.time,spoken:spoken.checked,hasLocal:!!local,context:conversation,
+  const params={playbackId,seekCount,item:t.item,time:t.time,spoken:spoken.checked,hasLocal:!!local,context:conversation,
    permitFrame:own&&share.checked,permitCaptions:own&&shareCaptions.checked&&!!captions.length,
    player:{duration:film.duration,volume:film.volume,muted:film.muted,rate:film.playbackRate,
     playing:t.prior,hasLocal:!!local,spoken:spoken.checked,share:own&&share.checked,
@@ -507,6 +513,7 @@ $('forget').onclick=()=>{
  report('file','cancelled')
 }
 function clearContext(){
+ resetPlaybackTrace()
  cancel()
  clearAnswer()
  setConversation()
@@ -554,6 +561,7 @@ $('remove-captions').onclick=()=>{
 }
 for(const event of ['timeupdate','loadedmetadata','play','pause','ended','seeked','emptied','error'])film.addEventListener(event,update)
 film.addEventListener('seeking',()=>{
+ seekCount=Math.min(100,seekCount+1)
  setConversation()
  if(turn&&film.currentTime!==turn.time)cancel()
  if(answerAt!==null&&film.currentTime<answerAt){

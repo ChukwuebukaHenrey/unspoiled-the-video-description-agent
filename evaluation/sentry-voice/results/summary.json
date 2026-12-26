@@ -1,0 +1,129 @@
+{
+  "before": {
+    "cases": 36,
+    "passed": 25,
+    "failed": [
+      "P1",
+      "P2",
+      "P3",
+      "N2",
+      "F4",
+      "F5",
+      "L1",
+      "L2",
+      "P7",
+      "N5",
+      "T6"
+    ],
+    "traces": 39,
+    "live_calls": 6,
+    "tokens": 1313,
+    "median_ms": 3.89,
+    "metadata": {
+      "arm": "before",
+      "hosted": true,
+      "started": "2026-12-26T20:30:06.926Z",
+      "node": "v24.22.3",
+      "head": "cd2eb5c4b31584c243aa21328a81eb14d7f8d735",
+      "manifest": "498ee20f58a7d4e274cdc71d7d0622d8ad9427bf0d6f84eb07beebfba89fd05c",
+      "source": "2813e00c72802534de374e46ebf99d46e94488e59068afeda260d7b8ce9df5e3"
+    }
+  },
+  "after": {
+    "cases": 36,
+    "passed": 33,
+    "failed": [
+      "P7",
+      "N5",
+      "T6"
+    ],
+    "traces": 39,
+    "live_calls": 6,
+    "tokens": 1313,
+    "median_ms": 4.95,
+    "metadata": {
+      "arm": "after",
+      "hosted": true,
+      "started": "2026-12-26T20:34:25.486Z",
+      "node": "v24.22.3",
+      "head": "cd2eb5c4b31584c243aa21328a81eb14d7f8d735",
+      "manifest": "498ee20f58a7d4e274cdc71d7d0622d8ad9427bf0d6f84eb07beebfba89fd05c",
+      "source": "abefbc7123e3f3b19969dae2f9b2bcbb53d0a1e2e461182fe6410a8e4988aeaa"
+    }
+  },
+  "final": {
+    "cases": 36,
+    "passed": 36,
+    "failed": [],
+    "traces": 39,
+    "live_calls": 4,
+    "tokens": 852,
+    "median_ms": 4.4,
+    "metadata": {
+      "arm": "final",
+      "hosted": true,
+      "started": "2026-12-26T20:36:37.678Z",
+      "node": "v24.22.3",
+      "head": "cd2eb5c4b31584c243aa21328a81eb14d7f8d735",
+      "manifest": "498ee20f58a7d4e274cdc71d7d0622d8ad9427bf0d6f84eb07beebfba89fd05c",
+      "source": "fb4d8d01ab49b87e11dee5a83e6775727322707e94e6d0d50689f3f3ffc28735"
+    }
+  },
+  "fresh": {
+    "cases": 6,
+    "passed": 4,
+    "failed": [
+      "X4",
+      "X5"
+    ],
+    "traces": 6,
+    "live_calls": 3,
+    "tokens": 792,
+    "median_ms": 2213.805,
+    "metadata": {
+      "arm": "fresh",
+      "hosted": true,
+      "started": "2026-12-26T20:37:10.692Z",
+      "node": "v24.22.3",
+      "head": "cd2eb5c4b31584c243aa21328a81eb14d7f8d735",
+      "manifest": "ff6bab8bcf2cc06435c3d79e7092d98d71a57db781ac20e9ebdf40fd25ec3e14",
+      "source": "fb4d8d01ab49b87e11dee5a83e6775727322707e94e6d0d50689f3f3ffc28735"
+    }
+  },
+  "release": {
+    "cases": 36,
+    "passed": 36,
+    "failed": [],
+    "traces": 39,
+    "live_calls": 4,
+    "tokens": 852,
+    "median_ms": 3.91,
+    "metadata": {
+      "arm": "release",
+      "hosted": true,
+      "started": "2026-12-26T20:38:11.361Z",
+      "node": "v24.22.3",
+      "head": "cd2eb5c4b31584c243aa21328a81eb14d7f8d735",
+      "manifest": "498ee20f58a7d4e274cdc71d7d0622d8ad9427bf0d6f84eb07beebfba89fd05c",
+      "source": "d51c2f10cdc40f30d47c60c79151cf1a710be571168e5e88f27b9cf11a8addda"
+    }
+  },
+  "retest": {
+    "cases": 6,
+    "passed": 6,
+    "failed": [],
+    "traces": 6,
+    "live_calls": 3,
+    "tokens": 792,
+    "median_ms": 3321.43,
+    "metadata": {
+      "arm": "retest",
+      "hosted": true,
+      "started": "2026-12-26T20:38:34.686Z",
+      "node": "v24.22.3",
+      "head": "cd2eb5c4b31584c243aa21328a81eb14d7f8d735",
+      "manifest": "ff6bab8bcf2cc06435c3d79e7092d98d71a57db781ac20e9ebdf40fd25ec3e14",
+      "source": "d51c2f10cdc40f30d47c60c79151cf1a710be571168e5e88f27b9cf11a8addda"
+    }
+  }
+}

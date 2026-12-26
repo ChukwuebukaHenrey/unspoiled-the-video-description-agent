@@ -121,3 +121,33 @@ test('the public player still uses the reviewed mixes, including their inserted 
   assert.equal(createHash('sha256').update(audio).digest('hex'),hash,'Recheck '+id+' dialogue against the new player timeline.')
  }
 })
+
+test('topic matching keeps qualifiers, chronology and speaker boundaries',()=>{
+ const ask=(question,time=22)=>answerDialogue({question,dialogue:readDialogue('bowl'),time})
+ assert.match(ask('What did he say about travelling alone?'),/traveling alone/)
+ assert.match(ask('What did he say about being unprepared?'),/completely unprepared/)
+ assert.doesNotMatch(ask('What did he say about not being unprepared?'),/“/)
+ assert.doesNotMatch(ask('What did he say about travelling?',14.449),/“/)
+ assert.doesNotMatch(ask('What did she say about travelling?'),/“/)
+ assert.doesNotMatch(ask('What did he mention about blood?'),/“/)
+ assert.match(ask('What did he first say about blood?'),/shed much/)
+ assert.match(ask('What did he last say about blood?'),/still flowing/)
+ assert.match(ask('What did he say about the sword?'),/related.*“This blade/i)
+ assert.doesNotMatch(ask('What did she say about the sword?'),/“/)
+ assert.doesNotMatch(ask('What did he say about the sword?',3.35),/“/)
+})
+
+test('unattributed captions must still match the requested topic',()=>{
+ const dialogue=['The fan blade broke.','Good night.'].map((text,i)=>({start:i,end:i+1,text,speaker:'unknown'}))
+ const ask=topic=>answerDialogue({dialogue,time:2,unattributed:true,question:'What did he say'+topic+'?'})
+ assert.match(ask(' about the fan'),/can’t identify.*fan blade/)
+ assert.doesNotMatch(ask(' about the sword'),/“/)
+ assert.doesNotMatch(ask(' about the concert'),/“/)
+ assert.match(ask(''),/can’t identify.*Good night/)
+})
+
+test('speaker-neutral topic inflections resolve a unique line on time',()=>{
+ const quote=time=>answerDialogue({question:'What did the voice say about answering the phone?',dialogue:readDialogue('telephone'),time})
+ assert.doesNotMatch(quote(9.139),/“/)
+ assert.match(quote(9.14),/The line was.*answer the phone/)
+})
