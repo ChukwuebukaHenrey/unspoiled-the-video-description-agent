@@ -6,14 +6,14 @@
 
 ## Sentry evidence
 
-Each terminal screenshot captures the output of the official Sentry CLI for a hosted trace. The screenshots were captured on December 23, 2026. The CLI rounds durations. The [selected fields screenshot](evidence/fields-jq.png) comes from a separate [jq filter](evidence/selected.jq) on the trace JSON. Its [plain text version](evidence/fields-jq.txt) preserves the status, timing and available token counts. These are terminal captures. The underlying Sentry organization requires sign-in.
+The Sentry dashboard screenshots show how long each step took. Each row links to the same trace in the Sentry CLI and in plain text. The CLI rounds durations. For the exact totals, errors and token counts, see the [selected trace fields](evidence/fields-jq.png) or their [text equivalent](evidence/fields-jq.txt), extracted with [this filter](evidence/selected.jq).
 
-| Question at 22 seconds in *By the fire* | Server time | Screenshot | Text |
-| --- | ---: | --- | --- |
-| What did he warn her about traveling? | 60.39 s | [Timeout](evidence/01-timeout-cli.png) | [11 spans](evidence/01-timeout-cli.txt) |
-| Same question after direct dialogue lookup | 4.24 ms | [Direct lookup](evidence/02-lookup-cli.png) | [8 spans](evidence/02-lookup-cli.txt) |
-| What risk did he mention when she was on her own? | 33.31 s | [Paraphrase](evidence/03-paraphrase-cli.png) | [Model call](evidence/03-paraphrase-cli.txt) |
-| Earlier successful run of the first question | 26.80 s | [Token comparison](evidence/04-tokens-cli.png) | [Model call](evidence/04-tokens-cli.txt) |
+| Question at 22 seconds in *By the fire* | Server time | Sentry dashboard | Terminal | Text |
+| --- | ---: | --- | --- | --- |
+| What did he warn her about traveling? | 60.39 s | [Before the fix](evidence/01-timeout-sentry.png) | [CLI](evidence/01-timeout-cli.png) | [11 spans](evidence/01-timeout-cli.txt) |
+| Same question after direct dialogue lookup | 4.24 ms | [After the fix](evidence/02-lookup-sentry.png) | [CLI](evidence/02-lookup-cli.png) | [8 spans](evidence/02-lookup-cli.txt) |
+| What risk did he mention when she was on her own? | 33.31 s | [Different wording](evidence/03-paraphrase-sentry.png) | [CLI](evidence/03-paraphrase-cli.png) | [Model call](evidence/03-paraphrase-cli.txt) |
+| Earlier successful run of the first question | 26.80 s | [Earlier answer](evidence/04-tokens-sentry.png) · [Token details](evidence/05-token-detail-sentry.png) | [CLI](evidence/04-tokens-cli.png) | [Model call](evidence/04-tokens-cli.txt) |
 
 In the first run, the search took under a millisecond. The trace establishes its duration. The model call failed before a line was selected. On the second run, the dialogue tool itself returned the warning without asking the model. The first request looked successful because the app returned a reply even though the model timed out. [See both traces in the README](../../README.md#the-missing-minute).
 

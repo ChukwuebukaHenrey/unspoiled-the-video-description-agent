@@ -75,15 +75,15 @@ The trace showed that searching the dialogue took less than a millisecond. Askin
 
 ### Before the fix
 
-Follow `select_evidence` down to `gen_ai.chat`. Almost the entire minute went into that one model call. [Read the trace as text](submission/launch/evidence/01-timeout-cli.txt).
+The top pink bar shows the agent’s time on the server. The dialogue search took **0.65 ms**. The last bar shows the model call that timed out after **60.29 seconds**. [Read the trace as text](submission/launch/evidence/01-timeout-cli.txt).
 
-![Sentry CLI trace of 11 spans. The agent spends about a minute in Qwen after checking dialogue.](submission/launch/evidence/01-timeout-cli.png)
+![Sentry waterfall for trace c6b80d0e. The agent searches the dialogue in 0.65 ms, then spends nearly a minute waiting for Qwen.](submission/launch/evidence/01-timeout-sentry.png)
 
 ### After the fix
 
-The same question ends at `search_dialogue`. The model call disappears. [Read the trace as text](submission/launch/evidence/02-lookup-cli.txt).
+With the same question, the timeline ends at `search_dialogue`. Check the scale above the bars. The whole run took **4.24 ms**, and the agent never called the model. [Read the trace as text](submission/launch/evidence/02-lookup-cli.txt).
 
-![Sentry CLI trace of eight spans. The direct lookup finishes in about four milliseconds.](submission/launch/evidence/02-lookup-cli.png)
+![Sentry waterfall for trace 5e8b28a6. The same question ends at the dialogue search. Eight steps take 4.24 ms in total, with no model call.](submission/launch/evidence/02-lookup-sentry.png)
 
 ### What changed for the listener?
 
@@ -91,10 +91,10 @@ The same question ends at `search_dialogue`. The model call disappears. [Read th
 | --- | ---: | ---: |
 | Original wording, timeout | 60.39 s | Unreported |
 | Same wording after the fix | 4.24 ms | No model call |
-| [“What risk did he mention when she was on her own?”](submission/launch/evidence/03-paraphrase-cli.png) | 33.31 s | 256 / 11 |
-| [Earlier successful run of the original wording](submission/launch/evidence/04-tokens-cli.png) | 26.80 s | 252 / 11 |
+| [“What risk did he mention when she was on her own?”](submission/launch/evidence/03-paraphrase-sentry.png) | 33.31 s | 256 / 11 |
+| [Earlier successful run of the original wording](submission/launch/evidence/04-tokens-sentry.png) | 26.80 s | 252 / 11 |
 
-The fixed request took **98 ms round trip** excluding speech. The **4.24 ms** measures only the server’s answer selection. These are individual runs under varying load. A paraphrase still took 33 seconds. The earlier successful run shows the 263 tokens direct lookup avoided in this example. Local inference had no per-token API fee. Electricity and hardware costs were unmeasured.
+The fixed request took **98 ms round trip** excluding speech. The **4.24 ms** measures only the server’s answer selection. These are individual runs under varying load. A paraphrase still took 33 seconds. In the [Sentry model details](submission/launch/evidence/05-token-detail-sentry.png), Qwen used 252 input tokens and 11 output tokens on the earlier successful run. Direct lookup avoided that 263-token call. Local inference had no per-token API fee. Electricity and hardware costs were unmeasured.
 
 <details>
 <summary><strong>Inspect the Sentry fields and reproduce the trace</strong></summary>
@@ -103,7 +103,7 @@ The Node SDK records each turn as `gen_ai.invoke_agent`, tool calls as `gen_ai.e
 
 Set `SENTRY_DSN` in a local, ignored `.env.sentry` and restart the server. Repeat the question at 0:22. In your Sentry project, find the latest **Unspoiled Voice** trace and expand **answer_scene**. The direct match should end in **search_dialogue**. Testing the paraphrase with Qwen requires the [local model setup](GUIDE.md#optional-live-inference).
 
-The two trees above are terminal captures of hosted traces retrieved with Sentry’s CLI. The image below shows [a selection of fields](submission/launch/evidence/selected.jq) extracted from the matching JSON.
+The Sentry screenshots above show how long each step took. To see why the first attempt failed even though the dashboard shows zero issues, compare the agent’s `ok` status with the model’s `error` below. We [extracted these fields](submission/launch/evidence/selected.jq) from the same traces using the Sentry CLI.
 
 ![Selected trace fields. The timed-out model call has an error under a successful parent. The fixed request uses dialogue directly.](submission/launch/evidence/fields-jq.png)
 
