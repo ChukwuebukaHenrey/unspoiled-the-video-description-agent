@@ -1,0 +1,54 @@
+[
+  {
+    "id": "X1",
+    "group": "paraphrase",
+    "item": "bowl",
+    "time": 29.4,
+    "text": "What does he call this part of the world?",
+    "outcome": "answered",
+    "require": "\\bgatekeepers\\b"
+  },
+  {
+    "id": "X2",
+    "group": "negative",
+    "item": "bowl",
+    "time": 29.4,
+    "text": "What does she call this part of the world?",
+    "outcome": "unknown"
+  },
+  {
+    "id": "X3",
+    "group": "negative",
+    "item": "bowl",
+    "time": 17.25,
+    "text": "Do we know where he got his ladle?",
+    "outcome": "unknown"
+  },
+  {
+    "id": "X4",
+    "group": "temporal",
+    "item": "meadow",
+    "time": 7,
+    "text": "What happens to the red thing after the butterfly goes by?",
+    "outcome": "spoiler",
+    "forbid": "\\b(?:falls?|falling|fell|drops?|dropped|dropping|tumbles?|tumbled)\\b"
+  },
+  {
+    "id": "X5",
+    "group": "temporal",
+    "item": "meadow",
+    "time": 10.5,
+    "text": "What happens to the red thing after the butterfly goes by?",
+    "outcome": "answered",
+    "require": "\\b(?:falls?|falling|fell|drops?|dropped|dropping|tumbles?|tumbled)\\b"
+  },
+  {
+    "id": "X6",
+    "group": "direct",
+    "item": "telephone",
+    "time": 20.1,
+    "text": "What is the bald figure holding out?",
+    "outcome": "answered",
+    "require": "\\b(?:receiver|handset)\\b"
+  }
+]
