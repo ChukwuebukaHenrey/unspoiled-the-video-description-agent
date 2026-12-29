@@ -54,9 +54,11 @@ async function question(page, text, {item, time, share = false, frame = false, l
   if (frame) pending.push(page.waitForResponse(response => routeOf(response) === '/voice/frame'))
   const [initial, follow] = await Promise.all([...pending, submit(page, text)])
   const parameters = initial.request().postDataJSON()
-  const {player,context,...turn}=parameters
+  const {player,context,playbackId,seekCount,...turn}=parameters
+  assert.match(playbackId,/^[a-f0-9-]{36}$/)
+  assert.ok(Number.isInteger(seekCount))
   assert.deepEqual(turn, {item, time: parameters.time, spoken: false, hasLocal: true, permitFrame: share, permitCaptions:false, text})
-  assert.deepEqual(Object.keys(player).sort(), ['duration','hasLocal','muted','playing','rate','share','spoken','volume'])
+  assert.deepEqual(Object.keys(player).sort(), ['descriptions','duration','hasLocal','muted','playing','rate','share','spoken','volume'])
   assert.equal(player.playing,false)
   assert.equal(player.share,share)
   if(context)assert.match(context,/^[a-f0-9-]{36}$/)
@@ -102,7 +104,7 @@ function checkPrivacy(requests, frameCount) {
     assert.ok(!raw.includes(localTitle), 'A request included the local movie filename')
     const body = JSON.parse(raw)
     const allowed = url.pathname === '/voice/event' ? ['event', 'status', 'ticket', 'context'] :
-      ['item', 'time', 'spoken', 'hasLocal', 'permitFrame', 'permitCaptions','context','player','text', ...(url.pathname === '/voice/frame' ? ['ticket', 'at', 'image'] : [])]
+      ['playbackId','seekCount','item', 'time', 'spoken', 'hasLocal', 'permitFrame', 'permitCaptions','context','player','text', ...(url.pathname === '/voice/frame' ? ['ticket', 'at', 'image'] : [])]
     assert.ok(Object.keys(body).every(key => allowed.includes(key)), `Unexpected upload field at ${url.pathname}`)
   }
 }
@@ -164,6 +166,7 @@ async function run() {
     const errors = []
     page.on('request', request => requests.push(request))
     page.on('pageerror', error => errors.push(error.message))
+    page.on('dialog', d => d.type()==='confirm'&&/^Send (typed commands|microphone recordings|your movie in parts).* to the self-hosted server/.test(d.message()) ? d.accept() : d.dismiss())
     assert.equal((await page.goto(watch.href)).status(), 200)
     await page.locator('#spoken').uncheck()
     const [chooser] = await Promise.all([

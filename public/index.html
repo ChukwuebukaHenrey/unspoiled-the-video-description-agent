@@ -2,20 +2,20 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Unspoiled · Charade</title>
+<title>Unspoiled · Private editor</title>
 <link rel="icon" href="/skydive.svg"><link rel="stylesheet" href="/style.css">
 <link rel="preload" href="/home/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
 </head>
 <body class="studio">
-<a class="skip" href="#line">Skip to description</a>
+<a class="skip" href="#upload-info">Skip to upload information</a>
 <header>
 <a class="brand" href="/" aria-label="Unspoiled home"><img src="/skydive.svg" alt="" width="40" height="40">Unspoiled</a>
 <div class="head-actions">
 <nav id="examples" aria-label="Examples and evaluation">
-<a id="phone-demo" href="/studio#telephone" target="_blank" rel="noopener noreferrer" aria-label="Try telephone demo in a new tab">Telephone demo</a>
+<a href="/watch">Voice player</a>
 <a href="/comparison" target="_blank" rel="noopener noreferrer" aria-label="Compare models in a new tab">Compare models</a>
 </nav>
-<button id="upload"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg>Upload<span> video</span></button>
+<button id="upload" disabled aria-describedby="upload-info"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m-5 5 5-5 5 5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg>Upload<span> video</span></button>
 </div>
 </header>
 <dialog aria-labelledby="import-title">
@@ -26,19 +26,20 @@
 <label for="file">Video file</label><input id="file" required type="file" accept="video/mp4,.mp4">
 <label for="protected">Protected name (optional)</label><input type="text" maxlength="60" id="protected" placeholder="Name to withhold">
 <label for="reveal">First safe time in seconds (optional)</label><input type="number" min="0" max="60" step="0.001" id="reveal" placeholder="Keep hidden throughout">
-<p>Clips and previews stay in your Cloud workspace until deleted. The original file is removed after processing.</p>
+<p>Clips and previews stay in this self-hosted workspace until deleted. The original file is removed after processing.</p>
 <p id="status" role="status"></p>
 <button id="analyze" class="primary">Find narration windows</button>
 </form></dialog>
 
 <main>
-<nav id="projects" hidden><a href="/studio">Charade demo</a><span id="history"></span><button id="remove" hidden>Delete this upload</button></nav>
+<nav id="projects" hidden><a href="/studio">Private editor</a><span id="history"></span><button id="remove" hidden>Delete this upload</button></nav>
 <div class="topline">
-<div class="project-name"><h1>Charade <i>1963</i></h1><span id="workspace">Demo project</span></div>
+<div class="project-name"><h1>Private editor</h1><span id="workspace">Self-hosted workspace</span></div>
 <div class="project-actions"><span id="progress" role="status"></span>
 <button id="export" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v13m-5-5 5 5 5-5M4 16v3q0 2 2 2h12q2 0 2-2v-3"/></svg>Export VTT</button></div>
 </div>
-<div class="grid">
+<p id="upload-info" tabindex="-1" role="status"></p>
+<div class="grid" hidden>
 <section class="screen" aria-labelledby="scene">
 <div class="preview-controls" role="group" aria-label="Preview playback">
 <button type="button" id="preview-play" disabled>Play preview</button>
@@ -52,11 +53,6 @@
 <button id="next" aria-label="Next scene"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
 </div></div>
 </section>
-<section id="phone-drafts" hidden aria-labelledby="drafts-label">
- <p id="drafts-label">Choose a draft for review. Press play to hear it. Approvals in this demo are temporary.</p>
- <button aria-pressed="false"><span>A</span> <span>Regina Lampert answers the phone.</span></button>
- <button aria-pressed="false"><span>B</span> <span>She puts down the telephone receiver.</span></button>
-</section>
 
 <section class="timeline" aria-labelledby="timeline-title">
 <div class="row"><h2 id="timeline-title">Scenes <span id="cue-count"></span></h2><span id="timeline-hint">Select a scene to review</span></div>
@@ -67,7 +63,7 @@
 <h2 id="editor-title">Narration</h2>
 <button id="generate"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4c0 5-2 8-8 9 6 1 8 4 8 9 1-6 3-8 9-9-6-1-8-4-9-9Zm9-2v6m-3-3h6" /></svg>Generate live</button>
 </div>
-<div class="inputs"><div id="source"><label for="take">Source</label><select id="take"><option value="short">Short rewrite · saved</option><option value="scoped">Identity restricted · saved</option><option value="baseline">Full record · spoiler risk</option><option value="custom" disabled>Edited draft</option><option value="live" disabled>Live model</option></select></div>
+<div class="inputs">
 <div id="voice-field"><label for="voice">Voice</label><select id="voice"></select></div></div>
 <div class="copy">
 <label for="line">Audio description</label><textarea id="line" rows="2" maxlength="360" spellcheck="true"></textarea>
@@ -97,9 +93,9 @@
 </section>
 
 </div>
-<nav class="small-nav" aria-label="More tools"><a href="/listen">Listen to a scene</a><a href="/studio#telephone">Telephone demo</a><a href="/comparison">Compare models</a></nav>
+<nav class="small-nav" aria-label="More tools"><a href="/listen">Listen to a scene</a><a href="/watch">Voice player</a><a href="/comparison">Compare models</a></nav>
 <details class="details"><summary>Run details</summary><p id="trace"></p></details>
-<footer>Watch the clip before approving. Saved examples can contain spoilers. Approvals stay in this browser.</footer>
+<footer>Upload a clip you have permission to use or open a previous project. Watch each clip before approving. Approvals stay in this browser.</footer>
 </main>
 <script type="module" src="/app.js"></script>
 </body></html>

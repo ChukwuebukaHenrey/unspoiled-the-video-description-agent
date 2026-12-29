@@ -69,7 +69,9 @@ async function verify(c) {
     const errors = []
     page.on('pageerror', error => errors.push(error.message))
     await page.addInitScript(observePlayback)
+    page.on('dialog', d => d.type()==='confirm'&&/^Send (typed commands|microphone recordings|your movie in parts).* to the self-hosted server/.test(d.message()) ? d.accept() : d.dismiss())
     assert.equal((await page.goto(watch.href)).status(), 200)
+    await page.locator('#spoken').check()
     await page.waitForFunction(() => document.querySelector('#film').readyState >= 2)
     await page.locator('#film').evaluate(v => { v.currentTime = 22 })
     await page.waitForFunction(() => !document.querySelector('#film').seeking)

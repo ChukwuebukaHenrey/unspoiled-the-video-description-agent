@@ -42,6 +42,7 @@ async function openPlayer(browser, profile, requests, errors, pickers) {
   page.on('request', req => requests.push(req))
   page.on('pageerror', error => errors.push(error.message))
   page.on('filechooser', chooser => pickers.push(chooser))
+  page.on('dialog', d => d.type()==='confirm'&&/^Send (typed commands|microphone recordings|your movie in parts).* to the self-hosted server/.test(d.message()) ? d.accept() : d.dismiss())
   assert.equal((await page.goto(watch.href)).status(), 200)
   assert.equal(await page.evaluate(() => navigator.maxTouchPoints > 0), profile === 'Pixel 7')
   await page.locator('#spoken').uncheck()

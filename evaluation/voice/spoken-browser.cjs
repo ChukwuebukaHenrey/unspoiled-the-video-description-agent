@@ -199,7 +199,9 @@ async function run() {
           const pageErrors = []
           page.on('pageerror', error => pageErrors.push(error.message))
           await page.addInitScript(observeAudio, {blockReply: mobile && name === 'ask'})
+          page.on('dialog', d => d.type()==='confirm'&&/^Send (typed commands|microphone recordings|your movie in parts).* to the self-hosted server/.test(d.message()) ? d.accept() : d.dismiss())
           assert.equal((await page.goto(watch.href)).status(), 200)
+          await page.locator('#spoken').check()
           assert.equal(await page.evaluate(() => navigator.maxTouchPoints > 0), mobile)
           await page.waitForFunction(() => {
             const video = document.querySelector('#film')

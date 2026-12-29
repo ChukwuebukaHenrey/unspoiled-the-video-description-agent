@@ -22,7 +22,9 @@ after(async()=>{
 
 async function ask(text,fields={}){
  const calls=network.mock.callCount()
- const req=Readable.from([Buffer.from(JSON.stringify({...base,text,...fields}))])
+ const duration=fields.item==='telephone'?21.708333:fields.item==='meadow'?23.958333:base.player.duration
+ const req=Readable.from([Buffer.from(JSON.stringify({...base,time:Math.min(base.time,duration),
+  player:{...base.player,duration},text,...fields}))])
  req.method='POST'
  req.url='/voice/turn'
  req.headers={'content-type':'application/json'}

@@ -97,7 +97,7 @@ const verbs={TRACK:['flies by','flies past','flutters by','flutters past','flies
  DEPART:['flies from the hand','flies off the hand','takes off from the hand'],
  FALL:['falls','drops','falls down','drops down'],PICKUP:['picks up','lifts']}
 const alternatives=values=>values.map(x=>JSON.stringify(x)).join(' | ')
-export function trajectoryWriter(fact){
+function trajectoryWriter(fact){
  const {actor,item,action}=fact
  const responseGrammar=[
   'root ::= "HOLD" | subject " " verb'+(actor?' " " object':'')+' "."',

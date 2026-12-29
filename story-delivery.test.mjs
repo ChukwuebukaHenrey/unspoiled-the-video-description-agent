@@ -99,7 +99,7 @@ else test('Private story upload, review, rendering, replacement, failure and del
  t.after(()=>fs.rmSync(root,{recursive:true,force:true}))
  const body=fixtures(root)
  const server=fork(import.meta.filename,['fixture-server'],{
-  cwd:root,env:{PATH:process.env.PATH,PORT:'0',HOST:'127.0.0.1'}
+  cwd:root,env:{PATH:process.env.PATH,UNSPOILED_ALLOW_UPLOADS:'1',PORT:'0',HOST:'127.0.0.1'}
  })
  t.after(async()=>{
   if(server.exitCode===null&&server.signalCode===null){
@@ -111,9 +111,13 @@ else test('Private story upload, review, rendering, replacement, failure and del
  const request=(path,opt)=>fetch('http://127.0.0.1:'+port+path,opt)
  const folders=()=>fs.readdirSync(join(root,'.local')).filter(n=>/^[a-f0-9]{32}$/.test(n))
  const upload=(data=body,policy={name:'Élise',reveal:2})=>request('/stories',{method:'POST',body:data,
-  headers:{'Content-Type':'video/mp4','X-Policy':encodeURIComponent(JSON.stringify(policy))}})
+  headers:{'X-Unspoiled-Upload':'allow','Content-Type':'video/mp4','X-Policy':encodeURIComponent(JSON.stringify(policy))}})
  assert.equal((await request('/story')).status,200)
- assert.equal((await request('/stories',{method:'POST',body})).status,415)
+ assert.deepEqual(await (await request('/transfer-policy')).json(),{uploads:true})
+ for(const path of ['/stories','/upload','/progressive/start','/progressive/data','/stories/'+'a'.repeat(32)+'/result']){
+  assert.equal((await request(path,{method:'POST',body})).status,403)
+ }
+ assert.equal((await request('/stories',{method:'POST',headers:{'X-Unspoiled-Upload':'allow'},body})).status,415)
  const noAudio=join(root,'no-audio.mp4')
  execFileSync('ffmpeg',['-nostdin','-v','error','-i',join(root,'source.mp4'),'-an','-c:v','copy',noAudio])
  for(const [clip,policy] of [[Buffer.from('invalid'),{}],[body,{reveal:-1}],[fs.readFileSync(noAudio),{}]]){

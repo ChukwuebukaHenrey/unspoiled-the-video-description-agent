@@ -92,6 +92,7 @@ async function run() {
     }
   }
   try {
+    page.on('dialog', d => d.type()==='confirm'&&/^Send (typed commands|microphone recordings|your movie in parts).* to the self-hosted server/.test(d.message()) ? d.accept() : d.dismiss())
     assert.equal((await page.goto(watch.href)).status(),200)
     const [picker] = await Promise.all([page.waitForEvent('filechooser'),page.locator('#choose').click()])
     await picker.setFiles(film)

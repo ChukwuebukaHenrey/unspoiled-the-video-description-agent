@@ -1,6 +1,7 @@
 // Agent turns only log fixed categories, timings, model identifiers and token
 // counts. Audio, text, film content and names are never Sentry attributes.
-import {readFileSync} from 'node:fs'
+import {readFileSync,statSync} from 'node:fs'
+import recorded from './rights/files.json' with {type:'json'}
 import {promisify} from 'node:util'
 import {execFile} from 'node:child_process'
 import {createHash,createHmac,randomUUID} from 'node:crypto'
@@ -16,6 +17,30 @@ import {stopReply} from './public/voice-intent.js'
 
 const run=promisify(execFile)
 const tracks=new Map()
+const answerBudgetMs=2500
+// Bounded in memory. Never retain typed requests, device media or inferred
+// details. Re-run the full playhead check before each synthesis lookup.
+const sampleAudio=new Map()
+const verified=new Map()
+const sampleDuration={bowl:43.375,telephone:21.708333,meadow:23.958333}
+function recordedSample(path){
+ try{
+  const {ino,mtimeNs,ctimeNs,size}=statSync(path,{bigint:true})
+  const revision=[ino,mtimeNs,ctimeNs,size].join(':')
+  if(verified.get(path)===revision)return true
+  const ok=createHash('sha256').update(readFileSync(path)).digest('hex')===recorded[path]?.sha256
+  if(ok)verified.set(path,revision)
+  return ok
+ }catch{return false}
+}
+function matchingSample(item,player,time){
+ const length=sampleDuration[item]
+ if(time>length+.05)return false
+ if(player&&Object.hasOwn(player,'duration')&&
+  (!Number.isFinite(player.duration)||Math.abs(player.duration-length)>.05))return false
+ const entry=library.find(x=>x.id===item)
+ return recordedSample('data'+entry.src)&&recordedSample('data'+entry.track)&&recordedSample('data/sample/dialogue/lines.json')
+}
 const clientEvents=new Set(['select','play','pause','stop','stop_descriptions','restart','seek','volume','mute','picker','question','list','help','unknown','cancel','mic','ended','file','media','capture','speech','captions','clear'])
 const states=new Set(['done','error','denied','empty','blocked','cancelled','timeout','unsupported','busy','ready','started'])
 const replies={
@@ -86,7 +111,9 @@ async function infer(args){
   },args.signal)
  }finally{
   if(!started){
-   wait.setStatus({code:2,message:args.signal?.aborted?'cancelled':'internal_error'})
+   const timedOut=args.signal?.reason?.name==='TimeoutError'
+   wait.setAttribute('voice.failure',timedOut?'timeout':args.signal?.aborted?'cancelled':'queue')
+   wait.setStatus({code:2,message:args.signal?.aborted&&!timedOut?'cancelled':'internal_error'})
    wait.end()
   }
  }
@@ -97,11 +124,10 @@ async function callModel({prompt,images,signal,choices:codes}){
   'gen_ai.operation.name':'chat','gen_ai.provider.name':'llama.cpp','gen_ai.request.model':model,
   'voice.image_count':images.length,'voice.task':codes?'evidence_selection':'vision'
  }},async span=>{
-  const timeout=AbortSignal.timeout(60000)
   let reason='transport'
   try{
    const result=await fetch('http://127.0.0.1:18821/v1/chat/completions',{
-    method:'POST',headers:{'Content-Type':'application/json'},signal:signal?AbortSignal.any([timeout,signal]):timeout,
+    method:'POST',headers:{'Content-Type':'application/json'},signal,
     body:JSON.stringify({model,temperature:0,seed:42,max_tokens:48,
      ...(codes?{response_format:{type:'json_object',schema:{type:'object',properties:{choice:{type:'string',enum:codes}},required:['choice'],additionalProperties:false}}}:{}),
      messages:[{role:'user',content:[{type:'text',text:prompt},...images.map(image=>({
@@ -127,8 +153,8 @@ async function callModel({prompt,images,signal,choices:codes}){
    }
    return text
   }catch(error){
-   if(signal?.aborted)reason='cancelled'
-   else if(timeout.aborted||error.name==='TimeoutError')reason='timeout'
+   if(signal?.reason?.name==='TimeoutError'||error.name==='TimeoutError')reason='timeout'
+   else if(signal?.aborted)reason='cancelled'
    span.setAttribute('voice.failure',reason)
    throw Error('Model request failed')
   }
@@ -218,11 +244,20 @@ const errors={
  ASR_UNAVAILABLE:[503,'Speech recognition is unavailable. You can type a command instead.']
 }
 
-async function spoken(reply,signal){
+async function spoken(reply,signal,sample){
  return tool('speak_reply',async span=>{
   try{
-   const {speakReply}=await import('./voice-speak.mjs')
-   const wav=await speakReply(reply,{signal})
+   const key=sample&&sample+':'+commandHash(reply)
+   let wav=key&&sampleAudio.get(key)
+   span.setAttribute('voice.sample_audio_hit',!!wav)
+   if(!wav){
+    const {speakReply}=await import('./voice-speak.mjs')
+    wav=await speakReply(reply,{signal})
+    if(key){
+     if(sampleAudio.size>=8)sampleAudio.delete(sampleAudio.keys().next().value)
+     sampleAudio.set(key,wav)
+    }
+   }
    span.setAttribute('voice.reply_bytes',wav.length)
    return wav.toString('base64')
   }catch{
@@ -261,6 +296,12 @@ async function decide(body,follow,root,signal){
   body.movieSession!==undefined&&body.movieSession!==follow.movie||
   (follow.kind==='frame'?!permitFrame:!permitCaptions)||
   follow.hash!==commandHash(text)||time!==follow.time||action!=='question'))throw invalid()
+ if(action==='question'&&!local&&!matchingSample(item,body.player,time)){
+  forgetContext(context)
+  root.setAttribute('voice.outcome','timing_mismatch')
+  return {action,outcome:'unknown',source:'none',ticket:remember({action}),
+   reply:'I don’t know. This cut may have different timing. Use Back 10 seconds to replay.'}
+ }
  if(action==='question'){
   let {cues,dialogue}=await tool('limit_to_playhead',span=>{
    const completed=c=>c.start>=0&&c.end<=time
@@ -279,9 +320,13 @@ async function decide(body,follow,root,signal){
    const {recentCaptions}=await import('./public/voice-captions.js')
    dialogue=await tool('limit_device_captions',()=>recentCaptions(body.captions,time))
   }
+  // One deadline covers frame extraction, queue time and any successive
+  // model calls. A model timeout must not abort the replay response itself.
+  const deadline=AbortSignal.timeout(answerBudgetMs)
+  const budget=AbortSignal.any([deadline,signal])
   const answer=await tool('answer_scene',()=>consult({question:intent.text,scope,item,time,
-   player:body.player,cues,dialogue,context,movie,frames,infer,signal,tool,combined:intent.combined,
-   permitFrame,permitCaptions:!follow&&permitCaptions,checkedCaptions:follow?.kind==='captions',inspect:()=>sampleFrame(item,time,signal)}))
+   player:body.player,cues,dialogue,context,movie,frames,infer,signal:budget,tool,combined:intent.combined,
+   permitFrame,permitCaptions:!follow&&permitCaptions,checkedCaptions:follow?.kind==='captions',inspect:()=>sampleFrame(item,time,budget)}))
   if(answer.request){
    if(follow)throw invalid()
    const kind=answer.request
@@ -293,9 +338,17 @@ async function decide(body,follow,root,signal){
   if(answer.outcome==='unavailable'){
    failure(root)
    const failureType=answer.topic==='evidence_selection'?'selection_unavailable':'vision_unavailable'
-   root.setAttribute('voice.failure',signal.aborted?'cancelled':failureType)
+   root.setAttribute('voice.failure',signal.aborted?'cancelled':deadline.aborted?'timeout':failureType)
   }
   Object.assign(result,answer)
+  if(local&&process.env.UNSPOILED_ALLOW_UPLOADS!=='1'&&answer.source==='app'&&
+    /tap Start descriptions|then tap Start descriptions/i.test(answer.reply)){
+   result.reply='Movie uploads are disabled in this workspace. Choose movie to play locally. Stop descriptions ends a transfer.'
+  }
+  if(['unknown','unavailable'].includes(result.outcome)){
+   const reason=deadline.aborted?'That took too long.':result.reply
+   result.reply='I don’t know. '+reason+' Use Back 10 seconds to replay.'
+  }
  }else{
   Object.assign(result,await tool('plan_'+category(clientEvents,action),()=>{
    if(action==='clear')forgetContext(context)
@@ -323,7 +376,8 @@ async function decide(body,follow,root,signal){
  }
  if(voice)result.heard=text
  if(body.spoken===true&&result.reply){
-  result.audio=await spoken(result.reply,signal)
+  const sample=!local&&result.source==='narration'&&result.outcome==='answered'&&item
+  result.audio=await spoken(result.reply,signal,sample)
   root.setAttribute('voice.synthesized',!!result.audio)
  }
  result.ticket=remember({action})

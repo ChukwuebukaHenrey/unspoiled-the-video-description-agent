@@ -281,9 +281,11 @@ async function runProfile(browser, profile, movie) {
     await page.route('**/*', route => {
       const {origin, pathname} = new URL(route.request().url())
       if (origin !== watch.origin) { errors.push('External request to ' + origin); return route.abort() }
+      if (!live && pathname==='/transfer-policy')return route.fulfill({json:{uploads:true}})
       if (!live && pathname.startsWith('/progressive/')) return service.handle(route)
       return route.continue()
     })
+    page.on('dialog', d => d.type()==='confirm'&&/^Send (typed commands|microphone recordings|your movie in parts).* to the self-hosted server/.test(d.message()) ? d.accept() : d.dismiss())
     assert.equal((await page.goto(watch.href)).status(), 200)
     assert.equal(await page.evaluate(() => navigator.maxTouchPoints > 0), mobile)
     assert.ok(!await descriptions.isVisible(), 'Device descriptions must not start on the built-in demo')

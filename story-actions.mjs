@@ -162,7 +162,7 @@ const modifiers={APPROACH:['closer','nearer'],LIFT_EXTEND:['it'],SIT:['down','hi
 // The model chooses the verbs, articles, syntax and ordering, or abstains.
 const determiners=['a','an','the','another']
 const alternatives=values=>[...new Set(values)].map(x=>JSON.stringify(x)).join(' | ')
-export function phraseGrammar(facts){
+function phraseGrammar(facts){
  const {actor,recipient,item,other,label,action}=facts
  const nouns=[actor,recipient,other,label||item].filter(Boolean)
  const connectors=[...articles].filter(w=>!determiners.includes(w))
@@ -364,7 +364,7 @@ export async function describeParticipants(ctx,previous){
 // Detail crops often exclude faces. Ask about the active person's clothes
 // and position in the nearest earlier interaction and the current wide view.
 // Never include a later frame to identify the subject of an earlier line.
-export async function identifyActor(ctx,context,pair){
+async function identifyActor(ctx,context,pair){
  if(!context.length)return
  const images=[...context,...ctx.images([pair[0]])]
  const request={stage:'match_active_person',images,choices:['MAN','WOMAN','PERSON','UNKNOWN'],
@@ -377,12 +377,12 @@ export async function identifyActor(ctx,context,pair){
 // Identify each holder in the two clear endpoint views. The earlier
 // exchange analysis already checked shared contact and release in between.
 // This operation cannot establish a transfer or convert an extension.
-export function parseEndpoints(text){
+function parseEndpoints(text){
  const m=/^FIRST: (MAN|WOMAN|PERSON|UNKNOWN)\nLAST: (MAN|WOMAN|PERSON|UNKNOWN)\nCHANGE: (DIFFERENT|SAME|UNKNOWN)$/.exec(text||'')
  if(!m)return
  return {actor:m[1],recipient:m[2],action:m[3]}
 }
-export async function matchEndpoints(ctx,previous,context,available,objectName){
+async function matchEndpoints(ctx,previous,context,available,objectName){
  const {event,images}=ctx
  if(event.contact?.state!=='TRANSFER'||previous?.contact?.state!=='USE'||
   previous.contact.item!==event.contact.item||!context.length||available.length<2)return

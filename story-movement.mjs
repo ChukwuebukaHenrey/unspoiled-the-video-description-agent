@@ -138,7 +138,7 @@ export const actionBeats=events=>events.flatMap(event=>
 // Re-examine an ambiguous descent or rise in a stabilized region. A close
 // view may settle a disagreement, but never reverse two negative readings.
 const poseStates=['UPRIGHT','BENT','SEATED','CROUCHED','KNEELING','UNCLEAR']
-export function parsePoses(value){
+function parsePoses(value){
  const m=/^ACTOR: (MAN|WOMAN|PERSON|UNKNOWN)\nFIRST: ([A-Z]+)\nLAST: ([A-Z]+)$/.exec(value||'')
  if(!m||!poseStates.includes(m[2])||!poseStates.includes(m[3]))return
  return {actor:m[1].toLowerCase(),first:m[2],last:m[3],action:m[3]}

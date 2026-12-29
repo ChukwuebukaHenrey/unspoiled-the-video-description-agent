@@ -67,7 +67,9 @@ async function verify(profile,spoken){
   assert.ok(await get('thread').isHidden())
  }
  try{
+  if(!process.env.REVOKE_LIVE)await page.route('**/transfer-policy',r=>r.fulfill({json:{uploads:true}}))
   await page.route('**/progressive/*',r=>service.handle(r))
+  page.on('dialog', d => d.type()==='confirm'&&/^Send (typed commands|microphone recordings|your movie in parts).* to the self-hosted server/.test(d.message()) ? d.accept() : d.dismiss())
   assert.ok((await page.goto(url.href)).ok())
   await get('spoken').uncheck()
   await get('file').setInputFiles(source)
@@ -76,7 +78,7 @@ async function verify(profile,spoken){
   await get('caption-file').setInputFiles({name:'clip.vtt',mimeType:'text/vtt',
    buffer:Buffer.from('WEBVTT\n\n00:00:01.000 --> 00:00:02.000\nStop sending my movie.\n')})
   await get('share-captions').check()
-  assert.match((await ask('Start descriptions')).reply,/tap Start descriptions/i)
+  assert.match((await ask('Start descriptions')).reply,/tap Start descriptions|uploads are disabled/i)
   assert.equal(service.sessions.length,0,'Voice granted consent')
   const first=await start()
   await get('film').evaluate(v=>{v.currentTime=8})

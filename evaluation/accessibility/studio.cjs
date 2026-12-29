@@ -6,12 +6,18 @@ const {chromium,devices}=require('playwright')
 const base=process.env.APP_URL||'http://127.0.0.1:3000'
 const film=path.resolve(__dirname,'../../data/sample/agent/bowl.mp4')
 
+const project='b'.repeat(32)
+const manifest={hosted:false,voices:['heart'],defaultVoice:'heart',
+ cues:Array.from({length:11},(_,i)=>({id:'C'+i,title:'Test scene '+(i+1),start:i*3,gap:2.35,takes:{short:'Test sentence number '+(i+1)+'.'}}))}
 async function prepare(page){
  const errors=[]
  page.on('pageerror',error=>errors.push(error.message))
  await page.route('**/*',async route=>{
   const request=route.request(),url=new URL(request.url())
   if(url.origin!==new URL(base).origin)return route.abort()
+  if(url.pathname==='/transfer-policy')return route.fulfill({json:{uploads:true}})
+  if(url.pathname==='/projects/'+project)return route.fulfill({json:manifest})
+  if(url.pathname.endsWith('.jpg'))return route.fulfill({path:path.resolve(__dirname,'../../evaluation/evidence/holdout/A-0.jpg'),contentType:'image/jpeg'})
   if(request.method()!=='GET'){
    const body=request.postDataJSON()
    if(url.pathname==='/evaluate')return route.fulfill({json:{text:body.text,voice:body.voice,seconds:1,trace:'a'.repeat(32),checks:{identity:true,timing:true,dialogue:true,sentence:true}}})
@@ -28,7 +34,7 @@ async function prepare(page){
 async function check(page,mobile){
  const errors=await prepare(page)
  const activate=(control,key='Enter')=>mobile?control.tap():control.press(key)
- await page.goto('/studio')
+ await page.goto('/studio#'+project)
  const scenes=page.getByRole('group',{name:'Scene selector'}).getByRole('button')
  await scenes.first().waitFor()
  await page.getByRole('button',{name:'Play preview',exact:true}).waitFor()
@@ -37,11 +43,11 @@ async function check(page,mobile){
  assert(await page.locator('#preview-play').evaluate(el=>!!(el.compareDocumentPosition(document.querySelector('video')) & Node.DOCUMENT_POSITION_FOLLOWING)))
  const tree=await page.locator('main').ariaSnapshot()
  assert.match(tree,/heading "Scenes 11"/,'Scenes heading must remain exposed on mobile')
- assert.match(tree,/Scene 01, Snowy terrace, 2.35 seconds/)
+ assert.match(tree,/Scene 01, Test scene 1, 2.35 seconds/)
  const client=await page.context().newCDPSession(page)
  const ax=await client.send('Accessibility.getFullAXTree')
  await client.detach()
- assert(ax.nodes.some(node=>!node.ignored&&node.name?.value==='Snowy terrace, film excerpt with narration'),'Named video must be exposed in browser accessibility tree')
+ assert(ax.nodes.some(node=>!node.ignored&&node.name?.value==='Test scene 1, film excerpt with narration'),'Named video must be exposed in browser accessibility tree')
  for(let i=0;i<await scenes.count();i++)assert.match(await scenes.nth(i).getAttribute('aria-label'),new RegExp('Scene '+String(i+1).padStart(2,'0')+', '))
  if(!mobile){
   await page.locator('.skip').focus()
@@ -51,7 +57,7 @@ async function check(page,mobile){
  await activate(scenes.nth(1),'Space')
  await page.waitForFunction(()=>!document.querySelector('#preview-play').disabled)
  assert.equal(await scenes.nth(1).getAttribute('aria-current'),'true')
- assert.equal(await page.locator('#scene').textContent(),'The struggle')
+ assert.equal(await page.locator('#scene').textContent(),'Test scene 2')
  if(!mobile)assert(await scenes.nth(1).evaluate(el=>el===document.activeElement))
  await activate(page.getByRole('button',{name:'Play preview',exact:true}),'Space')
  const pause=page.getByRole('button',{name:'Pause preview',exact:true})
@@ -84,6 +90,7 @@ async function check(page,mobile){
  assert.equal(await scenes.last().getAttribute('aria-current'),'true')
  if(!mobile)assert(await scenes.last().evaluate(el=>el===document.activeElement))
  await page.waitForFunction(()=>!document.querySelector('#preview-play').disabled)
+ await page.waitForFunction(()=>!document.querySelector('#approve').disabled)
  await activate(page.getByRole('button',{name:'Approve cue',exact:true}))
  assert.match(await scenes.last().getAttribute('aria-label'),/approved$/)
  await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')})
@@ -102,11 +109,8 @@ async function check(page,mobile){
 
 async function checkTracking(page){
  await prepare(page)
- const response=await page.request.get('/cues')
- const manifest=await response.json()
- const id='b'.repeat(32)
- await page.route('**/projects/'+id,route=>route.fulfill({json:manifest}))
- await page.goto('/studio#'+id)
+ await page.goto('/studio#'+project)
+ await page.reload()
  const toggle=page.getByRole('button',{name:'Tracking frames',exact:true})
  await toggle.waitFor()
  assert.equal(await toggle.getAttribute('aria-pressed'),'true')
@@ -120,19 +124,19 @@ async function checkTracking(page){
  console.log('Tracking frames toggle retains its name, pressed state and keyboard focus')
 }
 
-async function checkTelephone(page){
+async function checkRetirement(page){
  await page.goto('/studio#telephone')
- const drafts=page.locator('#phone-drafts button')
- await drafts.first().waitFor()
- await drafts.first().tap()
- assert.equal(await drafts.first().getAttribute('aria-pressed'),'true')
- await drafts.last().tap()
- assert.equal(await drafts.first().getAttribute('aria-pressed'),'false')
- assert.equal(await drafts.last().getAttribute('aria-pressed'),'true')
- assert.equal(await page.locator('#line').inputValue(),'She puts down the telephone receiver.')
- await page.waitForFunction(()=>!document.querySelector('#preview-play').disabled)
- assert.equal(await page.locator('#next').isVisible(),false)
- console.log('Telephone demo draft selection and preview readiness passed')
+ await page.waitForFunction(()=>document.querySelector('#upload-info').textContent.length>0)
+ assert.equal(await page.locator('.grid').isVisible(),false)
+ for(const path of ['/examples/C1.mp4','/evidence/V9-0.jpg','/V1.jpg','/cues']){
+  assert.equal((await page.request.get(path)).status(),404)
+ }
+ await page.goto('/comparison')
+ await page.locator('#case').waitFor()
+ assert.match(await page.locator('#frames').innerText(),/historical result only/i)
+ await page.locator('#film').selectOption({label:'Tears of Steel'})
+ await page.waitForFunction(()=>document.querySelectorAll('#frames img').length===3&&Array.from(document.querySelectorAll('#frames img')).every(i=>i.naturalWidth>0))
+ console.log('Retired scenes unavailable, licensed comparison stills load')
 }
 
 ;(async()=>{
@@ -144,6 +148,6 @@ async function checkTelephone(page){
   await check(desktop,false)
   await check(mobile,true)
   await checkTracking(desktop)
-  await checkTelephone(mobile)
+  await checkRetirement(mobile)
  }finally{await browser.close()}
 })().catch(error=>{console.error(error);process.exitCode=1})

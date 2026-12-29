@@ -4,7 +4,8 @@ import {handleProgressive} from './progressive-http.mjs'
 import {reviewFile} from './submission/preview.mjs'
 import http from 'node:http'
 import fs from 'node:fs'
-import {cues} from './policy.mjs'
+import {denyMovieTransfer} from './transfer-policy.mjs'
+const uploads=process.env.UNSPOILED_ALLOW_UPLOADS==='1'
 import {createHash} from 'node:crypto'
 import {agentReview,reportFailure,evaluate,valid,hosted,verifyVisual,importProject,voices,defaultVoice} from './pipeline.mjs'
 const send=(res,code,data)=>{res.writeHead(code,{'Content-Type':'application/json'});res.end(JSON.stringify(data))}
@@ -22,6 +23,8 @@ http.createServer(async(req,res)=>{
  res.setHeader('X-Content-Type-Options','nosniff')
  const path=req.url
  res.setHeader('Cache-Control','no-store')
+ if(path==='/transfer-policy'&&req.method==='GET')return send(res,200,{uploads})
+ if(denyMovieTransfer(req,uploads))return send(res,403,{error:uploads?'Confirm the transfer on this site first.':'Movie uploads are disabled on this server.'})
  if(path.startsWith('/voice/'))return handleVoice(req,res,send)
  if(path.startsWith('/progressive/'))return handleProgressive(req,res,send)
  if(path==='/watch'){
@@ -53,7 +56,6 @@ http.createServer(async(req,res)=>{
   }
  }
  if(req.method==='GET'){
-  if(path==='/cues')return send(res,200,manifest(cues))
   let file=storyFile(path)
   if(path==='/story')file='public/story.html'
   if(['/story.js','/story.css'].includes(path))file='public'+path
@@ -61,12 +63,10 @@ http.createServer(async(req,res)=>{
   if(path==='/hybrid')file='public/hybrid.html'
   if(path==='/hybrid.css')file='public/hybrid.css'
   if(['/comparison.js','/comparison.css','/comparison.json'].includes(path))file='public'+path
-  const example=/^\/examples\/(C[1256]\.mp4)$/.exec(path)
-  if(example)file='data/examples/'+example[1]
   const still=/^\/stills\/([A-D]-[012]\.jpg)$/.exec(path)
   if(still)file='evaluation/evidence/holdout/'+still[1]
-  const frame=/^\/evidence\/(?:(?:([a-f0-9]{32})\/(C\d{1,2}(?:-track)?))|V(\d{1,2}))-([012])\.jpg$/.exec(path)
-  if(frame)file=(frame[1]?'.local/'+frame[1]+'/'+frame[2]:'data/frames/'+frame[3])+'-'+frame[4]+'.jpg'
+  const frame=/^\/evidence\/([a-f0-9]{32})\/(C\d{1,2}(?:-track)?)-([012])\.jpg$/.exec(path)
+  if(frame&&project(frame[1]))file='.local/'+frame[1]+'/'+frame[2]+'-'+frame[3]+'.jpg'
   if(match&&match[2]&&project(match[1]))file='.local/'+match[1]+'/'+match[2].replace('.jpg','-1.jpg')
   if(path==='/')file='public/home.html'
   if(path==='/studio')file='public/index.html'
@@ -79,7 +79,7 @@ http.createServer(async(req,res)=>{
    if(review.endsWith('.zip'))res.setHeader('Content-Disposition','attachment; filename="Unspoiled-submission.zip"')
    file=review
   }
-  if(['/movie-source.js','/progressive.js'].includes(path))file='public'+path
+  if(['/movie-source.js','/progressive.js','/transfer-policy.js'].includes(path))file='public'+path
   if(['/watch.js','/watch.css','/voice-mic.js','/voice-intent.js','/voice-library.js','/voice-captions.js'].includes(path))file='public'+path
   if(path==='/agent-listen')file='data/sample/agent/listen.html'
   if(path==='/listen-check')file='data/sample/gpu/listen.html'
@@ -97,8 +97,6 @@ http.createServer(async(req,res)=>{
   if(/^\/sample\/(?:original\.mp4|(?:described\.mp4|descriptions\.vtt|narrated\.m4a)|michael\.(?:mp4|m4a|vtt))$/.test(path))file='data'+path
   if(['/app.js','/export.js','/style.css','/home.css','/home.js','/skydive.svg','/legacy.js'].includes(path)||
      /^\/home\/[a-zA-Z0-9_-]+\.(?:woff2|svg|png|jpg|webp|mp4|avif)$/.test(path))file='public'+path
-  if(/^\/V\d{1,2}\.jpg$/.test(path))file='data/frames/'+path.slice(2,-4)+'-1.jpg'
-  if(/^\/[a-f0-9]{32}\.mp4$/.test(path))file='.local'+path
   if(!file||!fs.existsSync(file))return send(res,404,{})
   const bytes=fs.readFileSync(file)
   if(review?.endsWith('.html')){
@@ -123,7 +121,7 @@ http.createServer(async(req,res)=>{
   for await(const chunk of req){body+=chunk;if(body.length>3000)return send(res,413,{})}
   const {id,text,live,project:pid,trace,voice=defaultVoice}=JSON.parse(body)
   if(!voices.includes(voice))return send(res,400,{})
-  const cue=(pid?project(pid)||[]:cues).find(c=>c.id===id)
+  const cue=typeof pid==='string'&&/^[a-f0-9]{32}$/.test(pid)&&project(pid)?.find(c=>c.id===id)
   if(!cue||(!valid(text)&&(live!==true||path!=='/evaluate')))return send(res,400,{})
   if(path==='/agent'){
    const render=renders.get(trace)

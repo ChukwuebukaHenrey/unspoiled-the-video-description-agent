@@ -184,6 +184,34 @@ async function fromHome(page) {
  }
 }
 
+async function mixes(page) {
+ await open(page)
+ const activate = () => page.viewportSize().width===320?page.locator('#play-film').tap():page.locator('#play-film').press('Enter')
+ for(const mode of ['standard','adaptive','extended']){
+  await page.selectOption('#mode',mode)
+  await ready(page)
+  for(const voice of ['heart','michael']){
+   await page.selectOption('#voice',voice)
+   await ready(page)
+   const expected='/sample/modes/'+mode+'-'+voice
+   await page.waitForFunction(src=>{
+    const film=document.querySelector('#film')
+    return film.currentSrc.endsWith(src+'.mp4')&&film.readyState>=2&&!film.seeking&&!film.error
+   },expected)
+   const start=await position(page)
+   await activate()
+   await page.waitForFunction(at=>document.querySelector('#film').currentTime>at+.1,start)
+   await activate()
+   for(const ext of ['mp4','m4a','vtt']){
+    const href=await page.locator('a[data-type="'+ext+'"]').getAttribute('href')
+    assert.equal(new URL(href,url).pathname,expected+'.'+ext)
+    const r=await page.request.get(new URL(href,url).href,{headers:{Range:'bytes=0-15'}})
+    assert.equal(r.status(),206)
+    assert.equal((await r.body()).length,16)
+   }
+  }
+ }
+}
 async function run() {
  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM || '/usr/bin/chromium' })
  try {
@@ -191,7 +219,9 @@ async function run() {
    ['Desktop keyboard and accessibility tree', false, keyboard],
    ['Keyboard from home with forced colors', false, fromHome],
    ['320px touch and accessibility tree', true, touch],
-   ['Playback error and keyboard recovery', false, recover]
+   ['Playback error and keyboard recovery', false, recover],
+   ['Six private mixes and paired downloads at desktop size',false,mixes],
+   ['Six private mixes and paired downloads at 320px',true,mixes]
   ]) {
    const page = await browser.newPage({
     viewport: mobile ? { width: 320, height: 568 } : { width: 1280, height: 820 },

@@ -3,7 +3,7 @@
 const {chromium}=require('playwright')
 const assert=require('node:assert/strict')
 const origin='https://story.invalid',job='a'.repeat(32),project='/stories/'+job
-const assets=new Set(['/story.js','/style.css','/listen.css','/story.css','/skydive.svg','/home/dm-sans.woff2'])
+const assets=new Set(['/transfer-policy.js','/story.js','/style.css','/listen.css','/story.css','/skydive.svg','/home/dm-sans.woff2'])
 const file=name=>({name:name+'.mp4',mimeType:'video/mp4',buffer:Buffer.from('intercepted')})
 
 async function check(browser,width){
@@ -12,11 +12,16 @@ async function check(browser,width){
  const errors=[],uploads=[],archives=[],examples=[]
  let feature=false,stage='gpu_prepare',accept=false,deletes=0,offline=false
  let samples=[],sample=false,example,receipt,checks=0,traceDelivery
- page.on('pageerror',e=>errors.push(e.message))
+ page.on('dialog',d=>{
+   if(d.type()==='confirm'&&/^Send .* to the self-hosted server/.test(d.message()))return d.accept()
+   // The existing project deletion assertion owns the other dialog.
+  })
+  page.on('pageerror',e=>errors.push(e.message))
  await page.route('**/*',r=>{
   const req=r.request(),url=new URL(req.url()),path=url.pathname
   if(url.origin===origin){
    if(req.method()==='GET'){
+    if(path==='/transfer-policy')return r.fulfill({json:{uploads:true}})
     if(path==='/story')return r.fulfill({path:'public/story.html'})
     if(assets.has(path))return r.fulfill({path:'public'+path})
     if(path==='/stories/compute')return feature===null?r.abort():r.fulfill({json:{kaggle:feature,samples}})
@@ -28,6 +33,7 @@ async function check(browser,width){
     }
    }
    if(path==='/stories'&&req.method()==='POST'){
+    assert.equal(req.headers()['x-unspoiled-upload'],'allow')
     uploads.push(req.headers())
     if(offline)return r.abort()
     return r.fulfill(accept?{status:202,json:{id:job}}:{status:422,json:{error:'Choose a shorter clip.'}})

@@ -17,8 +17,8 @@ function narration(file) {
 
 const heart = narration('./data/sample/modes/adaptive-heart.vtt')
 const bowl = narration('./data/sample/agent/bowl.vtt')
-const still = readFileSync(new URL('./data/frames/0-0.jpg', import.meta.url)).toString('base64')
-const otherStill = readFileSync(new URL('./data/frames/0-1.jpg', import.meta.url)).toString('base64')
+const still = readFileSync(new URL('./evaluation/evidence/holdout/A-0.jpg', import.meta.url)).toString('base64')
+const otherStill = readFileSync(new URL('./evaluation/evidence/holdout/A-1.jpg', import.meta.url)).toString('base64')
 const unexpected = () => { throw new Error('Unexpected frame analysis') }
 
 test('a gap after the last observation does not turn an old gesture into the current action',async()=>{

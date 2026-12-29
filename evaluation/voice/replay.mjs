@@ -14,6 +14,7 @@ const browser=await chromium.launch({executablePath:process.env.CHROMIUM||'/usr/
 try{
  const page=await browser.newPage({reducedMotion:'reduce'})
  page.setDefaultTimeout(90000)
+ page.on('dialog',d=>d.type()==='confirm'&&/^Send typed commands/.test(d.message())?d.accept():d.dismiss())
  await page.goto(url.href)
  await page.locator('#spoken').uncheck()
  const player=page.locator('#film')

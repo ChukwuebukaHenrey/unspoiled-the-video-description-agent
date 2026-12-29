@@ -4,6 +4,7 @@ import {Readable} from 'node:stream'
 import assert from 'node:assert/strict'
 import * as S from '@sentry/node'
 import {handleVoice,readCues} from './voice-http.mjs'
+import {canSpeak} from './voice-speak.mjs'
 
 // Use the real SDK with an in-memory transport. No hosted account required.
 const spans=[]
@@ -183,7 +184,7 @@ test('revoke is one-way and local, reports the right scope and never requests me
   const advice=await post({...request,text,player:{descriptions:false}})
   assert.equal(advice.action,'question',text)
   assert.equal(advice.source,'app',text)
-  assert.match(advice.reply,/tap Start descriptions.*workspace/i,text)
+  assert.match(advice.reply,process.env.UNSPOILED_ALLOW_UPLOADS==='1'?/tap Start descriptions.*workspace/i:/uploads are disabled/i,text)
  }
  for(const [text,expected] of [
   ['Stop descriptions and show me the ending','spoiler'],
@@ -245,4 +246,84 @@ test('only a pseudonymous playback ID survives rewind, and it cannot restore an 
  assert.equal(group(d),undefined)
  assert.equal(attributes(b)['voice.seek_count'].value,1)
  for(const privateValue of [playbackId,a.context,'private filename'])assert.ok(!JSON.stringify(spans).includes(privateValue))
+})
+
+test('a queued request and a slow model share the same short budget and always offer replay',async t=>{
+ const request={...base,text:'What risk did he mention when she was on her own?'}
+ const fetchModel=t.mock.method(globalThis,'fetch',async(_url,{signal})=>{
+  await new Promise((_,reject)=>{
+   signal.throwIfAborted()
+   // Simulate a short cleanup after cancellation. The second caller must
+   // time out in the queue instead of receiving a fresh deadline.
+   signal.addEventListener('abort',()=>setTimeout(()=>reject(signal.reason),100),{once:true})
+  })
+ })
+ const started=performance.now()
+ const guard=setTimeout(()=>{},4000)
+ t.after(()=>clearTimeout(guard))
+ const [first,second]=await Promise.all([post(request),post(request)])
+ assert.ok(performance.now()-started<3000)
+ assert.equal(fetchModel.mock.callCount(),1)
+ await S.flush(1500)
+ for(const answer of [first,second]){
+  assert.equal(answer.outcome,'unavailable')
+  assert.equal(answer.source,'none')
+  assert.match(answer.reply,/I don’t know.+Back 10 seconds to replay/)
+  const trace=spans.filter(span=>span.trace_id===answer.trace)
+  assert.ok(trace.some(span=>span.attributes?.['voice.failure']?.value==='timeout'))
+  assert.ok(!JSON.stringify(trace).includes(request.text))
+ }
+ const missing=await post({...base,time:0,text:'What did he give her?'})
+ assert.equal(missing.outcome,'unknown')
+ assert.match(missing.reply,/replay/)
+})
+
+
+test('a different cut must withhold dialogue and model output, including after a valid hit',async t=>{
+ const inference=t.mock.method(globalThis,'fetch',()=>{throw Error('unexpected inference')})
+ const request={...base,text:'What did she say?'}
+ const hit=await post({...request,player:{duration:43.375}})
+ assert.match(hit.reply,/Thank you/)
+ for(const duration of [null,0,43.5,40,'43.375']){
+  const result=await post({...request,context:hit.context,player:{duration}})
+  assert.equal(result.source,'none')
+  assert.equal(result.outcome,'unknown')
+  assert.match(result.reply,/different timing.+replay/)
+  assert.doesNotMatch(result.reply,/thank|dragon/i)
+ }
+ const afterEnd=await post({...request,time:60})
+ assert.equal(afterEnd.source,'none')
+ assert.equal(inference.mock.callCount(),0)
+})
+
+
+test('a repeated sample answer reuses audio only after checking current evidence', {
+ skip:!canSpeak()&&'Optional local Kokoro model missing',timeout:30000
+},async t=>{
+ const times=[]
+ let first
+ for(let index=0;index<6;index++){
+  const start=performance.now()
+  const result=await post({...base,spoken:true,text:'What just happened?'})
+  const elapsed=performance.now()-start
+  assert.equal(result.source,'narration')
+  assert.ok(result.audio)
+  const wav=Buffer.from(result.audio,'base64')
+  let offset=44
+  while(offset<wav.length&&Math.abs(wav.readInt16LE(offset))<=300)offset+=2
+  assert.ok(offset<wav.length)
+  times.push(Math.round(elapsed+(offset-44)/48))
+  if(index===0)first=result.audio
+  else assert.equal(result.audio===first,true)
+  await S.flush(1500)
+  const trace=spans.filter(span=>span.trace_id===result.trace)
+  assert.ok(trace.some(span=>span.name==='execute_tool limit_to_playhead'))
+  assert.ok(trace.some(span=>span.attributes?.['voice.sample_audio_hit']?.value===(index>0)))
+  assert.ok(!JSON.stringify(trace).includes('She takes the bowl.'))
+ }
+ const before=await post({...base,time:12,spoken:true,text:'What just happened?'})
+ assert.doesNotMatch(before.reply,/bowl|takes/)
+ assert.ok(before.audio&&before.audio!==first)
+ const median=times.slice(1).sort((a,b)=>a-b)[2]
+ t.diagnostic('Handler to first non-silent sample estimate in ms, cold '+times[0]+', repeat median '+median)
 })

@@ -1,27 +1,19 @@
+// Self-hosted smoke, default configuration only.
 import assert from 'node:assert/strict'
-import {cues} from './policy.mjs'
-const url='http://127.0.0.1:4317'
-async function post(data){
- return fetch(url+'/evaluate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+const url=new URL(process.env.APP_URL||'http://127.0.0.1:4317')
+assert(['127.0.0.1','localhost','[::1]'].includes(url.hostname))
+const get=path=>fetch(new URL(path,url))
+for(const path of ['/','/watch','/studio','/style.css','/app.js','/export.js','/transfer-policy.js']){
+ assert.equal((await get(path)).status,200,path)
 }
-for(const path of ['/','/style.css','/app.js','/export.js','/cues','/V0.jpg'])assert.equal((await fetch(url+path)).status,200)
-assert.equal((await fetch(url+'/data/windows.json')).status,404)
-assert.equal((await post({id:'V0',text:'<bad>'})).status,400)
-const traces=new Set()
-let speech=0
-for(const c of cues){
- for(const [take,text] of Object.entries(c.takes)){
-  const r=await post({id:c.id,text})
-  assert.equal(r.status,200)
-  const {trace,checks}=await r.json()
-  traces.add(trace)
-  assert.equal(checks.timing,take==='short')
-  if(take==='short'&&!checks.dialogue)speech++
-  const clip=await fetch(url+'/'+trace+'.mp4',{headers:{Range:'bytes=0-31'}})
-  assert.equal(clip.status,206)
-  assert.equal((await clip.arrayBuffer()).byteLength,32)
- }
+for(const path of ['/data/windows.json','/V0.jpg','/V9.mp4','/home/scene3.webp','/cues']){
+ assert.equal((await get(path)).status,404,path)
 }
-assert.equal(speech,1)
-assert.equal(traces.size,33)
-console.log('33 renders, byte ranges and distinct trace IDs verified')
+assert.deepEqual(await (await get('/transfer-policy')).json(),{uploads:false})
+for(const path of ['/upload','/stories','/progressive/start','/progressive/data']){
+ assert.equal((await fetch(new URL(path,url),{method:'POST',headers:{'X-Unspoiled-Upload':'allow'}})).status,403,path)
+}
+const clip=await fetch(new URL('/sample/original.mp4',url),{headers:{Range:'bytes=0-31'}})
+assert.equal(clip.status,206)
+assert.equal((await clip.arrayBuffer()).byteLength,32)
+console.log('Self-hosted routes, closed uploads and original movie range passed')

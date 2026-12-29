@@ -1,0 +1,27 @@
+<h1>Listen to two short stories</h1>
+<section id="begin">
+  <p>Try two ways to recover a detail in unfamiliar dialogue. This tests the controls. You can stop, skip a question or withdraw at any time without giving a reason.</p>
+  <p>The facilitator will note scores, time, help and preference without names. No recording, microphone, account or analytics. Ask to have your notes discarded before leaving. Use your usual screen reader and headphones.</p>
+  <label for="order">Order number from the facilitator</label>
+  <select id="order">
+    <option>1</option><option>2</option><option>3</option><option>4</option>
+  </select>
+  <button id="agree">I agree, start the test</button>
+</section>
+<section id="session" hidden>
+  <h2 id="step" tabindex="-1"></h2>
+  <p id="directions"></p>
+  <button id="play">Play scene</button>
+  <section id="task" hidden>
+    <h3 id="question" tabindex="-1"></h3>
+    <button id="ask">Ask Unspoiled this question</button>
+    <output id="answer" aria-live="polite" aria-atomic="true"></output>
+    <button id="back">Go back 10 seconds and play</button>
+    <button id="resume">Return to the story</button>
+  </section>
+  <p id="elapsed"></p>
+  <button id="next" hidden>Next scene</button>
+</section>
+<button id="stop">End session and clear</button>
+<audio hidden preload="auto"></audio>
+<output id="status" aria-live="polite" aria-atomic="true"></output>

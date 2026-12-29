@@ -1,42 +1,30 @@
+import {uploadEnabled,disabledMessage,confirmUpload} from './transfer-policy.js'
 import {time,descriptions,repeatsNearby} from './export.js'
 const $=s=>document.querySelector(s)
 const project=/^#[a-f0-9]{32}$/.test(location.hash)?location.hash.slice(1):''
-const phoneDemo=location.hash==='#telephone'
-const media=project?'/projects/'+project+'/':'/'
+const media='/projects/'+project+'/'
 const library=JSON.parse(localStorage.getItem('unspoiled.library')||'{}')
 function persist(){localStorage.setItem('unspoiled.library',JSON.stringify(library))}
-const response=await fetch(project?media.slice(0,-1):'/cues')
-if(project&&response.status===404){
- delete library[project]
- persist()
- location.replace('/studio')
- throw Error('Upload missing')
-}
-const {cues:allCues,hosted,protectedName,voices,defaultVoice}=await response.json()
-const voice=$('#voice')
-const options=voices.filter(v=>v!=='classic'||voices.length===1)
-const labels={heart:'Heart',michael:'Michael',classic:'Classic'}
-for(const v of options)voice.add(new Option(labels[v],v))
-const preference=localStorage.getItem('unspoiled.narrator')
-let selectedVoice=options.includes(preference)?preference:defaultVoice||options[0]
-$('.skip').onclick=e=>{e.preventDefault();$('#line').focus()}
-const cues=phoneDemo?allCues.filter(c=>c.id==='V9'):allCues
-const key='unspoiled.'+(project||'charade')+'.v1'
 window.onhashchange=()=>location.reload()
 const dialog=$('dialog')
+const enabled=await uploadEnabled
+$('#upload').disabled=!enabled
+$('#upload-info').textContent=enabled?'Uploading sends a complete clip to '+location.origin+'. You can also open a previous project.':disabledMessage
 $('#upload').onclick=()=>dialog.showModal()
 $('#close').onclick=()=>dialog.close()
 $('#import').onsubmit=async e=>{
  e.preventDefault()
+ if(!enabled)return
  const file=$('#file').files[0],status=$('#status')
  if(file.size>40*1024*1024){status.textContent='File exceeds 40 MiB.';return}
  const name=$('#protected').value.trim(),reveal=$('#reveal').value
  if(reveal&&!name){status.textContent='Enter a name to use a reveal time.';return}
+ if(!confirmUpload('the entire clip with sound and any protected name for review until you delete it'))return
  $('#analyze').disabled=$('#close').disabled=true
  dialog.oncancel=e=>e.preventDefault()
  status.textContent='Uploading and checking the soundtrack…'
  try{
-  const r=await fetch('/upload',{method:'POST',headers:{'Content-Type':'video/mp4',
+  const r=await fetch('/upload',{method:'POST',redirect:'error',headers:{'X-Unspoiled-Upload':'allow','Content-Type':'video/mp4',
    'X-Policy':encodeURIComponent(JSON.stringify({name,reveal:reveal?Number(reveal):null}))},body:file})
   const data=await r.json()
   if(!r.ok)throw Error(data.error||'Upload failed.')
@@ -46,7 +34,7 @@ $('#import').onsubmit=async e=>{
  }catch(err){status.textContent=err.message}
  finally{$('#analyze').disabled=$('#close').disabled=false;dialog.oncancel=null}
 }
-$('#projects').hidden=phoneDemo||(!project&&!Object.keys(library).length)
+$('#projects').hidden=(!project&&!Object.keys(library).length)
 for(const [id,title] of Object.entries(library)){
  if(!/^[a-f0-9]{32}$/.test(id)||id===project)continue
  const link=document.createElement('a')
@@ -54,13 +42,34 @@ for(const [id,title] of Object.entries(library)){
  link.href='#'+id
  $('#history').append(link)
 }
-if(project){
+if(project)await openProject()
+else{
+ $('.project-actions').hidden=$('.details').hidden=true
+}
+async function openProject(){
+const response=await fetch(media.slice(0,-1))
+if(response.status===404){
+ delete library[project]
+ persist()
+ location.replace('/studio')
+ return
+}
+const {cues,hosted,protectedName,voices,defaultVoice}=await response.json()
+const voice=$('#voice')
+const options=voices.filter(v=>v!=='classic'||voices.length===1)
+const labels={heart:'Heart',michael:'Michael',classic:'Classic'}
+for(const v of options)voice.add(new Option(labels[v],v))
+const preference=localStorage.getItem('unspoiled.narrator')
+let selectedVoice=options.includes(preference)?preference:defaultVoice||options[0]
+$('.skip').onclick=e=>{e.preventDefault();$('#line').focus()}
+const key='unspoiled.' +project+'.v1'
+ $('.grid').hidden=false
+ $('.skip').href='#line'
+ $('.skip').textContent='Skip to description'
  $('#examples').hidden=true
  $('#workspace').textContent='Uploaded clip'
- $('#source').hidden=true
  $('h1').textContent=library[project]||'My video'
  document.title='Unspoiled · '+$('h1').textContent
- $('#take').hidden=$('label[for=take]').hidden=true
  $('#line').placeholder='Write a short sentence or choose Generate live.'
  $('footer').textContent='Pauses are estimated from speech detection. Confirm the action and listen before approving. '+(protectedName?'Name protection is enabled.':'No protected name supplied.')
  $('#remove').hidden=false
@@ -72,9 +81,7 @@ if(project){
   persist()
   location.href='/studio'
  }
-}
-// Trying a draft in the demo must never change or export an editor's approvals.
-const approvals=phoneDemo?{}:JSON.parse(localStorage.getItem(key)||'{}')
+const approvals=JSON.parse(localStorage.getItem(key)||'{}')
 // Keep the text from older drafts, but never export a timestamp that was
 // measured with a different narrator as if it belonged to the new voice.
 const recheck={}
@@ -83,7 +90,7 @@ for(const [id,a] of Object.entries(approvals)){
  recheck[id]=a
  delete approvals[id]
 }
-const video=$('video'),line=$('#line'),take=$('#take'),message=$('#message')
+const video=$('video'),line=$('#line'),message=$('#message')
 const previewPlay=$('#preview-play'),previewRestart=$('#preview-restart')
 function updatePlayback(){
  const ready=video.readyState>=1&&!video.error&&!!video.getAttribute('src')
@@ -108,29 +115,6 @@ previewPlay.onclick=()=>{
  else{if(video.ended)video.currentTime=0;playPreview()}
 }
 previewRestart.onclick=()=>{video.currentTime=0;playPreview()}
-const drafts=phoneDemo?[...document.querySelectorAll('#phone-drafts button')]:[]
-if(phoneDemo){
- document.title='Telephone demo · Unspoiled'
- $('#workspace').textContent='Telephone demo'
- document.body.classList.add('telephone')
- $('#phone-demo').textContent='Open full editor'
- $('#phone-demo').href='/studio'
- $('#phone-demo').removeAttribute('aria-label')
- $('#phone-demo').removeAttribute('target')
- $('#phone-drafts').hidden=false
- $('.editor').prepend($('#agent'))
- for(const selector of ['#upload','#export','#take','label[for=take]','#prev','#next','.strip','.timeline','#source'])$(selector).hidden=true
- $('footer').textContent='Approvals last until you leave this demo. Your saved work stays in the full editor.'
- for(const button of drafts)button.onclick=()=>{
-  line.value=button.lastElementChild.textContent
-  take.value='custom'
-  change()
-  render(false,false)
- }
-}
-function updateDrafts(){
- for(const button of drafts)button.setAttribute('aria-pressed',button.lastElementChild.textContent===line.value)
-}
 let index=0,cue,version=0,result
 $('#cue-count').textContent=cues.length
 const buttons=cues.map((c,i)=>{
@@ -259,7 +243,6 @@ async function consultAgent(){
  const note=$('#agent-message'),button=$('#ask-agent')
  agentState='pending'
  button.disabled=true
- button.hidden=phoneDemo
  $('#override').checked=false
  note.textContent='Choosing checks and reviewing the draft…'
  $('#tool-list').replaceChildren()
@@ -323,18 +306,13 @@ function showFrames(tracked){
  $('#samples').replaceChildren(...[0,1,2].map(i=>{
   const img=new Image()
   img.alt=['Beginning','Middle','End'][i]+' of the selected cue'+(tracked?', enhanced brightness':'')
-  img.src='/evidence/'+(project?project+'/':'')+cue.id+(tracked?'-track':'')+'-'+i+'.jpg'
+  img.src='/evidence/'+project+'/'+cue.id+(tracked?'-track':'')+'-'+i+'.jpg'
   return img
  }))
  $('#switch-frames').setAttribute('aria-pressed',tracked)
  $('#switch-frames').onclick=()=>showFrames(!tracked)
 }
 async function verify(current,text,live,eligible){
- if(phoneDemo&&eligible){
-  $('#agent').hidden=false
-  $('#ask-agent').hidden=$('#ask-agent').disabled=true
-  $('#agent-message').textContent='Checking the clip before asking the agent…'
- }
  const card=$('#evidence')
  card.hidden=false
  $('#switch-frames').hidden=true
@@ -344,7 +322,7 @@ async function verify(current,text,live,eligible){
  if(eligible){
   $('#visual-state').textContent='CHECKING…'
   $('#explanation').textContent='Comparing the narration with a separate reading of these frames.'+
-   (project?' A second look at the action can take a few minutes.':'')
+   ' A second look at the action can take a few minutes.'
   try{
    const r=await fetch('/review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({project,id:cue.id,text})})
    if(!r.ok)throw Error()
@@ -361,7 +339,7 @@ async function verify(current,text,live,eligible){
   unavailable:['OFFLINE','No visual result. Review the footage manually or render again to retry.']
  }[visualState]
  $('#visual-state').textContent=title
- if(data.tracked&&!data.trackingUnavailable&&project){
+ if(data.tracked&&!data.trackingUnavailable){
   $('#switch-frames').hidden=false
   showFrames(true)
  }
@@ -382,13 +360,12 @@ async function verify(current,text,live,eligible){
   $('#replacement').hidden=false
   $('#apply').onclick=()=>{
    if(current!==version)return
-   take.value='custom'
    line.value=data.suggestion
    change()
    render(false,true,true)
   }
  }
- if(live||phoneDemo)consultAgent()
+ if(live)consultAgent()
  updateApproval()
 }
 
@@ -401,7 +378,6 @@ function invalidate(){
  $('#agent-message').textContent=''
  $('#tool-list').replaceChildren()
  $('#inspections').replaceChildren()
- updateDrafts()
  canPlay=false
  $('#override').checked=false
  $('#confirm').hidden=$('#replacement').hidden=$('#evidence').hidden=true
@@ -433,13 +409,12 @@ function select(i){
  $('#next').disabled=i===cues.length-1
  video.poster=media+cue.id+'.jpg'
  const saved=approvals[cue.id]??recheck[cue.id]
- take.value=saved?'custom':'short'
  line.value=saved?.text??cue.takes.short??''
  refresh()
  const b=buttons[i]
  $('.strip').scrollLeft=b.offsetLeft-buttons[0].offsetLeft-100
  if(navigationFocus?.matches('#prev:disabled, #next:disabled'))b.focus({preventScroll:true})
- if(project&&!line.value){
+ if(!line.value){
   invalidate()
   message.textContent='Play the original or generate a description.'
   video.src=media+cue.id+'.mp4'
@@ -455,18 +430,17 @@ function change(){
  invalidate()
 }
 function save(){
- if(!phoneDemo)localStorage.setItem(key,JSON.stringify({...recheck,...approvals}))
+ localStorage.setItem(key,JSON.stringify({...recheck,...approvals}))
  refresh()
 }
 voice.onchange=()=>{
  selectedVoice=voice.value
- if(!phoneDemo)localStorage.setItem('unspoiled.narrator',selectedVoice)
+ localStorage.setItem('unspoiled.narrator',selectedVoice)
  change()
  if(line.value.trim())render(false,false)
  else video.src=media+cue.id+'.mp4'
 }
-line.oninput=()=>{take.value='custom';change()}
-take.onchange=()=>{line.value=cue.takes[take.value];change();render(false,false)}
+line.oninput=change
 $('#prev').onclick=()=>select(index-1)
 $('#next').onclick=()=>select(index+1)
 $('#render').onclick=()=>render(false,true)
@@ -478,20 +452,18 @@ async function render(live,play,repeatReview=false){
  message.textContent=live?'Generating from three film frames…':'Mixing preview…'
  try{
   const response=await fetch('/evaluate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({project,id:cue.id,text:line.value.trim(),live,voice:voice.value})})
-  if(!response.ok)throw Error(response.status===400?'Use one plain-text line with no brackets.':live?'Live generation failed. Check the local model or choose a saved take.':'Render failed. Check the voice service and retry.')
+  if(!response.ok)throw Error(response.status===400?'Use one plain-text line with no brackets.':live?'Live generation failed. Check the local model or write your own line.':'Render failed. Check the voice service and retry.')
   const data=await response.json()
   if(current!==version)return
   result=data
-  repeated=project&&repeatsNearby(cues,index,data.text,id=>approvals[id]?.text??renderedLines.get(id))
+  repeated=repeatsNearby(cues,index,data.text,id=>approvals[id]?.text??renderedLines.get(id))
   $('#duplicate').hidden=!repeated
   if(passesChecks(data.checks))renderedLines.set(cue.id,data.text)
-  if(live)take.value='live'
   line.value=data.text
-  updateDrafts()
   const ok=passesChecks(data.checks)
   message.textContent=(data.first?'Rewritten from '+data.first.seconds+'s. ':'')+
    (ok?(recheck[cue.id]?'New voice. Listen again before approving.':'Listen and verify the action.'):'Held for correction. Original audio only.')
-  const labels={identity:['Protected names',project&&!protectedName?'None set':'Clear','Early name'],timing:['Voice / window',data.seconds.toFixed(2)+'s / '+cue.gap.toFixed(2)+'s'],dialogue:['Speech overlap','None detected','Possible overlap'],sentence:['Ending','Punctuated','Check sentence']}
+  const labels={identity:['Protected names',!protectedName?'None set':'Clear','Early name'],timing:['Voice / window',data.seconds.toFixed(2)+'s / '+cue.gap.toFixed(2)+'s'],dialogue:['Speech overlap','None detected','Possible overlap'],sentence:['Ending','Punctuated','Check sentence']}
   for(const [k,passed] of Object.entries(data.checks)){
    const row=document.createElement('div'),value=document.createElement('b')
    const [name,good,bad]=labels[k]
@@ -514,15 +486,16 @@ $('#approve').onclick=()=>{
  delete recheck[cue.id]
  approvals[cue.id]={text:result.text,seconds:result.seconds,voice:result.voice}
  save()
- message.textContent=phoneDemo?'Approved for this demo only.':'Approved and saved in this browser.'
+ message.textContent='Approved and saved in this browser.'
 }
 $('#undo').onclick=()=>{delete approvals[cue.id];save();message.textContent='Approval removed.'}
 $('#export').onclick=()=>{
  const out=descriptions(cues,approvals)
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob([out],{type:'text/vtt'}))
- a.download=project?'descriptions.vtt':'charade-descriptions.vtt'
+ a.download='descriptions.vtt'
  a.click()
  setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 }
 select(0)
+}

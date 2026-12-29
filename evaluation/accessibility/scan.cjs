@@ -97,7 +97,8 @@ async function voicePlayer(page){
  assert.match(region,/button "Talk to Unspoiled"/)
  assert.match(region,/textbox "Command or scene question"/)
  assert.match(region,/button "Choose movie file"/)
- assert.match(region,/checkbox "Speak replies" \[checked\]/)
+ assert.match(region,/checkbox "Speak replies"/)
+ assert.equal(await page.locator('#spoken').isChecked(),false)
 }
 
 async function recordings(page,mobile){
@@ -137,7 +138,7 @@ async function recordings(page,mobile){
 async function inspect(page,path){
  await page.goto(path)
  await page.evaluate(()=>document.fonts.ready)
- if(path==='/studio')await page.locator('video').first().waitFor({state:'attached'})
+ if(path==='/studio')await page.locator('#upload-info').filter({hasText:/upload/i}).waitFor()
  await page.addScriptTag({path:require.resolve('axe-core/axe.min.js')})
  const result=await page.evaluate(async()=>{
   const {violations,incomplete}=await window.axe.run({resultTypes:['violations']})

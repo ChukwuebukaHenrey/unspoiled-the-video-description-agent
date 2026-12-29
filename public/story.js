@@ -1,3 +1,4 @@
+import {uploadEnabled,disabledMessage,confirmUpload} from './transfer-policy.js'
 const $=s=>document.querySelector(s)
 const status=$('#status'),form=$('#upload-clip'),review=$('#review'),film=$('#film')
 const make=$('#make'),message=$('#message')
@@ -97,6 +98,18 @@ function clearCompute(){
 }
 fileInput.addEventListener('change',clearCompute)
 window.addEventListener('pageshow',clearCompute)
+uploadEnabled.then(enabled=>{
+ if(!enabled){
+  const notice=document.createElement('p')
+  notice.textContent=disabledMessage
+  const link=document.createElement('a')
+  link.href='/watch'
+  link.textContent='Open voice player'
+  notice.append(' ',link)
+  form.prepend(notice)
+  for(const field of form.querySelectorAll('input, button'))field.disabled=true
+ }
+})
 json('/stories/compute').then(config=>{
  compute.hidden=config.kaggle!==true
  clearCompute()
@@ -374,6 +387,8 @@ receiptForm.onsubmit=async e=>{
   archive.focus()
   return
  }
+ if(!await uploadEnabled){announce(receiptMessage,disabledMessage);return}
+ if(!confirmUpload('the result ZIP, which may include private descriptions'))return
  // A pending progress request may still have the previous stage. Avoid
  // replacing a new review with that older result after this upload.
  clearTimeout(timer)
@@ -382,7 +397,7 @@ receiptForm.onsubmit=async e=>{
  archive.disabled=true
  announce(receiptMessage,'Checking the result ZIP…')
  try{
-  await json(base()+'/result',{method:'POST',headers:{'Content-Type':'application/zip'},body:file},true)
+  await json(base()+'/result',{method:'POST',redirect:'error',headers:{'Content-Type':'application/zip','X-Unspoiled-Upload':'allow'},body:file},true)
   if(current!==id)return
   announce(receiptMessage,'Result received. Checking progress…')
   await poll()
@@ -522,13 +537,16 @@ form.onsubmit=async e=>{
   fileInput.focus()
   return
  }
+ if(!await uploadEnabled){announce(status,disabledMessage);return}
  const useGpu=!compute.hidden&&!gpu.disabled&&gpu.checked
- const headers={'Content-Type':'video/mp4','X-Policy':encodeURIComponent(JSON.stringify(policy))}
+ const remote=useGpu?' (a processed copy, sound and protected name will also go to GitHub and Kaggle and can remain there)':''
+ if(!confirmUpload('the entire clip with audio and any protected name for review until you delete it'+remote))return
+ const headers={'X-Unspoiled-Upload':'allow','Content-Type':'video/mp4','X-Policy':encodeURIComponent(JSON.stringify(policy))}
  if(useGpu)headers['X-Compute']='kaggle'
  busy(true)
  announce(status,'Checking clip and dialogue…')
  try{
-  const data=await json('/stories',{method:'POST',headers,body:file})
+  const data=await json('/stories',{method:'POST',redirect:'error',headers,body:file})
   history.replaceState(null,'','#'+data.id)
   open(data.id,true)
  }catch(e){

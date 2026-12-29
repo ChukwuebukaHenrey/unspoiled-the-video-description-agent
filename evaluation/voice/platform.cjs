@@ -94,6 +94,7 @@ async function checkForcedContrast(page) {
 async function checkWatch(page, mobile) {
   const errors = []
   page.on('pageerror', error => errors.push(error.message))
+  page.on('dialog', d => d.type()==='confirm'&&/^Send (typed commands|microphone recordings|your movie in parts).* to the self-hosted server/.test(d.message()) ? d.accept() : d.dismiss())
   const response = await page.goto(watchUrl.href)
   assert.equal(response.status(), 200)
   const film = page.locator('video#film')
@@ -152,12 +153,15 @@ async function checkWatch(page, mobile) {
     }), 'Play requires a visible keyboard focus outline in forced colors')
   }
 
-  assert(await spoken.isChecked(), 'Spoken replies should default to enabled')
+  assert(!await spoken.isChecked(), 'Spoken replies must default off for screen readers')
   if (mobile) await page.locator('label').filter({ has: spoken }).tap()
   else {
     await tabTo(page, spoken)
     await page.keyboard.press('Space')
   }
+  assert(await spoken.isChecked(), 'Unable to turn on spoken replies')
+  if(mobile)await page.locator('label').filter({has:spoken}).tap()
+  else await page.keyboard.press('Space')
   assert(!await spoken.isChecked(), 'Unable to turn off spoken replies')
 
   // Hold permission open, cancel it, then simulate an explicit refusal. A

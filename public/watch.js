@@ -1,3 +1,4 @@
+import {uploadEnabled,disabledMessage,confirmUpload} from './transfer-policy.js'
 import {library,device} from './voice-library.js'
 import {interpret,stopIntent,stopReply} from './voice-intent.js'
 import {startMic} from './voice-mic.js'
@@ -33,7 +34,34 @@ function resetCaptions(){
 const panel=talk.closest('section')
 const entries=()=>local?[...library,device]:library
 let selected=library[0],local=null,turn=null,lastAudio=null,context=null,sequence=0,answerAt=null
+// Grants end with this page. Never restore a previous sharing checkbox.
+const grants=new Set()
+share.checked=shareCaptions.checked=false
+$('frame-info').textContent='For visual questions, send one still per question to the self-hosted server at '+location.origin+'. This is separate from descriptions.'
+$('caption-limit').textContent='Only enable this if you checked that these subtitles match this exact cut and timing. Send up to six finished lines from the last minute to '+location.origin+' per dialogue question.'
+const describe=$('describe-local')
+describe.disabled=true
+uploadEnabled.then(enabled=>{
+ describe.disabled=!enabled
+ if(!enabled){
+  $('description-privacy').textContent=disabledMessage
+  $('description-wait').hidden=$('wait-descriptions').closest('label').hidden=true
+ }
+})
+describe.addEventListener('click',event=>{
+ if(progressive.enabled())return
+ if(describe.disabled||!confirmUpload('your movie in parts, including sound and video, for descriptions until you press Stop descriptions (this may send the entire movie)')){
+  event.stopImmediatePropagation()
+  event.preventDefault()
+  $('description-status').textContent='Descriptions are off. No movie sent.'
+ }
+},{capture:true})
+function movieRequest(path,options){
+ if(path==='/progressive/start'||path==='/progressive/data')options.headers['X-Unspoiled-Upload']='allow'
+ return fetch(path,options)
+}
 const progressive=initProgressive({
+ request:movieRequest,
  film,button:$('describe-local'),status:$('description-status'),
  progress:$('description-progress'),coverage:$('description-coverage'),
  wait:$('wait-descriptions'),playNow:$('description-resume'),stay:$('description-stay'),
@@ -46,7 +74,7 @@ const progressive=initProgressive({
    while(turn?.pendingIntent&&!signal.aborted)await turn.pendingIntent
    signal.throwIfAborted()
   }
-  return fetch(path,options)
+  return movieRequest(path,options)
  })
 })
 const label=()=>selected.id==='local'?'your movie':selected.title
@@ -132,13 +160,13 @@ function begin(){
   $('notice').textContent='Still checking. Press Escape or use Cancel to stop.'
   show('Still checking. Press Escape or use Cancel to stop.',true)
   chime(550)
- },9000)
+ },5000)
  t.timeout=setTimeout(()=>{
   if(turn!==t)return
   finish(t,'timeout')
-  show(t.stopReply||'That took too long. Try again, or use the playback controls.')
+  show(t.stopReply||'I don’t know. Use Back 10 seconds to replay.')
   report('cancel','timeout')
- },105000)
+ },35000)
  return t
 }
 function unlock(){
@@ -212,7 +240,7 @@ async function start(){
   if(film.error)film.load()
   if(film.ended)film.currentTime=0
   await film.play()
-  return true
+  return seq===sequence&&!film.paused&&!document.hidden
  }catch(error){
   if(seq!==sequence||error.name==='AbortError')return false
   show(film.error?'This video could not play. Try another file.':'Press Play to start the video. Your browser needs a tap first.')
@@ -330,7 +358,39 @@ async function execute(t,data){
  report(action,ok?'done':'blocked',ticket)
 }
 
+function currentCut(){
+ return !film.seeking&&Number.isFinite(film.duration)&&film.currentSrc===new URL(selected.src,location.href).href
+}
 async function submit(text){
+ if(!currentCut()&&!stopIntent(text)){
+  clearContext()
+  show('Answers paused until this movie and its timing are ready. Use Back 10 seconds to replay.')
+  return
+ }
+ const kind=text?'typed commands and questions':'microphone recordings'
+ if(!grants.has(kind)){
+  // Stopping must always work, even if text transmission was declined.
+  const stop=stopIntent(text)
+  if(stop){
+   const t=begin()
+   t.descriptions=t.item==='local'&&progressive.enabled()
+   clearAnswer()
+   withdraw(t,stop)
+   show(t.stopReply)
+   finish(t)
+   $('command').value=''
+   if(t.prior)void start()
+   return
+  }
+  const alternative=text?'You can use the playback buttons instead.':'You can type instead of speaking.'
+  if(!confirm('Send '+kind+' and player details, including playback time, to the self-hosted server at '+location.origin+' for answers and controls while this page is open? '+alternative)){
+   show('Nothing sent. '+alternative)
+   if(!text)$('command').focus()
+   return
+  }
+  grants.add(kind)
+ }
+ if(text)$('command').value=''
  unlock()
  const t=begin()
  clearAnswer()
@@ -401,7 +461,7 @@ async function submit(text){
    data=await post('/voice/'+data.action,follow,t)
    if(audio)data.heard=heard
   }
-  if(turn===t&&data.action==='question'&&(film.currentTime!==t.time||selected.id!==t.item)){cancel();return}
+  if(turn===t&&data.action==='question'&&(!currentCut()||film.currentTime!==t.time||selected.id!==t.item||film.duration!==params.player.duration)){cancel(t.prior);return}
   if(turn===t)await execute(t,data)
  }catch(error){
   if(turn!==t)return
@@ -433,7 +493,6 @@ $('ask').onsubmit=event=>{
  event.preventDefault()
  const command=$('command').value.trim()
  if(!command)return
- $('command').value=''
  void submit(command)
 }
 hear.onclick=async()=>{
@@ -459,7 +518,8 @@ spoken.onchange=()=>{
  }
  try{localStorage.setItem('unspoiled.spoken',String(spoken.checked))}catch{}
 }
-try{spoken.checked=localStorage.getItem('unspoiled.spoken')!=='false'}catch{}
+spoken.checked=false
+try{spoken.checked=localStorage.getItem('unspoiled.spoken')==='true'}catch{}
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&turn){e.preventDefault();cancel(true)}
  if(e.altKey&&!e.ctrlKey&&!e.metaKey&&e.key.toLowerCase()==='m'&&!e.repeat){
@@ -539,6 +599,10 @@ subtitleFile.onchange=async()=>{
   const {parseCaptions}=await import('./voice-captions.js')
   const lines=parseCaptions(await chosen.text())
   if(version!==captionVersion)return
+  if(!currentCut()||lines.at(-1).end>film.duration){
+   show('Subtitle timing does not match this movie. Dialogue answers are paused. Use Back 10 seconds to replay.')
+   return
+  }
   captions=lines
   $('subtitle-options').hidden=false
   $('remove-captions').hidden=false
@@ -560,11 +624,18 @@ $('remove-captions').onclick=()=>{
  report('captions','cancelled')
 }
 for(const event of ['timeupdate','loadedmetadata','play','pause','ended','seeked','emptied','error'])film.addEventListener(event,update)
+film.addEventListener('durationchange',()=>{
+ if(captions.length&&(!currentCut()||captions.at(-1).end>film.duration)){
+  clearContext()
+  resetCaptions()
+  show('Subtitle timing changed. Use Back 10 seconds to replay.')
+ }
+})
 film.addEventListener('seeking',()=>{
  seekCount=Math.min(100,seekCount+1)
  setConversation()
  if(turn&&film.currentTime!==turn.time)cancel()
- if(answerAt!==null&&film.currentTime<answerAt){
+ if(answerAt!==null&&film.currentTime!==answerAt){
   clearAnswer()
   show('Moved to '+clock(film.currentTime)+'.')
  }
@@ -591,6 +662,8 @@ document.addEventListener('visibilitychange',()=>{
  }
 })
 window.addEventListener('pagehide',()=>{
+ grants.clear()
+ share.checked=shareCaptions.checked=false
  progressive.reset()
  clearContext()
  if(context&&context.state!=='closed')void context.close().catch(()=>{})

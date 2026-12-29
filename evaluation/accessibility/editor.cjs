@@ -7,7 +7,7 @@ const {chromium,devices}=require('playwright')
 const origin=new URL(process.env.APP_URL||'http://127.0.0.1:3000').origin
 assert(['127.0.0.1','localhost','[::1]'].includes(new URL(origin).hostname),'Use a loopback test server')
 const project='a'.repeat(32),key='b'.repeat(32),base='/stories/'+project
-const staticFiles=new Set(['/story','/story.js','/story.css','/style.css','/listen.css','/skydive.svg','/home/dm-sans.woff2'])
+const staticFiles=new Set(['/transfer-policy.js','/story','/story.js','/story.css','/style.css','/listen.css','/skydive.svg','/home/dm-sans.woff2'])
 const events=[
  {index:0,begin:0,end:1.4,seen:0.25,line:'A light blinks.',priority:'main',decision:'PROPOSE',reason:'verified_fact'},
  {index:1,begin:1.4,end:4,seen:2.8,line:'The light moves to the right hand.',priority:'main',decision:'PROPOSE',
@@ -23,6 +23,10 @@ async function check(browser,mobile){
  try{
   const page=await context.newPage(),errors=[],unexpected=[]
   page.setDefaultTimeout(12000)
+  page.on('dialog',d=>{
+   if(d.type()==='confirm'&&/^Send .* to the self-hosted server/.test(d.message()))return d.accept()
+   if(page.listenerCount('dialog')===1)return d.dismiss()
+  })
   page.on('pageerror',error=>errors.push(error.message))
   const ax=await context.newCDPSession(page)
   await ax.send('Accessibility.enable')
@@ -31,9 +35,11 @@ async function check(browser,mobile){
   await context.route('**/*',async route=>{
    const request=route.request(),url=new URL(request.url()),method=request.method(),path=url.pathname
    if(url.origin===origin){
+    if(method==='GET'&&path==='/transfer-policy')return route.fulfill({json:{uploads:true}})
     if(method==='GET'&&staticFiles.has(path))return route.continue()
     if(method==='GET'&&path==='/stories/compute')return route.fulfill({json:{kaggle:true,samples:['telephone']}})
     if(method==='POST'&&path==='/stories'){
+     assert.equal(request.headers()['x-unspoiled-upload'],'allow')
      uploads++
      assert.equal(request.headers()['x-compute'],undefined)
      assert.equal(request.headers()['x-policy'],encodeURIComponent(JSON.stringify({name:'',reveal:null})))

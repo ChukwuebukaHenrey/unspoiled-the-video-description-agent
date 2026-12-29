@@ -33,6 +33,7 @@ async function run(){
   return reply
  }
  try{
+  page.on('dialog', d => d.type()==='confirm'&&/^Send (typed commands|microphone recordings|your movie in parts).* to the self-hosted server/.test(d.message()) ? d.accept() : d.dismiss())
   await page.goto(url.href)
   await at('spoken').uncheck()
   const [chooser]=await Promise.all([page.waitForEvent('filechooser'),at('choose').click()])

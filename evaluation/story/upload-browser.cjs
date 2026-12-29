@@ -19,6 +19,7 @@ const url='http://127.0.0.1:'+Number(process.env.PORT||4317)
   await p.locator('#upload-clip details summary').click()
   await p.locator('#protected').fill('Elise')
   const request=p.waitForResponse(r=>r.url()===url+'/stories')
+  p.once('dialog',d=>d.type()==='confirm'&&/^Send the entire clip/.test(d.message())?d.accept():d.dismiss())
   await p.locator('#upload-clip button').click()
   const response=await request
   assert.equal(response.status(),202)
