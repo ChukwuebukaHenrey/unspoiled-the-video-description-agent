@@ -1,4 +1,4 @@
-"""Build a self-contained Kaggle notebook for the two-film reviewer. No account needed to build."""
+"""Legacy two-film notebook. Withdrawn source frames prevent new production builds."""
 import base64
 import argparse
 import json
@@ -14,6 +14,12 @@ def read(path):
     return json.loads(path.read_text())
 
 
+def frame_bytes(scene, index, holdout):
+    if not holdout:
+        raise RuntimeError("Charade frames withdrawn. This legacy notebook cannot be built. See docs/RIGHTS.md.")
+    return (OTHER/f'{scene}-{index}.jpg').read_bytes()
+
+
 def build(hybrid=False):
     first = read(EVIDENCE/'charade.json')
     cases = [dict(id='warmup', scene=0, line='A man is outside.', seconds=1)]
@@ -25,8 +31,8 @@ def build(hybrid=False):
     frames = {}
     for item in cases:
         scene = item['scene']
-        folder = OTHER if item['id'].startswith('H') else ROOT/'data/frames'
-        frames[str(scene)] = [base64.b64encode((folder/f'{scene}-{n}.jpg').read_bytes()).decode() for n in range(3)]
+        frames[str(scene)] = [base64.b64encode(frame_bytes(scene, n, item['id'].startswith('H'))).decode()
+                              for n in range(3)]
     runs = {m:read(EVIDENCE/f'runs/{m}-evidence.json') for m in ['4B','9B']}
     fingerprints = {r['id']:r['fingerprint'] for r in runs['4B']}
     assert len(key)==16 and len(cases)==17 and len(frames)==8
@@ -35,7 +41,7 @@ def build(hybrid=False):
     sources = {name:(ROOT/name).read_text() for name in
                ['agent.mjs','inference-queue.mjs','policy.mjs','data/windows.json','data/voice-detection.json']}
     sources['data/takes.json'] = '{}'
-    sources['review.mjs'] = (HERE/'notebook-review.mjs').read_text()
+    sources['review.mjs'] = (HERE/'notebook-review.mjs').read_text().replace("from '../../", "from './")
     baseline = {m:[(r['action'], r['seconds']) for r in rows[1:]] for m,rows in runs.items()}
     cells = []
     def cell(kind,source,hidden=False):

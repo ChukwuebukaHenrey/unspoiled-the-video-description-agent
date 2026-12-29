@@ -2,7 +2,14 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {eligible} from './context-review.mjs'
 import {review} from './review.mjs'
-const cue={id:'V0'}
+import fs from 'node:fs'
+import {after} from 'node:test'
+// No visual inference here. The fake stage supplies every observation.
+fs.mkdirSync('.local',{recursive:true})
+const dir=fs.mkdtempSync('.local/context-review-')
+after(()=>fs.rmSync(dir,{recursive:true,force:true}))
+const cue={id:'C0',project:dir.split('/').pop()}
+for(const index of [0,1,2])fs.writeFileSync(dir+'/C0-'+index+'.jpg','test frame '+index)
 function fake(verdicts){
  const calls=[]
  return {calls,stage:async name=>{

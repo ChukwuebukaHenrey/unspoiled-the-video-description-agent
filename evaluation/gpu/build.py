@@ -1,6 +1,7 @@
 """Run from the repository root with Python 3.10 or later."""
 import base64,json
 from pathlib import Path
+from build_evidence import frame_bytes
 here = Path(__file__).resolve().parent
 root = here.parents[1]
 windows=json.loads((root/'data/windows.json').read_text())
@@ -8,7 +9,7 @@ data={}
 for scene in [0,7,8,9]:
     start,end,_,_,reveal,*_=windows[scene]
     data[str(scene)] = dict(gap=round(end-start,3),names='hidden' if start<reveal else 'allowed',
-        frames=[base64.b64encode((root/f'data/frames/{scene}-{i}.jpg').read_bytes()).decode() for i in range(3)])
+        frames=[base64.b64encode(frame_bytes(scene, i, holdout=False)).decode() for i in range(3)])
 
 def notebook():
     cells=[]

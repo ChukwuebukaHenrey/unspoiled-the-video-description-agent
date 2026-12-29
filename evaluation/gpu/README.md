@@ -1,6 +1,14 @@
 # Unspoiled • hardware comparison
 
-## Combined reviewer on two films
+## Current scope
+
+The legacy GPU builders refuse to package the withdrawn Charade images. Do not restore the files to make an old command work. The historical run notes below describe how previous results were obtained. See [media rights](../../docs/RIGHTS.md).
+
+For a local regression check, run `python3 -B evaluation/gpu/test_notebook.py`. Mock servers replay the saved observations, using inert byte slots for removed frames. The retained holdout keeps its original image fingerprints. This tests decisions and routing without a GPU, an external account or fresh visual inference.
+
+## Historical runs
+
+### Combined reviewer on two films
 
 Run `python -B evaluation/gpu/build_evidence.py --hybrid` to create `Unspoiled-Hybrid.ipynb` in the parent directory. Run it privately on a T4 with internet access and 14 GiB of temporary disk space. Both pinned servers stay on GPU 0. Each receives one unscored warm-up. The 4B result contains the 16 combined decisions and all model calls. The 9B result lists only referrals. Memory measurements overlap and should never be added.
 
@@ -8,7 +16,7 @@ Run `python -B evaluation/gpu/compare_hybrid.py HYBRID.json PREVIOUS_GPU.json OU
 
 Use the same 16 inputs for regression testing. All scenes have been examined during development. Count every HOLD as a miss and an accurate line on hold as a false alarm. Check all six false visual statements for exact rewrites, and the two policy violations for the precise action without any inference. A reduction in false alarms is useful only if those checks still pass.
 
-## Previous single-model runs
+### Previous single-model runs
 
 Run `python evaluation/gpu/build_evidence.py` from the checkout. It writes `Unspoiled-Kaggle.ipynb` in the parent directory. Import it into a private Kaggle notebook. Choose a T4 if available, enable Internet and run all cells. Save `unspoiled-results.json` before stopping the session. The run needs no API token. The notebook contains film stills and spoilers.
 
@@ -16,19 +24,19 @@ This version runs the project's `agent.mjs` and `policy.mjs` on the same 16 inpu
 
 Run `python -B evaluation/gpu/test_notebook.py` with Node 22.12+ and Python 3.10+ to replay the archived responses on localhost. This verifies the adapter, case order and scoring without GPU or model downloads. Testing actual CUDA inference requires a GPU session.
 
-## Verify a collected GPU report
+### Verify a collected GPU report
 
 Run `python -B evaluation/gpu/compare_gpu.py /path/to/unspoiled-results.json /path/to/output` with Node 24 and Python 3.10+. It verifies both model revisions, GPU memory evidence, the 16 ordered fingerprints, actions, policy routing, tool calls and reported scores against the saved CPU runs and original keys. It replays the GPU responses through the reviewer without sending requests. Incomplete or inconsistent reports fail the check.
 
 The JSON summarizes both films separately and together. The CSV shows every proposed line and expected decision next to each model's CPU and GPU actions. Speedup uses the median of the 14 vision decisions, excluding the warm-up and the two rules that stop before inference. CPU times include local Sentry instrumentation. GPU times omit it. The peak memory is a sample of the entire device.
 
-## Earlier single-decision test
+### Earlier single-decision test
 
 Run `python evaluation/gpu/build.py` in the checkout. This writes `Unspoiled-GPU.ipynb` one directory above the checkout. Import as a private Kaggle notebook, choose GPU T4 if available and enable Internet. Run all cells once. Download `unspoiled-results.json` and stop the GPU session. No secret, Sentry project or model key is required. Do not expose an inference service publicly.
 
 The pinned Linux x86-64 CUDA 12.8 build needs a compatible driver, runtime libraries, GPU architecture and at least 10 GiB free temporary space. Each clean run downloads about 10.4 GB to the remote machine. A failure before GPU offload is not a valid GPU score. The two models run separately, so this test cannot establish whether both fit in VRAM together. GPU 0 is used even on dual cards. The CUDA path still needs verification on the selected account.
 
-## Reproducing the baseline
+### Reproducing the baseline
 
 Start llama.cpp b13435 in one shell with the 4B files named in runner.py. Use another shell for the Python command.
 

@@ -1,0 +1,210 @@
+{
+  "sintel.picture": {
+    "owner": "Blender Foundation",
+    "sourceUrl": "https://durian.blender.org/sharing/",
+    "licence": "https://creativecommons.org/licenses/by/3.0/",
+    "allowedUses": "Copy and adapt film frames with credit. No use of studio marks.",
+    "credit": "Sintel (2010) © copyright Blender Foundation | durian.blender.org",
+    "changes": "Extracted stills or trimmed clips. Scaled or re-encoded for the player. Some review mixes add pauses."
+  },
+  "sintel.soundtrack": {
+    "owner": "Blender Foundation",
+    "sourceUrl": "https://durian.blender.org/sharing/",
+    "licence": "https://creativecommons.org/licenses/by/3.0/",
+    "allowedUses": "Use the audio as released with the film excerpt, including dialogue and score. No separate album recordings.",
+    "credit": "Sintel (2010) © copyright Blender Foundation | durian.blender.org",
+    "changes": "Trimmed with the excerpt and encoded as AAC. Some review mixes adjust volume, timing and add narration."
+  },
+  "sintel.subtitle": {
+    "owner": "Blender Foundation",
+    "sourceUrl": "https://durian.blender.org/sharing/",
+    "licence": "https://creativecommons.org/licenses/by/3.0/",
+    "allowedUses": "Quote or adapt timed dialogue with credit.",
+    "credit": "Sintel (2010) © copyright Blender Foundation | durian.blender.org",
+    "changes": "Selected English lines, normalized punctuation and timed them against the cut."
+  },
+  "elephants.picture": {
+    "owner": "Blender Foundation / Netherlands Media Art Institute",
+    "sourceUrl": "https://orange.blender.org/blog/creative-commons-license-2/",
+    "licence": "https://creativecommons.org/licenses/by/2.5/",
+    "allowedUses": "Copy and adapt film frames with credit. No use of studio marks.",
+    "credit": "Elephants Dream © copyright 2006, Blender Foundation / Netherlands Media Art Institute / www.elephantsdream.org",
+    "changes": "Extracted stills or trimmed clips. Scaled or re-encoded for the player. Some review mixes add pauses."
+  },
+  "elephants.soundtrack": {
+    "owner": "Blender Foundation / Netherlands Media Art Institute",
+    "sourceUrl": "https://orange.blender.org/blog/creative-commons-license-2/",
+    "licence": "https://creativecommons.org/licenses/by/2.5/",
+    "allowedUses": "Use the audio as released with the film excerpt, including dialogue and score. No separate album recordings.",
+    "credit": "Elephants Dream © copyright 2006, Blender Foundation / Netherlands Media Art Institute / www.elephantsdream.org",
+    "changes": "Trimmed with the excerpt and encoded as AAC. Some review mixes adjust volume, timing and add narration."
+  },
+  "elephants.subtitle": {
+    "owner": "Blender Foundation / Netherlands Media Art Institute",
+    "sourceUrl": "https://orange.blender.org/blog/creative-commons-license-2/",
+    "licence": "https://creativecommons.org/licenses/by/2.5/",
+    "allowedUses": "Quote or adapt timed dialogue with credit.",
+    "credit": "Elephants Dream © copyright 2006, Blender Foundation / Netherlands Media Art Institute / www.elephantsdream.org",
+    "changes": "Selected English lines, normalized punctuation and timed them against the cut."
+  },
+  "llamigos.picture": {
+    "owner": "Blender Foundation",
+    "sourceUrl": "https://archive.org/details/CaminandesLlamigos",
+    "licence": "https://creativecommons.org/licenses/by/4.0/",
+    "allowedUses": "Copy and adapt film frames with credit. No use of studio marks.",
+    "credit": "Caminandes 3 – Llamigos © 2016 Blender Foundation, directed by Pablo Vazquez",
+    "changes": "Extracted stills or trimmed clips. Scaled or re-encoded for the player. Some review mixes add pauses."
+  },
+  "llamigos.soundtrack": {
+    "owner": "Blender Foundation",
+    "sourceUrl": "https://archive.org/details/CaminandesLlamigos",
+    "licence": "https://creativecommons.org/licenses/by/4.0/",
+    "allowedUses": "Use the audio as released with the film excerpt, including dialogue and score. No separate album recordings.",
+    "credit": "Caminandes 3 – Llamigos © 2016 Blender Foundation, directed by Pablo Vazquez",
+    "changes": "Trimmed with the excerpt and encoded as AAC. Some review mixes adjust volume, timing and add narration."
+  },
+  "sprite.picture": {
+    "owner": "Blender Foundation",
+    "sourceUrl": "https://studio.blender.org/films/sprite-fright/",
+    "licence": "https://creativecommons.org/licenses/by/4.0/",
+    "allowedUses": "Copy and adapt film frames with credit. No use of studio marks.",
+    "credit": "Sprite Fright © 2021 Blender Foundation, produced by Blender Studio. Directed by Matthew Luhn, co-directed by Hjalti Hjálmarsson. Produced by Francesco Siddi. Music by Ben J. Lee, sound design by Sander Houtman.",
+    "changes": "Extracted stills or trimmed clips. Scaled or re-encoded for the player. Some review mixes add pauses."
+  },
+  "sprite.soundtrack": {
+    "owner": "Blender Foundation",
+    "sourceUrl": "https://studio.blender.org/films/sprite-fright/",
+    "licence": "https://creativecommons.org/licenses/by/4.0/",
+    "allowedUses": "Use the audio as released with the film excerpt, including dialogue and score. No separate album recordings.",
+    "credit": "Sprite Fright © 2021 Blender Foundation, produced by Blender Studio. Directed by Matthew Luhn, co-directed by Hjalti Hjálmarsson. Produced by Francesco Siddi. Music by Ben J. Lee, sound design by Sander Houtman.",
+    "changes": "Trimmed with the excerpt and encoded as AAC. Some review mixes adjust volume, timing and add narration."
+  },
+  "bunny.picture": {
+    "owner": "Blender Foundation",
+    "sourceUrl": "https://peach.blender.org/about/",
+    "licence": "https://creativecommons.org/licenses/by/3.0/",
+    "allowedUses": "Copy and adapt film frames with credit. No use of studio marks.",
+    "credit": "Big Buck Bunny © copyright 2008, Blender Foundation / www.bigbuckbunny.org",
+    "changes": "Extracted stills or trimmed clips. Scaled or re-encoded for the player. Some review mixes add pauses."
+  },
+  "bunny.soundtrack": {
+    "owner": "Blender Foundation",
+    "sourceUrl": "https://peach.blender.org/about/",
+    "licence": "https://creativecommons.org/licenses/by/3.0/",
+    "allowedUses": "Use the audio as released with the film excerpt, including dialogue and score. No separate album recordings.",
+    "credit": "Big Buck Bunny © copyright 2008, Blender Foundation / www.bigbuckbunny.org",
+    "changes": "Trimmed with the excerpt and encoded as AAC. Some review mixes adjust volume, timing and add narration."
+  },
+  "tears.picture": {
+    "owner": "Blender Foundation",
+    "sourceUrl": "https://www.tearsofsteel.org/",
+    "licence": "https://creativecommons.org/licenses/by/3.0/",
+    "allowedUses": "Copy and adapt film frames with credit. No use of studio marks.",
+    "credit": "Tears of Steel © 2012 Blender Foundation, produced by the Blender Institute",
+    "changes": "Extracted stills or trimmed clips. Scaled or re-encoded for the player. Some review mixes add pauses."
+  },
+  "train.picture": {
+    "owner": "Thomas A. Edison (original registration H38748, expired), Edison Manufacturing Company",
+    "sourceUrl": "https://archive.org/details/TheGreatTrainRobbery_555",
+    "licence": "US public domain by age, original 1903 footage only",
+    "allowedUses": "US evaluation of the original silent frames. No score, remastered release or claim outside the US.",
+    "credit": "The Great Train Robbery (1903), Edwin S. Porter, Edison Manufacturing Company",
+    "changes": "Extracted still frames and contact sheet."
+  },
+  "script": {
+    "owner": "ChukwuebukaHenrey",
+    "sourceUrl": "https://github.com/ChukwuebukaHenrey/unspoiled-the-video-description-agent",
+    "licence": "MIT (project contribution only)",
+    "allowedUses": "Copy, adapt and distribute with project notice. Preserve underlying attribution.",
+    "credit": "Copyright (c) 2026 ChukwuebukaHenrey",
+    "changes": "Original script, timed captions or descriptive notes. No rights over quoted material."
+  },
+  "pilot": {
+    "owner": "ChukwuebukaHenrey",
+    "sourceUrl": "https://github.com/ChukwuebukaHenrey/unspoiled-the-video-description-agent",
+    "licence": "MIT (project contribution only)",
+    "allowedUses": "Copy, adapt and distribute with project notice. Preserve underlying attribution.",
+    "credit": "Copyright (c) 2026 ChukwuebukaHenrey",
+    "changes": "Two new fictional dialogues written for private tests. No recorded voice included."
+  },
+  "art": {
+    "owner": "ChukwuebukaHenrey",
+    "sourceUrl": "https://github.com/ChukwuebukaHenrey/unspoiled-the-video-description-agent",
+    "licence": "MIT (project contribution only)",
+    "allowedUses": "Copy, adapt and distribute with project notice. Preserve underlying attribution.",
+    "credit": "Copyright (c) 2026 ChukwuebukaHenrey",
+    "changes": "Project artwork, mark or UI capture. No transfer of trademark rights."
+  },
+  "trace": {
+    "owner": "ChukwuebukaHenrey",
+    "sourceUrl": "https://github.com/ChukwuebukaHenrey/unspoiled-the-video-description-agent",
+    "licence": "MIT (project contribution only)",
+    "allowedUses": "Copy, adapt and distribute with project notice. Preserve underlying attribution.",
+    "credit": "Copyright (c) 2026 ChukwuebukaHenrey",
+    "changes": "Recorded project diagnostics or plotted results from local exports."
+  },
+  "af_heart": {
+    "owner": "hexgrad (Kokoro model and voice pack publisher)",
+    "sourceUrl": "https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md",
+    "licence": "Apache-2.0 (model card, not a grant of speaker identity rights)",
+    "allowedUses": "Technical review of existing synthetic render only. No voice weights shipped, no identity or endorsement claim.",
+    "credit": "Kokoro-82M / hexgrad, af_heart",
+    "changes": "Synthesized timed English narration. Encoded as AAC alone or mixed over the source at reduced volume."
+  },
+  "am_michael": {
+    "owner": "hexgrad (Kokoro model and voice pack publisher)",
+    "sourceUrl": "https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md",
+    "licence": "Apache-2.0 (model card, not a grant of speaker identity rights)",
+    "allowedUses": "Technical review of existing synthetic render only. No voice weights shipped, no identity or endorsement claim.",
+    "credit": "Kokoro-82M / hexgrad, am_michael",
+    "changes": "Synthesized timed English narration. Encoded as AAC alone or mixed over the source at reduced volume."
+  },
+  "phosphor": {
+    "owner": "Phosphor Icons",
+    "sourceUrl": "https://github.com/phosphor-icons/core",
+    "licence": "MIT",
+    "allowedUses": "Use and distribute with licence notice.",
+    "credit": "Copyright (c) 2023 Phosphor Icons",
+    "changes": "Selected SVG paths grouped in a sprite with notice."
+  },
+  "font": {
+    "owner": "The DM Sans Project Authors",
+    "sourceUrl": "https://github.com/googlefonts/dm-fonts",
+    "licence": "SIL OFL 1.1",
+    "allowedUses": "Bundle the font with the notice and licence. Do not sell it alone.",
+    "credit": "Copyright 2014 The DM Sans Project Authors",
+    "changes": "Bundled WOFF2 and included its licence."
+  },
+  "sentry": {
+    "owner": "Functional Software, Inc. (Sentry)",
+    "sourceUrl": "https://sentry.io/branding/",
+    "licence": "Sentry brand terms, identification only",
+    "allowedUses": "Identify the product in technical documentation. No mark reuse in our product or implied endorsement.",
+    "credit": "Sentry and its marks belong to Functional Software, Inc.",
+    "changes": "Project dashboard captures in the technical review."
+  },
+  "sentry-icon": {
+    "owner": "Functional Software, Inc. (Sentry mark) / Simple Icons",
+    "sourceUrl": "https://cdn.jsdelivr.net/npm/simple-icons@v14/icons/sentry.svg",
+    "licence": "CC0-1.0 for Simple Icons contribution only. Sentry brand terms apply.",
+    "allowedUses": "Identify Sentry in technical documentation only. No implied endorsement.",
+    "credit": "Sentry via Simple Icons",
+    "changes": "Rasterized logo for repository documentation."
+  },
+  "flite.slt": {
+    "owner": "Carnegie Mellon University, Language Technologies Institute (Flite distribution)",
+    "sourceUrl": "https://github.com/festvox/flite/blob/master/COPYING",
+    "licence": "CMU Flite permissive terms for software. Retain authors, notices and disclaimer. Mark changes. No endorsement.",
+    "allowedUses": "Local synthesis for a private listener test using the installed package. No distribution of voice, library or recordings.",
+    "credit": "Language Technologies Institute, Carnegie Mellon University, Flite and contributors",
+    "changes": "Unchanged installed slt voice via FFmpeg flite. Temporary local dialogue render, converted to mono."
+  },
+  "flite.rms": {
+    "owner": "Carnegie Mellon University, Language Technologies Institute (Flite distribution)",
+    "sourceUrl": "https://github.com/festvox/flite/blob/master/COPYING",
+    "licence": "CMU Flite permissive terms for software. Retain authors, notices and disclaimer. Mark changes. No endorsement.",
+    "allowedUses": "Local synthesis for a private listener test using the installed package. No distribution of voice, library or recordings.",
+    "credit": "Language Technologies Institute, Carnegie Mellon University, Flite and contributors",
+    "changes": "Unchanged installed rms voice via FFmpeg flite. Temporary local dialogue render, converted to mono."
+  }
+}

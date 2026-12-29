@@ -2,6 +2,7 @@
 from contextlib import redirect_stdout
 from contextlib import ExitStack
 from http.server import BaseHTTPRequestHandler, HTTPServer
+import hashlib
 import io
 import json
 import threading
@@ -9,9 +10,39 @@ import unittest
 from unittest.mock import patch
 from types import SimpleNamespace
 import sys
+import runpy
 from runner import device
 from pathlib import Path
-from build_evidence import build, EVIDENCE, read
+from build_evidence import build, frame_bytes, EVIDENCE, ROOT, read
+
+
+def replay_document(hybrid=False):
+    # The mock server replays stored model outputs. Only the retired subset
+    # receives opaque test bytes. Never write this notebook or run it on a GPU.
+    def frames(scene, index, holdout):
+        if holdout:
+            return frame_bytes(scene, index, holdout)
+        return f'test-slot-{scene}-{index}'.encode()
+
+    with patch('build_evidence.frame_bytes', frames):
+        return build(hybrid=hybrid)
+
+
+def use_test_fingerprints(ns):
+    # Compute independent expected digests for the substituted test bytes.
+    # All holdout images still use their original recorded SHA-256.
+    windows = read(ROOT/'data/windows.json')
+    for item in ns['DATA']['cases']:
+        if item['id'].startswith('H'):
+            continue
+        scene = item['scene']
+        start, end, _, _, reveal, _ = windows[scene]
+        images = [dict(type='image_url', image_url={'url':'data:image/jpeg;base64,'+value})
+                  for value in ns['DATA']['frames'][str(scene)]]
+        gap = round(end-start, 3)
+        inputs = [f'V{scene}', int(gap) if gap.is_integer() else gap, start, reveal, item['line'], item['seconds'], images]
+        result = json.dumps(inputs, ensure_ascii=False, separators=(',', ':')).encode()
+        ns['FINGERPRINTS'][item['id']] = hashlib.sha256(result).hexdigest()
 
 
 class Replay(BaseHTTPRequestHandler):
@@ -32,13 +63,21 @@ class Replay(BaseHTTPRequestHandler):
 
 
 class TestNotebook(unittest.TestCase):
+    def test_withdrawn_frames_stop_the_legacy_notebook(self):
+        with self.assertRaisesRegex(RuntimeError, 'Charade frames withdrawn'):
+            runpy.run_path(str(Path(__file__).with_name('build.py')))
+        for hybrid in (True, False):
+            with self.assertRaisesRegex(RuntimeError, 'Charade frames withdrawn'):
+                build(hybrid=hybrid)
+
     def test_joint_notebook_routes_only_uncertain_cases_to_the_secondary(self):
-        doc = build(hybrid=True)
+        doc = replay_document(hybrid=True)
         ns = {}
         for cell in doc['cells']:
             src=''.join(cell['source'])
             if cell['cell_type']=='code' and src.startswith(('DATA =','"""GPU runner.', '"""Notebook adapter')):
                 exec(src,ns)
+        use_test_fingerprints(ns)
         self.assertNotIn('expected',json.dumps(ns['DATA']))
         self.assertNotIn('KAGGLE_API_TOKEN',json.dumps(doc))
         self.assertNotIn('SENTRY_DSN',json.dumps(doc))
@@ -91,7 +130,7 @@ class TestNotebook(unittest.TestCase):
                 device('memory.used')
 
     def test_recordings(self):
-        doc = json.loads(json.dumps(build()))
+        doc = json.loads(json.dumps(replay_document()))
         ns = {}
         for cell in doc['cells']:
             if cell['cell_type']=='code':
@@ -99,6 +138,7 @@ class TestNotebook(unittest.TestCase):
                 if source.startswith(('DATA =', '"""GPU runner.', '"""Notebook adapter')):
                     exec(source,ns)
         self.assertEqual(len(ns['DATA']['cases']),17)
+        use_test_fingerprints(ns)
         self.assertNotIn('expected',json.dumps(ns['DATA']))
         self.assertNotIn('SENTRY_DSN',json.dumps(doc))
         self.assertNotIn('KAGGLE_API_TOKEN',json.dumps(doc))
@@ -120,7 +160,8 @@ class TestNotebook(unittest.TestCase):
                         self.assertEqual(body['model'],saved[0]['modelName'])
                         self.assertEqual(len(content),4 if call['stage'] in ('motion','detail') else 1)
                     for r, old in zip([result['warmup']]+result['trials'],saved,strict=True):
-                        for field in ('id','steps','fingerprint','action','reason','inspections'):
+                        self.assertEqual(r['fingerprint'], ns['FINGERPRINTS'][old['id']])
+                        for field in ('id','steps','action','reason','inspections'):
                             self.assertEqual(r[field],old[field])
                         self.assertEqual([c['stage'] for c in r['calls']],[c['stage'] for c in old['calls']])
                     summary = result['summary']

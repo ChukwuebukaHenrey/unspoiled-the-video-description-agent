@@ -84,15 +84,11 @@ function renderModel(r,m){
 }
 async function boot(){
  const offline=get('offline')
- const {rows,summary,frames,examples}=offline?JSON.parse(offline.textContent):await (await fetch('/comparison.json')).json()
+ const {rows,summary,frames}=offline?JSON.parse(offline.textContent):await (await fetch('/comparison.json')).json()
  if(offline)get('live').hidden=true
  const film=get('film'),filter=get('filter'),draft=get('draft')
  let visible=[]
  function show(){
-  const player=document.querySelector('video')
-  player.pause()
-  player.removeAttribute('src')
-  player.load()
   const i=draft.selectedIndex
   get('prev').disabled=i<=0
   get('next').disabled=i===visible.length-1
@@ -104,34 +100,19 @@ async function boot(){
   }
   const r=visible[i]
   get('counter').textContent=(i+1)+' of '+visible.length+' · '+r.line
-  get('frames').replaceChildren(...labels.map((label,n)=>{
+  const retired=r.scene.startsWith('V')
+  get('frames').replaceChildren(...(retired?['Historical result only. The Charade footage and stills are no longer available.']:labels.map((label,n)=>{
    const fig=el('figure'),img=el('img')
    img.alt=alts[r.scene][n]
    img.width=320
    img.height=180
-   img.src=frames?frames[r.scene][n]:(r.scene.startsWith('V')?'/evidence/':'/stills/')+r.scene+'-'+n+'.jpg'
+   img.src=frames?frames[r.scene][n]:'/stills/'+r.scene+'-'+n+'.jpg'
    fig.append(img,el('figcaption',label))
    return fig
-  }))
+  })))
   get('film-title').textContent=[filmOf(r),titles[r.scene],r.id].join('   /   ').toUpperCase()
   get('line').textContent='“'+r.line+'”'
   get('expected').textContent='Expected '+r.expected+'   ·   Rules alone '+r.control+'   ·   '+r.seconds+' s test duration in a '+r.gap+' s gap'
-  const example=['C1','C2','C5','C6'].includes(r.id)
-  get('listen').hidden=!example
-  if(example){
-   player.poster=get('frames').querySelector('img').src
-   player.src=examples?examples[r.id]:'/examples/'+r.id+'.mp4'
-   const other=rows.find(row=>row.scene===r.scene&&row.id!==r.id)
-   get('swap').textContent='Switch to draft '+other.id
-   get('swap').onclick=()=>{
-    if(!visible.includes(other)){
-     filter.value='all'
-     update()
-    }
-    draft.value=other.id
-    show()
-   }
-  }
   get('readout').textContent=readouts[r.id]
   get('models').replaceChildren(...models.map(m=>renderModel(r,m)))
  }

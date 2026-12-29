@@ -1,8 +1,8 @@
 // No SDK or account configuration is required for the standalone GPU test.
 import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
-import {cues} from './policy.mjs'
-import {decide,complete} from './agent.mjs'
+import {cues} from '../../policy.mjs'
+import {decide,complete} from '../../agent.mjs'
 
 const [port,modelName,secondaryPort,secondaryName]=process.argv.slice(2)
 const {cases,frames}=JSON.parse(readFileSync('inputs.json','utf8'))

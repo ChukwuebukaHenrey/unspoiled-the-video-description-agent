@@ -21,15 +21,16 @@ def review(o):
 
 def frames(row,offline):
     scene=row['scene']
-    first=row['film']=='Charade'
+    if row['film']!='Tears of Steel':
+        raise ValueError('This film has no approved stills.')
     parts=[]
     for i,label in enumerate(['Start','Middle','End']):
         filename=f'{scene}-{i}.jpg'
         if offline:
-            folder=ROOT/('data/frames' if first else 'evaluation/evidence/holdout')
+            folder=ROOT/'evaluation/evidence/holdout'
             src='data:image/jpeg;base64,'+base64.b64encode((folder/filename).read_bytes()).decode()
         else:
-            src=('/evidence/V' if first else '/stills/')+filename
+            src='/stills/'+filename
         parts.append(f'<figure><img src="{src}" alt="{label} frame of {row["film"]} scene {scene}"><figcaption>{label}</figcaption></figure>')
     return '<div class="strip">'+''.join(parts)+'</div>'
 
@@ -79,7 +80,8 @@ def render(summary,table,raw,offline=True):
 <h2 id="cases">Review each line</h2><p class="hint">Contains spoilers. Open a line to compare the draft, frames and model notes. Model observations can be wrong.</p>''')
     for index,(row,record) in enumerate(zip(table,raw['results']['4B']['trials'],strict=True)):
         if index in [0,8]:
-            lines.append('<h3>'+row['film']+'</h3>')
+            note='<p>Only historical results are available. The footage and stills are no longer hosted.</p>'
+            lines.append('<h3>'+row['film']+'</h3>'+(note if index==0 else ''))
         key=row['id']
         verdict='Correct' if row['correct'] else 'Miss'
         css='good' if row['correct'] else 'bad'
@@ -90,12 +92,13 @@ def render(summary,table,raw,offline=True):
 Previous 4B {row["previous_4B"].lower()} · Previous 9B {row["previous_9B"].lower()}<br>
 First combined pass {row["first_combined"].lower()} · {row["first_combined_seconds"]:.3f} s<br>
 {row["seconds"]:.3f} s · {row["calls_4B"]+row["calls_9B"]} calls · {row["tokens"]} tokens</p>''')
-        lines.append(frames(row,offline))
+        if row['film']=='Tears of Steel':
+            lines.append(frames(row,offline))
         lines.extend(review(obs) for obs in record['inspections'])
         if not record['calls']:
             reason='A name appeared before its permitted reveal.' if row['reason']=='identity' else 'The supplied voice duration exceeded the available pause.'
             lines.append('<p>'+reason+'</p>')
         lines.append('</details>')
     lines.append('''</main><footer class="wrap">This is a regression test on eight known scenes, with three ordered frames per scene and fixed speech durations. It excludes model loading, voice generation, playback and hosted Sentry tracing. It does not measure full-film performance or listener experience.<br><br>
-<a href="https://archive.org/details/charade-1963-4k">Charade (1963)</a> and <a href="https://www.tearsofsteel.org/">Tears of Steel (2012)</a>, © Blender Foundation, produced by Blender Institute, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Stills were resized and encoded as JPEGs.</footer></body></html>''')
+<a href="https://www.tearsofsteel.org/">Tears of Steel (2012)</a>, © Blender Foundation, produced by Blender Institute, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>. Stills were resized and encoded as JPEGs.</footer></body></html>''')
     return '\n'.join(lines)

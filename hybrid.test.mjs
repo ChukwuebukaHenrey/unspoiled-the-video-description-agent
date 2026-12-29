@@ -99,7 +99,7 @@ test('The editor uses separate endpoints and holds when the secondary is offline
   return Response.json({choices:[{message:{content:answers.shift()},finish_reason:'stop'}],
    usage:{prompt_tokens:11,completion_tokens:2,total_tokens:13}})
  })
- const result=await agentReview(cue,draft,1,{onCall:c=>calls.push(c)})
+ const result=await agentReview(cue,draft,1,{images:()=>images,onCall:c=>calls.push(c)})
  assert.deepEqual(urls,['18821','18821','18821','18821','18821','18742'])
  assert.equal(result.action,'HOLD')
  assert.equal(result.reason,'unavailable')

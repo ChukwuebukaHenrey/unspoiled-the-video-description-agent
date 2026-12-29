@@ -2,7 +2,7 @@
 
 [Back to the README](../README.md) · [Watch the demo](https://www.youtube.com/watch?v=ClQjvFVfVdg) · [Read the transcript](../submission/launch/Transcript.txt)
 
-Start with your ears. Listen to [the original audio](audio/by-the-fire-original.m4a), then [the same scene with description](../data/sample/modes/adaptive-heart.m4a). Listen for what happens between “You’re lucky your blood’s still flowing” and “Thank you.”
+This tour covers the self-hosted research app. For the public site, [try dialogue questions](https://unspoiled-1sg.pages.dev/watch?at=22). The following mixes are unapproved drafts. Start with your ears. Listen to [the original audio](audio/by-the-fire-original.m4a), then [the same scene with description](../data/sample/modes/adaptive-heart.m4a). Listen for what happens between “You’re lucky your blood’s still flowing” and “Thank you.”
 
 These screenshots show the running application in Chromium. The links to the player and studio work after [starting the app locally](../README.md#try-it-locally).
 
@@ -33,9 +33,7 @@ Open [the listening view](http://127.0.0.1:4317/listen). Toggle **Audio descript
 
 ## Review a line
 
-In [the studio](http://127.0.0.1:4317/studio), select the **Snowy terrace** cue. Compare the saved short rewrite with **Full record**. The longer version reveals a protected name too early. Check the timing and the footage before approving any line. The editor can expose future events to the reviewer.
-
-![The Charade editor shows a saved description, 1.36 seconds of speech in a 2.35-second pause, and a timeline of eleven scenes.](images/studio.png)
+Generate the [private review page](PILOT.md). The reviewer can compare a line to the original action, mark a problem and export a local decision. No form submission publishes audio.
 
 ## Check what the model actually saw
 

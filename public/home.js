@@ -177,7 +177,7 @@ const rows = all('.ticker').map((el,i) => {
   return row
 })
 
-const scenes = ['Snowy terrace','The struggle','A brief kiss','Dinner outside','Leaving the table','Under the lights','In the car','On the ledge','At the desk','The telephone']
+const scenes = ['Action','Timing','Dialogue','Motion','Pause','Replay','Evidence','Context','Review','Listen']
 const orbit = $('.orbit')
 scenes.forEach((label,i) => {
   const figure = document.createElement('figure')
@@ -186,7 +186,7 @@ scenes.forEach((label,i) => {
   figure.style.setProperty('--angle',i*36+'deg')
   image.alt = ''
   image.loading = 'lazy'
-  image.src = '/V'+i+'.jpg'
+  image.src = '/skydive.svg'
   caption.textContent = label
   figure.append(image,caption)
   orbit.append(figure)

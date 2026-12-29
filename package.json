@@ -15,7 +15,12 @@
     "test:voice:replay": "node evaluation/voice/replay.mjs && node evaluation/voice/grounding.mjs",
     "preview": "HOST=0.0.0.0 PORT=${PORT:-3000} node --use-system-ca --env-file-if-exists=.env.preview --env-file-if-exists=.env.sentry demo.mjs",
     "demo": "node --env-file-if-exists=.env.sentry demo.mjs",
-    "start": "node --env-file-if-exists=.env.sentry server.mjs"
+    "start": "node --env-file-if-exists=.env.sentry server.mjs",
+    "build": "node pages/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "knip": "knip",
+    "smoke": "node pages/smoke.cjs",
+    "rights": "node rights/check.mjs"
   },
   "keywords": [],
   "author": "",
@@ -23,5 +28,15 @@
   "dependencies": {
     "@sentry/node": "^11.28.0"
   },
-  "private": true
+  "private": true,
+  "devDependencies": {
+    "@guidepup/virtual-screen-reader": "0.33.0",
+    "@napi-rs/canvas": "0.1.80",
+    "@noble/hashes": "^2.0.1",
+    "@types/node": "^24.19.5",
+    "axe-core": "4.14.1",
+    "knip": "^5.88.1",
+    "playwright": "1.62.1",
+    "typescript": "^5.9.3"
+  }
 }

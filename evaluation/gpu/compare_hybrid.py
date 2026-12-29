@@ -1,5 +1,6 @@
 """Verify a combined Kaggle run against the previous two single-model GPU runs."""
 import argparse
+import base64
 import csv
 import hashlib
 import json
@@ -7,7 +8,7 @@ from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 
-from build_evidence import build
+from build_evidence import EVIDENCE, OTHER, frame_bytes
 from compare_gpu import answer_key, compare, require, read, summarize, ROOT
 from runner import MODELS
 from hybrid_report import render
@@ -23,10 +24,18 @@ def first_pass():
 
 
 def verify(raw, previous, tmp):
-    ns={}
-    # Reconstruct only the frozen input bundle from local sources.
-    exec(''.join(build(hybrid=True)['cells'][3]['source']),ns)
+    # Replay the saved decisions directly. Never assemble a notebook or
+    # read withdrawn images just to verify historical results.
     cases=answer_key()
+    fingerprints={r['id']:r['fingerprint'] for r in read(EVIDENCE/'runs/4B-evidence.json')}
+    require(fingerprints=={r['id']:r['fingerprint'] for r in read(EVIDENCE/'runs/9B-evidence.json')},
+            'Reference fingerprint mismatch')
+    items=[dict(id='warmup',scene=0,line='A man is outside.',seconds=1)]
+    items.extend(dict(id=k,scene=v[1],line=v[2],seconds=v[3]) for k,v in cases.items() if k.startswith('C'))
+    holdout=read(OTHER/'inputs.json')
+    items.extend(holdout)
+    frames={scene:[base64.b64encode(frame_bytes(scene,i,True)).decode() for i in range(3)]
+            for scene in sorted({r['scene'] for r in holdout})}
     initial=first_pass()
     old,_=compare(previous,tmp)
     require(raw['runtime']==previous['runtime'] and raw['repeats']==1 and raw['gpu'],'Runtime mismatch')
@@ -49,7 +58,7 @@ def verify(raw, previous, tmp):
     for i,r in enumerate(rows):
         case=r['id']
         film,scene,line,duration,expected=cases[case]
-        require(r['scene']==scene and r['fingerprint']==ns['FINGERPRINTS'][case],case+' fingerprint')
+        require(r['scene']==scene and r['fingerprint']==fingerprints[case],case+' fingerprint')
         require(r['expected']==expected and r['correct']==(r['action']==expected),case+' score')
         require(bool(r['calls'])==(expected in ('REWRITE','KEEP')),case+' unexpected policy routing')
         require(all(c['usage'] and c['output'] and c['ms']>=0 for c in r['calls']),case+' incomplete call')
@@ -70,7 +79,7 @@ def verify(raw, previous, tmp):
     require(secondary['reviewed']==referrals,'Referral mismatch')
     replay=tmp/'replay.json'
     subprocess.run(['node','evaluation/gpu/replay-hybrid.mjs',replay],cwd=ROOT,check=True,
-        input=json.dumps(dict(report=results,inputs=ns['DATA'],names=names)),text=True)
+        input=json.dumps(dict(report=results,inputs=dict(cases=items,frames=frames),names=names)),text=True)
     subprocess.run(['node','audit.mjs',replay],cwd=ROOT,check=True)
     groups=[('all',rows),('Charade',rows[:8]),('Tears of Steel',rows[8:])]
     scores={}
