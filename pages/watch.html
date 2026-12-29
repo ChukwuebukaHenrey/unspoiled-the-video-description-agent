@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Voice player · Unspoiled</title>
+<link rel="canonical" href="https://unspoiled-1sg.pages.dev/watch">
+<meta name="description" content="Replay a line you missed. Ask about dialogue up to this moment, right on your device.">
+<meta name="theme-color" content="#1d1d1d">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Unspoiled">
+<meta property="og:url" content="https://unspoiled-1sg.pages.dev/watch">
+<meta property="og:title" content="Voice player · Unspoiled">
+<meta property="og:description" content="Replay a line you missed. Ask about dialogue up to this moment, right on your device.">
+<meta property="og:image" content="https://unspoiled-1sg.pages.dev/unspoiled-share.jpg">
+<meta property="og:image:secure_url" content="https://unspoiled-1sg.pages.dev/unspoiled-share.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="629">
+<meta property="og:image:alt" content="Unspoiled. Movie audio description without spoilers. A smiling blue speech bubble wears purple headphones.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Voice player · Unspoiled">
+<meta name="twitter:description" content="Replay a line you missed. Ask about dialogue up to this moment, right on your device.">
+<meta name="twitter:image" content="https://unspoiled-1sg.pages.dev/unspoiled-share.jpg">
+<meta name="twitter:image:alt" content="Unspoiled. Movie audio description without spoilers. A smiling blue speech bubble wears purple headphones.">
+<link rel="icon" href="/skydive.svg">
+<link rel="preload" href="/home/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/watch.css">
+<link rel="stylesheet" href="/demo.css"><script type="module" src="/player.js"></script>
+</head>
+<body>
+<a class="skip" href="#command">Skip to questions</a>
+<header>
+ <a href="/" class="brand" aria-label="Unspoiled home"><img alt="" src="/skydive.svg" width="36" height="36">Unspoiled</a>
+ <nav aria-label="Listening options"><a href="#help">Help</a><a href="/credits">Credits</a></nav>
+</header>
+<main>
+ <div class="title">
+  <h1>Voice player<span>.</span></h1>
+  <div class="sources">
+   <button id="choose" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Choose movie<span class="sr"> file</span></button>
+   <input id="file" type="file" accept="video/*" hidden>
+  </div>
+ </div>
+ <div class="layout">
+  <section class="cinema" aria-labelledby="film-name">
+   <div class="description"><h2 id="film-name">By the fire</h2><p id="edition">Sintel · Original audio</p></div>
+   <div class="transport">
+    <button type="button" id="play" aria-controls="film">Play</button>
+    <button type="button" id="back" aria-label="Back 10 seconds" aria-controls="film"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8.3 8.3 0 1 1 1 7M4 4v6h6"/></svg>10<span class="sr"> seconds</span></button>
+    <button type="button" id="forward" aria-label="Forward 10 seconds" aria-controls="film"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10a8.3 8.3 0 1 0-1 7M20 4v6h-6"/></svg>10<span class="sr"> seconds</span></button>
+    <span id="position" aria-live="off">0:00</span>
+   </div>
+   <video id="film" playsinline controls preload="metadata" aria-label="By the fire, original audio"></video>
+   <div id="device" hidden>
+    <p>On this device only. Add subtitles for dialogue questions. No video or captions are uploaded.</p><div class="subtitle-tools">
+     <button id="add-captions" type="button" aria-describedby="subtitle-info">Add subtitles</button>
+     <input type="file" id="caption-file" accept=".srt,.vtt,text/vtt" hidden>
+     <button id="remove-captions" type="button" hidden>Remove subtitles</button>
+     <button id="forget" type="button">Close local movie</button>
+    </div>
+    <p id="subtitle-info">Use a matching SRT or VTT file for dialogue questions. It stays on this device.</p>
+    <div id="subtitle-options" hidden>
+     <label><input id="share-captions" aria-describedby="caption-limit" type="checkbox">I checked the timing. Use these subtitles for questions.</label>
+     <p id="caption-limit">A different edit can reveal later lines. Only enable this after checking timing. Clear it if the words drift. We use up to six completed lines from the last minute.</p>
+    </div>
+   </div>
+  </section>
+  <section class="assistant" aria-labelledby="agent-title">
+   <div class="agent-heading"><h2 id="agent-title">Ask Unspoiled</h2><span class="state" id="state">Ready</span></div>
+   <button type="button" id="talk" aria-describedby="mic-hint" aria-keyshortcuts="Alt+M">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="11" y="3" width="10" height="17" rx="5"/><path d="M6 15a10 10 0 0 0 20 0M16 25v4M12 29h8"/></svg>
+    <span>Talk to Unspoiled</span>
+    <i aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i>
+   </button>
+   <p id="mic-hint">Type below, or press Talk to allow one question using on-device recognition. Remote speech services are disabled.</p>
+   <div class="conversation">
+    <p id="heard" hidden></p>
+    <p id="reply" role="status" aria-atomic="true">Play the scene or jump to 0:22. Then ask “What did she say?”</p>
+    <button id="replay" hidden type="button">Replay 10 seconds</button>
+    <button id="hear" hidden type="button">Hear reply</button>
+   </div>
+   <div id="thread" hidden><span>Ask a follow-up</span><button id="clear-thread" type="button">Clear context</button></div>
+   <form id="ask">
+    <label class="sr" for="command">Command or scene question</label>
+    <input id="command" type="text" maxlength="280" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="Ask about this scene…" required>
+    <button type="submit" aria-label="Send command"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+   </form>
+   <div id="suggestions" aria-label="Try a question" role="group"><button type="button" id="jump">Go to 0:22</button><button type="button" data-query>What did she say?</button><button type="button" data-query>What happens next?</button></div><label class="option"><input type="checkbox" id="spoken">Speak replies with a device voice</label>
+   <span class="sr" id="notice" role="status" aria-atomic="true"></span>
+  </section>
+ </div>
+ <details id="help"><summary>What can I say?</summary>
+  <div class="tips">
+   <div><h3>Missed a line?</h3><p>Ask “What did he say about the blade?” or “What did she say?” Then try “And before that?” Answers use only dialogue that has finished by this point.</p></div>
+   <div><h3>Control the film</h3><p>Type “Pause”, “Resume”, “Go back five seconds” or “Start over”. Escape cancels a request. Alt + M starts or cancels an on-device question where available.</p></div>
+   <div><h3>Your own film</h3><p>Choose a movie and add matching SRT or VTT subtitles. Check their timing before enabling answers. If you change the film, you’ll need to add subtitles again.</p></div>
+   <div><h3>Listening</h3><p>Screen reader announcements come first. Optional speech uses a local English voice. Visual descriptions are awaiting human review. This player can repeat dialogue or replay the movie.</p></div>
+  </div>
+ </details>
+</main>
+<footer>
+ <p>Trimmed excerpt of Sintel © Blender Foundation · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a></p>
+ <a href="/credits">Film, audio and subtitle credits</a>
+</footer>
+</body></html>

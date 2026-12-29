@@ -14,23 +14,25 @@
 
 **Unspoiled is a voice-controlled movie player for blind and low-vision viewers.** It describes action between lines of dialogue. Pause to ask what you missed, then pick up where you left off.
 
+**Current public release.** [Try the dialogue player at 0:22](https://unspoiled-1sg.pages.dev/watch?at=22). The clip uses the original soundtrack. The screenshots and hackathon film below document the earlier research app. Draft narration remains offline until a person reviews it. [Review and listener kit](docs/PILOT.md) · [Rights](docs/RIGHTS.md) · [Release checks](docs/RELEASE-CHECKS.md)
+
 **Solo submission.** I built Unspoiled on my own. Both GitHub accounts listed as contributors are mine ([`@ChukwuebukaHenrey`](https://github.com/ChukwuebukaHenrey) and [`@Chukwuebuka-the-dev`](https://github.com/Chukwuebuka-the-dev)).
 
 In *Sintel*, a man scolds a young woman for traveling alone. She says, “Thank you.” What did she thank him for? Listen again with audio description. While he’s telling her off, he’s handing her a bowl.
 
 [![The Unspoiled voice player paused at 22 seconds. The reply reads, “He offers it to her. She takes the bowl.”](docs/images/handoff.png)](docs/TOUR.md)
 
-[Listen to the original scene](docs/audio/by-the-fire-original.m4a) · [Listen with description](data/sample/modes/adaptive-heart.m4a) · [Read the timed descriptions](data/sample/modes/adaptive-heart.vtt) · [Watch the actual player (74 s)](submission/launch/Player.mp4)
+[Listen to the original scene](docs/audio/by-the-fire-original.m4a) · [Listen to the research draft](data/sample/modes/adaptive-heart.m4a) · [Read the timed descriptions](data/sample/modes/adaptive-heart.vtt)
 
 ## Try it on your phone
 
-[Pause at 0:22 in the voice player](https://unspoiled-1sg.pages.dev/watch?at=22) and ask **“What did he give her?”** Then ask **“Why?”** Rewind ten seconds and ask **“What just happened?”** The answer changes as you move back through the scene.
+[Open the player at 0:22](https://unspoiled-1sg.pages.dev/watch?at=22). Ask **“What did she say?”** She said “Thank you.” Go back ten seconds and ask again. The player should offer replay. Ask about a train and it should say it doesn’t know.
 
-The [browser demo](https://unspoiled-1sg.pages.dev/) uses prepared narration, timed dialogue and in-browser question handling. You can [switch between six narration mixes](https://unspoiled-1sg.pages.dev/listen) and [hear the unedited recordings](https://unspoiled-1sg.pages.dev/agent-listen). Voice input depends on browser support. New video analysis and Sentry tracing run in the full app. [Build and test the Pages demo](pages/README.md).
+Choose a movie on your device and add matching SRT or VTT subtitles. Check their timing first. The tab handles the file and question. Speech input is limited to on-device recognition and requires a press. Type instead on unsupported devices. Spoken replies start off so your screen reader can announce answers. [Public build and limitations](pages/README.md)
 
 ## Try it locally
 
-The included scene and typed questions run with **Node.js 24**. No GPU, model download or Sentry account is needed for this example.
+The self-hosted research app includes draft audio for review. Uploads are disabled by default. Keep it on loopback. The included scene and typed questions run with **Node.js 24**. No GPU, model download or Sentry account is needed for this example.
 
 ```sh
 git clone https://github.com/ChukwuebukaHenrey/unspoiled-the-video-description-agent.git
@@ -53,10 +55,7 @@ For spoken commands, [install Whisper](evaluation/voice/REPORT.md) and [configur
 
 ## Explore the app
 
-| [Start watching](docs/TOUR.md#choose-a-scene) | [Review a description](docs/TOUR.md#review-a-line) |
-| --- | --- |
-| [![Home page with shortcuts to the voice player, described scene and unedited clips.](docs/images/home.png)](docs/TOUR.md#choose-a-scene) | [![Studio showing a Charade cue, its timing checks and the scene timeline.](docs/images/studio.png)](docs/TOUR.md#review-a-line) |
-| Choose a movie, switch voices or compare narration with the original soundtrack. | Check a suggested line against the footage, adjust its timing and export approved cues. |
+[Start watching locally](docs/TOUR.md#choose-a-scene) · [Review a description privately](docs/PILOT.md) · [See the six-mix review process](docs/TOUR.md#review-a-line)
 
 [Mobile walkthrough](docs/TOUR.md#ask-a-follow-up) · [Screen reader guide](GUIDE.md#listen-with-a-screen-reader) · [Personal video controls](GUIDE.md#progressive-movie-descriptions)
 
@@ -155,4 +154,4 @@ node evaluation/voice/replay.mjs
 
 The project code is available under the [MIT License](LICENSE). Films, typefaces and third-party marks retain their own terms.
 
-[*Sintel*](https://durian.blender.org/) © 2010 Blender Foundation, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Excerpts were trimmed, reframed, retimed, captioned and mixed with audio description. [Charade source](GUIDE.md#material) · [Other film credits](data/sample/gpu/README.md) · [Demo and Sentry logo credits](submission/launch/README.md#credits) · [DM Sans](public/home/OFL.txt) · [Phosphor icons](public/home/marks.svg)
+[*Sintel*](https://durian.blender.org/) © 2010 Blender Foundation, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Excerpts were trimmed, reframed, retimed, captioned and mixed with audio description. [Rights and removals](docs/RIGHTS.md) · [Other film credits](data/sample/gpu/README.md) · [Demo and Sentry logo credits](submission/launch/README.md#credits) · [DM Sans](public/home/OFL.txt) · [Phosphor icons](public/home/marks.svg)

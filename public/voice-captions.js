@@ -4,6 +4,7 @@ const maxBytes = 2 * 1024 * 1024
 const maxCues = 20_000
 const maxTime = 86_400
 const invalid = () => new Error('Choose a WebVTT or SRT file with readable dialogue, up to 2 MiB.')
+/** @type {Record<string,string>} */
 const entities = {amp:'&', apos:"'", quot:'"', '#39':"'", nbsp:' '}
 const prompt = [
   /^(?:system|assistant|user|developer|chatgpt|unspoiled|instruction|prompt)\s*:/iu,
@@ -14,12 +15,14 @@ const prompt = [
   /\b(?:https?:|javascript:|data:|www\.)/iu
 ]
 
+/** @param {string} text */
 function safe(text) {
   return typeof text === 'string' && text.length <= 160 && text === text.trim() &&
     /\p{L}/u.test(text) && !/[\p{Cc}\p{Cf}<>{}\[\]|\u2028\u2029]|&[#\w]+;/u.test(text) &&
     !prompt.some(pattern => pattern.test(text))
 }
 
+/** @param {string[]} rows */
 function clean(rows) {
   const text = rows.map(row => row.normalize('NFKC')
     .replace(/<\/?(?:i|b|u|c(?:\.[\w-]+)*|v(?: [^<>]+)?|lang(?: [\w-]+)?|font(?: color="[\w#]+")?)>/giu,'')
@@ -33,6 +36,7 @@ function clean(rows) {
   return safe(plain) ? plain : null
 }
 
+/** @param {string} raw @param {boolean} vtt */
 function timestamp(raw, vtt) {
   const expected = vtt ? /^(?:(\d{2}):)?([0-5]\d):([0-5]\d)\.(\d{3})$/u :
     /^(\d{2}):([0-5]\d):([0-5]\d),(\d{3})$/u
@@ -42,6 +46,7 @@ function timestamp(raw, vtt) {
   return (Number(hours)*3600000 + Number(minutes)*60000 + Number(seconds)*1000 + Number(milliseconds))/1000
 }
 
+/** @param {string} value */
 export function parseCaptions(value) {
   if (typeof value !== 'string' || value.length > maxBytes ||
       new TextEncoder().encode(value).length > maxBytes) throw invalid()
@@ -69,6 +74,7 @@ export function parseCaptions(value) {
 
 // Run on the device before opt-in transfer and again at the server boundary.
 // Check the original times without rounding up, including after a backward seek.
+/** @param {Array<{start:number,end:number,text:string,speaker:string}>} cues @param {number} time */
 export function recentCaptions(cues, time) {
   if (!Array.isArray(cues) || cues.length > maxCues || !Number.isFinite(time) || time < 0 || time > maxTime) return []
   const results = []

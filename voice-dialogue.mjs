@@ -2,18 +2,25 @@
 // Never use narration as a speech track.
 import tracks from './data/sample/dialogue/lines.json' with {type:'json'}
 
+/** @typedef {{start:number,end:number,text:string,speaker:string}} Line */
+/** @type {Record<string, Line[]>} */
+const byFilm = tracks
+/** @type {readonly Line[]} */
 const empty = Object.freeze([])
 for (const lines of Object.values(tracks)) {
   lines.forEach(line => Object.freeze(line))
   Object.freeze(lines)
 }
 
+/** @param {string} item */
 export function readDialogue(item) {
-  return typeof item === 'string' && Object.hasOwn(tracks, item) ? tracks[item] : empty
+  return typeof item === 'string' && Object.hasOwn(tracks, item) ? byFilm[item] : empty
 }
 
+/** @param {string} value */
 const normalize = value => value.toLowerCase().replace(/[’']s\b/gu,' s').replace(/[’']/gu,'')
   .replace(/\btravell(ing|ed|er|ers)\b/gu,'travel$1').replace(/[^\p{L}\p{N}]+/gu,' ').trim()
+/** @param {Line} line @param {number} time */
 const valid = (line, time) => line && Number.isFinite(line.start) && line.start >= 0 &&
   Number.isFinite(line.end) && line.end > line.start && line.end <= time &&
   ['she', 'he', 'unknown'].includes(line.speaker) && typeof line.text === 'string' &&
@@ -30,10 +37,15 @@ const direct = [
   /\b(?:what was (?:just |being )?said|what did i (?:just )?hear)\b/u
 ]
 
+/** @param {string} query */
 function request(query) {
   if (/\b(?:narrator|narration|description|announcement|subtitles|will|next|later|end|why|going to|about to|what did you|mute|volume|settings|download|turn on|turn off)\b/u.test(query)) return false
   // An event-relative question needs more evidence than a speech track alone.
   if (/\bafter\b/u.test(query) || (/\bbefore\b/u.test(query) && !/\bbefore (?:that|this)$/u.test(query))) return false
+  const prefix = /^(?:(?:please |(?:can|could|would) you |i (?:didnt |couldnt )?)(?:please )?)?(?:repeat|replay|missed|catch|hear|heard|tell me|what|which|the|last|latest|previous|first|his|her|their|movie|film)\b/u
+  if (!prefix.test(query)) return false
+  const before = query.match(/^(.+?) what (?:did|does|was|were|is|has|have)\b/u)?.[1]
+  if (before && !/^(?:(?:can|could|would) you )?(?:please|repeat|tell me|replay|i missed|i didnt hear)$/u.test(before)) return false
   return direct.some(pattern=>pattern.test(query))
 }
 
@@ -41,8 +53,10 @@ function request(query) {
 // subtitle could just as easily be part of a fan.
 const reviewed = new Set(Object.values(tracks).flat())
 const relatedTopics = new Map([['sword','blade'], ['telephone','phone']])
+/** @param {Line} line @param {string} terms */
 const contains = (line, terms) => (' '+normalize(line.text)+' ').includes(' '+terms+' ')
 
+/** @param {{question:string, dialogue:readonly Line[], time:number, unattributed?:boolean}} options */
 export function answerDialogue({question, dialogue, time, unattributed=false}) {
   if (typeof question !== 'string') return null
   const query = normalize(question)
@@ -50,13 +64,17 @@ export function answerDialogue({question, dialogue, time, unattributed=false}) {
   // the complete phrase and a unique matching line. Never fill in a noun.
   const phrase = query.match(/^(?:which|what) (?:object|item|thing|place|person) (?:is|was) (?:connected to|linked to|associated with|described as having|said to have|mentioned with) (?:a |an |the )?([\p{L}\p{N}]+(?: [\p{L}\p{N}]+){1,5}) in (?:the|their|this) (?:conversation|dialogue)$/u)?.[1]
   if (!phrase && !request(query)) return null
-  const [,subject,topic] = query.match(/^(.*?)(?:\babout (?:the |a |an )?(.+))?$/u)
+  const [,subject,topic] = query.match(/^(.*?)(?:\b(?:about|regarding|concerning) (?:the |a |an )?(.+))?$/u) ?? []
+  // An unrecognized condition is never permission to quote the last speaker.
+  const qualifier = subject.match(/\b(?:say|said|saying|ask|asked|reply|replied|tell|telling|words|response) (.+)$/u)?.[1]
+  if (!phrase && qualifier && !/^(?:just now|first|last|again|exactly|please|to (?:him|her|them|us|me|the (?:girl|man|woman|boy))|him|her|them|us|me|before (?:that|this))$/u.test(qualifier)) return null
+  const interrogative = /\b(?:ask|asked)\b/u.test(subject)
   const reference = phrase || topic
-  const person = subject.match(/\b(she|he|they|man|woman|girl|boy|guy|lady|his|her|their)\b/u)?.[1]
+  const person = subject.match(/\b(she|he|they|man|woman|girl|boy|guy|lady|his|her|their)\b/u)?.[1] ?? ""
   const speaker = ['she','woman','girl','lady','her'].includes(person) ? 'she' :
     ['he','man','boy','guy','his'].includes(person) ? 'he' : null
   const eligible = Array.isArray(dialogue) && Number.isFinite(time) && time >= 0 ?
-    dialogue.filter(line => valid(line,time) && (!speaker || line.speaker === speaker ||
+    dialogue.filter(line => valid(line,time) && (!interrogative || /[?]$/u.test(line.text.trim())) && (!speaker || line.speaker === speaker ||
       (unattributed && line.speaker === 'unknown'))).sort((a,b) => a.end-b.end) : []
   let lines = reference ? eligible.filter(line => contains(line,reference)) : eligible
   // Only drop a leading grammatical filler, never a negation or qualifier.

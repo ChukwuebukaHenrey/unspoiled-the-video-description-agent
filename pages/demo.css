@@ -10,3 +10,25 @@
 @media (min-width:601px) and (max-width:860px){.assistant{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#suggestions{grid-column:1/-1;margin:0}#thread{grid-column:2}#talk{margin:0}}
 @media(max-width:600px){.title{margin-top:12px}.conversation{padding:15px 16px}.title h1{font-size:2.1rem}#mic-hint{font-size:.9rem}#suggestions button{padding:6px 10px}.sources button,.sources select{min-height:46px}.sources button{padding-inline:10px}#talk{margin-top:10px}}
 @media(max-width:365px){#talk{padding:8px}#talk i{display:none}#position{width:100%}.sources{grid-template-columns:1fr}.title{gap:7px}nav{padding:2px 9px}.brand{font-size:.95rem}}
+
+.intro{margin:clamp(20px,5vw,64px) auto;display:grid;grid-template-columns:1.8fr 1fr;align-items:center;padding:clamp(22px,5vw,74px);background:var(--ink);color:white;border-radius:2.5rem 2.5rem 2.5rem .5rem}
+.intro h1{font-size:clamp(2.25rem,6.6vw,6.5rem);line-height:1.01;letter-spacing:-.065em;margin-block:24px}
+.intro em{font-style:normal;color:var(--sky)}
+.intro img{width:100%;transform:rotate(12deg)}
+.intro p{max-width:39ch;font-size:clamp(1.1rem,1.7vw,1.6rem)}
+.intro .eyebrow{font-size:.95rem;color:var(--sky)}
+.intro a,footer p a{display:inline;color:inherit}
+.intro a.cta{display:inline-flex;margin-top:28px;border-radius:32px 32px 32px 8px;background:var(--lime);color:var(--ink);padding:16px 22px;font-weight:750;text-decoration:none}
+.intro .sub{display:block;margin-top:20px}
+.intro .fine{font-size:1rem;margin-top:34px;max-width:52ch;color:#ddd}
+.intro a:focus-visible{outline:3px solid var(--sky);outline-offset:5px}
+footer{flex-wrap:wrap}
+#replay{margin-top:8px;background:var(--lime);color:var(--ink)}
+@media(max-width:750px){.intro{display:block}.intro img{display:none}.intro h1{font-size:clamp(2.1rem,9vw,4.4rem)}}
+body.credits{max-width:65ch;line-height:1.65;font-size:1.125rem;padding:2rem 1rem}
+.credits a{display:inline;text-decoration:underline}
+.credits h1,.credits h2{margin:1em 0 .35em;line-height:1.1}
+.credits h1{font-size:clamp(2rem,6vw,4rem)}
+.credits pre{white-space:pre-wrap;font:inherit}
+.credits p{margin-bottom:1em}
+.intro a.cta svg{width:1.1em;height:1.1em}

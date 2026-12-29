@@ -106,7 +106,7 @@ test('recognizes direct references to speech without quoting unrelated lines',()
  }
 })
 
-test('the public player still uses the reviewed mixes, including their inserted pauses',async()=>{
+test('the self-hosted research player still uses the recorded mixes, including their inserted pauses',async()=>{
  const {library}=await import('./public/voice-library.js')
  const {createHash}=await import('node:crypto')
  const {readFileSync}=await import('node:fs')
@@ -150,4 +150,16 @@ test('speaker-neutral topic inflections resolve a unique line on time',()=>{
  const quote=time=>answerDialogue({question:'What did the voice say about answering the phone?',dialogue:readDialogue('telephone'),time})
  assert.doesNotMatch(quote(9.139),/“/)
  assert.match(quote(9.14),/The line was.*answer the phone/)
+})
+
+test('train paraphrases, different conditions and requests for questions never guess the latest line',()=>{
+ const ask=question=>answerDialogue({question,dialogue:readDialogue('bowl'),time:22})
+ for(const tail of ['regarding the train','on the train','concerning the train','to the train conductor','when she missed the train','about the train']){
+  assert.doesNotMatch(ask('What did she say '+tail+'?')??'',/“/,tail)
+ }
+ for(const prefix of ['On the train','When they were on the train','The train is coming']){
+  assert.doesNotMatch(ask(prefix+', what did she say?')??'',/“/)
+ }
+ assert.doesNotMatch(ask('What did she ask?')??'',/“/)
+ assert.match(ask('What did he say regarding the blade?'),/dark past/)
 })

@@ -1,5 +1,9 @@
 # Unspoiled setup and research guide
 
+
+**Self-hosted research only.** Keep the app on loopback. Movie uploads start disabled. To test a permitted file on your own machine, run `UNSPOILED_ALLOW_UPLOADS=1 npm start` and confirm the transfer in the app. Anyone able to reach that server could send data to it. Turn the switch off after the test. Typed questions, voice audio, frames and captions each require permission before transfer. Use the [private listener kit](docs/PILOT.md) for the pilot. The [public player](pages/README.md) has no upload path.
+
+
 Unspoiled lets you watch a described clip, ask about what you have seen so far, and edit audio descriptions against real footage. Read [the implementation plan](PLAN.md) for the editor's delivery schedule and release criteria.
 
 ## Watch by voice
@@ -123,14 +127,14 @@ The model sees three frames, a human-supplied appearance, the available time and
 ## Diagnostics and tests
 
 - With both Kokoro voices installed, run `node evaluation/transfer/voice-browser.cjs` for real renders, default selection, narrator preferences and legacy approval handling. Use `node evaluation/transfer/listen-browser.cjs` for the playback controls and downloads. Both use Playwright and Chromium.
-- With the app running, run `node smoke.mjs` to mix 33 example previews and verify time checks, unique trace IDs, static routes and media ranges. Run `node audit.mjs` after the SDK flushes to check local trace relationships and selected content markers.
+- With the default local server running, use `node smoke.mjs` to check the disabled upload endpoints, retired media and sample byte ranges. See [Pages](pages/README.md) for the production gate.
 - The Node SDK writes spans to `.local/traces.jsonl`. To enable hosted reporting, set `SENTRY_DSN` in the server environment or add `SENTRY_DSN=<project DSN>` to the ignored file `.env.sentry` and restart with `npm start`. Only new runs are sent. Check delivery status in `.local/transport.jsonl` and look up the trace ID from Run details in Sentry to verify indexing.
 - The backend reports sanitized visual review and narration errors. It omits prompts, model outputs and media from spans. Development uses `unspoiled-dev` and samples all traces. With `NODE_ENV=production` it uses `production` and samples 10%. Set `SENTRY_RELEASE` per build and upload source maps if you minify the server.
 - Previews and traces accumulate under .local. Delete generated previews when no longer needed. This prototype has no authentication, production retention or multiuser isolation. Keep it local.
 
 ## Material
 
-Eleven short excerpts from [Charade (1963), Internet Archive](https://archive.org/details/charade-1963-4k), matching film frames, editorial timestamps and recorded Qwen outputs from the December 18 experiment. The original film, model weights and installed dependencies are excluded. Check distribution rights before publishing. Use original or cleared footage for the public demo. The sample contains repeated identities and has not been evaluated by blind or low-vision listeners.
+The historical Charade clips, stills and renders have been removed. The comparisons below describe prior work. Model runs requiring those images cannot be repeated with this checkout. See [rights and exclusions](docs/RIGHTS.md).
 
 ## Custom uploads · 0.2
 
@@ -155,7 +159,7 @@ Run `node upload-errors.mjs` to verify invalid inputs. For browser testing insta
 
 Every eligible render receives a separate local visual check, including saved examples, uploaded clips and manual edits. A blocked line must first be corrected. The original video can play while the model works. The three image samples appear below the scene selector. Use **Try correction** to render a suggested line and repeat review. A model disagreement, missing evidence or offline model requires explicit human confirmation before approval. Hard timing and identity failures still block approval. An automated match is not an editorial sign-off. The checks rely on the same Qwen model in separate contexts. See [test findings](evaluation/REPORT.md).
 
-For the original mistakes, choose The telephone and On the ledge with Short rewrite selected. Choose The struggle with Identity restricted selected for the longer faulty line. The full-record samples contain spoilers.
+Use the [private review page](docs/PILOT.md) for current review tasks.
 
 With the local model running, use new filenames for each benchmark run. The evaluation runner needs no Sentry credentials. Browser tests use Playwright with Chromium and an already running app.
 
@@ -206,7 +210,7 @@ On the 16 previously examined drafts, the 4B primary reviewer with selective 9B 
 
 [Two-film results](evaluation/evidence/REPORT.md) · [Test plan](evaluation/evidence/PROTOCOL.md) · [Previous eight-case benchmark](evaluation/agent/REPORT.md)
 
-For a quick demonstration, open [the telephone exercise](http://127.0.0.1:4317/studio#telephone) with the local model running. Listen to draft A. Inspect the model's description of the first and last frames, then choose draft B. The agent runs again on the same clip. The exercise never writes to saved approvals. Open [the recorded comparison](http://127.0.0.1:4317/comparison) to see the two models on 16 drafts, play the phone and ledge examples, filter mistakes and follow the Sentry links. Recorded results work with no model server. Sentry links require project membership.
+For a current demonstration, ask about the blade in the [public player](https://unspoiled-1sg.pages.dev/watch?at=22).
 
 Use **Ask agent** in the full editor to review a rendered draft. **Generate live** starts this review automatically. A name, timing, speech or punctuation failure stops the agent before model inference and pauses the editor's independent visual review. Each recommendation is bound to the actual measured render. The server remembers 128 renders and needs a new render after restarting.
 
@@ -232,4 +236,4 @@ node evaluation/evidence/browser.cjs
 node evaluation/evidence/phone.cjs
 ```
 
-The paired clips are illustrative local renders of *Charade*. Their speech duration can differ from the supplied benchmark inputs. Rebuild them with `node evaluation/evidence/examples.mjs` with the speech engine and FFmpeg installed. The additional movie stills are resized and padded excerpts from [Tears of Steel](https://www.tearsofsteel.org/) (2012), © Blender Foundation, produced by the Blender Institute, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). See [extraction details](evaluation/evidence/holdout/README.md).
+The original paired renders have been withdrawn. The evidence replay checks saved observations without re-running those frames.

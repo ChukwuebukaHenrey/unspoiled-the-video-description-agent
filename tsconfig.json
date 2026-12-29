@@ -1,0 +1,8 @@
+{
+  "compilerOptions": {
+    "target":"ES2022", "lib":["ES2023","DOM","DOM.Iterable"], "module":"NodeNext",
+    "strict":true, "noEmit":true, "allowJs":true, "checkJs":true, "resolveJsonModule":true,
+    "types":["node"], "noUnusedLocals":true, "noUnusedParameters":true
+  },
+  "include":["pages/*.ts","pages/*.mjs","pilot/*.mjs","rights/*.mjs","rights.test.mjs","transfer-policy*.mjs","public/transfer-policy.js","evaluation/accessibility/private-consent.cjs"]
+}

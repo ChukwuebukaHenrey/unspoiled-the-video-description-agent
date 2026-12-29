@@ -1,28 +1,33 @@
-# Unspoiled on Cloudflare Pages
+# Cloudflare Pages
 
-[Open the demo](https://unspoiled-1sg.pages.dev/) · [Ask at 0:22](https://unspoiled-1sg.pages.dev/watch?at=22) · [Compare the narration](https://unspoiled-1sg.pages.dev/listen)
+[Open the player at 22 seconds](https://unspoiled-1sg.pages.dev/watch?at=22). Type “What did she say?” Rewind ten seconds and ask again. Play a local movie with optional matching SRT or VTT captions. Check the timing before enabling answers. Turn the checkbox off when dialogue drifts. Two different cuts can have the same duration. An arbitrary subtitle file can contain wrong or premature text.
 
-This static build reuses the home animation, player interface, voice commands, dialogue search, scene history, follow-up memory and spoiler checks from Unspoiled. The sample narration is prerecorded. New film analysis, model inference and hosted tracing require the [full application](../README.md#try-it-locally).
+The only public film is a hash-checked 40-second excerpt of Sintel, with its original audio. The six mixes and raw machine drafts are withheld. See [credits](https://unspoiled-1sg.pages.dev/credits), [rights](../docs/RIGHTS.md) and [private review](../docs/PILOT.md).
 
-Questions use only lines that have finished by the current playhead. The browser can play a local movie and consult a matching subtitle file on request. Browser speech recognition may send audio to its provider. Speech synthesis and microphone support vary by device. Use the text field and turn off **Speak replies** if you prefer a screen reader.
+Direct lookups run in the tab. The microphone requires an explicit press and a browser with on-device recognition. There is no remote fallback or automatic language pack download. Built-in speech starts off and requires a local English voice. Typing works without either engine. The static player has no uploader, analytics or Sentry client. The self-hosted server has its own consent and tracing controls.
 
-## Build and test
+## Reproduce a release
 
-Use a fresh checkout, Node.js 24, Bash and FFmpeg with libx264 and ffprobe. Run these commands from the repository root.
+Use Node 24 with Chromium, FFmpeg and the project’s local dependencies for the full test suite. The release itself requires no model or GPU.
 
 ```sh
-bash pages/media.sh
-node pages/build.mjs
+npm ci
 npm ci --prefix evaluation/accessibility
-node pages/smoke.cjs
+npm run build
+npm run knip
+npm test -- --test-concurrency=1
+npm run smoke
+node pages/manifest.mjs
 ```
 
-The media step copies the audio tracks and checks the duration of every converted track. The browser loads small sample files as seekable blobs so playback can rewind even when the server returns a whole file for a byte range request.
+The builder creates a clean .local/pages-out from an explicit list. It checks strict types for the release, original cut, source records, dependency locks, credits, dialogue and every deployed byte. A root 404 page prevents Pages routing removed videos to the SPA. Stale files and test phrases fail verification. The upload manifest rechecks the output.
 
-The smoke test serves only the compiled website on a loopback port. Set `CHROMIUM` if your browser executable is outside `/usr/bin/chromium`. To exercise the public deployment, run `node pages/smoke.cjs https://unspoiled-1sg.pages.dev`.
+The existing Cloudflare Pages project is named unspoiled, uses direct upload and serves main at unspoiled-1sg.pages.dev. Upload only the verified output and include _headers as a Pages configuration file. Wait until the production alias points to the returned deployment ID. Run the mandatory live gate immediately after each deployment.
 
-## Publish
+```sh
+npm run smoke -- https://unspoiled-1sg.pages.dev
+```
 
-Cloudflare Pages project **unspoiled** uses Direct Upload on the production branch **main**. Publish only the generated **.local/pages-out** directory, including its `_headers` file. Keep the repository root and all other workspace files private to the build. Use a fresh output directory when rebuilding. For a different domain, set `PUBLIC_ORIGIN` to its HTTPS origin before running the build so crawlers receive the correct canonical URL and share image.
+If live checks fail, return to the recorded previous deployment in Cloudflare Pages → unspoiled → Deployments → Rollback, fix and test again. A rollback to the pre-pilot release would restore the old mix links and train defect. Use only for emergency recovery. The change to production does not erase historical deployment URLs, previously downloaded copies or Git history.
 
-[Share artwork](unspoiled-share.jpg) · [Sample credits](../data/sample/README.md) · [Product tour](../docs/TOUR.md)
+For an authenticated operator with Wrangler installed, use `bash pages/release.sh --deploy`. It checks the committed revision, uploads the static output to the existing project, waits for the live player and runs the browser gate. Use `bash pages/release.sh --verify-only` for a deployment made through the Cloudflare connector. GitHub Actions also runs the smoke on successful GitHub deployment status events and on manual dispatch. Direct uploads outside this process may not emit a GitHub event. Always run the live gate.

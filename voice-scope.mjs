@@ -45,6 +45,7 @@ const action = /^(?:please )?(?:(?:can|could|will|would) you )?(?:please )?(?:pl
 const negated = /\b(?:(?:dont|do not)(?: want (?:you )?to)?|never|cannot|cant|you not|^not|no need to|without)\s+(?:please )?(?:play|pause|stop|resume|start|rewind|restart|continue|skip|open|choose|mute|unmute|turn|upload|fast forward|go (?:back|forward))\b/
 const pauseQuestion = /^pause(?: (?:it|playback|the (?:movie|film|video)))? (?:and|then) (?:please )?(?:(?:tell|show) me |explain )?(?:who|what|why|where|which|how|describe|recap|summari[sz]e|repeat|catch me up)\b/
 
+/** @param {string} raw @param {string} question */
 function conflicting(raw, question) {
   if (negated.test(question)) return true
   const first = /^(?:play|pause|resume|continue|start|stop|restart|rewind|skip|mute|unmute) /.exec(question)
@@ -72,10 +73,12 @@ const related = [
   /^(?:help|paws|wait|hold on|un pause|un mute|never ?mind|forget it|dismiss|list|browse|upload|find|select|close|back|louder|softer|quieter|switch|make|put|turn|show|seek)\b/,
 ]
 
+/** @param {RegExp[]} patterns @param {string} q */
 function any(patterns, q) {
   return patterns.some(pattern => pattern.test(q))
 }
 
+/** @param {unknown} question */
 export function classifyScope(question) {
   if (typeof question !== 'string' || question.length > 280) return 'unknown'
   const normalized = question.normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f’']/g, '')

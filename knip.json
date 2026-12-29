@@ -1,0 +1,31 @@
+{
+  "entry": [
+    "**/*.test.mjs",
+    "public/*.html",
+    "public/home.js",
+    "pages/*.html",
+    "pages/player.ts",
+    "pages/manifest.mjs",
+    "pilot/{serve,prepare,browser,check}.mjs",
+    "*.browser.mjs",
+    "evaluation/**/*.cjs",
+    "evaluation/accessibility/*.cjs",
+    "evaluation/**/*.mjs",
+    "submission/**/*.mjs",
+    "public/{app,legacy,story,comparison,watch,agent-listen,listen-check,listen}.js",
+    "audit.mjs",
+    "smoke.mjs",
+    "submission/preview-browser.cjs",
+    "upload-browser.cjs",
+    "upload-errors.mjs"
+  ],
+  "project": [
+    "**/*.{js,ts,mjs,cjs}",
+    "!**/node_modules/**",
+    "!**/.local/**",
+    "!**/.deps/**"
+  ],
+  "ignoreUnresolved": [
+    "/__test-reader.js"
+  ]
+}

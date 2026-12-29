@@ -1,0 +1,64 @@
+{
+  "bowl": [
+    {
+      "start": 0.65,
+      "end": 3.48,
+      "speaker": "he",
+      "text": "This blade has a dark past."
+    },
+    {
+      "start": 5.08,
+      "end": 8.22,
+      "speaker": "he",
+      "text": "It has shed much innocent blood."
+    },
+    {
+      "start": 11.48,
+      "end": 14.57,
+      "speaker": "he",
+      "text": "You’re a fool for traveling alone so completely unprepared."
+    },
+    {
+      "start": 15.148,
+      "end": 17.349,
+      "speaker": "he",
+      "text": "You’re lucky your blood’s still flowing."
+    },
+    {
+      "start": 18.908,
+      "end": 19.809,
+      "speaker": "she",
+      "text": "Thank you."
+    },
+    {
+      "start": 23.045,
+      "end": 25.765,
+      "speaker": "he",
+      "text": "What brings you to the land of the Gatekeepers?"
+    },
+    {
+      "start": 28.784,
+      "end": 30.965,
+      "speaker": "she",
+      "text": "I’m searching for someone."
+    },
+    {
+      "start": 31.045,
+      "end": 33.085,
+      "speaker": "he",
+      "text": "Someone very dear?"
+    },
+    {
+      "start": 33.495,
+      "end": 35.165,
+      "speaker": "he",
+      "text": "A kindred spirit?"
+    },
+    {
+      "start": 37.005,
+      "end": 38.245,
+      "speaker": "she",
+      "text": "A dragon."
+    }
+  ]
+}
