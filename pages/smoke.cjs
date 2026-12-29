@@ -14,7 +14,7 @@ const blocked=fs.readFileSync(path.join(dir,'_redirects'),'utf8').trim().split('
 })
 function local(req,res){
  const u=new URL(req.url,'http://localhost')
- if(blocked.includes(u.pathname)){res.writeHead(302,{Location:'/retired'});return res.end()}
+ if(blocked.includes(u.pathname)){res.writeHead(302,{Location:'/retired','Content-Type':'text/plain;charset=UTF-8'});return res.end('Redirecting to /retired')}
  const route=u.pathname==='/'?'index.html':u.pathname.slice(1)
  const name=path.resolve(dir,route+(route.includes('.')?'':'.html'))
  if(!name.startsWith(dir+'/')||!fs.existsSync(name)||!fs.statSync(name).isFile()){res.writeHead(404);return res.end()}
@@ -244,7 +244,9 @@ function liveProxy(live){
      if(r.status()===302){
        assert.equal(new URL(r.headers().location,origin).href,origin+'/retired')
        const body=await r.body()
-       assert(body.length<1024&&(!body.length||/text\/html/.test(r.headers()['content-type']||'')),url+' contains data')
+       assert(!body.length||(
+         /^text\/plain(?:;|$)/i.test(r.headers()['content-type']||'')&&body.equals(Buffer.from('Redirecting to /retired'))
+       ),url+' contains an unexpected payload')
        redirects++
      }else assert.equal(r.status(),404,url+' must be retired, got '+r.status())
      await r.dispose()
