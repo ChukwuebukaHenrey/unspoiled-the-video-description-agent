@@ -9,8 +9,8 @@ verify(dir)
 const manifest={}
 for(const path of readdirSync(dir,{recursive:true,encoding:'utf8'})){
   const file=join(dir,path)
-  if(path==='_headers'||!statSync(file).isFile())continue
+  if(path==='_headers'||path==='_redirects'||!statSync(file).isFile())continue
   const payload=readFileSync(file).toString('base64')+extname(file).slice(1)
   manifest['/'+path.replaceAll('\\','/')]=Buffer.from(blake3(new TextEncoder().encode(payload))).toString('hex').slice(0,32)
 }
-console.log(JSON.stringify({manifest,headers:readFileSync(dir+'/_headers','utf8')}))
+console.log(JSON.stringify({manifest,headers:readFileSync(dir+'/_headers','utf8'),redirects:readFileSync(dir+'/_redirects','utf8')}))

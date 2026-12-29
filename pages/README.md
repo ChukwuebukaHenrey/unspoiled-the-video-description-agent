@@ -22,12 +22,14 @@ node pages/manifest.mjs
 
 The builder creates a clean .local/pages-out from an explicit list. It checks strict types for the release, original cut, source records, dependency locks, credits, dialogue and every deployed byte. A root 404 page prevents Pages routing removed videos to the SPA. Stale files and test phrases fail verification. The upload manifest rechecks the output.
 
-The existing Cloudflare Pages project is named unspoiled, uses direct upload and serves main at unspoiled-1sg.pages.dev. Upload only the verified output and include _headers as a Pages configuration file. Wait until the production alias points to the returned deployment ID. Run the mandatory live gate immediately after each deployment.
+The existing Cloudflare Pages project is named unspoiled, uses direct upload and serves main at unspoiled-1sg.pages.dev. Upload only the verified output and include _headers and _redirects as Pages configuration files. Wait until the production alias points to the returned deployment ID. Run the mandatory live gate immediately after each deployment.
 
 ```sh
 npm run smoke -- https://unspoiled-1sg.pages.dev
 ```
 
-If live checks fail, return to the recorded previous deployment in Cloudflare Pages → unspoiled → Deployments → Rollback, fix and test again. A rollback to the pre-pilot release would restore the old mix links and train defect. Use only for emergency recovery. The change to production does not erase historical deployment URLs, previously downloaded copies or Git history.
+If live checks fail, return only to a rights-cleared previous deployment in Cloudflare Pages → unspoiled → Deployments → Rollback, fix and test again. A rollback to the pre-pilot release would restore the old mix links and train defect. That target is blocked pending clearance. Deploy a corrected release instead. The change to production does not erase historical deployment URLs, previously downloaded copies or Git history.
 
 For an authenticated operator with Wrangler installed, use `bash pages/release.sh --deploy`. It checks the committed revision, uploads the static output to the existing project, waits for the live player and runs the browser gate. Use `bash pages/release.sh --verify-only` for a deployment made through the Cloudflare connector. GitHub Actions also runs the smoke on successful GitHub deployment status events and on manual dispatch. Direct uploads outside this process may not emit a GitHub event. Always run the live gate.
+
+The old film and gallery URLs have explicit 302 rules to a local missing page. They bypass cached historical copies before static lookup. The smoke test verifies the destination is a 404 and rejects a media response at any old URL. For environments that configure an HTTPS proxy with a system CA, run Node with `--use-system-ca`.

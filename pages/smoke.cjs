@@ -7,8 +7,14 @@ const dir=path.resolve(__dirname,'../.local/pages-out')
 const screenshots=path.resolve(__dirname,'../.local/pages-qa')
 fs.mkdirSync(screenshots,{recursive:true})
 const types={html:'text/html',js:'text/javascript',mjs:'text/javascript',css:'text/css',jpg:'image/jpeg',webp:'image/webp',svg:'image/svg+xml',woff2:'font/woff2',json:'application/json',mp4:'video/mp4',m4a:'audio/mp4',vtt:'text/vtt'}
+const blocked=fs.readFileSync(path.join(dir,'_redirects'),'utf8').trim().split('\n').map(rule=>{
+ const m=rule.match(/^(\/[a-zA-Z0-9./_-]+) \/retired 302$/)
+ assert(m&&!m[1].includes('..')&&!m[1].includes('//'),rule)
+ return m[1]
+})
 function local(req,res){
  const u=new URL(req.url,'http://localhost')
+ if(blocked.includes(u.pathname)){res.writeHead(302,{Location:'/retired'});return res.end()}
  const route=u.pathname==='/'?'index.html':u.pathname.slice(1)
  const name=path.resolve(dir,route+(route.includes('.')?'':'.html'))
  if(!name.startsWith(dir+'/')||!fs.existsSync(name)||!fs.statSync(name).isFile()){res.writeHead(404);return res.end()}
@@ -26,7 +32,7 @@ function local(req,res){
 const axe=require('axe-core')
 const hash=bytes=>require('node:crypto').createHash('sha256').update(bytes).digest('hex')
 async function verifyAlias(api,origin){
- const paths=fs.readdirSync(dir,{recursive:true,encoding:'utf8'}).filter(f=>f!=='_headers'&&fs.statSync(path.join(dir,f)).isFile())
+ const paths=fs.readdirSync(dir,{recursive:true,encoding:'utf8'}).filter(f=>f!=='_headers'&&f!=='_redirects'&&fs.statSync(path.join(dir,f)).isFile())
  for(let i=0;i<paths.length;i+=4)await Promise.all(paths.slice(i,i+4).map(async f=>{
    const url=origin+'/'+(f==='index.html'?'':f.replace(/\.html$/,''))
    const r=await api.request.get(url)
@@ -204,6 +210,11 @@ async function test(browser,origin,live,width){
   console.log(width+'px OK. Real media, keyboard, axe, permissions, direct hits, train, seeks, drift and stale callbacks. Zero HTTP requests or sockets during device playback.')
  }finally{if(errors.length)console.error(errors);await context.close()}
 }
+function liveProxy(live){
+ if(!live||!process.env.HTTPS_PROXY)return
+ const url=new URL(process.env.HTTPS_PROXY)
+ return {server:url.origin,username:decodeURIComponent(url.username),password:decodeURIComponent(url.password)}
+}
 ;(async()=>{
  let server,browser
  try{
@@ -215,16 +226,30 @@ async function test(browser,origin,live,width){
    }else assert.match(origin,/^https:\/\/([a-z0-9-]+\.)?unspoiled-1sg\.pages\.dev$/)
    browser=await chromium.launch({executablePath:process.env.CHROMIUM||(fs.existsSync('/usr/bin/chromium')?'/usr/bin/chromium':undefined)})
    for(const width of [320,1366])await test(browser,origin,!server,width)
-   const api=await browser.newContext()
+   const proxy=liveProxy(!server)
+   const api=await browser.newContext(proxy?{proxy}:{})
    await verifyAlias(api,origin)
-   const urls=[...frames,...agent].flatMap(f=>['.mp4','.vtt','.m4a'].map(ext=>f+ext))
-   urls.push(...agent.map(f=>f+'-voice.m4a'),'/cues.js','/home/scene3.webp','/V0.jpg','/sample/modes/index.json')
-   for(let i=0;i<urls.length;i+=5)await Promise.all(urls.slice(i,i+5).map(async url=>{
-    const r=await api.request.get(origin+url)
-    assert.equal(r.status(),404,url+' must not be available. Got '+r.status())
-    await r.dispose()
+   const required=[...frames,...agent].flatMap(f=>['.mp4','.vtt','.m4a'].map(ext=>f+ext))
+   required.push(...agent.map(f=>f+'-voice.m4a'),'/cues.js','/sample/modes/index.json',
+     ...Array.from({length:10},(_,n)=>'/V'+n+'.jpg'),...Array.from({length:5},(_,n)=>'/home/scene'+(n+1)+'.webp'),
+     '/adaptive-heart.jpg','/meadow.jpg','/telephone.jpg')
+   for(const url of required)assert(blocked.includes(url),'Missing retirement rule '+url)
+   assert.equal(new Set(blocked).size,blocked.length)
+   const gone=await api.request.get(origin+'/retired',{maxRedirects:0})
+   assert.equal(gone.status(),404)
+   await gone.dispose()
+   let redirects=0
+   for(let i=0;i<blocked.length;i+=5)await Promise.all(blocked.slice(i,i+5).map(async url=>{
+     const r=await api.request.get(origin+url,{maxRedirects:0})
+     if(r.status()===302){
+       assert.equal(new URL(r.headers().location,origin).href,origin+'/retired')
+       const body=await r.body()
+       assert(body.length<1024&&(!body.length||/text\/html/.test(r.headers()['content-type']||'')),url+' contains data')
+       redirects++
+     }else assert.equal(r.status(),404,url+' must be retired, got '+r.status())
+     await r.dispose()
    }))
-   console.log(urls.length+' retired routes returned 404, including all 6 mixes and 6 agent scenes.')
+   console.log(blocked.length+' retired URLs checked, '+redirects+' redirects to a verified 404. All 6 mixes and 6 agent scenes withheld.')
    await api.close()
  }finally{await browser?.close();server?.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

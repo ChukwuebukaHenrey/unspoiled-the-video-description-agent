@@ -8,7 +8,7 @@ import {validatePublication} from '../pilot/gate.mjs'
 const root=fileURLToPath(new URL('../',import.meta.url))
 const output=join(root,'.local/pages-out')
 const files=new Map([
-  ...['index.html','404.html','watch.html','listen.html','_headers','demo.css','dialogue.json','unspoiled-share.jpg'].map(
+  ...['index.html','404.html','watch.html','listen.html','_headers','_redirects','demo.css','dialogue.json','unspoiled-share.jpg'].map(
     /** @returns {[string,string]} */ name=>[name,'pages/'+name]),
   ...['home/dm-sans.woff2','home/OFL.txt','home/marks.svg','skydive.svg','watch.css'].map(
     /** @returns {[string,string]} */ name=>[name,'public/'+name]),

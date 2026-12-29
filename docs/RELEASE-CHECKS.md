@@ -43,3 +43,9 @@ A negative review found that unchanged player.js alone cannot identify a stale d
 - The real listener outcome remains unknown. The two private scenes test dialogue retrieval versus rewind. They do not validate visual description accuracy. A human must review each retimed or edited cue before any later release. Passing a receipt check alone cannot put audio on the public site.
 
 The deployment before this change was `79f7095e-b6b2-4a1f-b206-5e25131aa559`. See [operator steps](../pages/README.md). Rollback re-exposes the old versions so review the risks first.
+
+## Production cache incident
+
+Deployment b1bdd8b9-be92-4748-8200-91955e5e0ce1 passed both viewport checks and all 20 active file digests. A separate request context needed the environment’s configured HTTPS proxy. The first direct URL sweep found 24 cached 200s among 46 checks. At the same time, a fresh query and the immutable deployment both returned 404, while the exact production MP4 URL was a Cloudflare cache hit with age 1493 seconds. Reverting to the older release would make the removed files primary assets again. The environment denied that rollback.
+
+Prediction before the corrective release: a Pages redirect per retired file is applied before static cache lookup. Enumerate every retired file, including scripts and stills. Only an empty 302 to the local missing resource followed by 404 or a direct 404 is acceptable. A single 200, unexpected host, wrong destination, non-HTML payload or missing policy fails. Check the specific original URLs without cache-busting on production. Validate the complete inventory of old paths during the local build as well. The environment requires its configured HTTPS proxy for the separate Playwright request context.
